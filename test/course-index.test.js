@@ -31,3 +31,27 @@ test('source kind and document ID must agree', () => {
   const d = copy(); d.documents[3].source_kind = 'lecture';
   assert.ok(validateCourseIndex(d).some(e => e.includes('mismatch')));
 });
+
+test('malformed section objects are rejected without throwing', () => {
+  const d = copy();
+  d.documents[0].sections.push(null);
+  assert.ok(validateCourseIndex(d).length > 0);
+});
+
+test('malformed figure objects are rejected without throwing', () => {
+  const d = copy();
+  d.documents[1].figures.push(null);
+  assert.ok(validateCourseIndex(d).length > 0);
+});
+
+test('section identifiers require numeric suffixes', () => {
+  const d = copy();
+  d.documents[0].sections[0].id = 'L20-Sinvalid';
+  assert.ok(validateCourseIndex(d).length > 0);
+});
+
+test('figure identifiers require numeric suffixes', () => {
+  const d = copy();
+  d.documents[1].figures[0].id = 'L14-Finvalid';
+  assert.ok(validateCourseIndex(d).length > 0);
+});

@@ -29,14 +29,22 @@ export function validateCourseIndex(index) {
     if (doc.audit === 'visually_audited' && (doc.visually_audited_pages?.[0] !== 1 || doc.visually_audited_pages?.[1] !== doc.pages)) error(at, 'complete visual audit must cover all pages');
     if (!Array.isArray(doc.sections) || !Array.isArray(doc.figures)) { error(at, 'missing sections or figures array'); continue; }
     for (const section of doc.sections) {
-      if (!section || typeof section.id !== 'string' || !section.id.startsWith(doc.id + '-S') || ids.has(section.id)) error(at, 'invalid or duplicate section ID');
+      if (!section || typeof section !== 'object' || Array.isArray(section)) {
+        error(at, 'invalid section object');
+        continue;
+      }
+      if (!section || typeof section.id !== 'string' || !new RegExp('^' + doc.id + '-S[0-9]+$').test(section.id) || ids.has(section.id)) error(at, 'invalid or duplicate section ID');
       else ids.add(section.id);
       if (!okRange(section.pages)) error(at, 'invalid section pages');
       if (typeof section.name !== 'string' || section.name.trim().length < 8) error(at, 'invalid section title');
       if (typeof section.math_verified !== 'boolean') error(at, 'missing independent math verification state');
     }
     for (const figure of doc.figures) {
-      if (!figure || typeof figure.id !== 'string' || !figure.id.startsWith(doc.id + '-F') || ids.has(figure.id)) error(at, 'invalid or duplicate figure ID');
+      if (!figure || typeof figure !== 'object' || Array.isArray(figure)) {
+        error(at, 'invalid figure object');
+        continue;
+      }
+      if (!figure || typeof figure.id !== 'string' || !new RegExp('^' + doc.id + '-F[0-9]+$').test(figure.id) || ids.has(figure.id)) error(at, 'invalid or duplicate figure ID');
       else ids.add(figure.id);
       if (!Number.isSafeInteger(figure.page) || figure.page < 1 || figure.page > doc.pages) error(at, 'invalid figure page');
       if (figure.kind !== 'source_drawing' || (figure.label !== 'unnumbered' && !/^[a-zA-Z0-9 .-]+$/.test(figure.label || ''))) error(at, 'invalid figure kind/label');
