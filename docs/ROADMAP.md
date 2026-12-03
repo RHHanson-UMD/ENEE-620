@@ -4,11 +4,16 @@ Persistent planning record for this repository. GitHub issues remain the authori
 (standard: AI-DEVELOPMENT.md, portal revision `49cff11`); this file summarizes direction and the
 course-specific rules a lesson must meet. Update it in the same PR that changes the plan.
 
-Last reviewed: 2026-12-02.
+This file holds durable direction and requirements only. Transient status (open PRs, CI,
+deployment and live-verification state, review queues) belongs in GitHub issues, PRs and the
+checkpoint comments on #23, not here.
 
-## 1. Current state
+Last reviewed: 2026-12-03.
 
-Live lessons on https://rhhanson-umd.github.io/ENEE-620/ (all merged to `main` and verified live):
+## 1. Lesson inventory
+
+Lessons published from `site/` (https://rhhanson-umd.github.io/ENEE-620/); check `main` and the
+latest #23 checkpoint for their current state:
 
 | Lectures | Lesson | Engine |
 | --- | --- | --- |
@@ -17,9 +22,8 @@ Live lessons on https://rhhanson-umd.github.io/ENEE-620/ (all merged to `main` a
 | 13–14 | Uncorrelated versus independent | `dependence-engine.js` |
 | 9–10 | Change of variables and Jacobians | `transform-engine.js` |
 
-Open follow-up: PR #38 qualifies numerical rank, erf accuracy and singular-covariance wording
-in the covariance lesson (awaiting owner review). Instructor discrepancies: register #37
-(none confirmed by course staff).
+Suspected instructor discrepancies are recorded in register #37, as unconfirmed until course
+staff confirm them.
 
 ## 2. Roadmap (in priority order)
 
@@ -39,8 +43,9 @@ unmerged PRs. Instructor coverage must be confirmed from the exact source before
    correlation limits, with tightness cases.
 5. **P1, consolidation (after review).** Three engines carry their own A&S 7.1.26 erf
    (`covariance-engine.js`, `dependence-engine.js`, `transform-engine.js`) and four lessons
-   carry their own stylesheet. Propose a shared module through an issue first; anything that
-   belongs in `learning-core` goes through an issue in that repository, not a direct change.
+   carry their own stylesheet. Tracked in #40. Consolidate stylesheets only for a demonstrated
+   maintenance benefit. Anything that belongs in `learning-core` goes through an issue for
+   infrastructure review, not a direct change.
 6. **P1, infrastructure:** browser smoke and accessibility tests (#10), searchable lesson and
    concept navigation (#12), original practice (#11), source-verified index (#8).
 7. **Future (coverage unverified):** random processes, stationarity, PSD and filtering. These
@@ -56,13 +61,22 @@ applicable item holds and has a test.
 - Conserve probability: density integral plus point masses equals 1, with the tolerance justified by the quadrature or truncation bound. Report any truncated window and its omitted mass, as `transform-engine.js` does with `omittedProbability`.
 - Treat CDFs as right-continuous and evaluate F(y−) separately at atoms.
 
-**Exact versus numerical**
-- Call a value "exact" only when it is computed in closed form. If it uses a numerical normal CDF (A&S 7.1.26, |erf error| ≤ 1.5×10⁻⁷), quadrature, truncation or bisection, say so on the page.
-- Decision thresholds (dependence, singularity, rank) must exceed the numerical error they guard against, with the bound written next to the constant. Examples: `GAP_TOL = 1e-6` against a 9×10⁻⁷ gap error; the scale-aware rank tolerance proposed for `covariance-engine.js` in PR #38.
+**Exact expressions, closed forms and numerical evaluation**
+
+Keep three things apart, in text, labels and tests:
+- An *exact mathematical expression* defines the quantity without approximation, in any form: an integral, a series, a limit, or a special function such as P(a < X ≤ b) = Φ(b) − Φ(a). It may be called "exact".
+- A *closed-form expression* is an exact expression built from finitely many elementary operations and named functions. Whether a form counts as closed depends on which functions are admitted: Φ and erf are standard special functions but not elementary. Say which you mean when it matters.
+- A *numerical evaluation* is a floating-point value computed from an exact expression. It carries error from rounding, and also from any approximation used: an approximate special function (A&S 7.1.26, |erf error| ≤ 1.5×10⁻⁷), quadrature, series truncation, a truncated integration window or iteration such as bisection.
+
+Rules:
+- A displayed number is a numerical evaluation even when its formula is exact or closed-form. Do not call it "exact" unless it is computed exactly (integer or rational arithmetic, or a closed form whose only error is floating-point rounding). Otherwise state the approximation and its error bound on the page.
+- Tests compare a numerical evaluation against an independent evaluation, with a tolerance derived from both error bounds.
+- Decision thresholds (dependence, singularity, rank) must exceed the numerical error they guard against, with the bound written next to the constant. Example: `GAP_TOL = 1e-6` against a 9×10⁻⁷ gap error in `dependence-engine.js`. Rank and singularity tolerances must scale with the matrix (for example, relative to its largest eigenvalue).
 - Distinguish mathematical rank or singularity from numerical rank. A small positive computed eigenvalue is not reported as zero without saying that a tolerance was applied.
 
 **Dependence and Gaussian structure**
-- Independence must be shown by factorization, and dependence by an explicit witness. Zero covariance never implies independence, except for jointly Gaussian vectors, and the page must say so.
+- Independence must be shown by factorization, and dependence by an explicit witness.
+- Zero covariance does not imply independence in general. Joint Gaussianity is a *sufficient* condition for it to do so, not the only one: for example, two random variables that each take only two values are independent when they are uncorrelated. Gaussian marginals alone are not sufficient. A page that relies on the implication must state the condition it uses.
 - Covariance matrices must be symmetric positive semidefinite. Whitening, inverses and densities apply only on the range of a singular covariance; say what replaces them otherwise.
 - Do not claim that a sample covariance is never singular: it is singular whenever n ≤ d, and in degenerate data.
 
