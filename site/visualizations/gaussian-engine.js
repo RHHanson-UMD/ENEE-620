@@ -1,3 +1,5 @@
+import {createNormal} from './prng.js';
+
 /** Pure educational model for scalar components of a jointly Gaussian pair.
  *  Conventions: X,Y real-valued, standard deviations strictly positive,
  *  Pearson correlation rho in [-1,1]; all expectations are population values.
@@ -22,10 +24,7 @@ export function gaussianModel({muX=0,muY=0,sigmaX=1,sigmaY=1,rho=0,y=0}={}) {
  */
 export function sampleGaussian(model,count=180,seed=620) {
   if(!Number.isInteger(count)||count<2||count>2000) throw new RangeError('Sample count must be 2..2000.');
-  if(!Number.isInteger(seed)||seed<0||seed>4294967295) throw new RangeError('Seed must be a uint32.');
-  let state=seed>>>0;
-  function rand(){state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}
-  function normal(){return Math.sqrt(-2*Math.log(Math.max(rand(),1e-12)))*Math.cos(2*Math.PI*rand());}
+  const normal=createNormal(seed);
   const independentScale=Math.sqrt(Math.max(0,1-model.rho*model.rho));
   const points=[];
   for(let i=0;i<count;i++){

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: independent random variables are uncorrelated, but uncorrelated variables can be strongly dependent.">
+  <title>Uncorrelated is not independent | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./uncorrelated-dependent.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./uncorrelated-dependent.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#experiment">Experiment</a><a href="#steps">Step through</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 13–14 / INDEPENDENCE</p>
+    <h1>Uncorrelated is not independent<span class="period">.</span></h1>
+    <p class="lead">Independence forces zero covariance, but zero covariance can hide a perfect relationship. Choose a model, drag two intervals, and find events whose joint probability refuses to factor.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 14. The models, rectangles and examples here are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>prove that independence implies Cov[X,Y] = 0 when variances are finite;</li>
+          <li>build and verify a pair that is uncorrelated but dependent;</li>
+          <li>prove dependence with a single pair of events whose probability does not factor;</li>
+          <li>say exactly which extra assumption (joint Gaussianity) makes uncorrelated imply independent.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>Expectation of functions of random variables, variance and covariance.</li>
+          <li>The product rule E[g(X)h(Y)] = E[g(X)]E[h(Y)] for independent X, Y.</li>
+          <li>Independence as factorization of P(X ∈ A, Y ∈ B), of the joint CDF, or of the joint characteristic function.</li>
+          <li>Related lesson: <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation</a>, where uncorrelated <em>does</em> mean independent.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="model-title" id="experiment">
+      <div class="panel-heading"><div><span class="section-label">01 / EXPERIMENT</span><h2 id="model-title">Hunt for a dependence witness</h2></div>
+        <div class="actions"><button id="witness" type="button" class="lesson-button">Find a witness</button><button id="reset" type="button" class="lesson-button secondary">Reset</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <div class="preset-row" role="group" aria-label="Preset models">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-preset="lecture">Angle, c = π/2 (lecture range)</button>
+        <button type="button" class="chip" data-preset="phase">Angle, c = π (random phase)</button>
+        <button type="button" class="chip" data-preset="square">Square, symmetric</button>
+        <button type="button" class="chip" data-preset="shifted">Square, shifted (correlated)</button>
+        <button type="button" class="chip" data-preset="sign">Random sign</button>
+        <button type="button" class="chip" data-preset="indep">Independent control</button>
+      </div>
+      <div class="controls">
+        <label for="model" class="select-label">Model<select id="model">
+          <option value="angle">Angle: X = sin t, Y = cos t, t ~ Uniform[−c, c]</option>
+          <option value="square">Square: X ~ Uniform[m−w, m+w], Y = X²</option>
+          <option value="gauss-square">Gaussian square: X ~ N(0,1), Y = X²</option>
+          <option value="random-sign">Random sign: X ~ N(0,1), Y = S·X, S = ±1</option>
+          <option value="independent">Control: X, Y independent Uniform[−1, 1]</option></select></label>
+        <label for="count" class="select-label">Sample size n<select id="count"><option value="300">300</option><option value="800" selected>800</option><option value="3000">3000</option></select></label>
+        <label for="c" data-for="angle">Half-range c (radians) <output id="c-value" for="c">1.571</output><input id="c" type="range" min="0.2" max="3.1416" step="0.0001" value="1.5708"></label>
+        <label for="m" data-for="square">Center m <output id="m-value" for="m">0.00</output><input id="m" type="range" min="-1" max="1" step="0.05" value="0"></label>
+        <label for="w" data-for="square">Half-width w <output id="w-value" for="w">1.00</output><input id="w" type="range" min="0.25" max="2" step="0.05" value="1"></label>
+        <label for="seed" class="select-label">Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="14" inputmode="numeric"></label>
+        <label for="a1">Interval A for X: lower <output id="a1-value" for="a1">—</output><input id="a1" type="range" min="0" max="1" step="0.005" value="0.5"></label>
+        <label for="a2">Interval A for X: upper <output id="a2-value" for="a2">—</output><input id="a2" type="range" min="0" max="1" step="0.005" value="0.75"></label>
+        <label for="b1">Interval B for Y: lower <output id="b1-value" for="b1">—</output><input id="b1" type="range" min="0" max="1" step="0.005" value="0"></label>
+        <label for="b2">Interval B for Y: upper <output id="b2-value" for="b2">—</output><input id="b2" type="range" min="0" max="1" step="0.005" value="0.5"></label>
+      </div>
+      <p class="fineprint">Interval sliders run across the support of each variable; if a lower end passes the upper end the two are swapped.</p>
+      <div class="stats eight">
+        <div><span>Exact Cov[X, Y]</span><strong id="cov">—</strong></div>
+        <div><span>Exact correlation ρ</span><strong id="corr">—</strong></div>
+        <div><span>Sample correlation (n points)</span><strong id="scorr">—</strong></div>
+        <div><span>Cov(X², Y²), a nonlinear check</span><strong id="sqcov">—</strong></div>
+        <div><span>P(X ∈ A)</span><strong id="pa">—</strong></div>
+        <div><span>P(Y ∈ B)</span><strong id="pb">—</strong></div>
+        <div><span>P(X ∈ A, Y ∈ B)</span><strong id="pab">—</strong></div>
+        <div><span>P(A)·P(B), required by independence</span><strong id="prod">—</strong></div>
+      </div>
+      <p class="status-message" id="status" role="status"><span id="verdict" class="verdict"></span> <span id="notes"></span></p>
+      <div class="plots">
+        <figure><figcaption><strong>Samples with the chosen rectangle</strong><span>Dots: simulated (X, Y). Shaded band: X ∈ A (vertical) and Y ∈ B (horizontal); outlined box: both. Dashed line: best linear predictor of Y. Solid curve: E[Y | X].</span></figcaption><svg id="scatter" viewBox="0 0 440 400" role="img" aria-labelledby="scatter-t scatter-d"><title id="scatter-t">Scatter plot with rectangle events</title><desc id="scatter-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>Does the joint probability factor?</strong><span>Exact probabilities. Independence would require the two lower bars to be equal for <em>every</em> choice of A and B.</span></figcaption><svg id="bars" viewBox="0 0 440 400" role="img" aria-labelledby="bars-t bars-d"><title id="bars-t">Bar chart comparing joint probability with the product of marginals</title><desc id="bars-d">Updated after each change.</desc></svg></figure>
+      </div>
+      <p class="fineprint">All probabilities and moments are computed from the model, not the dots: closed forms, with the normal CDF evaluated numerically (error below 10⁻⁷) and two quantities by quadrature (see Conventions). A rectangle counts as a witness only when its gap exceeds 10⁻⁶, well above that numerical error. The scatter only illustrates; a sample correlation near 0 is consistent with, not proof of, zero covariance, and says nothing about independence.</p>
+    </section>
+
+    <section class="panel" id="steps" aria-labelledby="steps-title">
+      <div class="panel-heading"><div><span class="section-label">02 / STEP THROUGH</span><h2 id="steps-title">From independence to covariance and back</h2></div>
+        <div class="actions"><button id="step-prev" type="button" class="lesson-button secondary">◀ Previous</button><button id="step-next" type="button" class="lesson-button">Next ▶</button></div></div>
+      <p>The steps use the model and rectangle currently selected above.</p>
+      <ol class="step-dots" id="step-dots" aria-label="Derivation progress"></ol>
+      <article class="step-card" aria-live="polite" aria-atomic="true"><span class="step-label" id="step-count">STEP 1 OF 6</span><h3 id="step-title">—</h3><p class="formula" id="step-formula">—</p><p id="step-detail">—</p></article>
+    </section>
+
+    <section class="panel" aria-labelledby="worked-title">
+      <span class="section-label">03 / WORKED EXAMPLES</span><h2 id="worked-title">Two counterexamples by hand</h2>
+      <div class="step-grid">
+        <article><span class="step-label">EXAMPLE 1 / A SYMMETRIC SQUARE</span><h3>X ~ Uniform[−1, 1], Y = X²</h3>
+          <p><strong>Uncorrelated:</strong> Cov[X, Y] = E[X³] − E[X]E[X²] = 0 − 0 = 0, because x³ is odd and the density is even.</p>
+          <p><strong>Dependent:</strong> take A = [−½, ½] and B = [½, 1]. Then P(A) = ½ and P(B) = P(|X| ≥ 1/√2) = 1 − 1/√2 ≈ 0.293, so the product is ≈ 0.146. But |X| ≤ ½ forces Y ≤ ¼, so P(A ∩ B) = 0.</p>
+          <p class="formula">0 ≠ 0.5 × 0.293  ⇒  X and Y are dependent</p>
+          <button type="button" class="lesson-button secondary" data-load="ex1">Load into the experiment</button></article>
+        <article><span class="step-label">EXAMPLE 2 / TWO GAUSSIAN MARGINALS</span><h3>X ~ N(0,1), Y = S·X with an independent fair sign S</h3>
+          <p><strong>Gaussian marginals:</strong> P(Y ≤ y) = ½Φ(y) + ½(1 − Φ(−y)) = Φ(y), so Y ~ N(0,1) too.</p>
+          <p><strong>Uncorrelated:</strong> E[XY] = E[S]·E[X²] = 0.</p>
+          <p><strong>Dependent:</strong> with A = B = [−1, 1], P(A) = P(B) ≈ 0.683 but |Y| = |X| gives P(A ∩ B) = P(A) ≈ 0.683 ≠ 0.683² ≈ 0.466.</p>
+          <p class="formula">(X, Y) is not jointly Gaussian: X + Y = 0 with probability ½</p>
+          <button type="button" class="lesson-button secondary" data-load="ex2">Load into the experiment</button></article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
+      <dl class="misconceptions">
+        <dt>“Zero covariance means there is no relationship.”</dt><dd>In the square models Y is a deterministic function of X, yet Cov[X, Y] = 0. Covariance only detects the linear part of a relationship.</dd>
+        <dt>“If each variable is Gaussian and they are uncorrelated, they are independent.”</dt><dd>That needs the <em>pair</em> to be jointly Gaussian. The random-sign model has two N(0,1) marginals, zero covariance, and |Y| = |X|.</dd>
+        <dt>“If E[Y | X] does not depend on X, X and Y are independent.”</dt><dd>In the random-sign model E[Y | X] = 0, yet the conditional distribution of Y given X = x is ±x, which changes with x. Mean independence is between uncorrelatedness and independence.</dd>
+        <dt>“A sample correlation near zero shows independence.”</dt><dd>It cannot even show zero covariance exactly, and here zero covariance is already known to be compatible with dependence. Look at the scatter plots instead.</dd>
+        <dt>“To prove dependence I must check every event.”</dt><dd>The reverse: one pair A, B with P(A ∩ B) ≠ P(A)P(B) proves dependence. Proving <em>independence</em> requires all pairs (or a factorization of the joint CDF or characteristic function).</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">05 / PRACTICE</span><h2 id="practice-title">Generated rectangle problems</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.005 are accepted; fractions such as 1/4 are fine.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-pa">P(X ∈ A)<input id="ans-pa" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-pb">P(Y ∈ B)<input id="ans-pb" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-pab">P(X ∈ A, Y ∈ B)<input id="ans-pab" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-ind" class="select-label">Does this rectangle factor?<select id="ans-ind"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-hint" class="lesson-button secondary">Hint</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <ol id="practice-hints" class="practice"></ol>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="panel" aria-labelledby="apps-title">
+      <span class="section-label">06 / APPLICATIONS (SUPPLEMENTAL)</span><h2 id="apps-title">Where this shows up</h2>
+      <p>General engineering context, not claims about course coverage.</p>
+      <ul class="tight">
+        <li><strong>Random-phase carriers:</strong> the in-phase and quadrature components cos θ and sin θ of a uniformly random phase (the angle model with c = π) are uncorrelated but tied by cos²θ + sin²θ = 1.</li>
+        <li><strong>Energy detectors:</strong> squaring a zero-mean signal produces a variable uncorrelated with the signal but completely determined by it, which is why second-order statistics alone can miss structure.</li>
+        <li><strong>PCA versus ICA:</strong> principal components only decorrelate; independent component analysis must use higher-order statistics such as Cov(X², Y²) to separate truly independent sources.</li>
+      </ul>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026, Lecture 14, handwritten pp. 1–6 (index section L14-S01): the product rule for independent variables, independence through characteristic functions, the theorem that independence implies uncorrelatedness, and the remark that the converse fails. Source pages inspected visually on December 2, 2026. The angle model's c = π/2 setting matches the range used in the lecture's counterexample; the other models, the adjustable parameters, the rectangle search, the worked examples and all graphics are original.</p>
+      <p><strong>Conventions:</strong> X ⫫ Y means independent and X ⊥ Y means uncorrelated, as in the lecture. Intervals are closed; with continuous laws, endpoints carry no probability. Probabilities are computed exactly by splitting the latent variable at interval endpoints (the normal CDF uses an approximation accurate to 1.5×10⁻⁷). Cov(X², Y²) and the conditional-mean error use Simpson quadrature.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a></div></div></footer>
+</body>
+</html>

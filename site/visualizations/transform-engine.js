@@ -22,6 +22,19 @@ function erf(x) {
   return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax));
 }
 const Phi = z => (z === Infinity ? 1 : z === -Infinity ? 0 : 0.5 * (1 + erf(z / Math.SQRT2)));
+/** Largest |error| of the normal CDF used for normal laws (half the erf bound). */
+export const NORMAL_CDF_MAX_ERROR = 0.75e-7;
+
+/** Upper bound on the probability outside law.window, which is all the pieces cover. Normal:
+ *  2Φ(−12) ≤ 2φ(12)/12 (Mills ratio) < 3.6e-33. Exponential: e^(−40) < 4.3e-18 exactly. Uniform: 0.
+ *  Every CDF, point mass and density integral therefore omits at most this much probability, far
+ *  below the normal-CDF error above; for many-branch maps such as sin X it is the total mass of
+ *  all inverse branches beyond the window. */
+export function omittedProbability(law) {
+  if (law.kind === 'normal') return 2 * Math.exp(-72) / (12 * Math.sqrt(2 * Math.PI));
+  if (law.kind === 'exponential') return Math.exp(-40);
+  return 0;
+}
 
 // ---------------------------------------------------------------- input laws (1-D)
 
@@ -126,7 +139,7 @@ export function pieces(T, L, H) {
 export function model1(lawSpec, transformSpec) {
   const law = makeLaw(lawSpec), T = makeTransform(transformSpec);
   const ps = pieces(T, law.window[0], law.window[1]);
-  return {law, T, pieces: ps};
+  return {law, T, pieces: ps, omitted: omittedProbability(law)};
 }
 
 /** Exact P(Y ≤ y) = Σ over pieces of P_X({x in piece : f(x) ≤ y}). */
