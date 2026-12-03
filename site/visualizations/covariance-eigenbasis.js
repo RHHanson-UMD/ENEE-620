@@ -105,6 +105,7 @@ function update() {
   if (rep.rank === 2) notes.push(`R is positive definite, so X has a joint density. P(inside the k = ${p.k.toFixed(1)} ellipse) = 1 − exp(−k²/2).`);
   if (rep.rank === 1) notes.push(`R is singular with rank 1: every sample lies on a line through μ along q₁, Z₂ is identically 0, and there is no joint density. Coverage is now P(|Z₁| ≤ k), a one-dimensional probability.`);
   if (rep.rank === 0) notes.push('R = 0: X equals μ with probability one. Both Z components are constant.');
+  if (rep.belowTolerance) notes.push(`A computed eigenvalue (${rep.lambdaComputed.find(l => l > 0 && l <= rep.tolerance).toExponential(2)}) is positive but at or below the tolerance ${rep.tolerance.toExponential(1)}, so it is treated as zero: the rank shown is the numerical rank.`);
   if (zeroSd) notes.push('With a zero standard deviation the correlation coefficient ρ is undefined; the ρ slider has no effect on R.');
   $('status').textContent = notes.join(' ');
 
