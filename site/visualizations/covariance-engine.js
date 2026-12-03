@@ -8,8 +8,12 @@
  *  - Eigenvalues are sorted lambda1 >= lambda2; eigenvectors are the columns
  *    of an orthogonal Q with det Q = +1 and Q[0][0] >= 0 (rotation by theta,
  *    theta in (-pi/2, pi/2]).
- *  - Rank uses the tolerance tau = 1e-10 * max(1, lambda1): an eigenvalue at
- *    or below tau is treated as exactly zero (round-off, not information).
+ *  - Rank here is the NUMERICAL rank: eigenvalues at or below the tolerance
+ *    tau = 1e-10 * max(1, lambda1) are treated as zero. This is a decision, not a
+ *    theorem: an eigenvalue in (0, tau] may be genuine (R is then mathematically
+ *    positive definite) or round-off from an exactly singular R. The computed
+ *    eigenvalues are always returned unchanged as lambdaComputed, and
+ *    belowTolerance flags a strictly positive eigenvalue that was zeroed.
  *  - The representation factor is P = Q * diag(d1, d2) with d_i = sqrt(lambda_i)
  *    for i <= rank and d_i = 1 otherwise, so P is always NONSINGULAR and
  *    R = P diag(I_r, 0) P^T. P is orthogonal only when every d_i = 1.
@@ -71,8 +75,11 @@ export function classifyCovariance(R) {
     return {valid:false,kind:'indefinite',rank:null,lambda:e.lambda,reason:`Not positive semidefinite: ${why}, so some u^T R u would be a negative variance.`};
   }
   const rank=e.lambda.filter(l=>l>tol).length;
-  return {valid:true,kind:rank===2?'positive-definite':'singular',rank,lambda:e.lambda.map(l=>l>tol?l:0),
-    reason:rank===2?'Positive definite: an ordinary joint density exists.':`Singular (rank ${rank}): X lives on a ${rank===1?'line':'single point'} and has no two-dimensional density.`};
+  const belowTolerance=e.lambda.some(l=>l>0&&l<=tol);
+  const qualifier=belowTolerance?` Note: a computed eigenvalue is strictly positive but at or below the tolerance ${tol.toExponential(1)}, so R is numerically singular; if that eigenvalue is genuine, R is mathematically positive definite with an extremely concentrated density.`:'';
+  return {valid:true,kind:rank===2?'positive-definite':'singular',rank,numericalRank:rank,tolerance:tol,belowTolerance,
+    lambda:e.lambda.map(l=>l>tol?l:0),lambdaComputed:e.lambda.slice(),
+    reason:(rank===2?'Positive definite: an ordinary joint density exists.':`Singular (numerical rank ${rank}): X lives on a ${rank===1?'line':'single point'} and has no two-dimensional density.`)+qualifier};
 }
 
 /** Representation R = P diag(I_r, 0) P^T with nonsingular P, and Z = P^{-1}(X - mu). */
@@ -87,7 +94,13 @@ export function representation(R) {
   // P^{-1} = diag(1/d) Q^T, exact because Q is orthogonal.
   const Pinv=[[Q[0][0]/d[0],Q[1][0]/d[0]],[Q[0][1]/d[1],Q[1][1]/d[1]]];
   const detP=d[0]*d[1]; // det Q = +1 by construction
-  return {R,lambda,rank:r,kind:cls.kind,Q,theta:e.theta,d,P,Pinv,detP,
+  // Reconstruction R_hat = P diag(I_r, 0) P^T drops eigenvalues below the tolerance,
+  // so it differs from R by at most the dropped eigenvalues (reported, not hidden).
+  const Rhat=[[0,0],[0,0]];
+  for(let i=0;i<r;i++) for(let a=0;a<2;a++) for(let b=0;b<2;b++) Rhat[a][b]+=P[a][i]*P[b][i];
+  const reconstructionError=Math.max(...[0,1].flatMap(a=>[0,1].map(b=>Math.abs(Rhat[a][b]-R[a][b]))));
+  return {R,lambda,rank:r,numericalRank:r,tolerance:cls.tolerance,belowTolerance:cls.belowTolerance,lambdaComputed:cls.lambdaComputed,
+    reconstruction:Rhat,reconstructionError,kind:cls.kind,Q,theta:e.theta,d,P,Pinv,detP,
     zCovariance:[[r>=1?1:0,0],[0,r>=2?1:0]],
     pIsOrthogonal:d.every(x=>Math.abs(x-1)<=1e-12)};
 }
@@ -96,7 +109,9 @@ export function matMul(A,B){return [[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0
 export function transpose(A){return [[A[0][0],A[1][0]],[A[0][1],A[1][1]]];}
 export function matVec(A,v){return [A[0][0]*v[0]+A[0][1]*v[1],A[1][0]*v[0]+A[1][1]*v[1]];}
 
-/** Joint PDF f_X(x); returns null when R is singular (no density exists). */
+/** Joint PDF f_X(x); returns null when R is numerically singular. For an exactly singular R no
+ *  density exists. If R was only numerically singular (belowTolerance), a density exists
+ *  mathematically but is not evaluated, because it would be dominated by round-off. */
 export function gaussianDensity(x,mu,R) {
   assertVector(x,'x');assertVector(mu,'mu');
   const cls=classifyCovariance(R);
@@ -126,7 +141,9 @@ export function contour(mu,rep,k=1,steps=96) {
   return pts;
 }
 
-/** Abramowitz & Stegun 7.1.26 error function, |error| <= 1.5e-7. */
+/** Abramowitz & Stegun 7.1.26 approximation to the error function, |error| <= 1.5e-7.
+ *  Results that use it are exact formulas evaluated numerically, not exact values. */
+export const ERF_MAX_ERROR=1.5e-7;
 export function erf(x) {
   if(!finite(x)) throw new RangeError('erf needs a finite number.');
   const s=x<0?-1:1, ax=Math.abs(x), t=1/(1+0.3275911*ax);
@@ -135,7 +152,8 @@ export function erf(x) {
 }
 
 /** P( sum_{i<=r} Z_i^2 <= k^2 ) for r independent N(0,1) components:
- *  chi-square with r degrees of freedom. r=2: 1 - exp(-k^2/2); r=1: erf(k/sqrt 2).
+ *  chi-square with r degrees of freedom. r=2: 1 - exp(-k^2/2) (evaluated to machine precision);
+ *  r=1: erf(k/sqrt 2), evaluated with the approximation above (absolute error <= ERF_MAX_ERROR).
  */
 export function coverageProbability(k,rank) {
   if(!finite(k)||k<0) throw new RangeError('k must be a nonnegative number.');
@@ -165,7 +183,10 @@ export function sampleRepresentation(mu,rep,count=400,seed=620) {
   return out;
 }
 
-/** Unbiased (n - 1) sample covariance of 2-vectors; null for fewer than 2 points. */
+/** Unbiased (n - 1) sample covariance of 2-vectors; null for fewer than 2 points.
+ *  Its rank is at most n - 1: with n = 2 points it is always singular, even for a full-rank R.
+ *  For n >= 3 draws from a nonsingular Gaussian it is singular with probability zero in exact
+ *  arithmetic; in floating point it can still be numerically singular when R is near singular. */
 export function sampleCovariance(vectors) {
   const n=vectors.length;
   if(n<2) return null;
