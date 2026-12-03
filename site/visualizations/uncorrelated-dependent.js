@@ -1,6 +1,6 @@
 import {
   angleFromSlider, makeModel, rectangleProbabilities, moments, supportBox, conditionalMean, predictorComparison,
-  squaresCovariance, findWitness, sample, sampleCorrelation, derivationSteps, practiceProblem, checkNumeric,
+  squaresCovariance, findWitness, sample, sampleCorrelation, derivationSteps, practiceProblem, checkNumeric, GAP_TOL,
 } from './dependence-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -107,7 +107,7 @@ function drawBars(svg, r) {
   const yDiv = top + 2 * (bh + gap) - gap / 2 + 4;
   g.append(el('line', { x1: 16, y1: yDiv, x2: W - 16, y2: yDiv, stroke: grid, 'stroke-dasharray': '4 4' }));
   const yGap = top + 4 * (bh + gap) + 22 + 6;
-  const dep = Math.abs(r.gap) > 1e-9;
+  const dep = Math.abs(r.gap) > GAP_TOL;
   g.append(el('text', { x: W / 2, y: yGap, 'text-anchor': 'middle', fill: dep ? warm : mint, 'font-size': 15, 'font-weight': 700 },
     dep ? `gap = ${r.gap >= 0 ? '+' : '−'}${Math.abs(r.gap).toFixed(4)}: does not factor` : 'gap = 0: this rectangle factors'));
   svg.append(g);
@@ -136,7 +136,7 @@ function update() {
   $('scorr').textContent = fmt(sampleCorrelation(points), 3);
   $('sqcov').textContent = fmt(squaresCovariance(model));
   $('pa').textContent = fmt(r.pA); $('pb').textContent = fmt(r.pB); $('pab').textContent = fmt(r.pAB); $('prod').textContent = fmt(r.product);
-  const dep = Math.abs(r.gap) > 1e-9, v = $('verdict');
+  const dep = Math.abs(r.gap) > GAP_TOL, v = $('verdict');
   v.className = `verdict ${dep ? 'dep' : 'ind'}`;
   v.textContent = dep ? `Witness found: P(A∩B) − P(A)P(B) = ${fmt(r.gap)} ≠ 0, so X and Y are dependent.`
     : model.kind === 'independent' ? 'This rectangle factors, as every rectangle must for this independent control.'
@@ -183,7 +183,7 @@ function witness() {
   sliders.a1.value = frac(box.x, w.A[0]); sliders.a2.value = frac(box.x, w.A[1]);
   sliders.b1.value = frac(box.y, w.B[0]); sliders.b2.value = frac(box.y, w.B[1]);
   update();
-  if (Math.abs(w.gap) < 1e-9) $('notes').textContent = 'Searched 1296 grid rectangles: every one factors, as it must for independent X and Y.';
+  if (Math.abs(w.gap) <= GAP_TOL) $('notes').textContent = 'Searched 1296 grid rectangles: every one factors, as it must for independent X and Y.';
 }
 
 // ---- Practice ----

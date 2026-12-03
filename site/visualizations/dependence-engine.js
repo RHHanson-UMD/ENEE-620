@@ -24,6 +24,14 @@ export function erf(x) {
   const s = x < 0 ? -1 : 1, ax = Math.abs(x), t = 1 / (1 + 0.3275911 * ax);
   return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax));
 }
+/** Largest |error| of normalCdf (half the erf bound). */
+export const NORMAL_CDF_MAX_ERROR = 0.75e-7;
+/** A rectangle is reported as a dependence witness only when |gap| exceeds GAP_TOL. For the Gaussian
+ *  models each probability is a sum of normal-CDF differences whose errors cancel at shared interior
+ *  breakpoints: P(X∈A) has at most 2 finite evaluation points, P(Y∈B) at most 4 and P(X∈A, Y∈B) at
+ *  most 6, so |numerical gap error| ≤ 12 × 0.75e-7 = 9e-7 < GAP_TOL = 1e-6. The uniform-law models
+ *  involve no erf at all. */
+export const GAP_TOL = 1e-6;
 export const normalCdf = x => (x === Infinity ? 1 : x === -Infinity ? 0 : 0.5 * (1 + erf(x / Math.SQRT2)));
 const normalPdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
 
@@ -268,7 +276,7 @@ export function derivationSteps(model, A, B) {
     {title: 'This model is uncorrelated?', formula: `Cov[X,Y] = ${f(mo.cov)}${mo.corr == null ? '' : `,  ρ = ${f(mo.corr)}`}`,
       detail: mo.cov === 0 ? 'Yes: covariance measures only the best straight-line fit, and here that line is flat.' : 'No: this model is correlated, so it is also dependent (the contrapositive of step 2).'},
     {title: 'Test one rectangle', formula: `A = ${I(A)}, B = ${I(B)}:  P(A∩B) = ${f(r.pAB)},  P(A)·P(B) = ${f(r.pA)} × ${f(r.pB)} = ${f(r.product)}`,
-      detail: Math.abs(r.gap) > 1e-9 ? `The joint probability differs from the product by ${f(r.gap)}, so X and Y are dependent.` : 'This rectangle factorizes. That alone does not prove independence: try another rectangle or press “Find a witness”.'},
+      detail: Math.abs(r.gap) > GAP_TOL ? `The joint probability differs from the product by ${f(r.gap)}, so X and Y are dependent.` : 'This rectangle factorizes. That alone does not prove independence: try another rectangle or press “Find a witness”.'},
     {title: 'So the converse fails', formula: 'X ⊥ Y  ⇏  X ⫫ Y',
       detail: 'Zero covariance rules out only a linear trend. A nonlinear link (Y a function of X, or |Y| = |X|) can leave the covariance at exactly zero while making some events impossible together.'},
     {title: 'When the converse does hold', formula: '(X, Y) jointly Gaussian and Cov[X,Y] = 0  ⇒  X ⫫ Y',
