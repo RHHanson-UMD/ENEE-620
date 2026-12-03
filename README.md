@@ -34,6 +34,7 @@ The course roadmap is illustrative, not an instructor syllabus. The homepage fol
 
 - [Gaussian conditional estimation](site/visualizations/gaussian-conditioning.html) — original interactive scalar illustration of ENEE 620 Fall 2026 Lecture 20 (November 16). Adjustable correlation, observation, conditional MMSE, and residual plots.
 - [Covariance eigenbasis and singular Gaussians](site/visualizations/covariance-eigenbasis.html) — original two-dimensional illustration of Lecture 20 pp. 4–10: eigendecomposition, nonsingular representation R = P·diag(I_r, 0)·Pᵀ, independent coordinates Z = P⁻¹(X − μ), positive-definite versus singular covariance, step-through derivation, worked examples and generated practice. Engine: `covariance-engine.js`; shared seeded generator: `prng.js`.
+- [Uncorrelated versus independent](site/visualizations/uncorrelated-dependent.html) — original interactive illustration of ENEE 620 Fall 2026 Lecture 14 (pp. 1–6): exact rectangle probabilities that refuse to factor for uncorrelated pairs (angle, square and random-sign models), a witness search, best-line versus conditional-mean predictors, and generated practice.
 
 ## Mathematical tests
 
