@@ -1,0 +1,20 @@
+/* Extras for the covariance-eigenbasis lesson; base lesson styles come from gaussian-conditioning.css. */
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.mini-head{font-size:1rem;margin:0 0 8px}.tight{padding-left:20px;color:var(--muted);margin:0}.tight li{padding-bottom:6px}
+.inline-link{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.preset-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}.preset-label{font-size:.8rem;font-weight:700;color:var(--faint);margin-right:4px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);padding:7px 11px;border-radius:7px;font-size:.8rem;font-weight:700}.chip:hover{border-color:var(--mint);color:var(--ink)}.chip[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#081b1a}[data-theme="light"] .chip[aria-pressed="true"]{color:#fff}
+.chip:focus-visible,select:focus-visible,.controls input[type=number]:focus-visible,.practice-grid input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.select-label select,.select-label input[type=number]{width:100%;min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+.stats.eight{grid-template-columns:repeat(4,minmax(0,1fr))}.stats strong.small{font-size:1rem;overflow-wrap:anywhere}
+.plots svg{aspect-ratio:1/1}
+.step-dots{display:flex;gap:6px;list-style:none;padding:0;margin:6px 0 14px}.step-dots button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:.8rem;font-weight:700}.step-dots button[aria-current="step"]{background:var(--mint);color:#081b1a;border-color:var(--mint)}[data-theme="light"] .step-dots button[aria-current="step"]{color:#fff}
+.step-card{padding:21px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}.step-card h3{margin:10px 0}.step-card p{color:var(--muted);line-height:1.75}
+.formula{overflow-wrap:anywhere;background:var(--bg);padding:13px;border-radius:9px;border:1px solid var(--line);font:600 .93rem/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}
+.step-grid article .lesson-button{margin-top:6px}
+.misconceptions dt{font-weight:700;margin-top:16px}.misconceptions dd{margin:6px 0 0;color:var(--muted);padding-left:16px;border-left:3px solid var(--warm)}
+.practice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}.practice-grid label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.88rem}.practice-grid input{min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.practice-grid input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}.practice-grid input[aria-invalid="false"]{border-color:var(--mint);border-width:2px}
+.practice-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}.solution{padding:16px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}.solution p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:920px){.stats.eight{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.two-col{grid-template-columns:1fr}.practice-grid{grid-template-columns:1fr}.site-nav a:nth-child(n+3){display:none}}
