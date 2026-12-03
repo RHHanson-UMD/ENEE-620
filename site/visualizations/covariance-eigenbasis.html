@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: covariance eigenvectors, the independent-component representation of a Gaussian random vector, and singular Gaussians without a density.">
+  <title>Covariance eigenbasis and singular Gaussians | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./covariance-eigenbasis.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./covariance-eigenbasis.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#experiment">Experiment</a><a href="#steps">Step through</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 19–20 / GAUSSIAN RANDOM VECTORS</p>
+    <h1>Covariance eigenbasis and singular Gaussians<span class="period">.</span></h1>
+    <p class="lead">Every Gaussian random vector is a fixed linear transformation of independent Gaussian components. Rotate and stretch the covariance to see those components, and watch what happens when the covariance loses rank and the joint density disappears.</p>
+    <p class="context">An <strong>original illustration</strong> of the two-dimensional case of results presented in Lecture 20. It is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>diagonalize a 2×2 covariance R = QΛQᵀ and interpret eigenvectors as the axes of the probability ellipses;</li>
+          <li>build a <em>nonsingular</em> P with R = P·diag(I<sub>r</sub>, 0)·Pᵀ and explain why Z = P⁻¹(X − μ) has independent components;</li>
+          <li>decide whether a Gaussian vector has a joint density from the rank of R;</li>
+          <li>compute the probability inside a k-level ellipse, and explain what a sample can and cannot show.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>Mean vectors and covariance matrices; Cov[AX] = A·Cov[X]·Aᵀ.</li>
+          <li>Characteristic functions of Gaussian vectors, and that independence ⇔ the joint characteristic function factors.</li>
+          <li>Eigenvalues of a symmetric matrix are real and its eigenvectors can be chosen orthonormal.</li>
+          <li>Scalar Gaussian conditioning: <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation lesson</a>.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="model-title" id="experiment">
+      <div class="panel-heading"><div><span class="section-label">01 / EXPERIMENT</span><h2 id="model-title">Shape the covariance</h2></div>
+        <div class="actions"><button id="reset" type="button" class="lesson-button">Reset example</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <p>X = [X₁, X₂]ᵀ is Gaussian with mean μ and covariance R = [[σ₁², ρσ₁σ₂], [ρσ₁σ₂, σ₂²]]. Every number below the controls is computed exactly by the engine; only the scatter points and the empirical fraction come from simulation.</p>
+      <div class="preset-row" role="group" aria-label="Preset covariance examples">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-preset="tilted">Tilted ellipse</button>
+        <button type="button" class="chip" data-preset="iso">Repeated eigenvalue</button>
+        <button type="button" class="chip" data-preset="axis">Axis-aligned</button>
+        <button type="button" class="chip" data-preset="rank1">Rank one (ρ = 1)</button>
+        <button type="button" class="chip" data-preset="anti">Rank one (ρ = −1)</button>
+        <button type="button" class="chip" data-preset="zero-sd">Zero variance</button>
+        <button type="button" class="chip" data-preset="point">Constant vector</button>
+      </div>
+      <div class="controls">
+        <label for="sigma1">Standard deviation σ₁ <output id="sigma1-value" for="sigma1">2.00</output><input id="sigma1" type="range" min="0" max="3" step="0.05" value="2"></label>
+        <label for="sigma2">Standard deviation σ₂ <output id="sigma2-value" for="sigma2">1.00</output><input id="sigma2" type="range" min="0" max="3" step="0.05" value="1"></label>
+        <label for="rho">Correlation ρ <output id="rho-value" for="rho">0.60</output><input id="rho" type="range" min="-1" max="1" step="0.01" value="0.6"></label>
+        <label for="k-level">Ellipse level k (Mahalanobis radius) <output id="k-level-value" for="k-level">2.00</output><input id="k-level" type="range" min="0.5" max="3" step="0.1" value="2"></label>
+        <label for="mu1">Mean μ₁ <output id="mu1-value" for="mu1">0.00</output><input id="mu1" type="range" min="-2" max="2" step="0.1" value="0"></label>
+        <label for="mu2">Mean μ₂ <output id="mu2-value" for="mu2">0.00</output><input id="mu2" type="range" min="-2" max="2" step="0.1" value="0"></label>
+        <label for="count" class="select-label">Sample size n<select id="count"><option value="100">100</option><option value="400" selected>400</option><option value="1500">1500</option><option value="5000">5000</option></select></label>
+        <label for="seed" class="select-label">Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="620" inputmode="numeric"></label>
+      </div>
+      <div class="stats eight">
+        <div><span>Eigenvalues λ₁ ≥ λ₂</span><strong id="eigs">—</strong></div>
+        <div><span>Rank r / det R</span><strong id="rank">—</strong></div>
+        <div><span>Principal-axis angle θ</span><strong id="angle">—</strong></div>
+        <div><span>|det P| (= √det R when r = 2)</span><strong id="detp">—</strong></div>
+        <div><span>Theory: P(inside k-level region)</span><strong id="coverage-theory">—</strong></div>
+        <div><span>Sample: fraction inside (n points)</span><strong id="coverage-sample">—</strong></div>
+        <div><span>Sample Cov[Z] (should be near diag(I<sub>r</sub>,0))</span><strong id="zcov">—</strong></div>
+        <div><span>Joint density at μ</span><strong id="density">—</strong></div>
+      </div>
+      <p class="status-message" id="status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Original coordinates X</strong><span>Dots: simulated X. Solid curve: k-level ellipse (segment if r = 1). Dashed arrows: √λᵢ·qᵢ from μ.</span></figcaption><svg id="x-plot" viewBox="0 0 440 440" role="img" aria-labelledby="x-plot-title x-plot-desc"><title id="x-plot-title">Samples of X with covariance ellipse</title><desc id="x-plot-desc">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>Independent coordinates Z = P⁻¹(X − μ)</strong><span>Dots: the same samples mapped by P⁻¹. Solid curve: circle of radius k (segment if r = 1).</span></figcaption><svg id="z-plot" viewBox="0 0 440 440" role="img" aria-labelledby="z-plot-title z-plot-desc"><title id="z-plot-title">Samples mapped to independent coordinates</title><desc id="z-plot-desc">Updated after each change.</desc></svg></figure>
+      </div>
+      <p class="fineprint">Both panels use equal horizontal and vertical scales so angles and lengths are not distorted. The theoretical probability is exact; the sample fraction fluctuates with n and the seed, by roughly ±2·√(p(1−p)/n). A sample covariance is never exactly singular for a full-rank R, which is why rank is decided from R, not from data.</p>
+    </section>
+
+    <section class="panel" id="steps" aria-labelledby="steps-title">
+      <div class="panel-heading"><div><span class="section-label">02 / STEP THROUGH</span><h2 id="steps-title">The representation, one step at a time</h2></div>
+        <div class="actions"><button id="step-prev" type="button" class="lesson-button secondary">◀ Previous</button><button id="step-next" type="button" class="lesson-button">Next ▶</button></div></div>
+      <p>The steps use the covariance currently selected in the experiment above. Change a slider and the numbers update.</p>
+      <ol class="step-dots" id="step-dots" aria-label="Derivation progress"></ol>
+      <article class="step-card" aria-live="polite" aria-atomic="true">
+        <span class="step-label" id="step-count">STEP 1 OF 7</span>
+        <h3 id="step-title">—</h3>
+        <p class="formula" id="step-formula">—</p>
+        <p id="step-detail">—</p>
+      </article>
+    </section>
+
+    <section class="panel" id="explain" aria-labelledby="explain-title">
+      <span class="section-label">03 / DERIVATION</span><h2 id="explain-title">Why the independent representation works</h2>
+      <div class="step-grid">
+        <article><span class="step-label">A / FACTOR THE COVARIANCE</span><h3>R = P·diag(I<sub>r</sub>, 0)·Pᵀ</h3><p>Write R = QΛQᵀ with Q orthogonal and λ₁ ≥ … ≥ λᵣ &gt; 0 = λᵣ₊₁ = … . Put D = diag(√λ₁, …, √λᵣ, 1, …, 1) and P = QD. Then P·diag(I<sub>r</sub>,0)·Pᵀ = Q·D·diag(I<sub>r</sub>,0)·D·Qᵀ = QΛQᵀ = R.</p><p class="formula">det P = ±√(λ₁⋯λᵣ) ≠ 0, so P⁻¹ = D⁻¹Qᵀ exists</p></article>
+        <article><span class="step-label">B / TRANSFORM</span><h3>Z = P⁻¹(X − μ) is Gaussian</h3><p>A linear map of a Gaussian vector is Gaussian, with mean 0 and Cov[Z] = P⁻¹R(P⁻¹)ᵀ = diag(I<sub>r</sub>, 0). (The lecture writes Z = P⁻¹X with mean P⁻¹μ; subtracting μ only shifts the mean.)</p><p class="formula">Cov[Z] = P⁻¹ R (Pᵀ)⁻¹ = diag(I_r, 0)</p></article>
+        <article><span class="step-label">C / FACTOR THE CHARACTERISTIC FUNCTION</span><h3>Independence from a diagonal covariance</h3><p>Φ_Z(u) = exp(−½ uᵀ Cov[Z] u) = ∏ⱼ₌₁ʳ exp(−½uⱼ²) · ∏ⱼ₌ᵣ₊₁ⁿ 1. A product of one-variable characteristic functions means mutually independent components: N(0,1) for j ≤ r, and the constant 0 for j &gt; r.</p><p class="formula">X = μ + P Z,  Z₁,…,Zᵣ i.i.d. N(0,1)</p></article>
+        <article><span class="step-label">D / DENSITY OR NOT</span><h3>Positive definite ⇔ a density exists</h3><p>If r = n, change variables x = μ + Pz in the product density of Z. The Jacobian is |det P⁻¹| = 1/√det R because det R = (det P)². If r &lt; n, X lies in the (r-dimensional) set μ + span(q₁,…,qᵣ), which has zero area, so no density can exist; the law is still fully described by Φ_X.</p><p class="formula">f_X(x) = exp(−½(x−μ)ᵀR⁻¹(x−μ)) / √((2π)ⁿ det R)</p></article>
+      </div>
+    </section>
+
+    <section class="panel" id="worked" aria-labelledby="worked-title">
+      <span class="section-label">04 / WORKED EXAMPLES</span><h2 id="worked-title">Two covariances by hand</h2>
+      <div class="step-grid">
+        <article><span class="step-label">EXAMPLE 1 / FULL RANK</span><h3>σ₁ = σ₂ = 1, ρ = 0.6</h3>
+          <p>R = [[1, 0.6], [0.6, 1]]. The characteristic polynomial is (1 − λ)² − 0.36 = 0, so λ = 1 ± 0.6: λ₁ = 1.6, λ₂ = 0.4.</p>
+          <p>For λ₁: (R − 1.6I)q = 0 gives −0.6q₁ + 0.6q₂ = 0, so q₁ = (1, 1)/√2. Orthogonal to it, q₂ = (−1, 1)/√2. Angle θ = 45°.</p>
+          <p>P = Q·diag(√1.6, √0.4) ≈ [[0.894, −0.447], [0.894, 0.447]]. Check: det R = 1 − 0.36 = 0.64 = λ₁λ₂, and |det P| = √0.64 = 0.8.</p>
+          <p>Probability inside the k = 2 ellipse: 1 − e⁻² ≈ 0.865, for any full-rank R.</p>
+          <button type="button" class="lesson-button secondary" data-load="ex1">Load into the experiment</button></article>
+        <article><span class="step-label">EXAMPLE 2 / RANK ONE</span><h3>σ₁ = 2, σ₂ = 1, ρ = 1</h3>
+          <p>R = [[4, 2], [2, 1]]; det R = 4 − 4 = 0 and trace = 5, so λ₁ = 5, λ₂ = 0, r = 1.</p>
+          <p>(R − 5I)q = 0 gives −q₁ + 2q₂ = 0, so q₁ = (2, 1)/√5 and q₂ = (−1, 2)/√5.</p>
+          <p>P = Q·diag(√5, 1) = [[2, −1/√5], [1, 2/√5]] is nonsingular (det P = √5). Z₁ ~ N(0,1), Z₂ ≡ 0, so X = μ + Z₁·(2, 1): every sample lies on the line x₁ − μ₁ = 2(x₂ − μ₂).</p>
+          <p>Probability inside the k = 2 segment: P(|Z₁| ≤ 2) = erf(√2) ≈ 0.954, a one-degree-of-freedom result.</p>
+          <button type="button" class="lesson-button secondary" data-load="ex2">Load into the experiment</button></article>
+      </div>
+    </section>
+
+    <section class="panel" id="misconceptions" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
+      <dl class="misconceptions">
+        <dt>“P in R = P·diag(I<sub>r</sub>,0)·Pᵀ can be taken orthogonal.”</dt>
+        <dd>Only if every nonzero eigenvalue equals 1. If P were orthogonal, P·diag(I<sub>r</sub>,0)·Pᵀ would be a projection, whose eigenvalues are 0 and 1. The orthogonal matrix is Q; P = QD is merely <em>nonsingular</em>. The density derivation needs |det P| = √det R, which an orthogonal P (|det P| = 1) could not supply unless det R = 1.</dd>
+        <dt>“A singular covariance means X is not Gaussian.”</dt>
+        <dd>A Gaussian vector is defined through its characteristic function (or every linear combination being Gaussian), not through a density. Try the rank-one presets: X is Gaussian but concentrated on a line.</dd>
+        <dt>“Uncorrelated components are always independent.”</dt>
+        <dd>The components of Z are independent because Z is <em>jointly Gaussian</em> with diagonal covariance. Decorrelating a non-Gaussian vector by the same P removes correlation, not dependence.</dd>
+        <dt>“The eigenvectors are the directions of X₁ and X₂.”</dt>
+        <dd>They are the directions of largest and smallest variance of uᵀX over unit vectors u. With ρ = 0 and σ₁ ≠ σ₂ they coincide with the axes; with a repeated eigenvalue every direction is an eigenvector, so Q is not unique (this page reports Q = I).</dd>
+        <dt>“If my sample covariance is invertible, R is full rank.”</dt>
+        <dd>The sample covariance of points scattered by round-off is almost never exactly singular, and a sample from a nearly singular R looks almost like a line. Rank is a property of the model R; this page decides it with the tolerance λ ≤ 10⁻¹⁰·max(1, λ₁).</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Generated covariance problems</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Original problems with integer entries. Answers within 0.01 (or 0.5%) are accepted. Problem <span id="practice-id">#1</span>:</p>
+      <p class="formula practice-matrix" id="practice-matrix">—</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-l1">Largest eigenvalue λ₁<input id="ans-l1" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-l2">Smallest eigenvalue λ₂<input id="ans-l2" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-det">det R<input id="ans-det" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-rank">Rank r<input id="ans-rank" inputmode="numeric" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-hint" class="lesson-button secondary">Hint</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <ol id="practice-hints" class="practice"></ol>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="panel" aria-labelledby="apps-title">
+      <span class="section-label">07 / APPLICATIONS (SUPPLEMENTAL)</span><h2 id="apps-title">Where this shows up</h2>
+      <p>These connections are general engineering context, not claims about course coverage.</p>
+      <ul class="tight">
+        <li><strong>Simulation:</strong> generating correlated Gaussian noise is exactly X = μ + PZ from independent normal draws, the method used for every dot on this page.</li>
+        <li><strong>Whitening before detection:</strong> applying P⁻¹ to colored Gaussian noise yields independent unit-variance noise, after which detectors designed for white noise apply.</li>
+        <li><strong>Principal components / Karhunen–Loève:</strong> the eigenvectors of a covariance give uncorrelated coordinates ordered by variance; dropping small-λ directions is dimensionality reduction.</li>
+        <li><strong>Redundant sensors:</strong> if one measurement is an exact linear combination of others, the covariance is singular and likelihood formulas that use R⁻¹ fail; the rank tells you how many independent degrees of freedom you actually have.</li>
+      </ul>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026, Lecture 20, handwritten pp. 4–10: representation of a Gaussian vector through independent Gaussian components, positive definite versus singular covariance, and the joint density (index sections L20-S02 and L20-S03). Source pages re-inspected visually on December 2, 2026. The pages contain no drawn figures; every plot here is original. The lecture states the general n-dimensional result; this page specializes it to n = 2.</p>
+      <p><strong>Conventions:</strong> real-valued vectors; R = Cov[X]; eigenvalues sorted λ₁ ≥ λ₂ with unit eigenvectors forming a rotation Q (det Q = +1, first entry ≥ 0); θ = angle of q₁ from the X₁ axis in degrees; P = Q·diag(√λᵢ or 1); rank tolerance 10⁻¹⁰·max(1, λ₁). Simulations use a seeded generator, so the same seed reproduces the same figure.</p>
+      <p><strong>Validation:</strong> the engine is tested against characteristic-polynomial roots, an independent power iteration, hand-worked matrices, grid integration of the density, and Monte Carlo coverage with binomial tolerances. See <a class="inline-link" href="https://github.com/RHHanson-UMD/ENEE-620/issues/31">issue #31</a>.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a></div></div></footer>
+</body>
+</html>
