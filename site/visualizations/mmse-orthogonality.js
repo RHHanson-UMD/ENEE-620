@@ -156,8 +156,8 @@ function setVerdict(id, r) {
 function renderProvenance(A) {
   const rows = [
     ['Var X, a*, b*, linear MMSE, your MSE', 'closed form in the model parameters'],
-    ['MMSE', A.mmseExact ? `closed form: ${A.model.kind === 'gaussian' ? 'σx²(1 − ρ²)' : A.model.kind === 'quadratic' ? 'τ²' : 's²'}` : `numerical: E[1 − tanh²(Y/σ² + ½ ln(p/(1−p)))] by Simpson's rule, estimated error ${A.quadErr.toExponential(1)}`],
-    ['Price of linearity, table values, witnesses', `numerical integrals over the law of Y (estimated error ≤ ${A.quadErr.toExponential(1)})`],
+    ['MMSE', A.mmseExact ? `closed form: ${A.model.kind === 'gaussian' ? 'σx²(1 − ρ²)' : A.model.kind === 'quadratic' ? 'τ²' : 's²'}` : `numerical: E[1 − tanh²(Y/σ² + ½ ln(p/(1−p)))] by Simpson's rule, step-halving estimate ${A.est.mmse.mseErr.toExponential(1)}`],
+    ['Price of linearity, table values, diagnostics', `numerical integrals over the law of Y. Step-halving estimates describe discretization over the chosen window. Truncation and roundoff are separate sources of error.`],
     ['Sample column, sample MSE', `estimates from n = ${current?.points.length ?? '—'} seeded draws; they change with the seed`],
   ];
   $('provenance').innerHTML = rows.map(([k, v]) => `<p><strong>${k}:</strong> ${v}</p>`).join('');

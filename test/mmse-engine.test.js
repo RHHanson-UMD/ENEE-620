@@ -199,3 +199,16 @@ test('practice problems are consistent and checked to 0.005', () => {
   }
   assert.ok(checkNumeric(0.25, '1/4')); assert.ok(!checkNumeric(0.25, '0.26')); assert.ok(!checkNumeric(1, ''));
 });
+
+test('sign quadrature uses the correct one-sided endpoint on asymmetric segments', () => {
+  const model = makeModel({ kind: 'quadratic', mu: 0.25 });
+  const signMoment = b => analyze(model, { a: 0, b }).est.user.ortho.find(row => row.id === 'sgn');
+  // The difference equals E[sign(Y)] = 2Φ(0.25) − 1.
+  close(signMoment(0).value - signMoment(1).value, 0.19741265136584743, 1e-10);
+});
+
+test('a small slope mismatch causes dependence even with a large intercept shift', () => {
+  const model = makeModel({ kind: 'linear', c: 1, s: 1 });
+  assert.equal(analyze(model, { a: 1 + 1e-7, b: 1 }).independence.user.status, 'dependent');
+  assert.equal(analyze(model, { a: 1, b: 1 }).independence.user.status, 'independent');
+});

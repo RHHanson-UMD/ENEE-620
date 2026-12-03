@@ -107,21 +107,20 @@ export function linearMmse({ EX, EY, VarX, VarY, Cov }) {
  *  (every other node) is also a Simpson rule; their difference / 15 estimates the error. */
 export function quadratureGrid(model, nodes = NODES) {
   const [lo, hi] = model.window, cuts = lo < 0 && hi > 0 ? [lo, 0, hi] : [lo, hi];
-  const ys = [], w = [], wc = [];
+  const ys = [], signs = [], w = [], wc = [];
   for (let s = 0; s + 1 < cuts.length; s++) {
     const a = cuts[s], b = cuts[s + 1];
     const n = Math.max(400, 4 * Math.round(nodes * (b - a) / (hi - lo) / 4)), h = (b - a) / n;
     for (let i = 0; i <= n; i++) {
-      if (s > 0 && i === 0) { // shared breakpoint: accumulate weights onto the previous node
-        w[w.length - 1] += h / 3; wc[wc.length - 1] += 2 * h / 3; continue;
-      }
-      ys.push(a + i * h);
+      ys.push(i === n ? b : a + i * h);
+      // At a breakpoint, use the sign from this segment's interior.
+      signs.push(b <= 0 ? -1 : 1);
       w.push((i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * h / 3);
       wc.push(i % 2 ? 0 : (i === 0 || i === n ? 1 : (i / 2) % 2 ? 4 : 2) * 2 * h / 3);
     }
   }
   const f = ys.map(model.fy), m = ys.map(model.m), v = ys.map(model.v);
-  return { ys, w, wc, f, m, v };
+  return { ys, signs, w, wc, f, m, v };
 }
 
 /** E[φ(Y)] for φ given on the grid nodes, with a Richardson error estimate. */
@@ -160,7 +159,7 @@ export function analyze(model, user = {}) {
     const meanE = integrate(G, d), meanD2 = integrate(G, d.map(di => di * di));
     const e2y2 = integrate(G, d.map((di, i) => (G.v[i] + di * di) * G.ys[i] * G.ys[i]));
     const ortho = TEST_FUNCTIONS.map(t => {
-      const gv = G.ys.map(t.fn), r = integrate(G, d.map((di, i) => di * gv[i]));
+      const gv = t.id === 'sgn' ? G.signs : G.ys.map(t.fn), r = integrate(G, d.map((di, i) => di * gv[i]));
       const g2 = integrate(G, gv.map(x => x * x)).value;
       const scale = Math.sqrt(Math.max(mse.value, 0) * g2); // Cauchy–Schwarz bound on |E[e g]|
       const tol = Math.max(ORTHO_REL_TOL * scale, 20 * r.err, 1e-13);
@@ -177,33 +176,36 @@ export function analyze(model, user = {}) {
   const excess = da * da * mo.VarY + (da * mo.EY + db) ** 2;     // E[(Ê − g)²]
   const mmse = model.mmseClosed ?? out.mmse.mse;
   const gap = integrate(G, G.m.map((mi, i) => (mi - (lin.a * G.ys[i] + lin.b)) ** 2)).value; // E[(E[X|Y] − Ê)²]
-  const independence = residualIndependence(model, out, EY2);
+  const equalLinear = model.kind === 'gaussian' || model.kind === 'linear';
+  const independence = residualIndependence(model, equalLinear, ua === lin.a, out);
   return {
     model, moments: mo, lin, user: { a: ua, b: ub }, est: out, EY2,
     mmse, mmseExact: model.mmseClosed != null, lmmse: lin.lmmse, varX: mo.VarX,
     gap, excess, userMseClosed: lin.lmmse + excess,
-    equalLinear: model.kind === 'gaussian' || model.kind === 'linear' || gap <= 1e-10 * Math.max(mo.VarX, 1e-300),
+    equalLinear,
     quadErr: errMax, independence,
   };
 }
 
-/** Is the residual X − h(Y) independent of Y? "independent" is a structural fact about the
- *  model (a theorem, with its reason); "dependent" always comes with a numerical witness. */
-function residualIndependence(model, out, EY2) {
-  const witness = r => {
-    if (r.varCondMean > 1e-9 * Math.max(r.mse, 1e-300)) return { status: 'dependent', witness: 'mean', value: r.varCondMean, text: `Var(E[e | Y]) = ${r.varCondMean.toPrecision(4)} > 0: the conditional mean of the residual changes with Y.` };
-    if (Math.abs(r.covE2Y2) > 1e-8 * Math.max(r.mse * EY2, 1e-300)) return { status: 'dependent', witness: 'cov', value: r.covE2Y2, text: `Cov(e², Y²) = ${r.covE2Y2.toPrecision(4)} ≠ 0, so the spread of the residual changes with Y.` };
-    return null;
-  };
+/** Independence requires the entire conditional residual law to be constant in y. */
+function residualIndependence(model, equalLinear, matchesSlope, out) {
   const k = model.kind, P = model.params;
-  const none = { status: 'undetermined', text: 'No dependence witness was found numerically; that does not establish independence.' };
   const trivial = (k === 'quadratic' && P.tau === 0) || (k === 'linear' && P.s === 0) || (k === 'gaussian' && Math.abs(P.rho) === 1);
-  const mmse = k === 'binary' ? (witness(out.mmse) ?? none)
+  const mmse = k === 'binary'
+    ? { status: 'dependent', witness: 'cov', value: out.mmse.covE2Y2, text: 'Var(e | Y = y) is the binary posterior variance. It changes with y, which proves dependence.' }
     : { status: 'independent', text: trivial ? 'e = 0 almost surely, a constant, so e ⫫ Y trivially.'
-      : k === 'gaussian' ? 'Jointly Gaussian: e = X − E[X | Y] is uncorrelated with Y and (e, Y) is jointly Gaussian, so e ⫫ Y.'
+      : k === 'gaussian' ? 'The residual and Y are jointly Gaussian and uncorrelated, so they are independent.'
         : 'e = W, which is independent of Y by construction.' };
-  const linear = k === 'gaussian' || k === 'linear' ? { status: 'independent', text: 'Here Ê = E[X | Y], so X − Ê is the same residual.' } : (witness(out.linear) ?? none);
-  const user = witness(out.user) ?? { status: linear.status, text: 'E[e | Y] is constant, so this residual differs from X − Ê only by a constant.' };
+  const nonAffine = k === 'binary' ? 'The binary posterior mean is a bounded, nonconstant tanh.' : 'The conditional mean is quadratic in y.';
+  const dependentMean = (r, reason) => ({
+    status: 'dependent', witness: 'mean', value: r.varCondMean,
+    text: reason + ' The conditional residual mean varies with y, which proves dependence.',
+  });
+  const linear = equalLinear ? { status: 'independent', text: 'Here Ê = E[X | Y], so X − Ê is the same residual.' }
+    : dependentMean(out.linear, nonAffine);
+  const user = equalLinear && matchesSlope
+    ? { status: 'independent', text: 'Your slope matches the conditional mean. Changing the intercept shifts the independent residual by a constant.' }
+    : dependentMean(out.user, equalLinear ? 'Your slope differs from the conditional-mean slope.' : nonAffine);
   return { mmse, linear, user };
 }
 

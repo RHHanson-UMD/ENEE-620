@@ -89,7 +89,7 @@
         <thead><tr><th scope="col">Test function g(Y)</th><th scope="col">h = E[X | Y]</th><th scope="col">sample</th><th scope="col">h = Ê</th><th scope="col">sample</th><th scope="col">h = your g</th><th scope="col">sample</th></tr></thead>
         <tbody id="ortho-body"></tbody>
       </table></div>
-      <p class="fineprint" id="ortho-note">✓ means the model value is zero up to numerical error: below 10⁻⁹ of the Cauchy–Schwarz bound √(E[e²]E[g²]) and 20× the quadrature error estimate. For E[X | Y] the column is zero by the orthogonality principle; the sample column is the independent check. A sample mean near zero is consistent with orthogonality, not proof of it.</p>
+      <p class="fineprint" id="ortho-note">✓ means the model value is zero up to numerical error: within the largest of 10⁻⁹√(E[e²]E[g²]), 20× the step-halving estimate, and 10⁻¹³. For E[X | Y] the column is zero by the orthogonality principle; the sample column is the independent check. A sample mean near zero is consistent with orthogonality, not proof of it.</p>
       <div class="residuals" aria-live="polite">
         <div><h3>X − E[X | Y]</h3><p><span id="ind-mmse" class="verdict"></span> <span id="ind-mmse-text"></span></p></div>
         <div><h3>X − Ê[X | Y]</h3><p><span id="ind-lin" class="verdict"></span> <span id="ind-lin-text"></span></p></div>
@@ -99,7 +99,7 @@
         <figure><figcaption><strong>Residuals given Y = y</strong><span>Lines: E[e | Y = y] for each residual. Shaded: ± one conditional standard deviation of X − E[X | Y]. Independence needs the whole conditional law of e to stay the same as y moves.</span></figcaption><svg id="resid" viewBox="0 0 440 400" role="img" aria-labelledby="resid-t resid-d"><title id="resid-t">Conditional mean and spread of residuals against y</title><desc id="resid-d">Updated after each change.</desc></svg></figure>
         <figure><figcaption><strong>Exact, closed form or numerical?</strong><span>What each number above is.</span></figcaption><div id="provenance" class="solution" style="margin-top:8px"></div></figure>
       </div>
-      <p class="fineprint">Second moments, a*, b*, the linear MMSE and your g's MSE are closed forms. The MMSE is a closed form for the Gaussian, quadratic and linear models (σx²(1 − ρ²), τ², s²) and a numerical evaluation of E[Var(X | Y)] for the binary model, which has no closed form. Every expectation involving a test function or E[X | Y] is computed with the smoothing property E[F] = E[E[F | Y]] as a one-dimensional integral over the law of Y, by Simpson's rule with a step-halving error estimate. On Gaussian windows of ±12 standard deviations, the omitted tails are below 10⁻²⁰ for every quantity shown. Sample values use the dots and are estimates.</p>
+      <p class="fineprint">Second moments, a*, b*, the linear MMSE and your g's MSE are closed forms. The MMSE is a closed form for the Gaussian, quadratic and linear models (σx²(1 − ρ²), τ², s²) and a numerical evaluation of E[Var(X | Y)] for the binary model, which has no closed form. Every expectation involving a test function or E[X | Y] is computed with the smoothing property E[F] = E[E[F | Y]] as a one-dimensional integral over the law of Y, by Simpson's rule with a step-halving error estimate. Gaussian integrals use windows extending 12 standard deviations past the outer component means. Step halving estimates discretization error within that window. A certified error bound would also need to account for truncation and floating-point roundoff. Sample values use the dots and are estimates.</p>
     </section>
 
     <section class="panel" id="steps" aria-labelledby="steps-title">
@@ -131,8 +131,8 @@
     <section class="panel" aria-labelledby="mis-title">
       <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
       <dl class="misconceptions">
-        <dt>“The MMSE residual is orthogonal to the data, so it is independent of the data.”</dt><dd>Orthogonality says E[e·g(Y)] = 0 for every g, so E[e | Y] = 0. It says nothing about the spread of e given Y. In the binary model, Var(e | Y = y) = 1 − tanh²(y/σ²) depends on y, so e and Y are dependent.</dd>
-        <dt>“With Gaussian noise the linear estimator is optimal.”</dt><dd>What matters is the joint law of (X, Y). In the binary model the noise is Gaussian but X is not, so (X, Y) is not jointly Gaussian and E[X | Y] = tanh(Y/σ²) is not affine.</dd>
+        <dt>“The MMSE residual is orthogonal to the data, so it is independent of the data.”</dt><dd>Orthogonality says E[e·g(Y)] = 0 for every g, so E[e | Y] = 0. It says nothing about the spread of e given Y. In the binary model, Var(e | Y = y) = 1 − tanh²(y/σ² + ½ ln(p/(1−p))) depends on y, so e and Y are dependent.</dd>
+        <dt>“With Gaussian noise the linear estimator is optimal.”</dt><dd>What matters is the joint law of (X, Y). In the binary model the noise is Gaussian but X is not, so (X, Y) is not jointly Gaussian and E[X | Y] = tanh(Y/σ² + ½ ln(p/(1−p))) is nonlinear.</dd>
         <dt>“E[X | Y] equals the linear MMSE estimator only for jointly Gaussian variables.”</dt><dd>Joint Gaussianity is sufficient, not necessary. The condition is that E[X | Y] be affine in Y. The linear model with uniform Y and uniform W is not Gaussian at all, yet E[X | Y] = cY = Ê.</dd>
         <dt>“A zero slope a* means Y carries no information about X.”</dt><dd>It means Cov(X, Y) = 0. In Example 2, Y determines X up to the small noise W.</dd>
         <dt>“E[X | Y = y] is a fixed formula I can evaluate anywhere.”</dt><dd>It is determined only up to a set of probability zero. In the linear model Y never leaves [−√3, √3], so values of E[X | Y = y] outside that interval are not determined at all.</dd>
@@ -159,8 +159,8 @@
       <span class="section-label">06 / APPLICATIONS (SUPPLEMENTAL)</span><h2 id="apps-title">Where this shows up</h2>
       <p>General engineering context, not claims about course coverage.</p>
       <ul class="tight">
-        <li><strong>Soft decisions in digital receivers:</strong> tanh(y/σ²) is the conditional-mean estimate of a ±1 symbol, which iterative decoders exchange instead of hard decisions.</li>
-        <li><strong>Wiener and Kalman filtering:</strong> linear MMSE estimators built from second moments alone. Their errors are orthogonal to the data, and independent of it only under Gaussian assumptions.</li>
+        <li><strong>Soft decisions in digital receivers:</strong> tanh(y/σ² + ½ ln(p/(1−p))) is the conditional-mean estimate of a ±1 symbol, which iterative decoders exchange instead of hard decisions.</li>
+        <li><strong>Wiener and Kalman filtering:</strong> linear MMSE estimators built from second moments alone. Their errors are orthogonal to the data, and joint Gaussianity guarantees independence.</li>
         <li><strong>Regression diagnostics:</strong> least-squares residuals are always orthogonal to the regressors. Patterns in their spread (heteroscedasticity) are exactly the dependence that orthogonality cannot rule out.</li>
       </ul>
     </section>

@@ -54,3 +54,12 @@ test('numbers printed in the worked examples match the engine', () => {
   assert.equal(q.lin.a, 0); assert.equal(q.lin.b, 1); assert.equal(q.lmmse, 2.25); assert.equal(q.mmse, 0.25);
   assert.match(html, /linear MMSE equals Var X = Var\(Y²\) \+ ¼ = 2\.25/); assert.match(html, /MMSE E\[W²\] = 0\.25, nine times smaller/);
 });
+
+test('general binary formulas retain the prior and numerical estimates are qualified', () => {
+  for (const term of ['Var(e | Y = y)', 'Gaussian noise the linear estimator', 'Soft decisions in digital receivers']) {
+    const line = html.split('\n').find(line => line.includes(term));
+    assert.match(line, /½ ln\(p\/\(1−p\)\)/, term);
+  }
+  assert.match(js, /step-halving estimate/);
+  assert.match(html, /certified error bound would also need to account for truncation and floating-point roundoff/);
+});
