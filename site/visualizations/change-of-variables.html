@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: distributions of transformed random variables, inverse branches, Jacobians, point masses and probability conservation.">
+  <title>Change of variables and Jacobians | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./change-of-variables.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./change-of-variables.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#experiment">One dimension</a><a href="#plane">Two dimensions</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 9–12 / TRANSFORMED RANDOM VARIABLES</p>
+    <h1>Where does the probability go?<span class="period">.</span></h1>
+    <p class="lead">When Y = f(X), every bit of probability carried by X lands somewhere on the y-axis. Follow it: through one inverse branch or several, stretched or squeezed by the Jacobian, or piled into a single point when f is flat.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 9–10. Models, examples and graphics are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>write P_Y(B) = P_X(f⁻¹(B)) and use it to find a CDF by measuring preimages;</li>
+          <li>apply f_Y(y) = f_X(g(y))|det J_g(y)| to a one-to-one map, including decreasing ones;</li>
+          <li>handle maps that are not one-to-one by summing over inverse branches;</li>
+          <li>recognize when no density exists (flat pieces, singular linear maps) and what replaces it;</li>
+          <li>check any answer by confirming that total probability is still 1.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>CDFs and densities of a random variable; joint densities of a random vector.</li>
+          <li>Inverse images of sets, and the chain rule and Leibniz's integral rule.</li>
+          <li>Determinants and inverses of 2×2 matrices.</li>
+          <li>Related lesson: <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation</a>.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="exp-title" id="experiment">
+      <div class="panel-heading"><div><span class="section-label">01 / EXPERIMENT: ONE DIMENSION</span><h2 id="exp-title">Follow a slice of probability through f</h2></div>
+        <div class="actions"><button id="reset" type="button" class="lesson-button secondary">Reset</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <div class="preset-row" role="group" aria-label="Preset examples">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-preset="lecture">Lecture: X ~ N(0,1), Y = X²</button>
+        <button type="button" class="chip" data-preset="decreasing">Decreasing affine map</button>
+        <button type="button" class="chip" data-preset="lognormal">Y = eˣ (lognormal)</button>
+        <button type="button" class="chip" data-preset="cube">Y = x³: unbounded density</button>
+        <button type="button" class="chip" data-preset="phase">sin of a uniform phase</button>
+        <button type="button" class="chip" data-preset="many">sin of a wide normal: many branches</button>
+        <button type="button" class="chip" data-preset="relu">ReLU: a point mass</button>
+        <button type="button" class="chip" data-preset="floor">Floor: all point masses</button>
+      </div>
+      <div class="controls">
+        <label for="law" class="select-label">Law of X<select id="law"><option value="normal">Normal N(μ, σ²)</option><option value="uniform">Uniform on [a, b]</option><option value="exponential">Exponential with rate λ</option></select></label>
+        <label for="transform" class="select-label">Map f<select id="transform"><option value="affine">y = αx + β</option><option value="exp">y = eˣ</option><option value="cube">y = x³</option><option value="square">y = x²</option><option value="abs">y = |x|</option><option value="sine">y = sin x</option><option value="relu">y = max(0, x)</option><option value="floor">y = ⌊x⌋</option></select></label>
+        <label for="mu" data-law="normal">Mean μ <output id="mu-value" for="mu">0.00</output><input id="mu" type="range" min="-2" max="2" step="0.05" value="0"></label>
+        <label for="sigma" data-law="normal">Standard deviation σ <output id="sigma-value" for="sigma">1.00</output><input id="sigma" type="range" min="0.2" max="4" step="0.05" value="1"></label>
+        <label for="ua" data-law="uniform" class="select-label">Lower end a<input id="ua" type="number" min="-10" max="10" step="any" value="-1" inputmode="decimal"></label>
+        <label for="ub" data-law="uniform" class="select-label">Upper end b<input id="ub" type="number" min="-10" max="10" step="any" value="2" inputmode="decimal"></label>
+        <label for="rate" data-law="exponential">Rate λ <output id="rate-value" for="rate">1.00</output><input id="rate" type="range" min="0.25" max="3" step="0.05" value="1"></label>
+        <label for="alpha" data-map="affine">Slope α <output id="alpha-value" for="alpha">2.00</output><input id="alpha" type="range" min="-3" max="3" step="0.05" value="2"></label>
+        <label for="beta" data-map="affine">Offset β <output id="beta-value" for="beta">0.00</output><input id="beta" type="range" min="-3" max="3" step="0.05" value="0"></label>
+        <label for="probe">Target slice B = [y, y + Δy]: y <output id="probe-value" for="probe">—</output><input id="probe" type="range" min="0" max="1" step="0.002" value="0.3"></label>
+        <label for="count" class="select-label">Sample size<select id="count"><option value="2000">2 000</option><option value="10000" selected>10 000</option><option value="50000">50 000</option></select></label>
+        <label for="seed" class="select-label">Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="10" inputmode="numeric"></label>
+      </div>
+      <div class="stats eight">
+        <div><span>Inverse branches reaching y</span><strong id="nbranch">—</strong></div>
+        <div><span>Exact f_Y(y) = Σ f_X(g_k(y))|g_k′(y)|</span><strong id="dens">—</strong></div>
+        <div><span>Sample estimate of f_Y near y</span><strong id="edens">—</strong></div>
+        <div><span>Point masses Σ P(Y = y_j)</span><strong id="atoms">—</strong></div>
+        <div><span>P(Y ∈ B), exact</span><strong id="py">—</strong></div>
+        <div><span>Σ P(X ∈ preimage intervals)</span><strong id="px">—</strong></div>
+        <div><span>∫ f_Y dy + Σ point masses</span><strong id="total">—</strong></div>
+        <div><span>KS distance, samples vs exact CDF</span><strong id="ks">—</strong></div>
+      </div>
+      <p class="status-message" id="status" role="status"></p>
+      <div class="plots three">
+        <figure><figcaption><strong>The map, with both spaces</strong><span>Curve: y = f(x). Bottom: density of X. Left: density of Y. The horizontal band is B; the vertical bands are its preimages, each carrying part of P(Y ∈ B).</span></figcaption><svg id="map-plot" viewBox="0 0 440 400" role="img" aria-labelledby="map-t map-d"><title id="map-t">Map from x to y with densities on both axes</title><desc id="map-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>Density of Y: formula versus samples</strong><span>Bars: histogram of f(X) for the simulated X. Curve: exact density. Arrows: point masses (height not to scale; the label gives the probability).</span></figcaption><svg id="dens-plot" viewBox="0 0 440 400" role="img" aria-labelledby="dens-t dens-d"><title id="dens-t">Histogram and exact density of Y</title><desc id="dens-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>CDF of Y: P_X(f⁻¹((−∞, y]))</strong><span>Solid: exact CDF from preimages. Dashed: empirical CDF of the samples. Jumps are point masses.</span></figcaption><svg id="cdf-plot" viewBox="0 0 440 400" role="img" aria-labelledby="cdf-t cdf-d"><title id="cdf-t">Exact and empirical CDF of Y</title><desc id="cdf-d">Updated after each change.</desc></svg></figure>
+      </div>
+      <p class="fineprint">Exact values come from the law of X and the preimages of f; the density is never estimated from the samples except in the “sample estimate” box. Normal and exponential laws are evaluated on μ ± 12σ and [0, 40/λ], which hold all but about 10⁻¹⁷ of the probability.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="plane-title" id="plane">
+      <div class="panel-heading"><div><span class="section-label">02 / EXPERIMENT: TWO DIMENSIONS</span><h2 id="plane-title">Cells, images and the Jacobian determinant</h2></div>
+        <div class="actions"><button id="reset2" type="button" class="lesson-button secondary">Reset</button></div></div>
+      <div class="controls">
+        <label for="law2" class="select-label">Law of X = (X₁, X₂)<select id="law2"><option value="normal2">Independent N(0, 1) components</option><option value="square2">Uniform on the square [−1, 1]²</option></select></label>
+        <label for="map2" class="select-label">Map<select id="map2"><option value="linear">Linear: Y = A X</option><option value="polar">Polar: (R, Θ)</option><option value="fold">Fold: (X₁², X₂), two-to-one</option></select></label>
+        <div data-map2="linear"><span class="select-label">Matrix A (rows)</span><div class="matrix-inputs">
+          <label for="a11" class="sr-only">A row 1 column 1</label><input id="a11" type="number" step="0.1" min="-10" max="10" value="2" aria-label="A row 1, column 1">
+          <label for="a12" class="sr-only">A row 1 column 2</label><input id="a12" type="number" step="0.1" min="-10" max="10" value="1" aria-label="A row 1, column 2">
+          <label for="a21" class="sr-only">A row 2 column 1</label><input id="a21" type="number" step="0.1" min="-10" max="10" value="0.5" aria-label="A row 2, column 1">
+          <label for="a22" class="sr-only">A row 2 column 2</label><input id="a22" type="number" step="0.1" min="-10" max="10" value="1" aria-label="A row 2, column 2"></div></div>
+        <label for="cellx">Cell corner x₁ <output id="cellx-value" for="cellx">0.40</output><input id="cellx" type="range" min="-1.5" max="1.3" step="0.05" value="0.4"></label>
+        <label for="celly">Cell corner x₂ <output id="celly-value" for="celly">0.20</output><input id="celly" type="range" min="-1.5" max="1.3" step="0.05" value="0.2"></label>
+        <label for="cellw">Cell width <output id="cellw-value" for="cellw">0.30</output><input id="cellw" type="range" min="0.05" max="0.7" step="0.05" value="0.3"></label>
+      </div>
+      <div class="actions"><button type="button" class="chip" data-preset2="lecture2">Lecture: Y = AX, X standard normal</button><button type="button" class="chip" data-preset2="singular">Singular A (det A = 0)</button><button type="button" class="chip" data-preset2="polar">Polar coordinates</button><button type="button" class="chip" data-preset2="fold">Fold: two branches</button></div>
+      <div class="stats eight">
+        <div><span>det J_f at the cell centre</span><strong id="jac">—</strong></div>
+        <div><span>Image area ÷ cell area</span><strong id="ratio">—</strong></div>
+        <div><span>P(X ∈ cell), exact</span><strong id="pcell">—</strong></div>
+        <div><span>Fraction of samples in the cell (= in its image)</span><strong id="fcell">—</strong></div>
+        <div><span>Inverse branches at f(centre)</span><strong id="nb2">—</strong></div>
+        <div><span>Exact f_Y at f(centre)</span><strong id="d2">—</strong></div>
+        <div><span>f_X(centre) · |det J_g|, this branch only</span><strong id="d2b">—</strong></div>
+        <div><span>Sample estimate of f_Y at f(centre)</span><strong id="ed2">—</strong></div>
+      </div>
+      <p class="status-message" id="status2" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Input space x</strong><span>Dots: samples of X. Grid: coordinate lines of the input region. Box: the chosen cell.</span></figcaption><svg id="x-plane" viewBox="0 0 440 440" role="img" aria-labelledby="xp-t xp-d"><title id="xp-t">Input samples, grid and cell</title><desc id="xp-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>Output space y = f(x)</strong><span>The same samples, the image of the grid (the transformed support) and the image of the cell. Its area is about |det J_f| times the cell's.</span></figcaption><svg id="y-plane" viewBox="0 0 440 440" role="img" aria-labelledby="yp-t yp-d"><title id="yp-t">Transformed samples, grid and cell image</title><desc id="yp-d">Updated after each change.</desc></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" id="steps" aria-labelledby="steps-title">
+      <div class="panel-heading"><div><span class="section-label">03 / STEP THROUGH</span><h2 id="steps-title">From preimages to the Jacobian formula</h2></div>
+        <div class="actions"><button id="step-prev" type="button" class="lesson-button secondary">◀ Previous</button><button id="step-next" type="button" class="lesson-button">Next ▶</button></div></div>
+      <p>The steps use the one-dimensional law, map and slice currently selected above.</p>
+      <ol class="step-dots" id="step-dots" aria-label="Derivation progress"></ol>
+      <article class="step-card" aria-live="polite" aria-atomic="true"><span class="step-label" id="step-count">STEP 1 OF 6</span><h3 id="step-title">—</h3><p class="formula" id="step-formula">—</p><p id="step-detail">—</p></article>
+    </section>
+
+    <section class="panel" aria-labelledby="worked-title">
+      <span class="section-label">04 / WORKED EXAMPLES</span><h2 id="worked-title">Three checks by hand</h2>
+      <div class="step-grid">
+        <article><span class="step-label">EXAMPLE 1 / TWO BRANCHES</span><h3>X ~ N(0, 1), Y = X², at y = 1</h3>
+          <p>The branches are x = ±√y, each with |dx/dy| = 1/(2√y) = ½ at y = 1. Summing:</p>
+          <p class="formula">f_Y(1) = φ(−1)·½ + φ(1)·½ = φ(1) ≈ 0.2420 = e^(−1/2)/√(2π·1)</p>
+          <p>This matches the lecture's CDF route, which gives e^(−a/2)/√(2πa). Using only the positive branch would give half the answer and a total probability of ½.</p>
+          <button type="button" class="lesson-button secondary" data-load="ex1">Load into the experiment</button></article>
+        <article><span class="step-label">EXAMPLE 2 / A LINEAR MAP</span><h3>Y = A X, A = [[2, 1], [0.5, 1]], X standard normal</h3>
+          <p>det A = 2·1 − 1·0.5 = 1.5, so every cell's image has 1.5 times its area and |det J_g| = 1/1.5. At y = 0:</p>
+          <p class="formula">f_Y(0) = f_X(0)/|det A| = (1/2π)/1.5 ≈ 0.1061</p>
+          <p>With A = [[1, 2], [0.5, 1]] the determinant is 0: every Y lies on the line y₂ = y₁/2, and Y has no joint density at all.</p>
+          <button type="button" class="lesson-button secondary" data-load="ex2">Load into the experiment</button></article>
+        <article><span class="step-label">COUNTEREXAMPLE / A FLAT PIECE</span><h3>X ~ N(0.5, 0.7²), Y = max(0, X)</h3>
+          <p>On x ≤ 0 the map is constant, so the whole of P(X ≤ 0) = Φ(−0.5/0.7) ≈ 0.2375 lands on y = 0. The branch formula on y &gt; 0 integrates to only ≈ 0.7625.</p>
+          <p class="formula">P(Y = 0) ≈ 0.2375,   ∫₀^∞ f_Y = 0.7625,   total = 1</p>
+          <p>Y is neither discrete nor continuous: a density cannot describe it.</p>
+          <button type="button" class="lesson-button secondary" data-load="ex3">Load into the experiment</button></article>
+        <article><span class="step-label">EXAMPLE 4 / POLAR COORDINATES</span><h3>(R, Θ) from a standard normal X</h3>
+          <p>The inverse is x = (r cos θ, r sin θ) with |det J_g| = r, and f_X = e^(−r²/2)/(2π) depends on r only:</p>
+          <p class="formula">f_(R,Θ)(r, θ) = r e^(−r²/2) · 1/(2π),  r &gt; 0, −π &lt; θ ≤ π</p>
+          <p>The density factors, so R (Rayleigh) and Θ (uniform) are independent.</p>
+          <button type="button" class="lesson-button secondary" data-load="ex4">Load into the experiment</button></article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
+      <dl class="misconceptions">
+        <dt>“f_Y(y) = f_X(g(y)) g′(y).”</dt><dd>For a decreasing map g′ &lt; 0 and this “density” is negative. The absolute value comes from the two CDF cases (P(X ≤ g(y)) versus 1 − P(X ≤ g(y))).</dd>
+        <dt>“Invert f and plug in.”</dt><dd>If f is not one-to-one there is no single inverse. Each branch contributes; forgetting one loses its probability, and the total falls below 1.</dd>
+        <dt>“Every transformed variable has a density.”</dt><dd>Flat pieces create point masses (ReLU, floor), and a singular linear map squeezes the plane onto a line. Use the CDF or P_X(f⁻¹(B)) instead.</dd>
+        <dt>“A density cannot be infinite.”</dt><dd>Y = X³ has f_Y(y) → ∞ at y = 0 because g′(y) = 1/(3y^(2/3)) blows up, yet the density still integrates to 1.</dd>
+        <dt>“The support stays where it was.”</dt><dd>Supports transform too: the square [−1, 1]² becomes a parallelogram under Y = AX, and polar coordinates turn the plane into a half-strip r &gt; 0, −π &lt; θ ≤ π. Outside the transformed support f_Y = 0.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">A square of a uniform variable</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.5% are accepted; fractions are fine.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-nb">Branches at the first y<input id="ans-nb" inputmode="numeric" autocomplete="off"></label>
+        <label for="ans-in">f_Y at the first y<input id="ans-in" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-out">f_Y at the second y<input id="ans-out" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-cdf">P(Y ≤ third y)<input id="ans-cdf" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-hint" class="lesson-button secondary">Hint</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <ol id="practice-hints" class="practice"></ol>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="panel" aria-labelledby="apps-title">
+      <span class="section-label">07 / APPLICATIONS (SUPPLEMENTAL)</span><h2 id="apps-title">Where this shows up</h2>
+      <p>General engineering context, not claims about course coverage.</p>
+      <ul class="tight">
+        <li><strong>Simulation:</strong> X = F⁻¹(U) with U uniform turns random bits into any distribution; polar coordinates run in reverse give the Box–Muller method for normal samples.</li>
+        <li><strong>Rectifiers and quantizers:</strong> a diode or ADC is a flat-piece map. Its output has point masses, which is why quantization noise is analysed with probabilities rather than densities.</li>
+        <li><strong>Envelope and phase:</strong> the polar map turns in-phase and quadrature noise into a Rayleigh envelope and a uniform phase.</li>
+      </ul>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 Lecture 9, handwritten pp. 10–11 (derived measure P_Y(B) = P_X(f⁻¹(B)) and the discrete case), and Lecture 10, pp. 1–11 (the one-to-one Jacobian formula with g = f⁻¹, its one-dimensional proof by the CDF and Leibniz's rule for increasing and decreasing maps, the example X ~ N(0, 1), Y = X², the linear Gaussian example Y = AX, and LOTUS). Pages inspected visually on December 2, 2026.</p>
+      <p><strong>Supplemental (not stated in the lecture):</strong> the sum over inverse branches, point masses from flat pieces, the cube, sine, ReLU and floor maps, polar and fold maps, the uniform-square input, the sample-based checks and every graphic. The branch sum is checked against the lecture's CDF result for Y = X².</p>
+      <p><strong>Conventions:</strong> the lecture writes the CDF as P(Y &lt; y). For variables with a density this equals P(Y ≤ y). Where Y has point masses (ReLU, floor) the two differ at the jump; this page uses F_Y(y) = P(Y ≤ y). The lecture's linear example assumes det A = ad − bc &gt; 0, but the result with |det A| holds for any nonsingular A, which is what the experiment allows.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a></div></div></footer>
+</body>
+</html>

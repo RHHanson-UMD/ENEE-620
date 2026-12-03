@@ -32,6 +32,7 @@ The course roadmap is illustrative, not an instructor syllabus. The homepage fol
 
 ## Interactive lessons (newest course material first)
 
+- [Change of variables and Jacobians](site/visualizations/change-of-variables.html) — original interactive illustration of ENEE 620 Fall 2026 Lectures 9–10: preimages, inverse branches (including maps that are not one-to-one), Jacobian determinants in one and two dimensions, point masses from flat maps, singular linear maps, and probability conservation, with exact results checked against simulation.
 - [Gaussian conditional estimation](site/visualizations/gaussian-conditioning.html) — original interactive scalar illustration of ENEE 620 Fall 2026 Lecture 20 (November 16). Adjustable correlation, observation, conditional MMSE, and residual plots.
 
 ## Mathematical tests

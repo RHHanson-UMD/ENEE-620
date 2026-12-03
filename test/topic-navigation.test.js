@@ -22,9 +22,8 @@ test('lecture chapters expand into lesson cards, as in the ENEE 641 catalog', ()
 
 test('only implemented lessons have launch links', () => {
   const links = [...section.matchAll(/<a class="demo-btn" href="([^"]+)"/g)];
-  assert.equal(links.length, 1);
-  assert.equal(links[0][1], './visualizations/gaussian-conditioning.html');
-  assert.ok(existsSync(new URL('../site/visualizations/gaussian-conditioning.html', import.meta.url)));
+  assert.deepEqual(links.map(l => l[1]), ['./visualizations/gaussian-conditioning.html', './visualizations/change-of-variables.html']);
+  for (const [, href] of links) assert.ok(existsSync(new URL(`../site/${href.slice(2)}`, import.meta.url)));
   assert.match(section, /Interactive lesson pending/);
   assert.match(section, /not confirmed as already taught/i);
   assert.match(section, /lecture ranges/i);
