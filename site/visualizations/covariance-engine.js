@@ -9,7 +9,7 @@
  *    of an orthogonal Q with det Q = +1 and Q[0][0] >= 0 (rotation by theta,
  *    theta in (-pi/2, pi/2]).
  *  - Rank here is the NUMERICAL rank: eigenvalues at or below the tolerance
- *    tau = 1e-10 * max(1, lambda1) are treated as zero. This is a decision, not a
+ *    tau = 1e-10 * lambda1 (relative, so invariant under rescaling R) are treated as zero. This is a decision, not a
  *    theorem: an eigenvalue in (0, tau] may be genuine (R is then mathematically
  *    positive definite) or round-off from an exactly singular R. The computed
  *    eigenvalues are always returned unchanged as lambdaComputed, and
@@ -31,7 +31,8 @@ function assertMatrix(R){
 function assertVector(v,name){
   if(!Array.isArray(v)||v.length!==2||!finite(v[0],v[1])) throw new RangeError(`${name} must be two finite numbers.`);
 }
-function scaleOf(R){return Math.max(1,Math.abs(R[0][0]),Math.abs(R[1][1]),Math.abs(R[0][1]),Math.abs(R[1][0]));}
+// Relative scale (largest entry), so symmetry and repeated-eigenvalue checks do not change when R is rescaled.
+function scaleOf(R){return Math.max(Math.abs(R[0][0]),Math.abs(R[1][1]),Math.abs(R[0][1]),Math.abs(R[1][0]));}
 
 /** Build R from standard deviations and correlation coefficient.
  *  sigma_i >= 0; -1 <= rho <= 1. When a standard deviation is zero the
@@ -69,7 +70,9 @@ export function classifyCovariance(R) {
   assertMatrix(R);
   if(Math.abs(R[0][1]-R[1][0])>1e-12*scaleOf(R)) return {valid:false,kind:'not-symmetric',rank:null,reason:'A covariance matrix is symmetric: Cov(X1,X2) = Cov(X2,X1).'};
   const e=eigenSymmetric2(R);
-  const tol=REL_TOL*Math.max(1,Math.abs(e.lambda[0]));
+  // Relative to the largest eigenvalue: lambda2 = det/lambda1 carries round-off of order eps*lambda1, far below
+  // 1e-10*lambda1, and rescaling R by c > 0 leaves the rank decision unchanged. R = 0 gives tol = 0 and rank 0.
+  const tol=REL_TOL*Math.abs(e.lambda[0]);
   if(e.lambda[1]< -tol) {
     const why=R[0][0]<0||R[1][1]<0?'a diagonal entry (a variance) is negative':'the off-diagonal entry is too large: r12^2 > r11 r22 violates the Cauchy-Schwarz inequality';
     return {valid:false,kind:'indefinite',rank:null,lambda:e.lambda,reason:`Not positive semidefinite: ${why}, so some u^T R u would be a negative variance.`};

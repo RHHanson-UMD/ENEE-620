@@ -132,7 +132,7 @@
         <dt>“The eigenvectors are the directions of X₁ and X₂.”</dt>
         <dd>They are the directions of largest and smallest variance of uᵀX over unit vectors u. With ρ = 0 and σ₁ ≠ σ₂ they coincide with the axes; with a repeated eigenvalue every direction is an eigenvector, so Q is not unique (this page reports Q = I).</dd>
         <dt>“If my sample covariance is invertible, R is full rank.”</dt>
-        <dd>Not in either direction. Two points always give a singular sample covariance, even when R is full rank; and points from an exactly singular R, perturbed by round-off, usually give an invertible one. A sample from a nearly singular R looks almost like a line. Rank is a property of the model R. This page reports the <em>numerical</em> rank: eigenvalues at or below 10⁻¹⁰·max(1, λ₁) count as zero, which is a tolerance decision rather than a proof that the true eigenvalue is 0.</dd>
+        <dd>Not in either direction. Two points always give a singular sample covariance, even when R is full rank; and points from an exactly singular R, perturbed by round-off, usually give an invertible one. A sample from a nearly singular R looks almost like a line. Rank is a property of the model R. This page reports the <em>numerical</em> rank: eigenvalues at or below 10⁻¹⁰·λ₁ count as zero, which is a tolerance decision rather than a proof that the true eigenvalue is 0.</dd>
       </dl>
     </section>
 
@@ -166,7 +166,7 @@
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
       <p><strong>Course grounding:</strong> ENEE 620 Fall 2026, Lecture 20, handwritten pp. 4–10: representation of a Gaussian vector through independent Gaussian components, positive definite versus singular covariance, and the joint density (index sections L20-S02 and L20-S03). Source pages re-inspected visually on December 2, 2026. The pages contain no drawn figures; every plot here is original. The lecture states the general n-dimensional result; this page specializes it to n = 2.</p>
-      <p><strong>Conventions:</strong> real-valued vectors; R = Cov[X]; eigenvalues sorted λ₁ ≥ λ₂ with unit eigenvectors forming a rotation Q (det Q = +1, first entry ≥ 0); θ = angle of q₁ from the X₁ axis in degrees; P = Q·diag(√λᵢ or 1); numerical rank with tolerance 10⁻¹⁰·max(1, λ₁) (a computed eigenvalue in (0, tolerance] is reported as below tolerance, not as mathematically zero). Simulations use a seeded generator, so the same seed reproduces the same figure.</p>
+      <p><strong>Conventions:</strong> real-valued vectors; R = Cov[X]; eigenvalues sorted λ₁ ≥ λ₂ with unit eigenvectors forming a rotation Q (det Q = +1, first entry ≥ 0); θ = angle of q₁ from the X₁ axis in degrees; P = Q·diag(√λᵢ or 1); numerical rank with tolerance 10⁻¹⁰·λ₁ (a computed eigenvalue in (0, tolerance] is reported as below tolerance, not as mathematically zero). Simulations use a seeded generator, so the same seed reproduces the same figure.</p>
       <p><strong>Validation:</strong> the engine is tested against characteristic-polynomial roots, an independent power iteration, hand-worked matrices, grid integration of the density, and Monte Carlo coverage with binomial tolerances. See <a class="inline-link" href="https://github.com/RHHanson-UMD/ENEE-620/issues/31">issue #31</a>.</p>
     </section>
   </main>

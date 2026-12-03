@@ -64,3 +64,18 @@ test('whitening and rank wording are qualified for singular covariances', () => 
   assert.match(html, /Numerical rank r/);
   assert.match(html, /<em>numerical<\/em> rank/);
 });
+
+test('rank, symmetry and tolerance decisions are invariant under rescaling R', () => {
+  const base = [[4, 1.2], [1.2, 1]], near = [[1, 0], [0, 1e-12]], exact = [[1, 1], [1, 1]];
+  for (const c of [1e-12, 1e-6, 1, 1e6]) {
+    const sc = R => R.map(row => row.map(v => c * v));
+    assert.equal(classifyCovariance(sc(base)).rank, 2, `full rank at scale ${c}`);
+    const n = classifyCovariance(sc(near));
+    assert.equal(n.rank, 1, `near-singular at scale ${c}`); assert.equal(n.belowTolerance, true);
+    assert.equal(classifyCovariance(sc(exact)).rank, 1, `exactly singular at scale ${c}`);
+    assert.equal(classifyCovariance([[c, 1e-3 * c], [0, c]]).kind, 'not-symmetric', `asymmetry at scale ${c}`);
+  }
+  const zero = classifyCovariance([[0, 0], [0, 0]]);
+  assert.equal(zero.rank, 0); assert.equal(zero.belowTolerance, false);
+  assert.doesNotMatch(html, /max\(1, λ₁\)/);
+});
