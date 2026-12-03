@@ -33,6 +33,7 @@ The course roadmap is illustrative, not an instructor syllabus. The homepage fol
 ## Interactive lessons (newest course material first)
 
 - [Gaussian conditional estimation](site/visualizations/gaussian-conditioning.html) — original interactive scalar illustration of ENEE 620 Fall 2026 Lecture 20 (November 16). Adjustable correlation, observation, conditional MMSE, and residual plots.
+- [Uncorrelated versus independent](site/visualizations/uncorrelated-dependent.html) — original interactive illustration of ENEE 620 Fall 2026 Lecture 14 (pp. 1–6): exact rectangle probabilities that refuse to factor for uncorrelated pairs (angle, square and random-sign models), a witness search, best-line versus conditional-mean predictors, and generated practice.
 
 ## Mathematical tests
 
