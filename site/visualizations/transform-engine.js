@@ -13,17 +13,14 @@
  *  No DOM access; deterministic given the arguments.
  */
 import {createUniform, createNormal} from './prng.js';
+import {normalCdf, NORMAL_CDF_MAX_ERROR} from './numerics.js';
 
 const finite = (...v) => v.every(x => typeof x === 'number' && Number.isFinite(x));
 
-/** Abramowitz & Stegun 7.1.26, |error| <= 1.5e-7. */
-function erf(x) {
-  const s = x < 0 ? -1 : 1, ax = Math.abs(x), t = 1 / (1 + 0.3275911 * ax);
-  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax));
-}
-const Phi = z => (z === Infinity ? 1 : z === -Infinity ? 0 : 0.5 * (1 + erf(z / Math.SQRT2)));
-/** Largest |error| of the normal CDF used for normal laws (half the erf bound). */
-export const NORMAL_CDF_MAX_ERROR = 0.75e-7;
+/** Normal CDF Φ from the shared numerics.js (Abramowitz & Stegun 7.1.26 erf). NORMAL_CDF_MAX_ERROR,
+ *  its largest |error| (half the erf bound), is re-exported unchanged. */
+const Phi = normalCdf;
+export {NORMAL_CDF_MAX_ERROR};
 
 /** Upper bound on the probability outside law.window, which is all the pieces cover. Normal:
  *  2Φ(−12) ≤ 2φ(12)/12 (Mills ratio) < 3.6e-33. Exponential: e^(−40) < 4.3e-18 exactly. Uniform: 0.

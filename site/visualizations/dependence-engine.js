@@ -16,23 +16,19 @@
  *  No DOM access; deterministic given the arguments.
  */
 import {createUniform, createNormal} from './prng.js';
+import {erfA, normalCdf, NORMAL_CDF_MAX_ERROR} from './numerics.js';
 
 const finite = (...v) => v.every(x => typeof x === 'number' && Number.isFinite(x));
 
-/** Abramowitz & Stegun 7.1.26, |error| <= 1.5e-7. */
-export function erf(x) {
-  const s = x < 0 ? -1 : 1, ax = Math.abs(x), t = 1 / (1 + 0.3275911 * ax);
-  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax));
-}
-/** Largest |error| of normalCdf (half the erf bound). */
-export const NORMAL_CDF_MAX_ERROR = 0.75e-7;
+/** erf (Abramowitz & Stegun 7.1.26, |error| <= 1.5e-7), normalCdf and NORMAL_CDF_MAX_ERROR (largest
+ *  |error| of normalCdf, half the erf bound) come from the shared numerics.js, re-exported unchanged. */
+export {erfA as erf, normalCdf, NORMAL_CDF_MAX_ERROR};
 /** A rectangle is reported as a dependence witness only when |gap| exceeds GAP_TOL. For the Gaussian
  *  models each probability is a sum of normal-CDF differences whose errors cancel at shared interior
  *  breakpoints: P(X∈A) has at most 2 finite evaluation points, P(Y∈B) at most 4 and P(X∈A, Y∈B) at
  *  most 6, so |numerical gap error| ≤ 12 × 0.75e-7 = 9e-7 < GAP_TOL = 1e-6. The uniform-law models
  *  involve no erf at all. */
 export const GAP_TOL = 1e-6;
-export const normalCdf = x => (x === Infinity ? 1 : x === -Infinity ? 0 : 0.5 * (1 + erf(x / Math.SQRT2)));
 const normalPdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
 
 export const MODEL_KINDS = ['angle', 'square', 'gauss-square', 'random-sign', 'independent'];
