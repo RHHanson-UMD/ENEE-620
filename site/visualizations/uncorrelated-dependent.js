@@ -1,5 +1,5 @@
 import {
-  makeModel, rectangleProbabilities, moments, supportBox, conditionalMean, predictorComparison,
+  angleFromSlider, makeModel, rectangleProbabilities, moments, supportBox, conditionalMean, predictorComparison,
   squaresCovariance, findWitness, sample, sampleCorrelation, derivationSteps, practiceProblem, checkNumeric,
 } from './dependence-engine.js';
 
@@ -37,7 +37,7 @@ function readSeed() {
 
 function buildModel() {
   const kind = $('model').value;
-  return makeModel({ kind, c: Math.min(+sliders.c.value, Math.PI), m: +sliders.m.value, w: +sliders.w.value });
+  return makeModel({ kind, c: angleFromSlider(sliders.c.value), m: +sliders.m.value, w: +sliders.w.value });
 }
 const at = ([lo, hi], f) => lo + (hi - lo) * f;
 function intervals(box) {

@@ -46,6 +46,14 @@ export function makeModel(spec = {}) {
   return {kind};
 }
 
+/** Map a slider reading to a valid half-range c. Range inputs snap to their step, so a slider
+ *  whose maximum is the decimal 3.1416 can report a value just above π; clamp it into (0, π]. */
+export function angleFromSlider(value) {
+  const v = Number(value);
+  if (!Number.isFinite(v)) throw new RangeError('Slider value must be a finite number.');
+  return Math.min(Math.max(v, 1e-6), Math.PI);
+}
+
 /** Latent components: weight, law of t, and the maps t -> (x, y). */
 function components(model) {
   switch (model.kind) {

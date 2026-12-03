@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeModel, rectangleProbabilities, supportBox } from '../site/visualizations/dependence-engine.js';
+import { angleFromSlider, makeModel, rectangleProbabilities, supportBox } from '../site/visualizations/dependence-engine.js';
 
 const read = p => readFileSync(new URL(`../site/visualizations/${p}`, import.meta.url), 'utf8');
 const html = read('uncorrelated-dependent.html');
@@ -43,4 +43,25 @@ test('worked-example presets land exactly on the rectangles printed on the page 
   assert.match(html, /product is ≈ 0\.146/); assert.ok(Math.abs(r1.product - 0.146) < 5e-4);
   const r2 = rectangleProbabilities(rs, [-1, 1], [-1, 1]);
   assert.match(html, /≈ 0\.683 ≠ 0\.683² ≈ 0\.466/); assert.ok(Math.abs(r2.pAB - 0.683) < 5e-4 && Math.abs(r2.product - 0.466) < 5e-4);
+});
+
+test('regression: the c slider at its maximum (3.1416 > π) and every preset give a valid angle model', () => {
+  const tag = html.match(/<input id="c"[^>]*>/)[0];
+  const attr = name => Number(tag.match(new RegExp(`${name}="([^"]+)"`))[1]);
+  const max = attr('max'), min = attr('min'), stepSize = attr('step');
+  assert.ok(max > Math.PI, 'the slider maximum is the rounded decimal that previously crashed the page');
+  assert.throws(() => makeModel({ kind: 'angle', c: max }), RangeError, 'engine stays strict');
+  const snapped = min + Math.round((Math.PI - min) / stepSize) * stepSize; // what the browser reports for value = π
+  for (const v of [max, snapped, min, Math.PI, String(max)]) {
+    const c = angleFromSlider(v);
+    assert.ok(c > 0 && c <= Math.PI, `${v} -> ${c}`);
+    assert.doesNotThrow(() => makeModel({ kind: 'angle', c }));
+  }
+  assert.match(js, /c: angleFromSlider\(sliders\.c\.value\)/, 'controller routes the slider through the clamp');
+  const anglePresets = [...js.matchAll(/\b[a-z0-9]+: \{ model: 'angle', c: ([^,]+),/g)];
+  assert.ok(anglePresets.length >= 2, 'both angle presets (π/2 and π) are checked');
+  for (const [, body] of anglePresets) {
+    const c = Function(`return ${body}`)();
+    assert.doesNotThrow(() => makeModel({ kind: 'angle', c: angleFromSlider(c) }), body);
+  }
 });
