@@ -20,6 +20,7 @@
  *  No DOM access: every function is deterministic given its arguments.
  */
 import {createNormal,createUniform} from './prng.js';
+import {erfA,ERF_MAX_ERROR} from './numerics.js';
 
 const REL_TOL=1e-10;
 
@@ -144,14 +145,13 @@ export function contour(mu,rep,k=1,steps=96) {
   return pts;
 }
 
-/** Abramowitz & Stegun 7.1.26 approximation to the error function, |error| <= 1.5e-7.
- *  Results that use it are exact formulas evaluated numerically, not exact values. */
-export const ERF_MAX_ERROR=1.5e-7;
+/** Abramowitz & Stegun 7.1.26 approximation to the error function, |error| <= 1.5e-7 (shared in numerics.js).
+ *  Results that use it are exact formulas evaluated numerically, not exact values. This wrapper keeps
+ *  this engine's contract of rejecting non-finite input. */
+export {ERF_MAX_ERROR};
 export function erf(x) {
   if(!finite(x)) throw new RangeError('erf needs a finite number.');
-  const s=x<0?-1:1, ax=Math.abs(x), t=1/(1+0.3275911*ax);
-  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-ax*ax);
-  return s*y;
+  return erfA(x);
 }
 
 /** P( sum_{i<=r} Z_i^2 <= k^2 ) for r independent N(0,1) components:
