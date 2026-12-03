@@ -4,6 +4,7 @@ Interactive learning companion for University of Maryland ENEE-620.
 
 - Expected site: https://rhhanson-umd.github.io/ENEE-620/
 - Main learning portal: https://rhhanson-umd.github.io/
+- Project Manager status dashboard: https://github.com/RHHanson-UMD/ENEE-620/issues/23
 
 ## Local preview
 
@@ -27,7 +28,7 @@ publishes `site/` on pushes to `main`.
 - Even once officially released, confirm permission to republish solutions.
 - Keep algorithm math tested independently of the presentation layer.
 
-The course roadmap is illustrative, not an instructor syllabus.
+The course roadmap is illustrative, not an instructor syllabus. The homepage follows the ENEE 641-style expandable chapter/lesson catalog using verified lecture ranges rather than assumed textbook chapter numbers. Each chapter contains original learning-topic cards; only published lessons have working launch links. Planned material and unfinished source audits are labeled rather than presented as completed teaching.
 
 ## Interactive lessons (newest course material first)
 
