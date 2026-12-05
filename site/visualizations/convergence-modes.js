@@ -66,6 +66,10 @@ const round6 = v => Math.round(v * 1e6) / 1e6;
 const minus = t => String(t).replace(/^-/, '−');
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const NS = 'http://www.w3.org/2000/svg';
+/** Phones: SVG text is scaled up so that labels stay at least about 9 px once the figure is shrunk to fit. */
+const NARROW = '(max-width: 620px)';
+const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
+const fs = () => (narrow() ? 1.4 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clearSvg(svg) { svg.replaceChildren(...svg.querySelectorAll('title,desc')); }
 const colors = () => ({ ink: css('--muted') || '#aab', text: css('--ink') || '#eef', grid: css('--line') || '#444', mint: css('--mint') || '#8be6d9', warm: css('--warm') || '#f2c18c', violet: css('--violet') || '#b6a5fa', bg: css('--bg') || '#0d141f', faint: css('--faint') || '#778' });
@@ -90,19 +94,19 @@ function axes(g, F, xl, yl, { xTicks, yTicks } = {}) {
   const { ink, grid } = colors();
   for (const [v, lab] of xTicks ?? (F.logx ? decadeTicks(F.x0, F.x1) : linTicks(F.x0, F.x1))) {
     g.append(el('line', { x1: F.px(v), y1: F.mt, x2: F.px(v), y2: F.H - F.mb, stroke: grid, 'stroke-width': 0.8 }));
-    g.append(el('text', { x: F.px(v), y: F.H - F.mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, lab));
+    g.append(el('text', { x: F.px(v), y: F.H - F.mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 * fs() }, lab));
   }
   for (const [v, lab] of yTicks ?? (F.logy ? decadeTicks(F.y0, F.y1) : linTicks(F.y0, F.y1))) {
     g.append(el('line', { x1: F.ml, y1: F.py(v), x2: F.W - F.mr, y2: F.py(v), stroke: grid, 'stroke-width': 0.8 }));
-    g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, lab));
+    g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 * fs() }, lab));
   }
-  g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, xl));
-  if (yl) g.append(el('text', { x: 14, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${(F.mt + F.H - F.mb) / 2})` }, yl));
+  g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * fs() }, xl));
+  if (yl) g.append(el('text', { x: 14, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * fs(), transform: `rotate(-90 14 ${(F.mt + F.H - F.mb) / 2})` }, yl));
 }
 const poly = (pts, F) => pts.filter(([, y]) => Number.isFinite(y)).map(([x, y]) => `${F.px(x).toFixed(2)},${F.py(y).toFixed(2)}`).join(' ');
 function legend(g, F, items) {
   const { bg } = colors(); let x = F.ml;
-  for (const [color, text, w] of items) { g.append(el('text', { x, y: 20, fill: color, 'font-size': 11.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text)); x += w; }
+  for (const [color, text, w] of items) { g.append(el('text', { x, y: 20, fill: color, 'font-size': 11.5 * fs(), 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text)); x += w; }
 }
 const logSpace = (lo, hi, k) => Array.from({ length: k }, (_, i) => lo * (hi / lo) ** (i / (k - 1)));
 function readSeed(id, fallback) {
@@ -140,7 +144,7 @@ function drawMap() {
       'aria-label': `${MODE_LABEL[r.from]} to ${MODE_LABEL[r.to]}: ${fails ? 'fails, show counterexample' : r.kind === 'direct' ? 'theorem, show proof idea' : 'holds by composition'}` });
     g.append(el('path', { d, class: 'hit', fill: 'none', stroke: 'transparent', 'stroke-width': 16 }));
     g.append(el('path', { d, fill: 'none', stroke: col, 'stroke-width': r.kind === 'direct' ? 2.6 : 1.8, 'stroke-dasharray': fails ? '7 5' : r.kind === 'composite' ? '2 5' : 'none', 'marker-end': `url(#head-${fails ? 'warm' : r.kind === 'direct' ? 'mint' : 'ink'})` }));
-    if (fails) { const mx = 0.25 * x0 + 0.5 * cx + 0.25 * x1, my = 0.25 * y0 + 0.5 * cy + 0.25 * y1; g.append(el('text', { x: mx, y: my + 5, 'text-anchor': 'middle', fill: C.warm, 'font-size': 15, 'font-weight': 700, 'paint-order': 'stroke', stroke: C.bg, 'stroke-width': 4 }, '✗')); }
+    if (fails) { const mx = 0.25 * x0 + 0.5 * cx + 0.25 * x1, my = 0.25 * y0 + 0.5 * cy + 0.25 * y1; g.append(el('text', { x: mx, y: my + 5, 'text-anchor': 'middle', fill: C.warm, 'font-size': 15 * fs(), 'font-weight': 700, 'paint-order': 'stroke', stroke: C.bg, 'stroke-width': 4 }, '✗')); }
     g.addEventListener('click', () => selectRelation(key));
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRelation(key); } });
     svg.append(g);
@@ -148,7 +152,7 @@ function drawMap() {
   for (const m of MODES) {
     const [x, y] = NODES[m], w = NODE_W[m];
     svg.append(el('rect', { x: x - w / 2, y: y - NODE_H / 2, width: w, height: NODE_H, rx: 12, fill: C.bg, stroke: C.text, 'stroke-width': 1.4 }));
-    svg.append(el('text', { x, y: y + 5, 'text-anchor': 'middle', fill: C.text, 'font-size': 15, 'font-weight': 700 }, MODE_SHORT[m]));
+    svg.append(el('text', { x, y: y + 5, 'text-anchor': 'middle', fill: C.text, 'font-size': 15 * fs(), 'font-weight': 700 }, MODE_SHORT[m]));
   }
 }
 function buildMatrix() {
@@ -213,12 +217,12 @@ function updateSpike() {
   axes(g, F, 'n', '', { yTicks: [] });
   rows.forEach(({ u, last }, i) => {
     const y = F.py(PATH_ROWS - i - 0.5);
-    g.append(el('text', { x: F.ml - 6, y: y + 4, 'text-anchor': 'end', fill: C.ink, 'font-size': 10.5 }, `U = ${u.toFixed(3)}`));
+    g.append(el('text', { x: F.ml - 6, y: y + 4, 'text-anchor': 'end', fill: C.ink, 'font-size': 10.5 * fs() }, `U = ${u.toFixed(3)}`));
     if (last >= 1) {
       const end = Math.min(last, SPIKE_N);
       F.body.append(el('line', { x1: F.px(1), y1: y, x2: Math.max(F.px(end), F.px(1) + 3), y2: y, stroke: C.warm, 'stroke-width': 7, 'stroke-linecap': 'round' }));
-      g.append(el('text', { x: Math.min(Math.max(F.px(end), F.px(1)) + 8, F.W - F.mr - 4), y: y + 4, 'text-anchor': last > 3000 ? 'end' : 'start', fill: C.text, 'font-size': 10.5, 'paint-order': 'stroke', stroke: C.bg, 'stroke-width': 3 }, last > SPIKE_N ? `last n = ${last} (off chart)` : `last n = ${last}`));
-    } else g.append(el('text', { x: F.px(1) + 6, y: y + 4, fill: C.faint, 'font-size': 10.5 }, 'X_n = 0 for all n'));
+      g.append(el('text', { x: Math.min(Math.max(F.px(end), F.px(1)) + 8, F.W - F.mr - 4), y: y + 4, 'text-anchor': last > 3000 ? 'end' : 'start', fill: C.text, 'font-size': 10.5 * fs(), 'paint-order': 'stroke', stroke: C.bg, 'stroke-width': 3 }, last > SPIKE_N ? `last n = ${last} (off chart)` : `last n = ${last}`));
+    } else g.append(el('text', { x: F.px(1) + 6, y: y + 4, fill: C.faint, 'font-size': 10.5 * fs() }, 'X_n = 0 for all n'));
   });
   legend(g, F, [[C.warm, 'X_n(ω) ≠ 0', 100]]);
   svg.append(F.defs, g, F.body);
@@ -332,7 +336,8 @@ function updateJump() {
     : 'From below: P(X_n < c) = 1 for every n, while P(c < c) = 0, so the course’s F does not converge at c, although P(X_n ≤ c) = 1 = P(c ≤ c) does. c is a jump of the limit, so the definition does not ask for convergence there.';
 
   const svg = $('jump'); clearSvg(svg);
-  const xn = c + dir / n, lo = c - 1.25, hi = c + 1.25, F = frame(svg, lo, hi, -0.08, 1.12, { W: 880 }), g = el('g');
+  const W = narrow() ? 440 : 880; svg.setAttribute('viewBox', `0 0 ${W} 400`);
+  const xn = c + dir / n, lo = c - 1.25, hi = c + 1.25, F = frame(svg, lo, hi, -0.08, 1.12, { W }), g = el('g');
   axes(g, F, 'x', 'P(· < x)', { yTicks: [[0, '0'], [1, '1']] });
   F.body.append(el('line', { x1: F.px(c), y1: F.mt, x2: F.px(c), y2: F.H - F.mb, stroke: Cc.faint, 'stroke-width': 1, 'stroke-dasharray': '3 4' }));
   const step = (at, color, dash, width) => {
@@ -344,7 +349,7 @@ function updateJump() {
   };
   if (xn >= lo && xn <= hi) step(xn, Cc.warm, null, 3);
   step(c, Cc.mint, '7 5', 2);
-  g.append(el('text', { x: F.px(c), y: F.H - F.mb + 30, 'text-anchor': 'middle', fill: Cc.text, 'font-size': 11 }, 'c'));
+  g.append(el('text', { x: F.px(c), y: F.H - F.mb + 30, 'text-anchor': 'middle', fill: Cc.text, 'font-size': 11 * fs() }, 'c'));
   legend(g, F, [[Cc.warm, `F_{X_n}, X_n = c ${dir > 0 ? '+' : '−'} 1/${n}`, 190], [Cc.mint, '- - limit F_X, X = c', 160]]);
   svg.append(F.defs, g, F.body);
 }
@@ -440,6 +445,7 @@ function init() {
   });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(() => { drawMap(); updateSpike(); updateBC(); updateReflect(); updateJump(); }));
 
+  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', () => { drawMap(); updateSpike(); updateBC(); updateReflect(); updateJump(); });
   updateSpike(); updateBC(); updateReflect(); updateJump();
 }
 if (typeof document !== 'undefined') init();
