@@ -2,7 +2,7 @@
 // (from main at 8e60197) so the refactor can be checked bit for bit, independent of the new module.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { erfA, normalCdf, ERF_MAX_ERROR, NORMAL_CDF_MAX_ERROR } from '../site/visualizations/numerics.js';
+import { erfA, normalCdf, normalPdf, ERF_MAX_ERROR, NORMAL_CDF_MAX_ERROR } from '../site/visualizations/numerics.js';
 import * as cov from '../site/visualizations/covariance-engine.js';
 import * as dep from '../site/visualizations/dependence-engine.js';
 import * as tr from '../site/visualizations/transform-engine.js';
@@ -75,4 +75,29 @@ test('accuracy against an independent series / continued-fraction erf stays with
   for (let i = -6000; i <= 6000; i++) { const x = i / 1000; worst = Math.max(worst, Math.abs(erfA(x) - ref(x))); }
   assert.ok(worst <= ERF_MAX_ERROR, `worst erf error ${worst}`);
   assert.ok(worst > 1e-8, 'the approximation error is real, not zero: keep calling it a numerical evaluation');
+});
+
+// ---- Shared normal density (issue #40, second step). Frozen originals from main at 95edbba. ----
+const SQRT2PI_FROZEN = Math.sqrt(2 * Math.PI);
+const condPhi = t => Math.exp(-t * t / 2) / SQRT2PI_FROZEN;                 // conditioning-engine.js
+const depNormalPdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);    // dependence-engine.js
+const mmsePhi = z => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);       // mmse-engine.js
+
+test('normalPdf is bit-for-bit identical to all three original copies', () => {
+  const xs = [...inputs, Infinity, -Infinity, NaN];
+  // Every binade from the smallest subnormal to the largest double. There -0.5*z*z and -z*z/2 can
+  // round differently (subnormal or overflowing z*z), but the exp results must still agree.
+  for (let e = -1074; e <= 1023; e++) for (const m of [1, 1.1, 1.5, Math.SQRT2, 1.9999999999999998]) xs.push(m * 2 ** e, -m * 2 ** e);
+  const bits = new DataView(new ArrayBuffer(8)), r = createUniform(620);
+  for (let i = 0; i < 200000; i++) { bits.setUint32(0, Math.floor(r() * 2 ** 32)); bits.setUint32(4, Math.floor(r() * 2 ** 32)); xs.push(bits.getFloat64(0)); }
+  let exponentDiffers = 0;
+  for (const x of xs) {
+    const v = normalPdf(x);
+    assert.ok(same(v, condPhi(x)), `conditioning copy differs at ${x}`);
+    assert.ok(same(v, depNormalPdf(x)), `dependence copy differs at ${x}`);
+    assert.ok(same(v, mmsePhi(x)), `MMSE copy differs at ${x}`);
+    if (!same(-x * x / 2, -0.5 * x * x)) exponentDiffers++;
+  }
+  assert.ok(exponentDiffers > 0, 'the sweep reaches inputs where the two exponent forms round differently');
+  assert.ok(Math.abs(normalPdf(0) - 0.3989422804014327) < 1e-16 && normalPdf(40) === 0, 'sanity values');
 });
