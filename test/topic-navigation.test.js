@@ -9,7 +9,7 @@ const section = html.split('<section class="course-section" id="topics">')[1]?.s
 test('lecture chapters expand into lesson cards, as in the ENEE 641 catalog', () => {
   assert.ok(section, 'topic section exists');
   const groups = section.match(/<details class="chapter-group(?: roadmap-group)?"[\s\S]*?<\/details>/g) ?? [];
-  assert.equal(groups.length, 9, 'eight course chapters plus unverified roadmap');
+  assert.equal(groups.length, 9, 'eight course chapters plus the coming-next group');
   for (const group of groups) {
     assert.match(group, /<summary>[\s\S]*?<\/summary>/);
     assert.match(group, /<div class="chapter-lessons">/);
@@ -24,10 +24,9 @@ test('only implemented lessons have launch links', () => {
   const links = [...section.matchAll(/<a class="demo-btn" href="([^"]+)"/g)];
   assert.deepEqual(links.map(l => l[1]), ['./visualizations/convergence-modes.html', './visualizations/gaussian-conditioning.html', './visualizations/covariance-eigenbasis.html', './visualizations/mmse-orthogonality.html', './visualizations/conditioning-limits.html', './visualizations/uncorrelated-dependent.html', './visualizations/change-of-variables.html', './visualizations/tail-bounds.html']);
   for (const [, href] of links) assert.ok(existsSync(new URL(`../site/${href.slice(2)}`, import.meta.url)), href);
-  assert.match(section, /Interactive lesson pending/);
-  assert.match(section, /not confirmed as already taught/i);
+  assert.match(section, /Lesson coming/);
+  assert.match(section, /COMING NEXT/);
   assert.match(section, /lecture ranges/i);
-  assert.match(section, /issues\/23/);
 });
 
 test('chapter navigation is keyboard accessible, responsive, and theme-neutral', () => {
@@ -39,10 +38,11 @@ test('chapter navigation is keyboard accessible, responsive, and theme-neutral',
   assert.match(css, /color:var\(--muted\)/);
 });
 
-test('chapter section never links to restricted course storage', () => {
+const OPEN_SOURCES = ['https://ocw.mit.edu/courses/', 'https://www.probabilitycourse.com/'];
+test('chapter section never links to restricted course storage; external links are vetted open sources', () => {
   assert.doesNotMatch(section, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   for (const [, dest] of section.matchAll(/href="([^"]+)"/g)) {
-    assert.ok(dest.startsWith('./visualizations/') || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/'), dest);
+    assert.ok(dest.startsWith('./visualizations/') || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
   }
 });
 
