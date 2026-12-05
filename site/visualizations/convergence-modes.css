@@ -1,0 +1,25 @@
+/* Modes-of-convergence lesson. Base lesson styles: gaussian-conditioning.css, then lesson-common.css. */
+.stats.eight{grid-template-columns:repeat(4,minmax(0,1fr))}.stats strong.small{font-size:1rem;overflow-wrap:anywhere}
+.plots svg{aspect-ratio:11/10}.plots.one{grid-template-columns:1fr}.plots.one svg{aspect-ratio:22/10}
+.practice-grid select[aria-invalid="true"]{border-color:var(--warm);border-width:2px}.practice-grid select[aria-invalid="false"]{border-color:var(--mint);border-width:2px}
+.select-label input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}
+.map-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start;margin-top:16px}
+.map-figure svg{width:100%;height:auto;display:block}
+.map-figure .rel{cursor:pointer}.map-figure .rel:focus{outline:none}.map-figure .rel:focus-visible .hit,.map-figure .rel[aria-pressed="true"] .hit{stroke:var(--mint);stroke-opacity:.35}
+.matrix-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+.matrix{width:100%;border-collapse:collapse;font-size:.82rem}.matrix caption{text-align:left;padding:12px 12px 4px;color:var(--muted);font-size:.78rem}
+.matrix th,.matrix td{padding:7px 8px;border-top:1px solid var(--line);text-align:center}.matrix thead th,.matrix th[scope=row]{color:var(--muted);font-weight:700;white-space:nowrap}.matrix th[scope=row]{text-align:left}
+.matrix td button{width:100%;min-height:34px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);font:700 .9rem/1 system-ui,sans-serif}
+.matrix td button.holds{color:var(--mint)}.matrix td button.fails{color:var(--warm)}.matrix td button:hover,.matrix td button[aria-pressed="true"]{border-color:var(--mint);background:var(--surface2)}
+.matrix td button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}.matrix td.diag{color:var(--faint)}
+.detail{margin-top:18px;padding:18px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}.detail h3{margin:0 0 4px}.detail p{color:var(--muted);line-height:1.7}
+.detail-kind{font-weight:700;font-size:.82rem;letter-spacing:.04em;margin:0 0 8px}.detail-kind.holds{color:var(--mint)}.detail-kind.fails{color:var(--warm)}
+.bc-rules{margin:4px 0 12px}
+.beyond{margin-top:18px;padding:14px 16px;border-radius:10px;border:1px dashed var(--line);background:var(--surface2)}.beyond h3{margin:0 0 6px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.beyond p{margin:0;color:var(--muted);line-height:1.7}
+.ortho-wrap{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:11px}
+.ortho{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.86rem}.ortho caption{text-align:left;padding:12px 14px 4px;color:var(--muted);font-size:.8rem}
+.ortho th,.ortho td{padding:9px 12px;border-top:1px solid var(--line);text-align:right}.ortho th[scope=row],.ortho thead th:first-child{text-align:left}.ortho thead th{color:var(--muted);font-size:.76rem;font-weight:700}
+.verdict{font-weight:700}.verdict.dep{color:var(--warm)}.verdict.ind{color:var(--mint)}
+@media(max-width:1100px){.map-layout{grid-template-columns:1fr}}
+@media(max-width:920px){.stats.eight{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plots.one svg{aspect-ratio:11/10}}
+@media(max-width:620px){.two-col{grid-template-columns:1fr}.practice-grid{grid-template-columns:1fr}.stats.eight{grid-template-columns:1fr}}
