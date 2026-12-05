@@ -52,9 +52,10 @@ test('controls are labelled, the page links home and to the related lessons, and
 });
 
 test('sources are cited neutrally by lecture and page, with no homework or discussion material', () => {
-  // Page numbers are filled in at review from the source PDFs; until then they read "TODO".
-  assert.match(html, /Lecture 15, pp\. (TODO|\d+(–\d+)?)/);
-  assert.match(html, /Lecture 16, pp\. (TODO|\d+(–\d+)?)/);
+  // Page numbers were checked against the source notes at PM review.
+  assert.match(html, /Lecture 15, pp\. \d+–\d+:/);
+  assert.match(html, /Lecture 16, pp?\. \d+(–\d+)?:/);
+  assert.doesNotMatch(html, /pp?\. TODO/);
   assert.doesNotMatch(html, /homework|HW ?\d|discussion \d|problem set|solution manual/i);
   assert.doesNotMatch(html, /Borel–Kolmogorov|Borel-Kolmogorov/, 'optional panel excluded from this lesson');
 });
