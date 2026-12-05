@@ -22,8 +22,7 @@ latest #23 checkpoint for their current state:
 | 13–14 | Uncorrelated versus independent | `dependence-engine.js` |
 | 9–10 | Change of variables and Jacobians | `transform-engine.js` |
 
-Suspected instructor discrepancies are recorded in register #37, as unconfirmed until course
-staff confirm them.
+Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
 ## 2. Roadmap (in priority order)
 
@@ -59,7 +58,7 @@ applicable item holds and has a test.
 **Probability models**
 - State the probability space or the law of every random variable, its support and its parameter domain; reject invalid parameters with a `RangeError`.
 - Conserve probability: density integral plus point masses equals 1, with the tolerance justified by the quadrature or truncation bound. Report any truncated window and its omitted mass, as `transform-engine.js` does with `omittedProbability`.
-- Treat CDFs as right-continuous and evaluate F(y−) separately at atoms.
+- CDF convention: new lessons write F(x) = P(X < x), as the lectures do, which makes F left-continuous. Where an atom makes this differ from P(X ≤ x), add a short note giving both values. Lessons published before this change use the right-continuous P(X ≤ x) and keep it. Under either convention, state the convention on the page and test both one-sided values at every atom.
 
 **Exact expressions, closed forms and numerical evaluation**
 
@@ -89,7 +88,7 @@ Rules:
 - Test engines against analytical cases, hand-computed examples, brute force or Monte Carlo, and at least one counterexample or degenerate case. A test must not repeat the implementation's own algorithm.
 
 **Course sources**
-- Cite instructor coverage by neutral lecture and page identifiers. Record suspected source errors in the register (#37) as unconfirmed; never as corrections.
+- Cite instructor coverage by neutral lecture and page identifiers. Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
 ## 4. Checkpoint and recovery
 
