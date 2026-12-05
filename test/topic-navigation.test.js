@@ -9,20 +9,20 @@ const section = html.split('<section class="course-section" id="topics">')[1]?.s
 test('lecture chapters expand into lesson cards, as in the ENEE 641 catalog', () => {
   assert.ok(section, 'topic section exists');
   const groups = section.match(/<details class="chapter-group(?: roadmap-group)?"[\s\S]*?<\/details>/g) ?? [];
-  assert.equal(groups.length, 8, 'seven course chapters plus unverified roadmap');
+  assert.equal(groups.length, 9, 'eight course chapters plus unverified roadmap');
   for (const group of groups) {
     assert.match(group, /<summary>[\s\S]*?<\/summary>/);
     assert.match(group, /<div class="chapter-lessons">/);
     assert.equal((group.match(/class="lesson-card"/g) ?? []).length, 3);
     assert.match(group, /class="chapter-count"/);
   }
-  assert.equal((section.match(/class="lesson-card"/g) ?? []).length, 24);
-  assert.equal((section.match(/<\/details>/g) ?? []).length, 8);
+  assert.equal((section.match(/class="lesson-card"/g) ?? []).length, 27);
+  assert.equal((section.match(/<\/details>/g) ?? []).length, 9);
 });
 
 test('only implemented lessons have launch links', () => {
   const links = [...section.matchAll(/<a class="demo-btn" href="([^"]+)"/g)];
-  assert.deepEqual(links.map(l => l[1]), ['./visualizations/gaussian-conditioning.html', './visualizations/covariance-eigenbasis.html', './visualizations/mmse-orthogonality.html', './visualizations/conditioning-limits.html', './visualizations/uncorrelated-dependent.html', './visualizations/change-of-variables.html']);
+  assert.deepEqual(links.map(l => l[1]), ['./visualizations/convergence-modes.html', './visualizations/gaussian-conditioning.html', './visualizations/covariance-eigenbasis.html', './visualizations/mmse-orthogonality.html', './visualizations/conditioning-limits.html', './visualizations/uncorrelated-dependent.html', './visualizations/change-of-variables.html']);
   for (const [, href] of links) assert.ok(existsSync(new URL(`../site/${href.slice(2)}`, import.meta.url)), href);
   assert.match(section, /Interactive lesson pending/);
   assert.match(section, /not confirmed as already taught/i);

@@ -17,6 +17,7 @@ latest #23 checkpoint for their current state:
 
 | Lectures | Lesson | Engine |
 | --- | --- | --- |
+| 21–23 | Modes of convergence | `convergence-engine.js` |
 | 19–20 | Conditional Gaussian estimation | `gaussian-engine.js` |
 | 19–20 | Covariance eigenbasis and singular Gaussians | `covariance-engine.js` |
 | 13–14 | Uncorrelated versus independent | `dependence-engine.js` |

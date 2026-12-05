@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: the four modes of convergence of random variables, the implications between them with their proof ideas, and an original counterexample for every implication that fails.">
+  <title>Modes of convergence: the map and its counterexamples | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./convergence-modes.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./convergence-modes.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#map">The map</a><a href="#bc">Borel–Cantelli</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 21–23 / CONVERGENCE</p>
+    <h1>Modes of convergence: the map and its counterexamples<span class="period">.</span></h1>
+    <p class="lead">A sequence of random variables X₁, X₂, … can converge to X almost surely, in ν-th mean, in probability or in distribution. Three implications hold, and every other arrow between the four modes fails. This page proves each arrow in outline, then gives a counterexample you can control for each arrow that fails: a spike whose moments you tune, a Borel–Cantelli playground, and a reflection that keeps the law but not the value.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 21–23. The sequences, presets, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>state the four modes of convergence and which implications hold between them;</li>
+          <li>sketch why a.s. ⇒ P, ν-th mean ⇒ P and P ⇒ D;</li>
+          <li>produce a counterexample for each implication that fails, and say which mode it breaks;</li>
+          <li>apply the Borel–Cantelli lemmas, and say why the second one needs independence;</li>
+          <li>explain why convergence in distribution is required only at continuity points of the limit CDF.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>limsup and liminf of real sequences and of events; the Cauchy criterion for real sequences.</li>
+          <li>Sequential continuity of probability: P(B_n) → P(∩ B_n) for decreasing events. It is also used in <a class="inline-link" href="./conditioning-limits.html">Conditioning on a probability-zero event</a>.</li>
+          <li>Markov's inequality: P(Y ≥ t) ≤ E[Y]/t for Y ≥ 0 and t &gt; 0.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous. Every continuous law on this page has P(X &lt; x) = P(X ≤ x); section 05 compares the two where they differ. ν &gt; 0 throughout, and convergence in quadratic mean (q.m.) is the case ν = 2. Intervals are half-open, [s, t).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="map-title" id="map">
+      <span class="section-label">01 / THE MAP</span><h2 id="map-title">Which modes imply which</h2>
+      <p>Definitions, for X_n → X: <strong>almost surely</strong> when P({ω : X_n(ω) → X(ω)}) = 1; <strong>in ν-th mean</strong> when E|X_n − X|^ν → 0; <strong>in probability</strong> when P(|X_n − X| &gt; ε) → 0 for every ε &gt; 0; <strong>in distribution</strong> when F_{X_n}(x) → F_X(x) at every x where F_X is continuous. Select an arrow, or a cell of the table, to see its proof idea or its counterexample.</p>
+      <div class="map-layout">
+        <figure class="map-figure"><figcaption><strong>The implication map</strong><span>Solid: theorem. Dotted: by composing two theorems. Dashed with ✗: the reverse fails.</span></figcaption>
+          <svg id="map-svg" viewBox="0 0 640 380" role="group" aria-labelledby="map-svg-t"><title id="map-svg-t">Implication map between almost sure, ν-th mean, in-probability and in-distribution convergence</title></svg></figure>
+        <div class="matrix-wrap"><table class="matrix" id="matrix"><caption>If X_n → X in the row mode, does X_n → X in the column mode?</caption></table></div>
+      </div>
+      <div class="detail" id="rel-detail" aria-live="polite">
+        <h3 id="rel-title">Select an arrow</h3>
+        <p class="detail-kind" id="rel-kind"></p>
+        <div id="rel-body"><p>Each arrow and each table cell opens its proof idea or its counterexample here.</p></div>
+        <p><button type="button" class="lesson-button secondary" id="rel-go" hidden>Open this counterexample</button></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="spike-title" id="spike">
+      <div class="panel-heading"><div><span class="section-label">02 / P ⇏ ν-TH MEAN AND A.S. ⇏ ν-TH MEAN</span><h2 id="spike-title">A spike that vanishes but keeps its moments</h2></div>
+        <div class="actions"><button id="spike-reset" type="button" class="lesson-button secondary">Reset</button><button id="spike-resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <p>Take U uniform on [0, 1) and X_n = n^a · 1{U &lt; n^(−b)}, with a, b &gt; 0: a spike of height n^a on the shrinking interval [0, n^(−b)). Then P(X_n ≠ 0) = n^(−b) → 0, so X_n → 0 in probability. Every ω with U &gt; 0 has X_n(ω) = 0 once n^(−b) ≤ U, so X_n → 0 almost surely too. But E|X_n|^ν = n^(aν) · n^(−b) = n^(aν − b), which tends to 0 only when ν &lt; b/a.</p>
+      <div class="preset-row" role="group" aria-label="Spike presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-spike="qm">q.m. holds: a = 0.5, b = 1.5</button>
+        <button type="button" class="chip" data-spike="edge">Borderline: a = 0.75, b = 1.5, ν = 2</button>
+        <button type="button" class="chip" data-spike="blowup">Mean blows up: a = 1.5, b = 0.5</button>
+      </div>
+      <div class="controls">
+        <label for="a">Height exponent a <output id="a-value" for="a">0.50</output><input id="a" type="range" min="0.25" max="3" step="0.05" value="0.5"></label>
+        <label for="b">Width exponent b <output id="b-value" for="b">1.50</output><input id="b" type="range" min="0.25" max="3" step="0.05" value="1.5"></label>
+        <label for="nu">Moment order ν <output id="nu-value" for="nu">2.00</output><input id="nu" type="range" min="0.25" max="4" step="0.05" value="2"></label>
+        <label for="sseed" class="select-label">Random seed for the ω rows<input id="sseed" type="number" min="0" max="4294967295" step="1" value="21" inputmode="numeric"></label>
+      </div>
+      <div class="stats">
+        <div><span>Critical order ν* = b/a</span><strong id="crit">—</strong></div>
+        <div><span>Exponent aν − b</span><strong id="gap">—</strong></div>
+        <div><span>E|X_n|^ν at n = 10⁴</span><strong id="mom-n">—</strong></div>
+        <div><span>P(X_n ≠ 0) at n = 10⁴</span><strong id="tail-n">—</strong></div>
+      </div>
+      <p class="status-message" id="spike-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Moment against probability</strong><span>Solid: E|X_n|^ν = n^(aν − b). Dashed: P(X_n ≠ 0) = n^(−b). Both axes logarithmic.</span></figcaption><svg id="moment" viewBox="0 0 440 400" role="img" aria-labelledby="moment-t"><title id="moment-t">E|X_n|^ν and P(X_n ≠ 0) against n on log scales</title></svg></figure>
+        <figure><figcaption><strong>Sample paths are eventually 0</strong><span>Each row is one ω. A mark at n means X_n(ω) = n^a ≠ 0; the row ends at the last such n.</span></figcaption><svg id="paths" viewBox="0 0 440 400" role="img" aria-labelledby="paths-t"><title id="paths-t">For twelve seeded ω, the indices n with X_n(ω) not zero</title></svg></figure>
+      </div>
+      <p class="fineprint">Every displayed number is a closed form, n^(aν − b) or n^(−b), so it carries only floating-point rounding. The last nonzero index of a row is the largest n with U &lt; n^(−b), computed exactly from U and checked by direct comparison. Here convergence in ν-th mean for one ν gives it for every smaller ν, because aμ &lt; aν. What extra condition turns convergence in probability into convergence in mean is beyond this course.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="bc-title" id="bc">
+      <div class="panel-heading"><div><span class="section-label">03 / P ⇏ A.S. AND ν-TH MEAN ⇏ A.S.</span><h2 id="bc-title">A Borel–Cantelli playground</h2></div>
+        <div class="actions"><button id="bc-reset" type="button" class="lesson-button secondary">Reset</button><button id="bc-resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <p>Let X_n = 1(A_n) with P(A_n) = p_n = c·n^(−α), 0 &lt; c ≤ 1. Then P(|X_n| &gt; ε) ≤ p_n → 0 and E|X_n|^ν = p_n → 0 for every ν, so X_n → 0 in probability and in every ν-th mean. Whether X_n → 0 almost surely depends on whether A_n happens infinitely often (i.o.).</p>
+      <ul class="tight bc-rules">
+        <li><strong>BC(i):</strong> if Σ p_n &lt; ∞, then P(A_n i.o.) = 0, whether or not the events are independent.</li>
+        <li><strong>BC(ii):</strong> if Σ p_n = ∞ <em>and the events are independent</em>, then P(A_n i.o.) = 1.</li>
+      </ul>
+      <p>Σ c·n^(−α) is finite exactly when α &gt; 1. With independent events and α ≤ 1, X_n = 1 infinitely often and X_n = 0 infinitely often, with probability 1: no almost-sure limit, although X_n → 0 in probability and in mean. The lecture's example of this gap uses a different construction. Switch to <strong>nested</strong> events A_n = {U &lt; p_n}, all built from one uniform U, to see Σ p_n = ∞ without independence: then each ω with U &gt; 0 sees only finitely many events.</p>
+      <div class="preset-row" role="group" aria-label="Borel–Cantelli presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-bc="slow">Independent, α = 0.5</button>
+        <button type="button" class="chip" data-bc="div">Independent, α = 0.8</button>
+        <button type="button" class="chip" data-bc="conv">Independent, α = 1.5</button>
+        <button type="button" class="chip" data-bc="nested">Nested, α = 0.8</button>
+      </div>
+      <div class="controls">
+        <label for="bmode" class="select-label">Events<select id="bmode"><option value="independent">Independent A_n</option><option value="nested">Nested A_n = {U &lt; p_n}</option></select></label>
+        <label for="horizon" class="select-label">Horizon N<select id="horizon"><option value="500">500</option><option value="2000" selected>2000</option><option value="5000">5000</option></select></label>
+        <label for="alpha">Decay exponent α <output id="alpha-value" for="alpha">0.80</output><input id="alpha" type="range" min="0.25" max="3" step="0.05" value="0.8"></label>
+        <label for="c">Scale c <output id="c-value" for="c">0.60</output><input id="c" type="range" min="0.05" max="1" step="0.05" value="0.6"></label>
+        <label for="bseed" class="select-label">Random seed<input id="bseed" type="number" min="0" max="4294967295" step="1" value="23" inputmode="numeric"></label>
+      </div>
+      <div class="stats eight">
+        <div><span>Σ p_n for n ≤ N</span><strong id="psum">—</strong></div>
+        <div><span>Σ p_n for n ≥ M = N/4</span><strong id="tail" class="small">—</strong></div>
+        <div><span>Borel–Cantelli verdict</span><strong id="bcverdict" class="small">—</strong></div>
+        <div><span>Events per ω, average over 1000 ω</span><strong id="avgcount">—</strong></div>
+        <div><span>Exact P(some A_n, M ≤ n ≤ N)</span><strong id="win-exact">—</strong></div>
+        <div><span>Fraction of 1000 seeded ω with one</span><strong id="win-sim">—</strong></div>
+        <div><span>99% binomial band for that fraction</span><strong id="win-band" class="small">—</strong></div>
+        <div><span>Largest event count in the 1000 ω</span><strong id="maxcount">—</strong></div>
+      </div>
+      <p class="status-message" id="bc-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Occurrence raster</strong><span>Each row is one ω (the first 40 of 1000). A mark at n means A_n occurred. Logarithmic n axis; the band marks M ≤ n ≤ N.</span></figcaption><svg id="raster" viewBox="0 0 440 400" role="img" aria-labelledby="raster-t"><title id="raster-t">Which events A_n occur, for forty seeded ω</title></svg></figure>
+        <figure><figcaption><strong>Running counts</strong><span>Solid: Σ_{k ≤ n} p_k, the expected number of events up to n. Dots: the average count over the 1000 seeded ω. Logarithmic n axis.</span></figcaption><svg id="sums" viewBox="0 0 440 400" role="img" aria-labelledby="sums-t"><title id="sums-t">Expected and simulated running event counts</title></svg></figure>
+      </div>
+      <p class="fineprint">A simulation runs to a finite horizon, so it cannot see "infinitely often". It shows what BC predicts for the window M ≤ n ≤ N instead. For independent events the exact window probability is 1 − Π(1 − p_n). When Σ p_n &lt; ∞ it is at most the tail sum, which → 0 as M grows. When Σ p_n = ∞ it → 1 as N grows, for every M. For nested events the window probability is P(U &lt; p_M) = p_M. The tail sum for α &gt; 1 is 20000 summed terms plus an integral-test bracket, shown as an interval. The band is p̂ ± 2.576·√(p(1 − p)/1000) around the exact p.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="ref-title" id="reflect">
+      <div class="panel-heading"><div><span class="section-label">04 / D ⇏ P</span><h2 id="ref-title">Same law, different values</h2></div>
+        <div class="actions"><button id="r-resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <p>Let X be symmetric, so that −X has the same law as X, and set X_n = −X for every n. Each X_n has exactly the CDF of X, so X_n → X in distribution. But X_n − X = −2X, so P(|X_n − X| &gt; ε) = P(|X| &gt; ε/2) for every n: it does not shrink, and X_n does not converge to X in probability, almost surely or in any mean.</p>
+      <div class="controls">
+        <label for="law" class="select-label">Law of X<select id="law"><option value="uniform">Uniform on [−1, 1)</option><option value="gauss">Standard Gaussian</option><option value="laplace">Laplace, density ½e^(−|x|)</option></select></label>
+        <label for="eps">Tolerance ε <output id="eps-value" for="eps">0.50</output><input id="eps" type="range" min="0.05" max="3" step="0.05" value="0.5"></label>
+        <label for="rseed" class="select-label">Random seed<input id="rseed" type="number" min="0" max="4294967295" step="1" value="5" inputmode="numeric"></label>
+      </div>
+      <div class="stats">
+        <div><span>sup over x of |F_{X_n}(x) − F_X(x)|</span><strong id="cdfdiff">—</strong></div>
+        <div><span>P(|X_n − X| &gt; ε), any n</span><strong id="gap-exact">—</strong></div>
+        <div><span>Fraction of 20000 seeded draws</span><strong id="gap-sim">—</strong></div>
+        <div><span>99% binomial band</span><strong id="gap-band" class="small">—</strong></div>
+      </div>
+      <p class="status-message" id="ref-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>The laws agree</strong><span>Solid: F_X. Dashed: F_{X_n}, computed as P(−X &lt; x) = 1 − F_X(−x). They coincide.</span></figcaption><svg id="rcdf" viewBox="0 0 440 400" role="img" aria-labelledby="rcdf-t"><title id="rcdf-t">CDF of X and of X_n = −X</title></svg></figure>
+        <figure><figcaption><strong>The values do not</strong><span>Curve: P(|X_n − X| &gt; ε) against ε, the same for every n. Ring: the current ε, with the simulated fraction.</span></figcaption><svg id="rgap" viewBox="0 0 440 400" role="img" aria-labelledby="rgap-t"><title id="rgap-t">Probability that X_n and X differ by more than ε</title></svg></figure>
+      </div>
+      <p class="fineprint">Uniform and Laplace: closed forms, with only floating-point rounding. Gaussian: Φ is evaluated with the A&amp;S 7.1.26 erf approximation, so the CDF carries error at most 0.75×10⁻⁷ and P(|X| &gt; ε/2) = 2(1 − Φ(ε/2)) at most 1.5×10⁻⁷. The sup-distance is computed on a 601-point grid; it is 0 by symmetry, and on the grid it is 0 up to rounding.</p>
+      <aside class="beyond" aria-labelledby="beyond-title"><h3 id="beyond-title">Beyond the lecture</h3><p>When the limit is a constant, X = c, convergence in distribution does imply convergence in probability: for ε &gt; 0, P(|X_n − c| ≥ ε) ≤ P(X_n &lt; c − ε/2) + 1 − P(X_n &lt; c + ε), and both c − ε/2 and c + ε are continuity points of the limit CDF, where it equals 0 and 1. The reflection needs a limit that is genuinely random.</p></aside>
+    </section>
+
+    <section class="panel" aria-labelledby="jump-title" id="continuity">
+      <span class="section-label">05 / ONLY CONTINUITY POINTS</span><h2 id="jump-title">Why D ignores the jump of the limit</h2>
+      <p>Let X_n be the constant c + 1/n (from above) or c − 1/n (from below). Either way X_n → c in every sense: surely, in every mean, in probability. Yet the CDFs need not converge at x = c, where the limit F(x) = P(c &lt; x) jumps from 0 to 1. Whether F_{X_n}(c) converges there depends on the direction and on the CDF convention, which is why the definition of convergence in distribution only asks for continuity points.</p>
+      <div class="controls">
+        <label for="dir" class="select-label">Approach<select id="dir"><option value="1">From above: X_n = c + 1/n</option><option value="-1">From below: X_n = c − 1/n</option></select></label>
+        <label for="cpt">Limit c <output id="cpt-value" for="cpt">0.40</output><input id="cpt" type="range" min="-1" max="1" step="0.1" value="0.4"></label>
+        <label for="nidx">Index n <output id="nidx-value" for="nidx">4</output><input id="nidx" type="range" min="1" max="40" step="1" value="4"></label>
+      </div>
+      <div class="ortho-wrap"><table class="ortho"><caption>One-sided values at the jump point x = c</caption>
+        <thead><tr><th scope="col">Quantity</th><th scope="col">X_n, every n</th><th scope="col">Limit X = c</th><th scope="col">Converges at c?</th></tr></thead>
+        <tbody><tr><th scope="row">P(· &lt; c), the course's F(c)</th><td id="jl">—</td><td id="jlim-l">—</td><td id="jok-l">—</td></tr>
+          <tr><th scope="row">P(· ≤ c), the right-continuous CDF at c</th><td id="jle">—</td><td id="jlim-le">—</td><td id="jok-le">—</td></tr></tbody></table></div>
+      <p class="status-message" id="jump-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>F_{X_n} and F_X with F(x) = P(X &lt; x)</strong><span>Solid steps: F_{X_n}. Dashed: the limit F_X. Filled dot: the value at the jump; open dot: the other one-sided limit.</span></figcaption><svg id="jump" viewBox="0 0 880 400" role="img" aria-labelledby="jump-t"><title id="jump-t">Step CDFs of X_n and of the limit c</title></svg></figure>
+      </div>
+      <p class="fineprint">At every x ≠ c, F_{X_n}(x) equals F_X(x) as soon as 1/n &lt; |x − c|, under either convention. The table is computed from the order of X_n and c, not from floating-point c ± 1/n.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
+      <dl class="misconceptions">
+        <dt>“If P(X_n ≠ 0) → 0, then E[X_n] → 0.”</dt><dd>Only if the values stay controlled. The spike with a = 1.5, b = 0.5 has P(X_n ≠ 0) = n^(−0.5) → 0 and E[X_n] = n → ∞.</dd>
+        <dt>“Σ p_n = ∞ means the events happen infinitely often.”</dt><dd>Only for independent events (BC(ii)). The nested events {U &lt; c·n^(−α)} have Σ p_n = ∞ for α ≤ 1, yet each ω with U &gt; 0 sees finitely many of them.</dd>
+        <dt>“Convergence in probability means the sample paths settle down.”</dt><dd>It says each single P(|X_n − X| &gt; ε) is small. Independent indicators with p_n = 0.6·n^(−0.8) converge to 0 in probability, yet almost every path keeps returning to 1.</dd>
+        <dt>“If X_n → X in distribution, then X_n − X → 0.”</dt><dd>Convergence in distribution compares laws, not values. With X symmetric and X_n = −X, the laws agree for every n, but |X_n − X| = 2|X|.</dd>
+        <dt>“F_{X_n}(x) must converge at every x.”</dt><dd>Not at a jump of the limit. X_n = c − 1/n → c, but P(X_n &lt; c) = 1 for every n, while P(c &lt; c) = 0.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Which modes hold?</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Decide whether X_n converges to the stated limit in each mode.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-as" class="select-label">Almost surely?<select id="ans-as"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label for="ans-mean" class="select-label">In ν-th mean?<select id="ans-mean"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label for="ans-prob" class="select-label">In probability?<select id="ans-prob"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label for="ans-dist" class="select-label">In distribution?<select id="ans-dist"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-hint" class="lesson-button secondary">Hint</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <ol id="practice-hints" class="practice"></ol>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 21 (November 23, 2026), pp. 8–11:</strong> why convergence of random variables needs care; limits of real sequences and the Cauchy criterion.</li>
+        <li><strong>Lecture 22 (November 30, 2026), pp. 2–12:</strong> limsup and liminf; the four modes of convergence; Cauchy criteria; a.s. ⇒ P.</li>
+        <li><strong>Lecture 23 (December 2, 2026), pp. 1–11:</strong> ν-th mean ⇒ P; P ⇒ D; the Borel–Cantelli lemmas.</li>
+      </ul>
+      <p><strong>Free references:</strong> B. Hajek, <em>Random Processes for Engineers</em>, the chapter on convergence of a sequence of random variables (a syllabus text, free from the author); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), lectures on convergence of random variables and the Borel–Cantelli lemmas.</p>
+      <p>The spike, the Borel–Cantelli playground and its nested variant, the reflection, the continuity-point demonstration, the presets, the misconceptions, the practice generator and all graphics are original. Not covered here: Cauchy criteria in distribution, and uniform integrability, which is beyond this course.</p>
+      <p><strong>Conventions:</strong> F(x) = P(X &lt; x), left-continuous, as in the lectures; section 05 also shows P(X ≤ x). ν &gt; 0; q.m. is ν = 2. U is uniform on [0, 1). Simulations are seeded and reproducible.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main site</a></div></div></footer>
+</body>
+</html>
