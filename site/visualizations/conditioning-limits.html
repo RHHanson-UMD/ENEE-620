@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: conditioning on a probability-zero event as a limit of shrinking cells, the law of total probability, Bayes' formula, convolution by conditioning, and conditional independence versus independence.">
+  <title>Conditioning on a probability-zero event | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./conditioning-limits.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./conditioning-limits.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#experiment">Shrinking cells</a><a href="#tables">Conditional independence</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 15–16 / CONDITIONAL LAWS</p>
+    <h1>Conditioning on a probability-zero event<span class="period">.</span></h1>
+    <p class="lead">For a continuous Y, P(Y = y) = 0 for every y, so P(A | Y = y) cannot be the ratio P(A ∩ {Y = y})/P(Y = y). Condition on a small cell around y instead, and let the cell shrink. Where f_Y(y) &gt; 0 and the joint density is continuous in y, the limit is the familiar f_XY(x, y)/f_Y(y). Then rebuild marginals from conditional slices, invert them with Bayes' formula, add independent variables by conditioning, and see why independence and conditional independence do not imply each other.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 15–16. The models, presets, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>define P(X ≤ x | Y = y) as a limit of P(X ≤ x | Y ∈ C) over shrinking cells C ∋ y, and say where the density formula f_XY/f_Y applies;</li>
+          <li>recognize where the conditional law is not determined: f_Y(y) = 0, or a point that carries no probability;</li>
+          <li>rebuild f_X and F_X from conditional slices by the law of total probability, and invert with Bayes' formula;</li>
+          <li>derive the density of X + Y by conditioning on Y, and say when it reduces to the convolution f_X * f_Y;</li>
+          <li>check independence and conditional independence by exact factorization, and give a witness when either fails.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>Joint, marginal and conditional densities; P(A | B) for P(B) &gt; 0.</li>
+          <li>Independence of random variables by factorization: <a class="inline-link" href="./uncorrelated-dependent.html">Uncorrelated is not independent</a>.</li>
+          <li>Related lessons: <a class="inline-link" href="./mmse-orthogonality.html">MMSE estimation and the orthogonality principle</a> (conditional expectation, which this lesson does not repeat) and <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation</a> (the jointly Gaussian conditional law in detail).</li></ul></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="model-title" id="experiment">
+      <div class="panel-heading"><div><span class="section-label">01 / SHRINKING CELLS</span><h2 id="model-title">From P(X ≤ x | Y ∈ C) to P(X ≤ x | Y = y)</h2></div>
+        <div class="actions"><button id="reset" type="button" class="lesson-button secondary">Reset</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <div class="preset-row" role="group" aria-label="Preset models">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-preset="tri">Triangle, y = 0.5</button>
+        <button type="button" class="chip" data-preset="triedge">Triangle, edge y = 1</button>
+        <button type="button" class="chip" data-preset="trivertex">Triangle, vertex y = 0</button>
+        <button type="button" class="chip" data-preset="sum">x + y, y = 0.4</button>
+        <button type="button" class="chip" data-preset="gauss">Gaussian, ρ = 0.6</button>
+        <button type="button" class="chip" data-preset="atom">Two-point Y</button>
+        <button type="button" class="chip" data-preset="outside">Outside the support</button>
+      </div>
+      <div class="controls">
+        <label for="model" class="select-label">Joint law<select id="model">
+          <option value="triangle">Uniform on the triangle 0 ≤ x ≤ y ≤ 1</option>
+          <option value="sum">f(x, y) = x + y on the unit square</option>
+          <option value="gauss">Standard Gaussian pair with correlation ρ</option>
+          <option value="atom">Two-point Y: X uniform, Y = 1{X &gt; ½}</option></select></label>
+        <label for="count" class="select-label">Sample size n<select id="count"><option value="2000">2000</option><option value="20000" selected>20000</option><option value="100000">100000</option></select></label>
+        <label for="y">Conditioning point y <output id="y-value" for="y">0.50</output><input id="y" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+        <label for="eps">Cell half-width ε <output id="eps-value" for="eps">0.100</output><input id="eps" type="range" min="0.005" max="0.5" step="0.005" value="0.1"></label>
+        <label for="rho" data-for="gauss">Correlation ρ <output id="rho-value" for="rho">0.60</output><input id="rho" type="range" min="-0.95" max="0.95" step="0.05" value="0.6"></label>
+        <label for="seed" class="select-label">Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="44" inputmode="numeric"></label>
+      </div>
+      <div class="stats eight">
+        <div><span>Cell C = [y − ε, y + ε] ∩ support</span><strong id="cellinfo" class="small">—</strong></div>
+        <div><span>P(Y ∈ C)</span><strong id="mass">—</strong></div>
+        <div><span>f_Y(y), or P(Y = y) at an atom</span><strong id="fy">—</strong></div>
+        <div><span>sup over x of |strip CDF − limit CDF|</span><strong id="sup">—</strong></div>
+        <div><span>Observed order p in sup ≈ C·εᵖ</span><strong id="order">—</strong></div>
+        <div><span>Draws with Y in C, m</span><strong id="m">—</strong></div>
+        <div><span>KS distance: draws vs strip CDF</span><strong id="ks">—</strong></div>
+        <div><span>5% KS threshold 1.358/√m</span><strong id="ksthr">—</strong></div>
+      </div>
+      <p class="status-message" id="status" role="status"><span id="verdict" class="verdict"></span> <span id="notes"></span></p>
+      <div class="plots three">
+        <figure><figcaption><strong>Draws and the cell</strong><span>Dots: seeded draws of (X, Y). Band: the cell Y ∈ C. Line: Y = y.</span></figcaption><svg id="scatter" viewBox="0 0 440 400" role="img" aria-labelledby="scatter-t scatter-d"><title id="scatter-t">Scatter plot of the draws with the conditioning cell shaded</title><desc id="scatter-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>Strip law against the limit law</strong><span>Solid: P(X ≤ x | Y ∈ C) from the model. Dashed: F_X|Y(x | y). Steps: empirical CDF of the m draws in the cell.</span></figcaption><svg id="cdf" viewBox="0 0 440 400" role="img" aria-labelledby="cdf-t cdf-d"><title id="cdf-t">Strip-conditional, limit and empirical conditional CDFs</title><desc id="cdf-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>How fast the cell law converges</strong><span>sup-distance against ε on log scales, with reference slopes 1 and 2. The ring marks the current ε.</span></figcaption><svg id="rate" viewBox="0 0 440 400" role="img" aria-labelledby="rate-t rate-d"><title id="rate-t">Log-log plot of the strip-to-limit distance against the cell half-width</title><desc id="rate-d">Updated after each change.</desc></svg></figure>
+      </div>
+      <p class="fineprint" id="provenance-1">Triangle, x + y and two-point models: the strip and limit CDFs are closed forms (ratios of polynomials), so their displayed values carry only floating-point rounding. Gaussian model: the limit F_X|Y(x | y) = Φ((x − ρy)/√(1 − ρ²)) is a closed form in Φ, evaluated with the Abramowitz–Stegun erf approximation (|error| ≤ 0.75 × 10⁻⁷); the strip CDF is a numerical evaluation, a Simpson-weighted average of Φ values over the cell (256 panels), with a step-halving estimate shown in the notes. The supremum is taken over 401 grid points, the cell ends and any kink of the density, then refined by golden-section search; a grid maximum can only underestimate a supremum. The KS threshold is the asymptotic 5% Kolmogorov value; with a fixed seed every figure is reproducible.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="total-title" id="total">
+      <div class="panel-heading"><div><span class="section-label">02 / TOTAL PROBABILITY AND BAYES</span><h2 id="total-title">Rebuild f_X from slices, then invert</h2></div></div>
+      <p>Uses the joint law selected above. Each conditional slice f_X|Y(· | t) is weighted by f_Y(t) and integrated over t: f_X(x) = ∫ f_X|Y(x | t) f_Y(t) dt, and in CDF form F_X(x) = ∫ F_X|Y(x | t) f_Y(t) dt. For the two-point Y the integral is a sum over the atoms. Bayes' formula then gives f_Y|X(y | x) = f_X|Y(x | y) f_Y(y)/f_X(x).</p>
+      <div class="controls">
+        <label for="x0">Observed value X = x <output id="x0-value" for="x0">0.40</output><input id="x0" type="range" min="0" max="1" step="0.01" value="0.4"></label>
+      </div>
+      <div class="stats">
+        <div><span>Largest |reassembled f_X − analytic f_X|</span><strong id="reerr">—</strong></div>
+        <div><span>Largest |reassembled F_X − analytic F_X|</span><strong id="recdf">—</strong></div>
+        <div><span>Largest step-halving estimate</span><strong id="restep">—</strong></div>
+        <div><span>∫ f_Y|X(y | x) dy, or Σ P(Y = k | X = x)</span><strong id="postint">—</strong></div>
+      </div>
+      <p class="status-message" id="total-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Marginal of X from conditional slices</strong><span>Line: analytic f_X. Dots: ∫ f_X|Y(x | t) f_Y(t) dt evaluated numerically at 41 points.</span></figcaption><svg id="marg" viewBox="0 0 440 400" role="img" aria-labelledby="marg-t marg-d"><title id="marg-t">Analytic and reassembled marginal density of X</title><desc id="marg-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>Posterior of Y given X = x</strong><span>Bayes' formula with f_X(x) taken from the reassembly. Bars for a two-point Y.</span></figcaption><svg id="post" viewBox="0 0 440 400" role="img" aria-labelledby="post-t post-d"><title id="post-t">Posterior density or probabilities of Y given the observed X</title><desc id="post-d">Updated after each change.</desc></svg></figure>
+      </div>
+      <p class="fineprint">The integrals are composite Simpson sums split where the integrand has a kink or a jump, with a step-halving error estimate. For the triangle and x + y models the integrand is piecewise linear in t, so Simpson's rule is exact up to rounding; for the Gaussian model the integral runs over ±12 conditional standard deviations, which omits less than 10⁻³² of the mass, and the CDF form also carries the erf approximation error. Where f_Y(t) = 0 the integrand is set to 0, which does not change the integral.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="conv-title" id="convolution">
+      <div class="panel-heading"><div><span class="section-label">03 / SUMS BY CONDITIONING</span><h2 id="conv-title">The density of Z = X + Y</h2></div>
+        <div class="actions"><button id="cresample" type="button" class="lesson-button secondary">New sample</button></div></div>
+      <p>Given Y = t, Z = X + t, so f_Z|Y(z | t) = f_X|Y(z − t | t) and f_Z(z) = ∫ f_X|Y(z − t | t) f_Y(t) dt. Only when X ⫫ Y does f_X|Y(· | t) equal f_X, which turns this into the convolution f_X * f_Y.</p>
+      <div class="preset-row" role="group" aria-label="Sum presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-sum="exp">Independent Exp(1)</button>
+        <button type="button" class="chip" data-sum="gaussdep">Gaussian, ρ = 0.5</button>
+        <button type="button" class="chip" data-sum="gaussind">Gaussian, ρ = 0</button>
+      </div>
+      <div class="controls">
+        <label for="skind" class="select-label">Pair (X, Y)<select id="skind"><option value="exp">X, Y independent Exp(λ)</option><option value="gauss">X, Y standard Gaussian, correlation ρ</option></select></label>
+        <label for="lambda" data-sum-for="exp">Rate λ <output id="lambda-value" for="lambda">1.00</output><input id="lambda" type="range" min="0.25" max="3" step="0.25" value="1"></label>
+        <label for="crho" data-sum-for="gauss">Correlation ρ <output id="crho-value" for="crho">0.50</output><input id="crho" type="range" min="-0.95" max="0.95" step="0.05" value="0.5"></label>
+        <label for="cseed" class="select-label">Random seed<input id="cseed" type="number" min="0" max="4294967295" step="1" value="7" inputmode="numeric"></label>
+      </div>
+      <div class="stats">
+        <div><span>Largest |f_X * f_Y − f_Z|</span><strong id="gapconv">—</strong></div>
+        <div><span>Largest |conditioning formula − f_Z|</span><strong id="gapcond">—</strong></div>
+        <div><span>KS distance: 20000 draws of Z vs F_Z</span><strong id="cks">—</strong></div>
+        <div><span>5% KS threshold 1.358/√n</span><strong id="cksthr">—</strong></div>
+      </div>
+      <p class="status-message" id="conv-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Three candidates for f_Z</strong><span>Solid: the true law of Z. Dashed: the convolution f_X * f_Y. Dotted: conditioning on Y. Bars: histogram of seeded draws of X + Y.</span></figcaption><svg id="conv" viewBox="0 0 880 400" role="img" aria-labelledby="conv-t conv-d"><title id="conv-t">True density of the sum, convolution and conditioning formulas, and a histogram of draws</title><desc id="conv-d">Updated after each change.</desc></svg></figure>
+      </div>
+      <p class="fineprint">The true laws are closed forms: Gamma(2, λ) with f_Z(z) = λ²z e^(−λz), and N(0, 2(1 + ρ)), whose CDF is evaluated with the erf approximation. Both formulas for f_Z are numerical integrals (Simpson, step-halving estimate); for the exponential pair the integrand is constant in t and the rule is exact up to rounding.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="tab-title" id="tables">
+      <div class="panel-heading"><div><span class="section-label">04 / CONDITIONAL INDEPENDENCE</span><h2 id="tab-title">Independence and conditional independence do not imply each other</h2></div></div>
+      <p>X₁ and X₂ are conditionally independent given Y when P(X₁ = a, X₂ = b | Y = y) = P(X₁ = a | Y = y) P(X₂ = b | Y = y) for all a, b and every y with P(Y = y) &gt; 0. Edit the weights of a joint pmf on {0, 1}³ (P is proportional to the weight); every check below is exact rational arithmetic.</p>
+      <div class="preset-row" role="group" aria-label="Table presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="chip" data-table="xor">Fair bits, Y = X₁ ⊕ X₂</button>
+        <button type="button" class="chip" data-table="copy">X₁ = X₂ = Y = X</button>
+        <button type="button" class="chip" data-table="uniform">Three independent bits</button>
+      </div>
+      <div class="weights" role="group" aria-label="Weights of the joint pmf">
+        <label for="w000">n(0, 0, 0)<input id="w000" type="number" min="0" max="999" step="1" value="1" inputmode="numeric"></label>
+        <label for="w001">n(0, 0, 1)<input id="w001" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"></label>
+        <label for="w010">n(0, 1, 0)<input id="w010" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"></label>
+        <label for="w011">n(0, 1, 1)<input id="w011" type="number" min="0" max="999" step="1" value="1" inputmode="numeric"></label>
+        <label for="w100">n(1, 0, 0)<input id="w100" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"></label>
+        <label for="w101">n(1, 0, 1)<input id="w101" type="number" min="0" max="999" step="1" value="1" inputmode="numeric"></label>
+        <label for="w110">n(1, 1, 0)<input id="w110" type="number" min="0" max="999" step="1" value="1" inputmode="numeric"></label>
+        <label for="w111">n(1, 1, 1)<input id="w111" type="number" min="0" max="999" step="1" value="0" inputmode="numeric"></label>
+      </div>
+      <p class="fineprint">Cells are written (x₁, x₂, y). Weights are whole numbers from 0 to 999, not all zero.</p>
+      <p class="status-message" id="table-status" role="status"></p>
+      <div class="residuals two">
+        <div><h3>X₁ ⫫ X₂ ?</h3><p><span id="ind-verdict" class="verdict"></span> <span id="ind-detail"></span></p></div>
+        <div><h3>X₁ ⫫ X₂ | Y ?</h3><p><span id="ci-verdict" class="verdict"></span> <span id="ci-detail"></span></p></div>
+      </div>
+      <div class="ortho-wrap"><table class="ortho"><caption>The pmf as exact fractions</caption>
+        <thead><tr><th scope="col">(x₁, x₂)</th><th scope="col">P(x₁, x₂, Y = 0)</th><th scope="col">P(x₁, x₂, Y = 1)</th></tr></thead>
+        <tbody id="table-body"></tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
+      <dl class="misconceptions">
+        <dt>“P(X ≤ x | Y = y) is P(X ≤ x, Y = y)/P(Y = y).”</dt><dd>For a continuous Y both numerator and denominator are 0. The conditional law is defined through cells that shrink to y, or through the requirement P(A ∩ {Y ∈ B}) = ∫_B P(A | Y = y) f_Y(y) dy for every event A built from X and every Borel set B. That is the standard definition; the single condition with B = ℝ, P(A) = ∫ P(A | Y = y) f_Y(y) dy, holds as well but on its own does not pin down P(A | Y = y).</dd>
+        <dt>“f_X|Y(x | y) = f_XY(x, y)/f_Y(y) for every y.”</dt><dd>Only where f_Y(y) &gt; 0. At the vertex y = 0 of the triangle, and anywhere outside the support, the ratio is 0/0 and this page refuses to evaluate it. A conditional density is in any case determined only up to a set of y values with probability zero.</dd>
+        <dt>“The density of X + Y is always f_X * f_Y.”</dt><dd>The convolution is guaranteed only when X ⫫ Y (a few dependent pairs happen to satisfy it, but it cannot be assumed). For a dependent Gaussian pair with ρ = 0.5 it gives the N(0, 2) density, but X + Y ~ N(0, 3). Conditioning on Y gives the right answer either way.</dd>
+        <dt>“Independent variables stay independent once you condition on something.”</dt><dd>Fair bits X₁, X₂ are independent, but given Y = X₁ ⊕ X₂ = 0 they are equal: P(X₁ = 1, X₂ = 1 | Y = 0) = ½, not ¼.</dd>
+        <dt>“Conditionally independent given Y means independent.”</dt><dd>If X₁ = X₂ = Y = X with X a fair bit, then given Y both are constants, so they are conditionally independent; unconditionally P(X₁ = 0, X₂ = 0) = ½ ≠ ¼.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Factor it or find a witness</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: a pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). Decide both questions exactly.</p>
+      <p class="formula" id="practice-table">—</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-ind" class="select-label">Are X₁ and X₂ independent?<select id="ans-ind"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label for="ans-ci" class="select-label">Conditionally independent given Y?<select id="ans-ci"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-hint" class="lesson-button secondary">Hint</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button><button type="button" id="practice-load" class="lesson-button secondary">Load into section 04</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <ol id="practice-hints" class="practice"></ol>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes. Page numbers are pending verification against the source PDFs.</p>
+      <ul>
+        <li><strong>Lecture 15, pp. 1–13:</strong> the conditional law given an event {Y ∈ B} (p. 1); conditioning on {Y = y} when P(Y = y) = 0 as a limit over shrinking cells (pp. 2–6); the integral condition P(A) = ∫ P(A | Y = y) f_Y(y) dy, with a reference to Radon–Nikodym (p. 4); conditional CDF and density f_X|Y = f_XY/f_Y where f_Y &gt; 0 (pp. 7–8); the law of total probability in density and CDF form (pp. 8–9); Bayes' formula (p. 10); the density of X + Y for independent X and Y by conditioning (pp. 11–12); the definition of conditional independence (pp. 12–13).</li>
+        <li><strong>Lecture 16, p. 2:</strong> the remark that independence and conditional independence do not imply each other, with the two counterexamples used in section 04.</li>
+      </ul>
+      <p>The joint laws, presets, convergence rates, the dependent-Gaussian comparison, the editable tables, the misconceptions, the practice generator and all graphics are original. Conditional expectation and the orthogonality principle are covered in <a class="inline-link" href="./mmse-orthogonality.html">MMSE estimation and the orthogonality principle</a>; the Gaussian conditional law in <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation</a>.</p>
+      <p><strong>Conventions:</strong> cells are closed intervals C = [y − ε, y + ε], cut to the support of Y, so they are one-sided at a support boundary. CDFs are right-continuous, F(x) = P(X ≤ x). The lecture notes write P(X &lt; x); every CDF on this page, conditional or not, belongs to a continuous law of X, so ≤ and &lt; give the same values. X ⫫ Y means independent; X₁ ⫫ X₂ | Y means conditionally independent given Y.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a></div></div></footer>
+</body>
+</html>
