@@ -22,8 +22,7 @@ latest #23 checkpoint for their current state:
 | 13–14 | Uncorrelated versus independent | `dependence-engine.js` |
 | 9–10 | Change of variables and Jacobians | `transform-engine.js` |
 
-Suspected instructor discrepancies are recorded in register #37, as unconfirmed until course
-staff confirm them.
+Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
 ## 2. Roadmap (in priority order)
 
@@ -89,7 +88,7 @@ Rules:
 - Test engines against analytical cases, hand-computed examples, brute force or Monte Carlo, and at least one counterexample or degenerate case. A test must not repeat the implementation's own algorithm.
 
 **Course sources**
-- Cite instructor coverage by neutral lecture and page identifiers. Record suspected source errors in the register (#37) as unconfirmed; never as corrections.
+- Cite instructor coverage by neutral lecture and page identifiers. Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
 ## 4. Checkpoint and recovery
 
