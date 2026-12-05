@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: Markov, Chebyshev, q-th moment, generalized Markov and Chernoff bounds compared with exact tails for six laws, the indicator picture behind every moment bound, and sample means.">
+  <title>How tight are the tail bounds? Markov, Chebyshev, Chernoff | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./tail-bounds.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./tail-bounds.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#bounds">The bounds</a><a href="#mean">Sample means</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 11–12 / TAIL BOUNDS</p>
+    <h1>How tight are the tail bounds? Markov, Chebyshev, Chernoff<span class="period">.</span></h1>
+    <p class="lead">A tail bound trades knowledge for certainty: from a mean, a variance, a higher moment or the whole moment generating function, it caps P(X ≥ t) without computing it. This page puts each bound next to the exact tail for six laws, so you can see how much each extra piece of information buys, and where a bound stops working.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 11–12. The laws, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>derive Markov's inequality from the pointwise bound |y|^k ≥ ε^k·𝟙(|y| &gt; ε), and Chebyshev's and the q-th moment bound from it;</li>
+          <li>apply the generalized Markov bound E g(X)/g(t) and choose g well;</li>
+          <li>optimize the Chernoff bound ψ_X(s)e^(−st) over s, and say when it is unavailable;</li>
+          <li>compare how Chebyshev and Chernoff bounds on a sample mean decay with n.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>Expectation, variance and moments; the moment generating function ψ_X(s) = E[e^(sX)].</li>
+          <li>The Binomial, Poisson, Gamma, Gaussian and lognormal laws.</li>
+          <li>Dependence and moments: <a class="inline-link" href="./uncorrelated-dependent.html">Uncorrelated but dependent</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), so P(X ≥ t) = 1 − F(t). Every bound here caps P(X ≥ t); for the discrete laws the page also shows P(X &gt; t), which differs from P(X ≥ t) exactly when t is a possible value. m = E[X] and σ² = Var X. A moment bound written with (t − m) applies for t &gt; m.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="bounds-title" id="bounds">
+      <span class="section-label">01 / THE BOUNDS</span><h2 id="bounds-title">Every bound against the exact tail</h2>
+      <p>Each bound uses a different piece of information about X:</p>
+      <ul class="tight">
+        <li><strong>Markov</strong> (k = 1): P(X ≥ t) ≤ P(|X| ≥ t) ≤ E|X|/t, for t &gt; 0.</li>
+        <li><strong>Second moment, uncentered:</strong> P(X ≥ t) ≤ E[X²]/t². <strong>Centered (Chebyshev):</strong> P(X ≥ t) ≤ P(|X − m| ≥ t − m) ≤ σ²/(t − m)².</li>
+        <li><strong>q-th moment:</strong> P(X ≥ t) ≤ E|X − m|^q/(t − m)^q, for any real q &gt; 0.</li>
+        <li><strong>Generalized Markov:</strong> P(X ≥ t) ≤ E g(X)/g(t) for any g ≥ 0 that is nondecreasing on [t, ∞), since then X ≥ t forces g(X) ≥ g(t). Here g(y) = (y − m + c)² with c ≥ 0, so E g(X) = σ² + c².</li>
+        <li><strong>Chernoff:</strong> P(X ≥ t) ≤ ψ_X(s)e^(−st) for every s ≥ 0 where ψ_X is finite. The best s, s*, minimizes it.</li>
+      </ul>
+      <div class="controls">
+        <label for="law" class="select-label">Law<select id="law"><option value="binom">Binomial (sum of Bernoullis)</option><option value="poisson" selected>Poisson</option><option value="gamma">Gamma</option><option value="exponential">Exponential</option><option value="gauss">Gaussian, mean 0</option><option value="lognormal">Lognormal (heavy-tailed)</option></select></label>
+        <label for="pn" data-law="binom">Trials n <output id="pn-value" for="pn">36</output><input id="pn" type="range" min="1" max="200" step="1" value="36"></label>
+        <label for="pp" data-law="binom">Success probability p <output id="pp-value" for="pp">0.15</output><input id="pp" type="range" min="0.01" max="0.99" step="0.01" value="0.15"></label>
+        <label for="plam" data-law="poisson">Rate λ <output id="plam-value" for="plam">3.5</output><input id="plam" type="range" min="0.1" max="50" step="0.1" value="3.5"></label>
+        <label for="pk" data-law="gamma">Shape k <output id="pk-value" for="pk">3</output><input id="pk" type="range" min="1" max="20" step="1" value="3"></label>
+        <label for="pth" data-law="gamma exponential">Scale θ <output id="pth-value" for="pth">1.5</output><input id="pth" type="range" min="0.1" max="10" step="0.1" value="1.5"></label>
+        <label for="psig" data-law="gauss lognormal">σ <output id="psig-value" for="psig">1.2</output><input id="psig" type="range" min="0.1" max="2" step="0.05" value="1.2"></label>
+        <label for="td">Threshold t = m + d·σ, with d <output id="td-value" for="td">2.0</output><input id="td" type="range" min="-1" max="8" step="0.1" value="2"></label>
+        <label for="q">Moment order q <output id="q-value" for="q">3.0</output><input id="q" type="range" min="0.25" max="6" step="0.25" value="3"></label>
+        <label for="c">Shift c in g(y) = (y − m + c)² <output id="c-value" for="c">0</output><input id="c" type="range" min="0" max="1" step="0.005" value="0"></label>
+        <label for="s">Chernoff parameter s <output id="s-value" for="s">0</output><input id="s" type="range" min="0" max="1" step="0.001" value="0"></label>
+      </div>
+      <div class="actions"><button type="button" id="snap-c" class="lesson-button secondary">Best c</button><button type="button" id="snap-s" class="lesson-button secondary">Snap s to s*</button></div>
+      <p id="law-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>Threshold t</span><strong id="t-val">—</strong></div>
+        <div><span>Exact P(X ≥ t)</span><strong id="ex-ge">—</strong></div>
+        <div><span>Exact P(X &gt; t)</span><strong id="ex-gt">—</strong></div>
+        <div><span>Mean m and σ</span><strong id="msig">—</strong></div>
+      </div>
+      <div class="table-wrap"><table class="bounds-table"><caption>Bounds on P(X ≥ t) at the current threshold; ratio = bound ÷ exact P(X ≥ t)</caption>
+        <thead><tr><th scope="col">Bound</th><th scope="col">Uses</th><th scope="col">Value</th><th scope="col">Ratio</th></tr></thead>
+        <tbody id="bound-rows"></tbody></table></div>
+      <p class="status-message" id="bounds-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Tails over t, logarithmic scale</strong><span>The key below names the curves. The dashed vertical line marks the current t; values above 1 are clipped to 1.</span></figcaption><svg id="tails" viewBox="0 0 440 400" role="img" aria-labelledby="tails-t"><title id="tails-t">Exact tail and bounds against t on a logarithmic scale</title></svg><p id="tails-key" class="tb-key"></p></figure>
+        <figure><figcaption><strong>The Chernoff exponent</strong><span>ψ_X(s)e^(−st) against s, logarithmic scale. The ring marks the current s; the dot marks s*.</span></figcaption><svg id="chern" viewBox="0 0 440 400" role="img" aria-labelledby="chern-t"><title id="chern-t">Chernoff bound as a function of s</title></svg></figure>
+      </div>
+      <p class="fineprint">Discrete tails are exact sums, added from the far end so small terms are not lost. Gamma tails use the closed form for integer shape; Gaussian and lognormal tails use erfc, accurate in relative terms far into the tail. E|X − m|^q is an exact sum for the discrete laws, a closed form for the Gaussian, and Simpson's rule otherwise (its error estimate is shown when it matters). For the Binomial, Poisson, Gamma and Gaussian laws, s* has a closed form; the s-slider value is the bound at that one s.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="ind-title" id="indicator">
+      <span class="section-label">02 / WHERE THE BOUNDS COME FROM</span><h2 id="ind-title">The indicator picture</h2>
+      <p>For every real y, |y|^k ≥ ε^k·𝟙(|y| &gt; ε): where |y| ≤ ε the right side is 0, and where |y| &gt; ε the left side is larger than ε^k. Put a random variable in for y and take expectations: E|Y|^k ≥ ε^k·P(|Y| &gt; ε). With Y = X this is Markov's inequality (k = 1); with Y = X − m and k = 2 it is Chebyshev's. The gap between the two curves is what each bound gives away.</p>
+      <div class="controls">
+        <label for="ik">Power k <output id="ik-value" for="ik">2.0</output><input id="ik" type="range" min="0.25" max="4" step="0.25" value="2"></label>
+        <label for="ie">Level ε <output id="ie-value" for="ie">1.2</output><input id="ie" type="range" min="0.2" max="2.5" step="0.1" value="1.2"></label>
+      </div>
+      <div class="plots one">
+        <figure><figcaption><strong>|y|^k and ε^k·𝟙(|y| &gt; ε)</strong><span>Solid: |y|^k. Dashed: the step. The solid curve never drops below the step.</span></figcaption><svg id="ind" viewBox="0 0 880 320" role="img" aria-labelledby="ind-t"><title id="ind-t">Power function and scaled indicator</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mean-title" id="mean">
+      <span class="section-label">03 / SAMPLE MEANS</span><h2 id="mean-title">Chebyshev decays like 1/n, Chernoff exponentially</h2>
+      <p>Let X̄_n be the mean of n independent Bernoulli(p) draws, and fix a level a with p &lt; a &lt; 1. Chebyshev gives P(X̄_n ≥ a) ≤ p(1 − p)/(n(a − p)²), which shrinks like 1/n. Chernoff, optimized over s, gives P(X̄_n ≥ a) ≤ exp(−n·D(a‖p)), with D(a‖p) = a ln(a/p) + (1 − a) ln((1 − a)/(1 − p)): exponential decay in n.</p>
+      <div class="controls">
+        <label for="mp">p <output id="mp-value" for="mp">0.3</output><input id="mp" type="range" min="0.05" max="0.9" step="0.05" value="0.3"></label>
+        <label for="ma">Level a <output id="ma-value" for="ma">0.4</output><input id="ma" type="range" min="0.1" max="0.95" step="0.01" value="0.4"></label>
+        <label for="mn">Sample size n <output id="mn-value" for="mn">100</output><input id="mn" type="range" min="1" max="2000" step="1" value="100"></label>
+      </div>
+      <p id="mean-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>D(a‖p), nats</span><strong id="kl">—</strong></div>
+        <div><span>Exact P(X̄_n ≥ a)</span><strong id="m-exact">—</strong></div>
+        <div><span>Chebyshev</span><strong id="m-cheb">—</strong></div>
+        <div><span>Chernoff</span><strong id="m-chern">—</strong></div>
+      </div>
+      <div class="plots one">
+        <figure><figcaption><strong>The three against n</strong><span>Logarithmic vertical axis. Solid: exact. Long dashes: Chebyshev. Short dashes: Chernoff. The ring marks the current n.</span></figcaption><svg id="meanplot" viewBox="0 0 880 340" role="img" aria-labelledby="meanplot-t"><title id="meanplot-t">Exact tail, Chebyshev and Chernoff bounds for a sample mean against n</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“Chernoff is always the best bound.”</dt><dd>Near the mean it can lose to Chebyshev or the generalized Markov bound; try d below 1. And for a heavy-tailed law such as the lognormal, ψ_X(s) = ∞ for every s &gt; 0, so there is no Chernoff bound at all, while every moment bound still works.</dd>
+        <dt>“A higher moment always gives a tighter bound.”</dt><dd>Only far enough out. Slide q: for t close to m, a small q wins; the best q grows with t.</dd>
+        <dt>“The bounds are about P(X &gt; t) and P(X ≥ t) interchangeably.”</dt><dd>For discrete laws they differ by P(X = t). The bounds here cap P(X ≥ t), the larger one, so they also cap P(X &gt; t).</dd>
+        <dt>“Markov needs X ≥ 0.”</dt><dd>The form E[X]/t does. Applied to |X| it holds for any X: P(X ≥ t) ≤ P(|X| ≥ t) ≤ E|X|/t, which is what the Gaussian row uses.</dd>
+        <dt>“Chebyshev's 1/n is good enough for averages.”</dt><dd>It is correct but slow. Section 03 shows Chernoff falling many orders of magnitude faster.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">05 / PRACTICE</span><h2 id="practice-title">Three bounds at one threshold</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Give Markov's bound E[X]/t, Chebyshev's bound σ²/(t − m)² and the optimized Chernoff bound on P(X ≥ t). Answers within 1% count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-markov" class="select-label">Markov<input id="ans-markov" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-cheb" class="select-label">Chebyshev<input id="ans-cheb" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-chern" class="select-label">Chernoff<input id="ans-chern" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 11 (October 14, 2026), notes pp. 7–12:</strong> Markov's and Chebyshev's inequalities and the generalized Markov inequality.</li>
+        <li><strong>Lecture 12 (October 19, 2026), notes pp. 1–2:</strong> the q-th moment bound and Chernoff's method.</li>
+      </ul>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OpenCourseWare 6.041SC, <em>Probabilistic Systems Analysis and Applied Probability</em></a> (CC BY-NC-SA), the unit on limit theorems and inequalities; R. Vershynin, <em>High-Dimensional Probability</em>, ch. 2 (free from the author); J. Blitzstein and J. Hwang, <em>Introduction to Probability</em>, ch. 10 (free from the authors).</p>
+      <p>The laws, parameters, threshold scale, the shifted-square choice of g, the sample-mean panel, the misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
