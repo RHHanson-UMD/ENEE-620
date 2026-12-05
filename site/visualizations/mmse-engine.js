@@ -15,6 +15,7 @@
  *  it is a numerical evaluation of 1 − E[tanh²(·)] with a quadrature error estimate.
  */
 import { createNormal, createUniform } from './prng.js';
+import { normalPdf as phi } from './numerics.js';
 
 const SQ3 = Math.sqrt(3);
 const TAIL_SD = 12;          // Gaussian windows: ±12 standard deviations of each component
@@ -27,7 +28,6 @@ const inRange = (v, lo, hi, name) => {
   if (!Number.isFinite(v) || v < lo || v > hi) throw new RangeError(`${name} must be in [${lo}, ${hi}].`);
   return v;
 };
-const phi = z => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
 /** sech² computed without cancellation; 1 − tanh² loses digits for large |t|. */
 const sech2 = t => { const a = Math.abs(t); if (a > 350) return 0; const e = Math.exp(-2 * a); return 4 * e / ((1 + e) * (1 + e)); };
 

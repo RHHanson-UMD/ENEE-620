@@ -21,14 +21,12 @@
  *    sums split at kinks, with the step-halving estimate |S(2n) − S(n)|/15. On pieces where the integrand
  *    is a polynomial of degree ≤ 3, Simpson's rule is exact up to rounding.
  */
-import { normalCdf, NORMAL_CDF_MAX_ERROR } from './numerics.js';
+import { normalCdf, normalPdf as phi, NORMAL_CDF_MAX_ERROR } from './numerics.js';
 import { createUniform, createNormal } from './prng.js';
 import { gaussianModel } from './gaussian-engine.js';
 
 export { NORMAL_CDF_MAX_ERROR };
 
-const SQRT2PI = Math.sqrt(2 * Math.PI);
-const phi = t => Math.exp(-t * t / 2) / SQRT2PI;
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
