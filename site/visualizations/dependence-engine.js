@@ -16,7 +16,7 @@
  *  No DOM access; deterministic given the arguments.
  */
 import {createUniform, createNormal} from './prng.js';
-import {erfA, normalCdf, NORMAL_CDF_MAX_ERROR} from './numerics.js';
+import {erfA, normalCdf, normalPdf, NORMAL_CDF_MAX_ERROR} from './numerics.js';
 
 const finite = (...v) => v.every(x => typeof x === 'number' && Number.isFinite(x));
 
@@ -29,7 +29,6 @@ export {erfA as erf, normalCdf, NORMAL_CDF_MAX_ERROR};
  *  most 6, so |numerical gap error| ≤ 12 × 0.75e-7 = 9e-7 < GAP_TOL = 1e-6. The uniform-law models
  *  involve no erf at all. */
 export const GAP_TOL = 1e-6;
-const normalPdf = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
 
 export const MODEL_KINDS = ['angle', 'square', 'gauss-square', 'random-sign', 'independent'];
 
