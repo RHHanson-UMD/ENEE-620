@@ -60,9 +60,9 @@ test('controls are labelled; the page links home, to the related lesson, and now
 
 test('the CDF convention, sources and scope are stated', () => {
   assert.match(html, /F\(x\) = P\(X &lt; x\), which is left-continuous/);
-  assert.match(html, /Lecture 21 \(November 23, 2026\), pp\. 8–11:/);
-  assert.match(html, /Lecture 22 \(November 30, 2026\), pp\. 2–12:/);
-  assert.match(html, /Lecture 23 \(December 2, 2026\), pp\. 1–11:/);
+  assert.match(html, /Lecture 21 \(November 23, 2026\), notes pp\. 8–11:/);
+  assert.match(html, /Lecture 22 \(November 30, 2026\), notes pp\. 2–12:/);
+  assert.match(html, /Lecture 23 \(December 2, 2026\), notes pp\. 1–11:/);
   assert.match(html, /Hajek/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer">MIT OpenCourseWare 6\.436J/, 'one linked open source');
   assert.match(html, /uniform integrability, which is beyond this course/);

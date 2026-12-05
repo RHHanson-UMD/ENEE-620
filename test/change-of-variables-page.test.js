@@ -49,7 +49,7 @@ test('worked-example numbers printed on the page agree with the engine', () => {
 
 test('page is labelled as original work with neutral sources and no private links', () => {
   assert.match(html, /original illustration/);
-  assert.match(html, /Lecture 10, pp\. 1–11/);
+  assert.match(html, /Lecture 10 \(October 5, 2026\), notes pp\. 1–11/);
   assert.match(html, /Supplemental \(not stated in the lecture\)/);
   assert.match(html, /P\(Y &lt; y\)/, 'CDF convention difference is disclosed');
   for (const text of [html, js]) {
