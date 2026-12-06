@@ -27,7 +27,7 @@
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
           <li>explain why |φ_X(u)| ≤ 1 and φ_X(0) = 1 for every random variable;</li>
           <li>read E[X] and E[X²] from the derivatives of φ_X at 0, and recognize when they do not exist;</li>
-          <li>apply φ_{aX+b}(v) = e^{ibv}φ_X(av), and its vector form φ_Y(v) = e^{ibv}φ_X(Aᵀv) for Y = AX + b;</li>
+          <li>apply φ_{aX+b}(v) = e^{ibv}φ_X(av), and its vector form φ_Y(v̲) = e^{ib̲ᵀv̲}φ_X(Aᵀv̲) for Y̲ = AX̲ + b̲;</li>
           <li>use φ_{X+Y} = φ_Xφ_Y for independent X and Y;</li>
           <li>say on which s the moment generating function ψ_X(s) = E[e^{sX}] is finite.</li></ul></div>
         <div><h3 class="mini-head">You should already know</h3><ul class="tight">
@@ -36,7 +36,18 @@
           <li>Moment generating functions (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/moment-generating-functions/">moment generating functions</a>).</li>
           <li>Gaussian vectors: <a class="inline-link" href="./covariance-eigenbasis.html">Covariance eigenbasis</a> and <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditioning</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> φ_X(u) = E[e^{iuX}], with the plus sign in the exponent. For a vector, φ_X(u) = E[e^{iuᵀX}]. Inversion uses the opposite sign: f_X(x) = (2π)^{−n} ∫ e^{−iuᵀx} φ_X(u) du in n dimensions, when φ_X is integrable. ψ_X(s) = E[e^{sX}] is the moment generating function.</p>
+      <p class="fineprint"><strong>Three transforms, in order.</strong> For a random variable with values in {0, 1, 2, …}, the probability generating function is G_X(z) = E[z^X]. Putting z = e^s gives the moment generating function ψ_X(s) = E[e^{sX}], s real, defined for any random variable but possibly infinite. Putting s = iu gives the characteristic function φ_X(u) = E[e^{iuX}], which is always finite. For a column vector X̲ in ℝⁿ, ψ_X(s̲) = E[exp(s̲ᵀX̲)] takes values in [0, ∞] and may be +∞, and φ_X(u̲) = E[exp(iu̲ᵀX̲)].</p>
+      <p class="fineprint"><strong>Conventions.</strong> φ_X(u) = E[e^{iuX}], with the plus sign in the exponent. For a vector, φ_X(u) = E[e^{iuᵀX}]. Inversion uses the opposite sign: f_X(x) = (2π)^{−n} ∫ e^{−iuᵀx} φ_X(u) du in n dimensions, when φ_X is integrable. ψ_X(s) = E[e^{sX}] is the moment generating function. Engineering texts often put the minus sign in the forward Fourier transform, 𝓕{f}(ω) = ∫ f(x)e^{−iωx} dx, so that φ_X(u) = 𝓕{f_X}(−u); the script 𝓕 is the Fourier transform, not a σ-field. Some references write the characteristic function with e^{−iuX}; this page uses e^{+iuX}.</p>
+      <h3 class="mini-head">Properties, stated as a set</h3>
+      <ul class="tight">
+        <li>φ_X(u̲) exists for every random vector and every u̲.</li>
+        <li>φ_X(0̲) = 1 and |φ_X(u̲)| ≤ 1.</li>
+        <li>φ_X is uniformly continuous.</li>
+        <li>φ_X determines the distribution function F_X: two laws with the same characteristic function are equal (the inversion theorem).</li>
+        <li>If E|X|^l &lt; ∞, then E[X^l] = i^{−l}φ_X^{(l)}(0).</li>
+        <li>For Y̲ = AX̲ + b̲, φ_Y(v̲) = e^{ib̲ᵀv̲}φ_X(Aᵀv̲).</li>
+      </ul>
+      <p>These are standard results, named here and not proved; the sections below show each one numerically.</p>
     </section>
 
     <section class="panel" aria-labelledby="curve-title" id="curve">
@@ -66,10 +77,11 @@
 
     <section class="panel" aria-labelledby="mom-title" id="moments">
       <span class="section-label">02 / MOMENTS</span><h2 id="mom-title">Moments are derivatives at 0</h2>
-      <p>When E|X|^k &lt; ∞, φ_X can be differentiated k times and φ_X^{(k)}(0) = i^k E[X^k]. So E[X] = φ′(0)/i and E[X²] = −φ″(0). The readouts estimate the derivatives by central differences with step h and compare them with the exact moments. Choose the Cauchy law to see what happens without a mean: φ(u) = e^{−γ|u|} has a kink at 0, and the slopes from the left and right disagree however small h is.</p>
+      <p>When E|X|^k &lt; ∞, φ_X can be differentiated k times and E[X^k] = i^{−k}φ_X^{(k)}(0). So E[X] = φ′(0)/i and E[X²] = −φ″(0). <em>Heuristic, not a proof:</em> expand e^{iuX} = Σ_l (iuX)^l/l! and take expectations term by term to get φ_X(u) ≈ Σ_l i^l E[X^l] u^l/l!; matching Taylor coefficients at u = 0 gives the formula. Exchanging the sum and the expectation needs justification; the statement with E|X|^k &lt; ∞ above is the rigorous version. The readouts estimate the derivatives by central differences with step h and compare them with the exact moments. Choose the Cauchy law to see what happens without a mean: φ(u) = e^{−γ|u|} has a kink at 0, and the slopes from the left and right disagree however small h is.</p>
       <div class="controls">
         <label for="hexp">Step h = 10^x, with x <output id="hexp-value" for="hexp">−2</output><input id="hexp" type="range" min="-4" max="-0.3" step="0.1" value="-2"></label>
       </div>
+      <p class="fineprint"><strong>Mixed moments.</strong> For a vector X̲ the mixed moment of order l = l₁ + ⋯ + lₙ is E[X₁^{l₁}⋯Xₙ^{lₙ}]. When E‖X̲‖^l &lt; ∞ it equals i^{−l} ∂^l φ_X/∂u₁^{l₁}⋯∂uₙ^{lₙ} at u̲ = 0̲.</p>
       <div class="actions"><button type="button" id="to-cauchy" class="lesson-button secondary">Switch to the Cauchy law</button></div>
       <div class="stats">
         <div><span>E[X]: exact, from φ′(0)</span><strong id="m1">—</strong></div>
@@ -140,7 +152,7 @@
 
     <section class="panel" aria-labelledby="mgf-title" id="mgf">
       <span class="section-label">06 / WHERE THE MGF IS FINITE</span><h2 id="mgf-title">ψ_X(s) = E[e^{sX}] may be infinite</h2>
-      <p>Unlike φ_X, the moment generating function can be infinite. It is always finite at s = 0, and the set where it is finite is an interval containing 0. When that interval contains a neighborhood of 0, ψ_X determines the law and its derivatives at 0 are the moments. Each strip below shows the interval for one law; an open end is drawn as a ring, a closed end as a dot.</p>
+      <p>Unlike φ_X, the moment generating function can be infinite. It is always finite at s = 0, and the set where it is finite is an interval containing 0. When ψ_X is finite on a neighborhood of 0, it determines the law and its derivatives at 0 are the moments. The moments by themselves determine the law only under extra conditions of this kind; in general two different laws can share every moment. Each strip below shows the interval for one law; an open end is drawn as a ring, a closed end as a dot.</p>
       <div class="plots one">
         <figure><figcaption><strong>The set {s : ψ_X(s) &lt; ∞} for s in [−3, 3]</strong><span>Parameters as in section 01 for the five laws there, plus a standard Gaussian and a lognormal with σ = 0.7.</span></figcaption><svg id="strip" viewBox="0 0 880 330" role="img" aria-labelledby="strip-t"><title id="strip-t">Intervals where the moment generating function is finite</title></svg></figure>
       </div>
@@ -174,7 +186,7 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), the lectures on transforms; <a class="inline-link" href="https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf" rel="noopener noreferrer">R. Durrett, <em>Probability: Theory and Examples</em></a>, section 3.3 (free from the author).</p>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), the material on transforms; <a class="inline-link" href="https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf" rel="noopener noreferrer">R. Durrett, <em>Probability: Theory and Examples</em></a>, section 3.3 (free from the author).</p>
       <p>The laws, parameters, pairs, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./tail-bounds.html" rel="prev">How tight are the tail bounds? Markov, Chebyshev, Chernoff</a></span><span>Next: <a href="./independent-random-vectors.html" rel="next">Independent random vectors: factor the law</a></span></nav><!-- /lesson-sequence -->

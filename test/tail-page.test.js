@@ -31,6 +31,9 @@ test('probabilities format across many decades', () => {
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
+  assert.doesNotMatch(html, /\bthe course\b|instructor|\bin class\b|lecture|\bslides\b|syllabus|course convention/i);
+  { const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? []; assert.equal(notes.length, 1, 'one CDF convention note');
+    assert.match(notes[0], /this page uses/i); assert.match(notes[0], /F\(x\) = P\(X &lt; x\)/); assert.match(notes[0], /left-continuous/); }
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), so P\(X ≥ t\) = 1 − F\(t\)/);
   
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013\/" rel="noopener noreferrer"/);

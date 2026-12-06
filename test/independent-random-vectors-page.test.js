@@ -30,6 +30,9 @@ test('page states: the default mixture is dependent with a product support; λ =
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
+  assert.doesNotMatch(html, /\bthe course\b|instructor|\bin class\b|lecture|\bslides\b|syllabus|course convention/i);
+  { const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? []; assert.equal(notes.length, 1, 'one CDF convention note');
+    assert.match(notes[0], /this page uses/i); assert.match(notes[0], /F\(x, y\) = P\(X &lt; x, Y &lt; y\)/); assert.match(notes[0], /left-continuous/); }
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous, and a joint CDF is F\(x, y\) = P\(X &lt; x, Y &lt; y\)/);
   assert.match(html, /only asks it of each pair\. The original construction here uses three ternary variables/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);

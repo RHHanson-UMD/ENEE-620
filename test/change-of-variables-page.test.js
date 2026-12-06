@@ -48,6 +48,9 @@ test('worked-example numbers printed on the page agree with the engine', () => {
 });
 
 test('page is labelled as original work with neutral sources and no private links', () => {
+  assert.doesNotMatch(html, /\bthe course\b|instructor|\bin class\b|lecture|\bslides\b|syllabus|course convention/i);
+  { const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? []; assert.equal(notes.length, 1, 'one CDF convention note');
+    assert.match(notes[0], /this page uses/i); assert.match(notes[0], /F_Y\(y\) = P\(Y &lt; y\)/); assert.match(notes[0], /left-continuous/); }
   assert.match(html, /original illustration/);
   assert.match(html, /Supplemental:/);
   assert.match(html, /P\(Y &lt; y\)/, 'CDF convention difference is disclosed');
