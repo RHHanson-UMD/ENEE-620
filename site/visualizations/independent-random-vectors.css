@@ -1,0 +1,3 @@
+/* Independent-random-vectors lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--iv0:#eef3fb;--iv1:#8be6d9;--iv2:#f2c18c}
+[data-theme="light"]{--iv0:#1b2430;--iv1:#13695d;--iv2:#a05b16}

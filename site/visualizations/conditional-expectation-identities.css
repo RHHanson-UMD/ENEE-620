@@ -1,0 +1,13 @@
+/* Conditional-expectation-identities lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--ci0:#eef3fb;--ci1:#8be6d9;--ci2:#f2c18c}
+[data-theme="light"]{--ci0:#1b2430;--ci1:#13695d;--ci2:#a05b16}
+.ci-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.ci-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.ci-card h3{margin:0 0 6px;font-size:1rem}
+.ci-wide{grid-column:1/-1}
+.ci-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0}
+.ci-line span{color:var(--muted)}
+.ci-op{font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--muted);overflow-wrap:anywhere}
+.ci-aside{border-left:3px solid var(--line);padding:6px 0 6px 14px;margin-top:18px}
+.ci-beyond{border-left-color:currentColor}
+.ci-aside h3{margin:0 0 6px;font-size:1rem}
