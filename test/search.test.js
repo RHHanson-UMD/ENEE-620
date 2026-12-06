@@ -5,7 +5,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildIndex, SKIP_SECTION_IDS } from '../scripts/build-search-index.js';
 import { normalize, queryTokens, prepare, search, resultHtml, countText, readState, writeState, KIND_LABELS } from '../site/visualizations/search-engine.js';
-import { idsOf, checkLinks, checkLabels, checkScriptIds } from './static-checks.js';
+import { idsOf, checkLinks, checkLabels, checkScriptIds } from './lib/static-checks.js';
 
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const read = f => readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');

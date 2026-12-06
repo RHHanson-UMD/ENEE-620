@@ -3,10 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, rmSync } from 'node:fs';
+import { dirname, join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { checkLinks, checkUniqueIds, checkScriptIds, checkLabels, checkSyntax } from './static-checks.js';
-import { writeFixtures, EXPECTED } from './fixtures/static-fixtures.js';
+import { checkLinks, checkUniqueIds, checkScriptIds, checkLabels, checkSyntax, outside } from './lib/static-checks.js';
+import { writeFixtures, EXPECTED } from './lib/static-fixtures.js';
 
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const CHECKS = { links: checkLinks, ids: checkUniqueIds, scriptIds: checkScriptIds, labels: checkLabels };
@@ -33,7 +34,7 @@ test('fixtures: each check reports exactly the planted defects', () => {
     const syntax = checkSyntax(root);
     assert.deepEqual(syntax.map(p => p.split(':')[0]).sort(), EXPECTED.syntax);
     for (const p of syntax) assert.match(p, /SyntaxError/);
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally { rmSync(dirname(root), { recursive: true, force: true }); }
 });
 
 test('theme toggle: restores a stored theme, toggles, persists, and works when storage is blocked', () => {
@@ -54,4 +55,14 @@ test('theme toggle: restores a stored theme, toggles, persists, and works when s
 
 test('every page has the theme toggle that course.js expects', () => {
   for (const f of ['index.html', 'review.html', 'reference.html']) assert.match(readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8'), /id="theme-toggle"/, f);
+});
+
+test('outside: containment by path, not by string prefix', () => {
+  const root = join(parse(process.cwd()).root, 'w', 'site');
+  assert.equal(outside(root, join(root, 'a.html')), false);
+  assert.equal(outside(root, join(root, '..notes.html')), false);
+  assert.equal(outside(root, root), false);
+  assert.equal(outside(root, join(root, '..', 'site-sibling', 'x.html')), true);
+  assert.equal(outside(root, join(root, '..')), true);
+  assert.equal(outside(root, join(parse(root).root, 'x.html')), true);
 });
