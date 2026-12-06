@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: limits of real sequences with ε and N, monotone sequences, lim sup and lim inf as envelopes, limits of sets through indicators, and Cauchy criteria for real and random sequences.">
+  <title>Real sequences, lim sup, lim inf and Cauchy criteria | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./real-sequences-cauchy.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./real-sequences-cauchy.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#envelopes">Envelopes</a><a href="#cauchy">Cauchy</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 21–22 / CONVERGENCE</p>
+    <h1>Real sequences, lim sup, lim inf and Cauchy criteria<span class="period">.</span></h1>
+    <p class="lead">Every mode of convergence for random variables rests on convergence of real sequences. This page starts there: the ε–N definition, monotone sequences, and lim sup and lim inf as the limits of two envelopes, which also describe limits of sets. Then it asks how to tell that a sequence converges without knowing its limit. The answer is the Cauchy criterion, first for real numbers and then in quadratic mean for a random sequence.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 21 and 22. The sequences, sets, weights, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>find N(ε) for a convergent sequence and say why bounded monotone sequences converge;</li>
+          <li>compute lim sup and lim inf as limits of sup_{k≥n} x_k and inf_{k≥n} x_k, including ±∞;</li>
+          <li>connect lim sup and lim inf of sets to those of their indicators;</li>
+          <li>apply the Cauchy criterion to real sequences and, in quadratic mean, to random ones;</li>
+          <li>state a Cauchy-type criterion for each mode of convergence.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Supremum and infimum of a set of reals.</li>
+          <li>Expectation and variance of sums of independent variables (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./tail-bounds.html">tail bounds</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> Sequences are indexed n = 1, 2, …. “Computed to n = 200 000” means a statement checked over that range; where an exact value is known it is used instead. As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="eps-title" id="eps">
+      <span class="section-label">01 / ε AND N</span><h2 id="eps-title">Convergence, and monotone sequences</h2>
+      <p>xₙ → L means: for every ε &gt; 0 there is an N with |xₙ − L| &lt; ε for every n ≥ N. Shrink the band and watch N(ε) move. A monotone sequence needs no band to decide: if it is bounded it converges, to its supremum when increasing and its infimum when decreasing, and if it is unbounded it goes to ±∞.</p>
+      <div class="controls">
+        <label for="eseq" class="select-label">Sequence<select id="eseq"><option value="decay" selected>xₙ = 2 + (−1)ⁿ·3/√n: oscillation with decaying amplitude</option><option value="rise">xₙ = 3 − 4/(n + 1): increasing and bounded</option><option value="fall">xₙ = 1 + 5/(n + 2): decreasing and bounded</option><option value="log">xₙ = ln n: increasing and unbounded</option></select></label>
+        <label for="eL">ε = 10^v, v <output id="eL-value" for="eL">−1</output><input id="eL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
+      </div>
+      <div class="stats">
+        <div><span>Limit L</span><strong id="e-lim">—</strong></div>
+        <div><span>ε</span><strong id="e-eps">—</strong></div>
+        <div><span>N(ε), the smallest that works</span><strong id="e-N">—</strong></div>
+        <div><span>Check on n = N … 200 000</span><strong id="e-check">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>xₙ and the ε-band</strong><span>Dots: xₙ for n ≤ 400. Shaded: L ± ε. Vertical line: N(ε); every dot to its right lies in the band.</span></figcaption><svg id="epsplot" viewBox="0 0 880 300" role="img" aria-labelledby="epsplot-t"><title id="epsplot-t">A sequence and its epsilon band</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="env-title" id="envelopes">
+      <span class="section-label">02 / ENVELOPES</span><h2 id="env-title">lim sup and lim inf</h2>
+      <p>For each n let Sₙ = sup_{k≥n} x_k and Iₙ = inf_{k≥n} x_k. As n grows the sup is over fewer terms, so Sₙ is non-increasing and Iₙ is non-decreasing. Monotone, they have limits in [−∞, +∞]: lim sup xₙ = lim Sₙ and lim inf xₙ = lim Iₙ. Always lim inf ≤ lim sup, and the sequence converges exactly when the two are equal and finite.</p>
+      <div class="controls">
+        <label for="vseq" class="select-label">Sequence<select id="vseq"><option value="decay">xₙ = 2 + (−1)ⁿ·3/√n: oscillation with decaying amplitude</option><option value="clusters" selected>xₙ = 0.5 + (−1)ⁿ(1 + 2/n): two cluster points</option><option value="grow">xₙ = (−1)ⁿ√n: growing oscillation</option><option value="drift">xₙ = sin √n: a slowly drifting cluster</option></select></label>
+        <label for="vn">n <output id="vn-value" for="vn">20</output><input id="vn" type="range" min="1" max="200" step="1" value="20"></label>
+      </div>
+      <div class="stats">
+        <div><span>Sₙ = sup_{k≥n} x_k</span><strong id="v-sup">—</strong></div>
+        <div><span>Iₙ = inf_{k≥n} x_k</span><strong id="v-inf">—</strong></div>
+        <div><span>Sₙ − Iₙ</span><strong id="v-gap">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>The sequence between its envelopes</strong><span>Dots: xₙ. Upper line: Sₙ. Lower line: Iₙ. Arrows mark an envelope at ±∞. Ring: the chosen n. Computed to n = 200 000.</span></figcaption><svg id="envplot" viewBox="0 0 880 320" role="img" aria-labelledby="envplot-t"><title id="envplot-t">A sequence with its sup and inf envelopes</title></svg></figure></div>
+      <div class="table-wrap"><table class="rs-table"><caption>lim sup and lim inf of every sequence on this page</caption><thead><tr><th scope="col">Sequence</th><th scope="col">lim sup</th><th scope="col">lim inf</th><th scope="col">Limit</th></tr></thead><tbody id="v-rows"></tbody></table></div>
+
+      <h3 class="mini-head">Limits of sets, through indicators</h3>
+      <p>For sets, lim sup Aₙ = ∩ₙ ∪_{k≥n} A_k is the set of points in infinitely many Aₙ, and lim inf Aₙ = ∪ₙ ∩_{k≥n} A_k is the set of points in all but finitely many. For a fixed point ω, the indicators 1_{Aₙ}(ω) form a 0–1 sequence, and lim sup 1_{Aₙ}(ω) = 1_{lim sup Aₙ}(ω), lim inf 1_{Aₙ}(ω) = 1_{lim inf Aₙ}(ω). Here Aₙ = [0, aₙ) ⊂ [0, 1) with aₙ = 0.5 + 0.3 sin n. The values sin n come arbitrarily close to 1 and to −1 infinitely often but never reach them, so lim sup Aₙ = [0, 0.8) and lim inf Aₙ = [0, 0.2]: the point 0.8 is in no Aₙ, while 0.2 is in every Aₙ.</p>
+      <div class="controls">
+        <label for="om">Point ω <output id="om-value" for="om">0.5</output><input id="om" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+      </div>
+      <div class="stats">
+        <div><span>lim sup 1_{Aₙ}(ω)</span><strong id="i-sup">—</strong></div>
+        <div><span>Fraction of n ≤ 200 000 with ω ∈ Aₙ</span><strong id="i-frac">—</strong></div>
+        <div><span>ω ∈ lim sup Aₙ = [0, 0.8)?</span><strong id="i-insup">—</strong></div>
+        <div><span>lim inf 1_{Aₙ}(ω)</span><strong id="i-inf">—</strong></div>
+        <div><span>ω ∈ lim inf Aₙ = [0, 0.2]?</span><strong id="i-ininf">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>Which Aₙ contain ω</strong><span>Bars: Aₙ = [0, aₙ) for n ≤ 60. Horizontal line: ω. A filled dot on bar n means ω ∈ Aₙ. Dashed: 0.8 and 0.2. The indicator limits are read from n = 100 000 to 200 000.</span></figcaption><svg id="indplot" viewBox="0 0 880 300" role="img" aria-labelledby="indplot-t"><title id="indplot-t">Sets A_n and a point omega</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="cauchy-title" id="cauchy">
+      <span class="section-label">03 / CAUCHY SEQUENCES</span><h2 id="cauchy-title">Convergence without knowing the limit</h2>
+      <p>A real sequence converges if and only if it is Cauchy: for every ε &gt; 0 there is an N with |x_{n+k} − xₙ| &lt; ε for all n ≥ N and all k ≥ 1. The criterion uses only the terms, never the limit. The heat map shows |x_{n+k} − xₙ| over n and k; for a Cauchy sequence the whole region beyond N(ε) is below ε, uniformly in k. Small consecutive gaps |x_{n+1} − xₙ| are not enough.</p>
+      <div class="controls">
+        <label for="cseq" class="select-label">Sequence<select id="cseq"><option value="alt" selected>sₙ = 1 − 1/2 + 1/3 − … ± 1/n: converges (to ln 2)</option><option value="harm">Hₙ = 1 + 1/2 + … + 1/n: gaps shrink, but it diverges</option><option value="drift">xₙ = sin √n: gaps shrink, but it keeps wandering</option></select></label>
+        <label for="cL">ε = 10^v, v <output id="cL-value" for="cL">−1</output><input id="cL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
+        <label for="cn">n <output id="cn-value" for="cn">10</output><input id="cn" type="range" min="1" max="60" step="1" value="10"></label>
+      </div>
+      <div class="stats">
+        <div><span>|x_{n+1} − xₙ|</span><strong id="c-step">—</strong></div>
+        <div><span>sup_{k≥1} |x_{n+k} − xₙ|</span><strong id="c-sup">—</strong></div>
+        <div><span>Cauchy N(ε)</span><strong id="c-N">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>|x_{n+k} − xₙ| over (n, k)</strong><span>n across, k up, both 1 to 60. Mint: below ε. Warm: at least ε; darker is larger. Vertical line: the chosen n.</span></figcaption><svg id="heatplot" viewBox="0 0 440 440" role="img" aria-labelledby="heatplot-t"><title id="heatplot-t">Heat map of differences between terms</title></svg></figure>
+        <figure><figcaption><strong>The sequence, n ≤ 2000</strong><span>Log-scaled n. Dashed: the limit, where there is one.</span></figcaption><svg id="cseqplot" viewBox="0 0 440 440" role="img" aria-labelledby="cseqplot-t"><title id="cseqplot-t">The sequence over a long range</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="qm-title" id="qm">
+      <span class="section-label">04 / IN QUADRATIC MEAN</span><h2 id="qm-title">The q.m. Cauchy criterion for a random sum</h2>
+      <p>A random sequence Xₙ converges in quadratic mean if and only if sup_{k≥1} E|X_{n+k} − Xₙ|² → 0 as n → ∞. The lecture's example is a weighted sum of i.i.d. terms. Here Xₙ = Σ_{t≤n} t^{−p} Z_t with Z_t independent and uniform on [−√3, √3], so E Z_t = 0 and var Z_t = 1. Then E|X_{n+k} − Xₙ|² = Σ_{t=n+1}^{n+k} t^{−2p}, which grows with k toward the tail Σ_{t&gt;n} t^{−2p}. The criterion holds exactly when Σ t^{−2p} &lt; ∞, that is p &gt; 1/2.</p>
+      <div class="controls">
+        <label for="qp">Weight exponent p <output id="qp-value" for="qp">0.75</output><input id="qp" type="range" min="0.3" max="1.5" step="0.05" value="0.75"></label>
+        <label for="qn">n <output id="qn-value" for="qn">20</output><input id="qn" type="range" min="1" max="200" step="1" value="20"></label>
+      </div>
+      <div class="stats">
+        <div><span>Σ_{t≥1} t^{−2p}</span><strong id="q-sum">—</strong></div>
+        <div><span>sup_{k≥1} E|X_{n+k} − Xₙ|²</span><strong id="q-sup">—</strong></div>
+        <div><span>q.m. Cauchy?</span><strong id="q-verdict">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>E|X_{n+k} − Xₙ|² against k</strong><span>For the chosen n, k from 1 to 10 000 (log scale). Dashed: the supremum, when finite.</span></figcaption><svg id="qgapplot" viewBox="0 0 440 340" role="img" aria-labelledby="qgapplot-t"><title id="qgapplot-t">Mean-square gap against k</title></svg></figure>
+        <figure><figcaption><strong>Twelve seeded paths of Xₙ</strong><span>n ≤ 400. For p &gt; 1/2 the paths settle; for p ≤ 1/2 they keep spreading.</span></figcaption><svg id="qpaths" viewBox="0 0 440 340" role="img" aria-labelledby="qpaths-t"><title id="qpaths-t">Sample paths of the weighted sum</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="crit-title" id="criteria">
+      <span class="section-label">05 / EVERY MODE</span><h2 id="crit-title">Cauchy criteria for each mode</h2>
+      <div class="table-wrap"><table class="rs-table rs-text"><caption>Xₙ converges in the given mode if and only if the condition holds</caption><thead><tr><th scope="col">Mode</th><th scope="col">Cauchy-type condition</th></tr></thead><tbody>
+        <tr><th scope="row">Almost surely</th><td>For almost every ω, the real sequence Xₙ(ω) is Cauchy. Equivalently, for every ε &gt; 0, P(sup_{k≥1} |X_{n+k} − Xₙ| &gt; ε) → 0 as n → ∞.</td></tr>
+        <tr><th scope="row">In probability</th><td>For every ε &gt; 0, sup_{k≥1} P(|X_{n+k} − Xₙ| &gt; ε) → 0 as n → ∞.</td></tr>
+        <tr><th scope="row">In the ν-th mean (ν ≥ 1)</th><td>sup_{k≥1} E|X_{n+k} − Xₙ|^ν → 0 as n → ∞. Section 04 is the case ν = 2.</td></tr>
+        <tr><th scope="row">In distribution</th><td>Fₙ(x) is a Cauchy sequence at every point x where the limiting CDF is continuous. The lecture notes that this may not be useful in practice: if the limit X is unknown, so are the continuity points of its CDF.<br><span class="rs-beyond">Beyond the lecture:</span> a pointwise limit of the Fₙ need not even be a CDF. If Xₙ is uniform on [−n, n], then Fₙ(x) → 1/2 for every x, because the mass escapes to ±∞; a limit law needs, in addition, that no mass escapes (the family is tight).</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“If consecutive terms get closer, the sequence converges.”</dt><dd>The harmonic sums have gaps 1/(n + 1) → 0 and still diverge; sin √n has gaps below 1/(2√n) and wanders forever. The Cauchy condition asks for all k at once.</dd>
+        <dt>“lim sup is the largest term.”</dt><dd>It is the limit of tail suprema. For 0.5 + (−1)ⁿ(1 + 2/n) every even term exceeds 1.5, yet lim sup = 1.5.</dd>
+        <dt>“lim sup and lim inf exist only for bounded sequences.”</dt><dd>They always exist in [−∞, +∞]; for (−1)ⁿ√n they are +∞ and −∞.</dd>
+        <dt>“A point that is rarely in Aₙ is not in lim sup Aₙ.”</dt><dd>Rarely is not finitely often. ω = 0.79 is in Aₙ only when sin n &gt; 0.966, for about 8% of n, but that happens infinitely often, so ω ∈ lim sup Aₙ. It is not in lim inf Aₙ, which asks for all but finitely many n.</dd>
+        <dt>“If each term Z_t/t^p shrinks, the sum settles.”</dt><dd>With p = 0.5 each weight goes to 0, but Σ t^{−1} = ∞, so the mean-square gaps are unbounded and the q.m. criterion fails.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">N(ε), envelopes and a mean-square gap</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-N" class="select-label">N(ε)<input id="ans-N" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-sup" class="select-label">lim sup yₙ<input id="ans-sup" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-inf" class="select-label">lim inf yₙ<input id="ans-inf" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-gap" class="select-label">E|X_{n+k} − Xₙ|²<input id="ans-gap" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 21 (November 23, 2026), notes pp. 9–11:</strong> real sequences, convergence and monotone sequences; <strong>p. 10:</strong> the Cauchy criterion.</li>
+        <li><strong>Lecture 22 (November 30, 2026), notes pp. 1–3:</strong> the recap, lim sup and lim inf; <strong>p. 6:</strong> the criteria for each mode; <strong>pp. 7–8:</strong> the lecture's q.m. example.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The sequences, sets, weights, step law, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
