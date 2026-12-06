@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: E[X | Y] built in two steps, h(y) = E[X | Y = y] and then h(Y), for discrete and density models; conditional probability as E[1_A | Y]; essential uniqueness; and the vector case.">
+  <title>E[X | Y]: from a function of y to a random variable | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./conditional-expectation-operator.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./conditional-expectation-operator.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#recipe">Recipe</a><a href="#versions">Versions</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 16–17 / CONDITIONAL EXPECTATION</p>
+    <h1>E[X | Y]: from a function of y to a random variable<span class="period">.</span></h1>
+    <p class="lead">E[X | Y = y] is a number for each y: an ordinary function h(y). E[X | Y] is something else, the random variable h(Y), whose value at an outcome ω is h(Y(ω)). The recipe is to compute h and then substitute Y. This page follows the recipe for a discrete law and two densities. It then treats a conditional probability as the conditional expectation of an indicator, shows why h only matters up to sets of probability zero, and shows that for a vector X only the conditional law of each coordinate matters.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 16 and 17. The joint laws, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>compute h(y) = E[X | Y = y] from a joint table or a joint density, and form the random variable h(Y);</li>
+          <li>check E[h(Y)] = E[X];</li>
+          <li>read P(A | Y) as E[1_A | Y], a random variable;</li>
+          <li>explain why two versions of h that differ on a set of probability 0 give the same E[X | Y] with probability 1;</li>
+          <li>compute E[X | Y] for a vector X from the conditional law of each coordinate.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Conditional pmfs and conditional densities (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on a probability-zero event</a>, <a class="inline-link" href="./mmse-orthogonality.html">the orthogonality principle</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> h(y) = E[X | Y = y] and E[X | Y] = h(Y). For a discrete Y, h is defined where P(Y = y) &gt; 0. For a density, h(y) = ∫x f(x, y)dx / f_Y(y) where f_Y(y) &gt; 0. The event in section 02 is A = {X &gt; t}. As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous, so P(X &gt; t) = 1 − F(t) − P(X = t). Samples use a fixed seed.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="recipe-title" id="recipe">
+      <span class="section-label">01 / THE RECIPE</span><h2 id="recipe-title">First h(y), then h(Y)</h2>
+      <p>Step one is deterministic: for each y, average X over the conditional law given Y = y. Step two substitutes the random Y. The left plot shows the function and the joint samples; the right plot follows individual outcomes ω, each with its own X(ω) and the value h(Y(ω)) of the random variable E[X | Y]. On average they agree: E[h(Y)] = E[X].</p>
+      <div class="controls">
+        <label for="cmodel" class="select-label">Joint law<select id="cmodel"><option value="table" selected>Discrete: a joint table on x ∈ {0, 1, 2, 3}, y ∈ {0, 1, 2} (counts out of 24)</option><option value="plane">Density: f(x, y) = x + y on the unit square</option><option value="wave">Density: Y uniform on [−1, 1], X given Y = y normal with mean 1.2 sin(πy) and sd 0.3</option></select></label>
+        <label for="cy">Read h at y <output id="cy-value" for="cy">1.00</output><input id="cy" type="range" min="0" max="2" step="0.05" value="1"></label>
+        <label for="cseed" class="select-label">Seed<input id="cseed" type="number" min="0" max="4294967295" step="1" value="620" inputmode="numeric"></label>
+      </div>
+      <p id="c-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>h(y) at the chosen y</span><strong id="c-hy">—</strong></div>
+        <div><span>The formula for h</span><strong id="c-formula">—</strong></div>
+        <div><span>E[X], exact</span><strong id="c-EX">—</strong></div>
+        <div><span>Sample means of X and of h(Y), n = 4000</span><strong id="c-means">—</strong></div>
+        <div><span>Largest binned |mean of X − mean of h(Y)|</span><strong id="c-bin">—</strong></div>
+      </div>
+      <div class="table-wrap" id="c-table-wrap"><table class="ce-table"><caption>The joint table (counts out of 24) and h(y)</caption><thead><tr><th scope="col">y \ x</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">P(Y = y)</th><th scope="col">h(y)</th></tr></thead><tbody id="c-rows"></tbody></table></div>
+      <div class="plots">
+        <figure><figcaption><strong>The function y ↦ h(y)</strong><span>Dots: samples (Y, X), jittered for the table. Line or large dots: h(y). Ring: the chosen y.</span></figcaption><svg id="cplot" viewBox="0 0 440 400" role="img" aria-labelledby="cplot-t"><title id="cplot-t">The conditional mean function and the samples</title></svg></figure>
+        <figure><figcaption><strong>The random variable h(Y), outcome by outcome</strong><span>For 24 sampled outcomes ω: small dots X(ω), large dots h(Y(ω)). Dashed: E[X].</span></figcaption><svg id="comega" viewBox="0 0 440 400" role="img" aria-labelledby="comega-t"><title id="comega-t">Values of X and of h(Y) for sampled outcomes</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="cp-title" id="condprob">
+      <span class="section-label">02 / CONDITIONAL PROBABILITY</span><h2 id="cp-title">P(A | Y) = E[1_A | Y]</h2>
+      <p>Apply the recipe to the indicator 1_A of A = {X &gt; t}: g(y) = E[1_A | Y = y] = P(X &gt; t | Y = y), so P(A | Y) = g(Y) is a random variable with values in [0, 1]. Averaging it gives back the unconditional probability: E[P(A | Y)] = P(A).</p>
+      <div class="controls">
+        <label for="pt">Threshold t <output id="pt-value" for="pt">1.0</output><input id="pt" type="range" min="-2" max="3" step="0.1" value="1"></label>
+      </div>
+      <div class="stats">
+        <div><span>E[P(X &gt; t | Y)]</span><strong id="p-avg">—</strong></div>
+        <div><span>Fraction of samples with X &gt; t</span><strong id="p-emp">—</strong></div>
+        <div><span>Range of P(X &gt; t | Y)</span><strong id="p-range">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>y ↦ P(X &gt; t | Y = y)</strong><span>Dashed: P(X &gt; t), the average of the curve under the law of Y.</span></figcaption><svg id="pplot" viewBox="0 0 880 300" role="img" aria-labelledby="pplot-t"><title id="pplot-t">Conditional probability as a function of y</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="ver-title" id="versions">
+      <span class="section-label">03 / ESSENTIAL UNIQUENESS</span><h2 id="ver-title">Versions that differ on a null set</h2>
+      <p>E[X | Y] is defined only up to sets of probability 0. Change h at the single points y = 0.25 and y = 0.5 of a density: no sample ever lands there, h̃(Y) = h(Y) with probability 1, and every expectation is unchanged. For the table, values of h off the support {0, 1, 2} are equally irrelevant. Change h on a set that Y can hit, though, and h̃(Y) is a different random variable.</p>
+      <div class="controls">
+        <label for="vver" class="select-label">Version<select id="vver"><option value="same">h itself</option><option value="null" selected>h changed by +2 on a set with P(Y ∈ set) = 0</option><option value="positive">h changed by +2 on a set with P(Y ∈ set) &gt; 0</option></select></label>
+      </div>
+      <div class="stats">
+        <div><span>Changed set</span><strong id="v-set">—</strong></div>
+        <div><span>P(Y ∈ changed set)</span><strong id="v-prob">—</strong></div>
+        <div><span>Samples with h̃(Y) ≠ h(Y), of 4000</span><strong id="v-hits">—</strong></div>
+        <div><span>E[h̃(Y)] against E[X]</span><strong id="v-mean">—</strong></div>
+      </div>
+      <p id="v-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>h and the version h̃</strong><span>Line or dots: h. Warm: where h̃ differs from h. Uses the joint law chosen in section 01.</span></figcaption><svg id="vplot" viewBox="0 0 880 300" role="img" aria-labelledby="vplot-t"><title id="vplot-t">A version of the conditional mean function</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="vec-title" id="vector">
+      <span class="section-label">04 / VECTOR X</span><h2 id="vec-title">E[X | Y] for X = (X₁, X₂) needs only each coordinate</h2>
+      <p>E[X | Y] = (E[X₁ | Y], E[X₂ | Y]), so it depends only on the conditional law of each coordinate, not on how they depend on each other. Here Y is uniform on [−1, 1] and, given Y = y, X₁ ~ N(y, 1). In one model X₂ is an independent N(y, 1); in the other X₂ = 2y − X₁, which is also N(y, 1) given Y = y. The joint conditional laws differ completely, yet E[X | Y] = (Y, Y) for both.</p>
+      <div class="controls">
+        <label for="vy">Condition on Y = y <output id="vy-value" for="vy">0.40</output><input id="vy" type="range" min="-1" max="1" step="0.05" value="0.4"></label>
+      </div>
+      <div class="stats">
+        <div><span>E[X | Y = y], both models</span><strong id="x-mean">—</strong></div>
+        <div><span>Sample means: independent / mirrored</span><strong id="x-samp">—</strong></div>
+        <div><span>Conditional correlation of X₁, X₂</span><strong id="x-corr">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>X₂ independent of X₁ given Y</strong><span>1500 samples of (X₁, X₂) given Y = y. Ring: E[X | Y = y].</span></figcaption><svg id="xindep" viewBox="0 0 440 400" role="img" aria-labelledby="xindep-t"><title id="xindep-t">Conditional samples, independent model</title></svg></figure>
+        <figure><figcaption><strong>X₂ = 2Y − X₁</strong><span>The same marginals given Y = y, on a line through the same mean.</span></figcaption><svg id="xmirror" viewBox="0 0 440 400" role="img" aria-labelledby="xmirror-t"><title id="xmirror-t">Conditional samples, mirrored model</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“E[X | Y] is a number.”</dt><dd>E[X | Y = y] is a number for each y. E[X | Y] = h(Y) is a random variable: it changes with ω through Y.</dd>
+        <dt>“E[X | Y] is determined pointwise.”</dt><dd>Only up to a set of probability 0. Any two versions agree with probability 1, and that is all the definition can ask.</dd>
+        <dt>“A conditional probability is a number.”</dt><dd>P(A | Y) = E[1_A | Y] is a random variable too, with E[P(A | Y)] = P(A).</dd>
+        <dt>“E[X | Y] for a vector needs the joint conditional law.”</dt><dd>It needs only each F_{Xᵢ | Y}. Dependence between coordinates matters for other quantities, such as conditional covariances, but not for the conditional mean.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">A joint table</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-h0" class="select-label">h(0)<input id="ans-h0" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-h1" class="select-label">h(1)<input id="ans-h1" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-p" class="select-label">P(X ≥ 1 | Y = 1)<input id="ans-p" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 16 (November 2, 2026), notes pp. 3–5:</strong> definitions and the recipe; <strong>p. 6:</strong> remarks, including the vector case.</li>
+        <li><strong>Lecture 17 (November 4, 2026), notes pp. 1–3:</strong> essential uniqueness; <strong>pp. 4–5:</strong> conditional probability.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The joint laws, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
