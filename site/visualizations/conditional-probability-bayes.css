@@ -1,0 +1,8 @@
+/* Conditional-probability-bayes lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--cp0:#eef3fb;--cp1:#8be6d9;--cp2:#f2c18c;--cp4:#b6a4f5}
+[data-theme="light"]{--cp0:#1b2430;--cp1:#13695d;--cp2:#a05b16;--cp4:#5b47b8}
+.omega-values{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.5rem;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.8rem 0}
+.omega-values legend{padding:0 .3rem;font-weight:700}
+.omega-values label{display:flex;flex-direction:column;font-size:.85rem;gap:.2rem}
+.omega-values input{width:100%;min-width:0}
+@media (max-width:650px){.omega-values{grid-template-columns:repeat(4,minmax(0,1fr))}}

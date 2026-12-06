@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: P(· | A) as a probability on a finite space, independence of events with the count of mutual and pairwise conditions, complements of independent events, and total probability with Bayes' rule drawn as area.">
+  <title>Conditioning, independence and Bayes' rule | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./conditional-probability-bayes.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./conditional-probability-bayes.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#cond">Conditioning</a><a href="#bayes">Bayes</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURE 4 / CONDITIONING</p>
+    <h1>Conditioning, independence and Bayes' rule<span class="period">.</span></h1>
+    <p class="lead">Conditioning on an event A with P(A) &gt; 0 keeps the outcomes in A and rescales their probabilities, giving a new probability measure P(· | A). Events are independent when conditioning on one does not change the other, which is the product rule. Total probability and Bayes' rule run that bookkeeping forwards and backwards across a partition of causes.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 4. The spaces, events, scenarios, numbers, figures and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>compute P(· | A) and check that it is a probability measure;</li>
+          <li>test independence of two or three events and count the conditions involved;</li>
+          <li>show that independence passes to complements;</li>
+          <li>apply total probability and Bayes' rule over a partition of causes.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Probability spaces and finite additivity (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/bayes-rule/">Bayes' rule</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./conditional-independence.html">conditional independence</a> and <a class="inline-link" href="./conditioning-limits.html">conditioning on a probability-zero event</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Definitions.</strong> For P(A) &gt; 0, P(B | A) = P(A ∩ B)/P(A). Events A and B are independent when P(A ∩ B) = P(A)P(B). Events A₁, …, Aₙ are mutually independent when the product rule holds for every subfamily of two or more of them, and pairwise independent when it holds for every pair.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="cond-title" id="cond">
+      <span class="section-label">01 / P(· | A) IS A PROBABILITY</span><h2 id="cond-title">Keep A, rescale, check the axioms</h2>
+      <p>Ω has eight outcomes. Type nonnegative weights; the page divides by their total to get P, then conditions on the chosen event A. P(· | A) puts zero on outcomes outside A and multiplies the rest by 1/P(A). It is nonnegative, gives Ω probability 1, and is additive: the page checks additivity on all 3⁸ = 6561 pairs of disjoint events.</p>
+      <div class="controls">
+        <label for="aev" class="select-label">Event A<select id="aev"><option value="low" selected>A = {ω₁, ω₂, ω₃, ω₄}</option><option value="spread">A = {ω₂, ω₅, ω₇}</option><option value="most">A = {ω₁, ω₃, ω₄, ω₅, ω₆, ω₈}</option></select></label>
+      </div>
+      <fieldset class="omega-values"><legend>Weights</legend>
+        <label for="w-1">ω₁<input id="w-1" inputmode="decimal" autocomplete="off" value="3"></label>
+        <label for="w-2">ω₂<input id="w-2" inputmode="decimal" autocomplete="off" value="1"></label>
+        <label for="w-3">ω₃<input id="w-3" inputmode="decimal" autocomplete="off" value="4"></label>
+        <label for="w-4">ω₄<input id="w-4" inputmode="decimal" autocomplete="off" value="1"></label>
+        <label for="w-5">ω₅<input id="w-5" inputmode="decimal" autocomplete="off" value="5"></label>
+        <label for="w-6">ω₆<input id="w-6" inputmode="decimal" autocomplete="off" value="2"></label>
+        <label for="w-7">ω₇<input id="w-7" inputmode="decimal" autocomplete="off" value="6"></label>
+        <label for="w-8">ω₈<input id="w-8" inputmode="decimal" autocomplete="off" value="3"></label>
+      </fieldset>
+      <div class="stats">
+        <div><span>P(A)</span><strong id="a-PA">—</strong></div>
+        <div><span>P(Ω | A)</span><strong id="a-total">—</strong></div>
+        <div><span>Smallest P(ω | A)</span><strong id="a-min">—</strong></div>
+        <div><span>Largest additivity gap</span><strong id="a-add">—</strong></div>
+      </div>
+      <p id="a-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>P and P(· | A)</strong><span>Left bar of each pair: P(ω). Right bar: P(ω | A). Outcomes in A are marked.</span></figcaption><svg id="aplot" viewBox="0 0 760 320" role="img" aria-labelledby="aplot-t"><title id="aplot-t">Probabilities before and after conditioning</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="ind-title" id="independence">
+      <span class="section-label">02 / INDEPENDENCE OF EVENTS</span><h2 id="ind-title">Pairwise is not mutual</h2>
+      <p>Mutual independence of n events needs all 2ⁿ − 1 − n product conditions, one for every subfamily of two or more events; pairwise independence gives only the n(n − 1)/2 conditions for pairs. From n = 3 on, mutual independence asks for more. For a family that is pairwise but not mutually independent, see <a class="inline-link" href="./independent-random-vectors.html#pairwise">independent random vectors §02</a>.</p>
+      <div class="controls">
+        <label for="in">Number of events n <output id="in-value" for="in">3</output><input id="in" type="range" min="2" max="10" step="1" value="3"></label>
+      </div>
+      <div class="stats">
+        <div><span>Conditions for mutual independence</span><strong id="i-mutual">—</strong></div>
+        <div><span>Conditions for pairwise independence</span><strong id="i-pair">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>Conditions against n</strong><span>Mint: 2ⁿ − 1 − n for mutual independence. Warm: n(n − 1)/2 for pairwise. Log scale.</span></figcaption><svg id="iplot" viewBox="0 0 760 300" role="img" aria-labelledby="iplot-t"><title id="iplot-t">Number of product conditions for mutual and pairwise independence</title></svg></figure></div>
+      <h3 class="mini-head">Complements</h3>
+      <p>If E and F are independent, so are Eᶜ and F, E and Fᶜ, and Eᶜ and Fᶜ. For example P(Eᶜ ∩ F) = P(F) − P(E ∩ F) = P(F) − P(E)P(F) = P(Eᶜ)P(F). Set P(E) and P(F); the coupling δ moves P(E ∩ F) away from P(E)P(F) while keeping both probabilities. At δ = 0 all four product rules hold; otherwise all four fail by the same amount.</p>
+      <div class="controls">
+        <label for="ipe">P(E) <output id="ipe-value" for="ipe">0.30</output><input id="ipe" type="range" min="0.05" max="0.95" step="0.05" value="0.3"></label>
+        <label for="ipf">P(F) <output id="ipf-value" for="ipf">0.60</output><input id="ipf" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>
+        <label for="idelta">Coupling δ <output id="idelta-value" for="idelta">0.000</output><input id="idelta" type="range" min="-0.1" max="0.1" step="0.005" value="0"></label>
+      </div>
+      <div class="stats">
+        <div><span>(E, F)</span><strong id="c-ef">—</strong></div>
+        <div><span>(Eᶜ, F)</span><strong id="c-ecf">—</strong></div>
+        <div><span>(E, Fᶜ)</span><strong id="c-efc">—</strong></div>
+        <div><span>(Eᶜ, Fᶜ)</span><strong id="c-ecfc">—</strong></div>
+      </div>
+      <p id="c-status" class="status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="bayes-title" id="bayes">
+      <span class="section-label">03 / TOTAL PROBABILITY AND BAYES</span><h2 id="bayes-title">From causes to an effect, and back</h2>
+      <p>Causes B₁, B₂, B₃ partition Ω, with prior probabilities P(Bᵢ). An effect E has likelihood P(E | Bᵢ) under each cause. Total probability gives P(E) = Σ P(E | Bᵢ)P(Bᵢ), and Bayes' rule gives P(Bᵢ | E) = P(E | Bᵢ)P(Bᵢ)/P(E). In the square, column widths are the priors and the shaded heights are the likelihoods. The shaded areas are the joint probabilities, they add up to P(E), and the posterior is each shaded area's share of that total.</p>
+      <div class="controls">
+        <label for="bscen" class="select-label">Scenario<select id="bscen"><option value="sorter" selected>Sorting machine fed by three lines</option><option value="sensor">Sensor with three fault modes</option></select></label>
+        <label for="bl1"><span id="bl1-name">P(E | B₁)</span> <output id="bl1-value" for="bl1">0.020</output><input id="bl1" type="range" min="0" max="1" step="0.005" value="0.02"></label>
+        <label for="bl2"><span id="bl2-name">P(E | B₂)</span> <output id="bl2-value" for="bl2">0.050</output><input id="bl2" type="range" min="0" max="1" step="0.005" value="0.05"></label>
+        <label for="bl3"><span id="bl3-name">P(E | B₃)</span> <output id="bl3-value" for="bl3">0.110</output><input id="bl3" type="range" min="0" max="1" step="0.005" value="0.11"></label>
+      </div>
+      <div class="stats">
+        <div><span>P(E)</span><strong id="b-total">—</strong></div>
+        <div><span>Priors</span><strong id="b-prior">—</strong></div>
+        <div><span>Posteriors P(Bᵢ | E)</span><strong id="b-post">—</strong></div>
+      </div>
+      <p id="b-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Priors as widths, likelihoods as heights</strong><span>Shaded area in column i: P(E | Bᵢ)P(Bᵢ).</span></figcaption><svg id="barea" viewBox="0 0 440 380" role="img" aria-labelledby="barea-t"><title id="barea-t">Bayes' rule as area</title></svg></figure>
+        <figure><figcaption><strong>Prior and posterior</strong><span>Stacked bars; each segment is one cause.</span></figcaption><svg id="bbars" viewBox="0 0 440 380" role="img" aria-labelledby="bbars-t"><title id="bbars-t">Prior and posterior probabilities of the causes</title></svg></figure>
+      </div>
+      <h3 class="mini-head">A second, different observation</h3>
+      <p>Suppose a second check of a different kind is run, with its own likelihoods under each cause, and its result is independent of the first check given the cause. Updating twice, using the first posterior as the new prior, gives the same answer as one update with the product of the likelihoods.</p>
+      <div class="stats">
+        <div><span>Second effect</span><strong id="s-effect">—</strong></div>
+        <div><span>After the first update</span><strong id="s-one">—</strong></div>
+        <div><span>After the second update</span><strong id="s-two">—</strong></div>
+        <div><span>One update with product likelihoods</span><strong id="s-joint">—</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“P(B | A) = P(A | B).”</dt><dd>They differ by the factor P(B)/P(A); section 03 shows how far apart they can be.</dd>
+        <dt>“Disjoint events are independent.”</dt><dd>If A ∩ B = ∅ with P(A), P(B) &gt; 0, then P(A ∩ B) = 0 ≠ P(A)P(B): disjoint events are dependent.</dd>
+        <dt>“Pairwise independence is enough for three events.”</dt><dd>For three or more events, mutual independence needs product rules for the larger subfamilies too; see <a href="./independent-random-vectors.html#pairwise">independent random vectors §02</a>.</dd>
+        <dt>“A rare cause cannot be the likely explanation.”</dt><dd>A large likelihood can outweigh a small prior; compare the columns in section 03.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">05 / PRACTICE</span><h2 id="practice-title">Three suppliers</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-total" class="select-label">P(defective)<input id="ans-total" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-post1" class="select-label">P(supplier 1 | defective)<input id="ans-post1" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-no3" class="select-label">P(supplier 3 | not defective)<input id="ans-no3" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 4 (September 14, 2026), notes pp. 1–2:</strong> conditional probability; <strong>pp. 2–5:</strong> independence, mutual and pairwise; <strong>pp. 5–7:</strong> conditional independence of events; <strong>pp. 7–8:</strong> total probability and Bayes' rule.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The spaces, events, the scenarios and their numbers, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
