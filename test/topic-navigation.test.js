@@ -22,7 +22,7 @@ test('lecture chapters expand into lesson cards, as in the ENEE 641 catalog', ()
 
 test('only implemented lessons have launch links', () => {
   const links = [...section.matchAll(/<a class="demo-btn" href="([^"]+)"/g)];
-  assert.deepEqual(links.map(l => l[1]), ['./visualizations/convergence-modes.html', './visualizations/jensen-inequality.html', './visualizations/gaussian-conditioning.html', './visualizations/covariance-eigenbasis.html', './visualizations/mmse-orthogonality.html', './visualizations/conditioning-limits.html', './visualizations/characteristic-functions.html', './visualizations/uncorrelated-dependent.html', './visualizations/change-of-variables.html', './visualizations/tail-bounds.html', './visualizations/expectation-simple-functions.html', './visualizations/process-models.html']);
+  assert.deepEqual(links.map(l => l[1]), ['./visualizations/convergence-modes.html', './visualizations/jensen-inequality.html', './visualizations/gaussian-conditioning.html', './visualizations/covariance-eigenbasis.html', './visualizations/mmse-orthogonality.html', './visualizations/conditioning-limits.html', './visualizations/characteristic-functions.html', './visualizations/uncorrelated-dependent.html', './visualizations/joint-distributions.html', './visualizations/change-of-variables.html', './visualizations/tail-bounds.html', './visualizations/expectation-simple-functions.html', './visualizations/process-models.html']);
   for (const [, href] of links) assert.ok(existsSync(new URL(`../site/${href.slice(2)}`, import.meta.url)), href);
   assert.match(section, /Lesson coming/);
   assert.match(section, /COMING NEXT/);
