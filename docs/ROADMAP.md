@@ -23,12 +23,10 @@ latest #23 checkpoint for their current state:
 | Random vectors, conditioning and estimation | Uncorrelated versus independent | `dependence-engine.js` |
 | Random variables and expectation | Change of variables and Jacobians | `transform-engine.js` |
 
-Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
-
 ## 2. Roadmap (in priority order)
 
 Each item needs its own issue, acceptance criteria and PR, within the limit of three substantial
-unmerged PRs. Instructor coverage must be confirmed from the exact source before it is cited.
+unmerged PRs.
 
 1. **P2, orthogonality principle and MMSE projection.** Gaussian contour /
    projection explorer: E[X | Y] as an orthogonal projection, residual ⟂ observations, linear
@@ -47,7 +45,7 @@ unmerged PRs. Instructor coverage must be confirmed from the exact source before
    maintenance benefit. Anything that belongs in `learning-core` goes through an issue for
    infrastructure review, not a direct change.
 6. **P1, infrastructure:** browser smoke and accessibility tests (#10), searchable lesson and
-   concept navigation (#12), original practice (#11), source-verified index (#8).
+   concept navigation (#12), original practice (#11).
 7. **Future (coverage unverified):** random processes, stationarity, PSD and filtering. These
    appear on the course page as “Coming” subtopics until their lessons are built.
 
@@ -89,7 +87,7 @@ Rules:
 - Test engines against analytical cases, hand-computed examples, brute force or Monte Carlo, and at least one counterexample or degenerate case. A test must not repeat the implementation's own algorithm.
 
 **Course sources**
-- Pages carry no dates and no lecture or lesson numbers; cite the textbook section where a page already names one, plus an open source. Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
+- Pages carry no dates and no lecture or lesson numbers; cite the textbook section where a page already names one, plus an open source. Never state a suspected error in a source as a confirmed correction; give the convention the page uses.
 
 ## 4. Checkpoint and recovery
 

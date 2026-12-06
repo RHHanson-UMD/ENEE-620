@@ -10,16 +10,16 @@ Maintain ENEE 620 independently from ENEE 630, ENEE 641, the central portal, `le
 
 1. Before editing, inspect current `README.md`, source files, `package.json`, tests, open issues/PRs, workflow status and any relevant issue comments. Historical project handoffs are dated context, not proof of the live implementation.
 2. Course tracking: **#2** lecture/figure inventory, **#3** interactive candidates, **#4** core concepts/identities, **#5** verified syllabus and mastery checklist, **#6** public supplemental resources and **#7** these development instructions.
-3. For any instructor-specific statement, privately **open the exact syllabus, lecture, recitation or assignment source** before citing its content. A filename, search excerpt, tentative syllabus topic or historical summary cannot establish what was taught. Track confirmed coverage versus planned or unverified coverage privately, with **no private Drive/ELMS links** in the repository.
-4. Preserve the actual instructor's stochastic-process conventions: random-variable conditioning, probability models, expectation, covariance versus correlation, stationarity, Fourier/PSD sign and normalization, continuous versus discrete time and units. Do not silently infer conventions or release status. Mark uncertainties explicitly.
-5. For a source figure inventory, inspect every relevant page/overlay visually when claiming exhaustive coverage; text extraction alone cannot establish the presence of diagrams or handwritten labels. Log the next unfinished page without copying source artwork.
-6. Supplemental public references must be individually checked for accuracy and suitability. Free to view does not mean licensed for republication.
+3. Keep the course's stochastic-process conventions consistent across lessons and state them on each page: random-variable conditioning, probability models, expectation, covariance versus correlation, stationarity, Fourier/PSD sign and normalization, continuous versus discrete time and units. Mark uncertainties explicitly.
+4. Supplemental public references must be individually checked for accuracy and suitability. Free to view does not mean licensed for republication.
 
 ## Ordering and citations (owner rule)
 
 - Nothing public carries dates or lecture, lesson or class numbers: pages, READMEs, docs, tests, commits and PRs.
 - Order lessons by how the material builds. `site/visualizations/course-map.js` is the single source of the topic areas, subtopics and lesson order; run `node scripts/build-course-map.mjs` after changing it.
-- Cite the textbook section where a page already names one, plus an open source (each subtopic has one). Never cite a lecture, slide deck or notes page.
+- Cite the textbook section where a page already names one, plus an open source (each subtopic has one).
+- Explanations, examples and figures are original. Where a textbook figure is cited, build an original animation of the same idea with different data, unless it is a standard demonstration from a listed open source.
+- Never state a suspected error in a source as a confirmed correction; give the convention the page uses.
 - `test/no-dates.test.js` and `test/course-map.test.js` enforce this for `site/`.
 
 ## Absolute public publication boundaries
@@ -41,7 +41,7 @@ Keep dark mode default with user-selectable remembered light mode; ensure keyboa
 
 Use a small issue-linked branch and PR. Inspect the diff for licensing and privacy exposure. For changes affecting code/math, run `npm test` and independent expected-result checks; check affected links, accessible inputs, theme toggle and desktop browser where possible. Report unrun checks as unrun. Merge only with appropriate review and CI; a passing test is **not** a Pages deployment. Verify the Actions deployment and actual public `/ENEE-620/` route separately.
 
-Report exact public or privately opened source identifiers (without private URLs), changed paths, tests actually performed, PR/commit URL, deployment status, unresolved rights/coverage risks and the next concrete issue or source/page checkpoint. Close #7 only when this file has been reviewed and relevant checks passed.
+Report changed paths, tests actually performed, PR/commit URL, deployment status, unresolved rights/coverage risks and the next concrete issue. Close #7 only when this file has been reviewed and relevant checks passed.
 
 
 ## Mandatory publication and workflow security rules
