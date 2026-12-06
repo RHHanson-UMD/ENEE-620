@@ -13,7 +13,7 @@ test('every lesson whose engine exports practiceProblem is registered, in the ch
   const engines = files.filter(f => f.endsWith('-engine.js') && /export (function|const) practiceProblem\b/.test(read(`visualizations/${f}`)));
   const chapterOf = {};
   for (const [, id, body] of index.matchAll(/<details class="chapter-group" id="(lectures-[0-9-]+)">([\s\S]*?)<\/details>/g)) for (const [, slug] of body.matchAll(/demo-btn" href="\.\/visualizations\/([a-z-]+)\.html"/g)) chapterOf[slug] = id;
-  const expected = Object.keys(chapterOf).filter(slug => { const c = read(`visualizations/${slug}.js`); return engines.some(e => c.includes(`'./${e}'`) && /practiceProblem/.test(c)); });
+  const expected = Object.keys(chapterOf).filter(slug => { const c = read(`visualizations/${slug}.js`); return engines.some(e => c.includes(`'./${e}'`) && /practiceProblem|practiceTable/.test(c)); });
   assert.deepEqual(LESSONS.map(L => L.slug).sort(), expected.sort());
   for (const L of LESSONS) {
     assert.equal(L.chapter, chapterOf[L.slug], L.slug);
@@ -34,6 +34,7 @@ test('for seeds 1–200 every entry renders a prompt, the lesson\'s own instruct
     const page = read(`visualizations/${L.slug}.html`);
     const practice = decode(page.slice(page.indexOf('id="practice"'), page.indexOf('<form', page.indexOf('id="practice"'))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
     assert.ok(L.note && practice.includes(L.note), `${L.slug} note`);
+    if (L.frame) { const [before, after] = L.frame('@@').split('@@'); assert.ok(practice.toLowerCase().includes(before.trim().toLowerCase()) && practice.includes(after.trim()), `${L.slug} frame`); }
     for (const f of L.engine.PRACTICE_FIELDS) {
       assert.match(page, new RegExp(`<label[^>]*for="${f.id}"`), `${L.slug} ${f.id}`);
       if (f.options) for (const [v] of f.options) assert.match(page, new RegExp(`<option value="${v}"`), `${L.slug} ${f.id} ${v}`);

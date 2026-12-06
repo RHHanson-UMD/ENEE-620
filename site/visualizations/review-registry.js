@@ -1,7 +1,8 @@
 /** Registry for the mixed review page. Each entry points at a published lesson whose engine exports
  *  practiceProblem(seed), problemText, solutionText, grade, PRACTICE_FIELDS and answerKey. Entries are
  *  append-only: `index` is part of every problem code, so it must never change or be reused. `note` is the lesson's
- *  own instruction and tolerance line from its practice section, copied verbatim. */
+ *  own instruction and tolerance line from its practice section, copied verbatim. `frame`, where present, wraps the
+ *  engine's prompt in the lesson's surrounding sentence. */
 import * as space from './space-engine.js';
 import * as sigma from './sigma-engine.js';
 import * as bayes from './bayes-engine.js';
@@ -24,6 +25,7 @@ import * as covariance from './covariance-engine.js';
 import * as convergence from './convergence-engine.js';
 import * as jensen from './jensen-engine.js';
 import * as sequences from './sequences-engine.js';
+import * as conditioning from './conditioning-engine.js';
 
 /** Chapters in index order, with the ids used on the course index. */
 export const CHAPTERS = [
@@ -64,6 +66,7 @@ export const LESSONS = [
   { index: 19, slug: 'convergence-modes', chapter: 'lectures-21-23', title: 'Modes of convergence: the map and its counterexamples', engine: convergence, note: "Decide whether X_n converges to the stated limit in each mode." },
   { index: 20, slug: 'jensen-inequality', chapter: 'lectures-21-23', title: "Jensen's inequality: the chord, the tangent and the gap", engine: jensen, note: "Give g(EX), E g(X) and the gap. Answers within 0.001 count." },
   { index: 21, slug: 'real-sequences-cauchy', chapter: 'lectures-21-23', title: 'Real sequences, lim sup, lim inf and Cauchy criteria', engine: sequences, note: "Answers within 0.001 count." },
+  { index: 22, slug: 'conditioning-limits', chapter: 'lectures-15-16', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Decide both questions exactly.", frame: t => `A pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). ${t}` },
 ];
 
 export const lessonHref = L => `./visualizations/${L.slug}.html`;
@@ -78,7 +81,7 @@ export function decodeCode(code) {
 /** A rendered problem: everything the page shows for one code, built only from the lesson engine. */
 export function buildProblem(lesson, seed) {
   const E = lesson.engine, P = E.practiceProblem(seed);
-  return { lesson, seed, code: encodeCode(lesson, seed), P, prompt: E.problemText(P), note: lesson.note, steps: E.solutionText(P), fields: E.PRACTICE_FIELDS, grade: raw => E.grade(P.answers, raw), key: () => E.answerKey(P) };
+  return { lesson, seed, code: encodeCode(lesson, seed), P, prompt: lesson.frame ? lesson.frame(E.problemText(P)) : E.problemText(P), note: lesson.note, steps: E.solutionText(P), fields: E.PRACTICE_FIELDS, grade: raw => E.grade(P.answers, raw), key: () => E.answerKey(P) };
 }
 
 /** Deterministic session generator: pick a lesson uniformly among the checked chapters, then a seed. */

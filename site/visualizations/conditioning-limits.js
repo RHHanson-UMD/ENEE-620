@@ -1,8 +1,10 @@
 import {
   makeModel, admissible, stripComparison, rateTable, sample, stripSample, ksDistance, ksThreshold, KS_MIN_COUNT,
   reassembleDensity, reassembleCdf, posterior, makeSumModel, sampleSum, sumComparison,
-  analyzeTable, TABLE_PRESETS, practiceTable, cellIndex, MAX_WEIGHT,
+  analyzeTable, TABLE_PRESETS, practiceTable, cellIndex, MAX_WEIGHT, verdictText, problemText, solutionText, grade,
 } from './conditioning-engine.js';
+
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const DEFAULTS = { model: 'triangle', y: 0.5, eps: 0.1, rho: 0.6, count: 20000, seed: 44, x0: 0.4 };
@@ -275,16 +277,6 @@ function drawConv(svg, sm, cmp, zs) {
 
 // ---------------------------------------------------------------- section 04 and practice
 
-function verdictText(A) {
-  const ind = A.independent
-    ? ['ind', 'Independent.', 'P(X₁ = a, X₂ = b) = P(X₁ = a) P(X₂ = b) holds exactly for all four (a, b).']
-    : ['dep', 'Not independent.', `P(X₁ = ${A.indWitness.x1}, X₂ = ${A.indWitness.x2}) = ${A.indWitness.joint}, but P(X₁ = ${A.indWitness.x1}) P(X₂ = ${A.indWitness.x2}) = ${A.indWitness.marg1} · ${A.indWitness.marg2} = ${A.indWitness.product}.`];
-  const vac = A.vacuous.length ? ` P(Y = ${A.vacuous.join(', ')}) = 0, so that slice imposes no condition.` : '';
-  const ci = A.condIndependent
-    ? ['ind', 'Conditionally independent given Y.', `The factorization holds exactly in every slice Y = y with P(Y = y) > 0.${vac}`]
-    : ['dep', 'Not conditionally independent given Y.', `Given Y = ${A.ciWitness.y}: P(X₁ = ${A.ciWitness.x1}, X₂ = ${A.ciWitness.x2} | Y = ${A.ciWitness.y}) = ${A.ciWitness.joint}, but the product of the conditional marginals is ${A.ciWitness.marg1} · ${A.ciWitness.marg2} = ${A.ciWitness.product}.${vac}`];
-  return { ind, ci };
-}
 function readWeights() {
   let bad = false;
   const w = WEIGHT_IDS.map(id => { const raw = $(id).value.trim(), v = Number(raw), ok = raw !== '' && Number.isInteger(v) && v >= 0 && v <= MAX_WEIGHT; $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad = true; return v; });
@@ -310,7 +302,7 @@ const HINTS = [
 function showProblem() {
   problem = practiceTable(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-table').textContent = WEIGHT_IDS.map((id, i) => `n(${id[1]}, ${id[2]}, ${id[3]}) = ${problem.weights[i]}`).join('   ');
+  $('practice-table').textContent = problemText(problem);
   for (const id of ['ans-ind', 'ans-ci']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; hintsShown = 0;
 }
@@ -347,8 +339,8 @@ function init() {
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = problem.answers, want = { 'ans-ind': A.independent ? 'yes' : 'no', 'ans-ci': A.condIndependent ? 'yes' : 'no' };
-    const ok = Object.entries(want).map(([id, v]) => { const good = $(id).value === v; $(id).setAttribute('aria-invalid', good ? 'false' : 'true'); return good; });
+    const ok = grade(problem.answers, ['ans-ind', 'ans-ci'].map(id => $(id).value));
+    ['ans-ind', 'ans-ci'].forEach((id, i) => $(id).setAttribute('aria-invalid', ok[i] ? 'false' : 'true'));
     const right = ok.filter(Boolean).length;
     $('practice-feedback').textContent = right === 2 ? 'Both correct.' : `${right} of 2 correct.${hintsShown < HINTS.length ? ' Try a hint.' : ''}`;
   });
@@ -357,8 +349,8 @@ function init() {
     if (hintsShown >= HINTS.length) $('practice-feedback').textContent = 'All hints shown.';
   });
   $('practice-show').addEventListener('click', () => {
-    const V = verdictText(problem.answers), sol = $('practice-solution');
-    sol.replaceChildren(...[`${V.ind[1]} ${V.ind[2]}`, `${V.ci[1]} ${V.ci[2]}`].map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    const sol = $('practice-solution');
+    sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     sol.hidden = false;
   });
   $('practice-load').addEventListener('click', () => { loadWeights(problem.weights); $('tables').scrollIntoView({ block: 'start' }); $('w000').focus({ preventScroll: true }); });
