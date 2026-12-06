@@ -1,0 +1,10 @@
+/* Real sequences and Cauchy criteria lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--rs0:#eef3fb;--rs1:#8be6d9;--rs2:#f2c18c;--rs3:#b6a5fa}
+[data-theme="light"]{--rs0:#1b2430;--rs1:#13695d;--rs2:#a05b16;--rs3:#6453a4}
+.table-wrap{overflow-x:auto;margin:16px 0 0}
+.rs-table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.rs-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.rs-table th,.rs-table td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rs-table td{white-space:nowrap}
+.rs-beyond{font-weight:600;color:var(--rs2)}
+.rs-table.rs-text td{white-space:normal;min-width:16rem;line-height:1.5}
