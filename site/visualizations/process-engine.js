@@ -24,7 +24,7 @@ const IID = { lo: -1, hi: 2 }, AR = { a: 0.75 }, TEL = { q: 0.2 };
 const F1iid = x => Math.min(1, Math.max(0, (x - IID.lo) / (IID.hi - IID.lo)));
 export const PROCESSES = {
   iid: { label: 'Independent, each uniform on [−1, 2]', path: (u, g, T) => Array.from({ length: T }, () => IID.lo + (IID.hi - IID.lo) * u()), marginal: F1iid },
-  ar1: { label: 'Markov recursion X_t = 0.75 X_{t−1} + Z_t (Gaussian, unit variance)', path: (u, g, T) => { const s = Math.sqrt(1 - AR.a ** 2), x = [g()]; for (let t = 1; t < T; t++) x.push(AR.a * x[t - 1] + s * g()); return x; }, marginal: Phi },
+  ar1: { label: 'Markov recursion X_t = 0.75 X_{t−1} + Z_t, with Z_t Gaussian of variance 1 − 0.75², so each X_t is N(0, 1)', path: (u, g, T) => { const s = Math.sqrt(1 - AR.a ** 2), x = [g()]; for (let t = 1; t < T; t++) x.push(AR.a * x[t - 1] + s * g()); return x; }, marginal: Phi },
   telegraph: { label: 'Telegraph signal: ±1, switching with probability 0.2 per step', path: (u, g, T) => { const x = [u() < 0.5 ? -1 : 1]; for (let t = 1; t < T; t++) x.push(u() < TEL.q ? -x[t - 1] : x[t - 1]); return x; }, marginal: a => (a > 1 ? 1 : a > -1 ? 0.5 : 0) },
 };
 export const process = key => { const P = PROCESSES[key]; if (!P) throw new RangeError(`Unknown process ${key}.`); return { key, ...P }; };

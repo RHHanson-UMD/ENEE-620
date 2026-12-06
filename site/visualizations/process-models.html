@@ -12,7 +12,7 @@
   <a href="#main" class="skip-link">Skip to lesson</a>
   <header class="site-header"><div class="container nav-row">
     <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
-    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#paths">Paths</a><a href="#fdd">Finite-dimensional laws</a><a href="#walk">Random walk</a><a href="#always">Infinitely many</a><a href="#practice">Practice</a></nav>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#paths">Paths</a><a href="#fdd">Laws</a><a href="#walk">Walk</a><a href="#practice">Practice</a></nav>
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
@@ -41,7 +41,7 @@
       <span class="section-label">01 / TWO SLICES</span><h2 id="paths-title">Fix ω for a path, fix t for a random variable</h2>
       <p>Each line below is one outcome ω, drawn as its whole path t ↦ X(ω, t). The vertical line picks a time t. Down that line, the values across many outcomes are draws of the single random variable X_t, summarised in the histogram.</p>
       <div class="controls">
-        <label for="proc" class="select-label">Process<select id="proc"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="ar1" selected>Markov recursion X_t = 0.75 X_{t−1} + Z_t (Gaussian, unit variance)</option><option value="telegraph">Telegraph signal: ±1, switching with probability 0.2 per step</option></select></label>
+        <label for="proc" class="select-label">Process<select id="proc"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="ar1" selected>Markov recursion X_t = 0.75 X_{t−1} + Z_t, with Z_t Gaussian of variance 1 − 0.75², so each X_t is N(0, 1)</option><option value="telegraph">Telegraph signal: ±1, switching with probability 0.2 per step</option></select></label>
         <label for="pw">Outcome ω (path number) <output id="pw-value" for="pw">3</output><input id="pw" type="range" min="1" max="30" step="1" value="3"></label>
         <label for="pt">Time t <output id="pt-value" for="pt">20</output><input id="pt" type="range" min="1" max="60" step="1" value="20"></label>
         <label for="pseed" class="select-label">Seed<input id="pseed" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric"></label>
@@ -95,7 +95,7 @@
 
     <section class="panel" aria-labelledby="always-title" id="always">
       <span class="section-label">04 / INFINITELY MANY COORDINATES</span><h2 id="always-title">P(X_t ≥ 0 for every t) as a limit</h2>
-      <p>The event {X_t ≥ 0 for all t} involves infinitely many coordinates, so no single F⁽ᵏ⁾ gives its probability. But it is the decreasing limit of B_N = {X₁ ≥ 0, …, X_N ≥ 0}, and sequential continuity gives P(all t) = lim P(B_N). For independent coordinates P(B_N) is a product; it can tend to 0 or to a positive number.</p>
+      <p>The event {X_t ≥ 0 for all t} involves infinitely many coordinates, so no single F⁽ᵏ⁾ gives its probability. But it is the decreasing limit of B_N = {X₁ ≥ 0, …, X_N ≥ 0}, and sequential continuity gives P(all t) = lim P(B_N). For independent coordinates P(B_N) is a product of the P(X_t ≥ 0); it can tend to 0 or to a positive number. The telegraph signal is not independent but Markov, so its P(B_N) is P(X₁ = +1) times a product of transition probabilities, P(stay at +1) = 0.8 at each later step.</p>
       <div class="controls">
         <label for="aset" class="select-label">Sequence<select id="aset"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="drift" selected>Independent Gaussians with means 1 + t/2, unit variance</option><option value="telegraph">The telegraph signal above</option></select></label>
         <label for="aN">N <output id="aN-value" for="aN">10</output><input id="aN" type="range" min="1" max="40" step="1" value="10"></label>
