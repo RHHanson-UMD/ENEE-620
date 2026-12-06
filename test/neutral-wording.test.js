@@ -11,6 +11,8 @@ const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDire
 const pages = walk(site).filter(f => f.endsWith('.html'));
 const BANNED = ['transcript', 'board photo', 'audit', 'pending verification', 'verification pending', 'not yet verified',
   'coverage unverified', 'confirmed in', 'remain private', 'source pdfs', 'handwritten', 'inspected visually'];
+// The index describes its own organization; it no longer qualifies anything as verified or unverified.
+const INDEX_BANNED = ['verified'];
 
 test('no page describes how course material was checked or what is kept private', () => {
   assert.ok(pages.length >= 8, `found ${pages.length} pages`);
@@ -18,6 +20,11 @@ test('no page describes how course material was checked or what is kept private'
     const text = readFileSync(file, 'utf8').toLowerCase();
     for (const phrase of BANNED) assert.ok(!text.includes(phrase), `"${phrase}" in ${file.slice(site.length)}`);
   }
+});
+
+test('the index uses no verification wording at all', () => {
+  const text = readFileSync(join(site, 'index.html'), 'utf8').toLowerCase();
+  for (const phrase of INDEX_BANNED) assert.ok(!text.includes(phrase), `"${phrase}" in index.html`);
 });
 
 test('lesson citations give the lecture date and notes pages', () => {

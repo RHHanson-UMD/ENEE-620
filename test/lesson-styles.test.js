@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const dir = new URL('../site/visualizations/', import.meta.url);
 const read = f => readFileSync(new URL(f, dir), 'utf8');
 const rules = css => css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(l => l.trim()).filter(Boolean);
-const LESSONS = ['change-of-variables', 'conditioning-limits', 'convergence-modes', 'covariance-eigenbasis', 'mmse-orthogonality', 'uncorrelated-dependent', 'characteristic-functions'];
+const LESSONS = ['change-of-variables', 'conditioning-limits', 'convergence-modes', 'covariance-eigenbasis', 'mmse-orthogonality', 'tail-bounds', 'uncorrelated-dependent', 'characteristic-functions'];
 
 test('each lesson page loads the stylesheets in cascade order', () => {
   for (const name of LESSONS) {
