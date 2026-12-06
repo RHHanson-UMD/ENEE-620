@@ -47,15 +47,6 @@ export const SUBTOPICS = AREAS.flatMap(a => a.subtopics.map(s => ({ ...s, area: 
 
 /** Old identifiers (earlier chapter, area and subtopic ids) and the subtopics they now cover. */
 export const ALIASES = {
-  'lectures-1-4': ['probability-spaces', 'conditioning-events'],
-  'lectures-5-8': ['distributions', 'expectation', 'joint-laws'],
-  'lectures-9-12': ['joint-laws', 'transformations', 'moment-bounds', 'transforms'],
-  'lectures-13-14': ['transforms', 'independence'],
-  'lectures-15-16': ['conditioning', 'conditional-expectation'],
-  'lectures-17-18': ['conditional-expectation', 'estimation', 'gaussian-vectors'],
-  'lectures-19-20': ['gaussian-vectors', 'covariance-structure', 'estimation'],
-  'lectures-21-23': ['process-models', 'real-sequences', 'convergence-modes', 'convexity-jensen'],
-  'future-roadmap': ['process-models'],
   'random-vectors-estimation': ['joint-laws', 'transformations', 'independence', 'conditioning', 'conditional-expectation', 'estimation', 'gaussian-vectors', 'covariance-structure'],
   'limits-convergence': ['real-sequences', 'convergence-modes', 'limit-theorems'],
   'expectation-inequalities': ['expectation', 'moment-bounds', 'convexity-jensen'],

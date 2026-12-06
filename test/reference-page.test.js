@@ -18,7 +18,6 @@ test('sections follow the course map, and every entry sits under its lesson’s 
   assert.deepEqual(areas, AREAS.filter(a => sections.some(m => a.subtopics.some(s => s.id === m[1]))).map(a => a.id));
   assert.ok(entries.length >= 60, `${entries.length} entries`);
   assert.equal(new Set(entries.map(e => e.id)).size, entries.length);
-  for (const old of Object.keys(ALIASES).filter(k => k.startsWith('lectures-'))) assert.ok(html.includes(`id="ref-${old}"`), `old anchor ref-${old} still resolves`);
 });
 
 test('each entry links its lesson and at least one open source, and cites no lecture', () => {
