@@ -1,0 +1,14 @@
+/* Tail-bounds lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--tb0:#eef3fb;--tb1:#8be6d9;--tb2:#f2c18c;--tb3:#b6a5fa;--tb4:#f59ab5;--tb5:#9cc9ff}
+[data-theme="light"]{--tb0:#1b2430;--tb1:#13695d;--tb2:#a05b16;--tb3:#6453a4;--tb4:#a8325e;--tb5:#2361a8}
+.controls label[hidden]{display:none}
+.controls input:disabled{opacity:.45;cursor:not-allowed}
+.table-wrap{overflow-x:auto;margin:18px 0 0}
+.bounds-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+.bounds-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.bounds-table th,.bounds-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.bounds-table tbody th{font-weight:700}
+.bounds-table tr[data-bad="true"] td{color:var(--tb4)}
+.tb-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:.8rem;color:var(--muted)}
+.tb-key span{display:inline-flex;align-items:center;gap:6px}
+.tb-key i{display:inline-block;width:22px;border-top:3px solid}
