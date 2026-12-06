@@ -1,5 +1,5 @@
-/** pmfs, pdfs and mixtures: original laws for ENEE 620 Lectures 5 and 8. Pure functions, no DOM.
- *  Convention, as in the lectures: F(x) = P(X < x), left-continuous, with F(x+) = P(X ≤ x).
+/** pmfs, pdfs and mixtures: original laws. Pure functions, no DOM.
+ *  Convention: F(x) = P(X < x), left-continuous, with F(x+) = P(X ≤ x).
  */
 
 // ---------------------------------------------------------------- 01 the two forms
@@ -54,7 +54,7 @@ export function decompose(F, Fplus, [lo, hi], { n = 4000, densityBound = 1 } = {
   return { jumps, alpha, Fcont: x => (alpha > 1e-12 ? (F(x) - Fd(x)) / alpha : NaN) };
 }
 
-// ---------------------------------------------------------------- Beyond the lecture: the Cantor law
+// ---------------------------------------------------------------- Beyond the core material: the Cantor law
 
 /** Level-n iterate: uniform on the 2^n intervals of length 3^{−n} that remain. n = Infinity uses depth 52. */
 export function cantorF(n, x) {

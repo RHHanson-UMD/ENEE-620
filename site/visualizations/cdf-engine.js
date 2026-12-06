@@ -1,7 +1,7 @@
 /** Random variables and the left-continuous CDF: measurability on a small space, F(a) = P(X < a) against P(X ≤ a),
- *  interval probabilities from F, and the jump structure. Original laws for ENEE 620 Lectures 5 and 8. Pure functions.
+ *  interval probabilities from F, and the jump structure. Original laws. Pure functions.
  *
- *  Convention, as in the lectures: F(a) = P(X < a), left-continuous, with right limit F(a+) = P(X ≤ a).
+ *  Convention: F(a) = P(X < a), left-continuous, with right limit F(a+) = P(X ≤ a).
  */
 
 // ---------------------------------------------------------------- 01 measurability on seven outcomes

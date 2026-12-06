@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 6–7 / EXPECTATION</p>
+    <p class="kicker">ENEE 620 / EXPECTATION</p>
     <h1>Building E[X] from staircases<span class="period">.</span></h1>
     <p class="lead">For a simple random variable, one with finitely many values, the expectation is a finite sum: each value times its probability. Every other expectation is built from those sums. Approximate a non-negative X from below by staircases that take finitely many values, take the limit of their expectations, then handle a signed X by splitting it into its positive and negative parts. This page draws each step.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 6–7. The laws, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The laws, parameters, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -33,7 +33,7 @@
           <li>Expectation as a probability-weighted average (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
           <li>CDFs, quantile maps and how a uniform ω produces any law: <a class="inline-link" href="./change-of-variables.html">Change of variables and Jacobians</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x). The sample space is Ω = [0, 1) with the uniform probability, and X(ω) = sup{x : F(x) ≤ ω}, which has CDF F. The staircase is X_n = k/2ⁿ on {k/2ⁿ ≤ X &lt; (k+1)/2ⁿ} for k = 0, 1, …, 4ⁿ − 1, and X_n = 2ⁿ on {X ≥ 2ⁿ}. X⁺ = max(X, 0) and X⁻ = max(−X, 0), so X = X⁺ − X⁻.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x). The sample space is Ω = [0, 1) with the uniform probability, and X(ω) = sup{x : F(x) ≤ ω}, which has CDF F. The staircase is X_n = k/2ⁿ on {k/2ⁿ ≤ X &lt; (k+1)/2ⁿ} for k = 0, 1, …, 4ⁿ − 1, and X_n = 2ⁿ on {X ≥ 2ⁿ}. X⁺ = max(X, 0) and X⁻ = max(−X, 0), so X = X⁺ − X⁻.</p>
     </section>
 
     <section class="panel" aria-labelledby="stair-title" id="staircase">
@@ -121,14 +121,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 6 (September 21, 2026), notes pp. 5–8:</strong> simple random variables and the properties of their expectation; <strong>pp. 8–12:</strong> X⁺ and X⁻, and the dyadic construction.</li>
-        <li><strong>Lecture 7 (September 23, 2026), notes pp. 1–4:</strong> existence of the limit, and expectation for a general X; <strong>pp. 4–6:</strong> recovering the pmf and pdf formulas.</li>
-      </ul>
       <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), the lectures on expectation and the abstract integral; <a class="inline-link" href="https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf" rel="noopener noreferrer">R. Durrett, <em>Probability: Theory and Examples</em></a>, section 1.4 (free from the author).</p>
       <p>The laws, parameters, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./change-of-variables.html" rel="prev">Where does the probability go?</a></span><span>Next: <a href="./jensen-inequality.html" rel="next">Jensen's inequality: the chord, the tangent and the gap</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

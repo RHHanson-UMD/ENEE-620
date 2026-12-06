@@ -36,7 +36,7 @@ export const EXPLAIN = {
     'When α ≤ 1, Σ P(A_n) = ∞, and the second Borel–Cantelli lemma gives A_n infinitely often with probability 1. Since also P(A_n) → 0 forces X_n = 0 infinitely often, X_n has no almost-sure limit.'] },
   'prob>as': { title: 'P ⇏ a.s.', go: ['bc', 'div'], body: [
     'The same independent indicators: P(|X_n| > ε) ≤ P(A_n) → 0, so X_n → 0 in probability.',
-    'For α ≤ 1 the second Borel–Cantelli lemma makes X_n = 1 infinitely often, almost surely. The lecture’s example of this gap uses a different construction.'] },
+    'For α ≤ 1 the second Borel–Cantelli lemma makes X_n = 1 infinitely often, almost surely.'] },
   'dist>prob': { title: 'D ⇏ P', go: ['reflect'], body: [
     'Let X be symmetric (−X has the same law as X), not 0 almost surely, and set X_n = −X. Every X_n has the law of X, so X_n → X in distribution.',
     'But |X_n − X| = 2|X|, so P(|X_n − X| > ε) = P(|X| > ε/2) is the same for every n and positive for small ε.'] },

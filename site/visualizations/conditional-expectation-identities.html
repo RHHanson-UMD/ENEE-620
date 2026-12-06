@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURE 17 / CONDITIONAL EXPECTATION</p>
+    <p class="kicker">ENEE 620 / CONDITIONAL EXPECTATION</p>
     <h1>Working rules for conditional expectation<span class="period">.</span></h1>
     <p class="lead">Every rule for E[X | Y] can be checked the same way. The orthogonality principle characterises E[T | Y] as the function φ(Y) whose error T − φ(Y) is orthogonal to every function of Y: E[(T − φ(Y))·g(Y)] = 0 for all g. So to show that a candidate is E[T | Y], test it against functions of Y. This page applies that test, live, to each rule on two original joint laws, next to a direct computation.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 17. The joint laws, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The joint laws, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -33,7 +33,7 @@
           <li>E[X | Y] as a random variable: <a class="inline-link" href="./conditional-expectation-operator.html">the conditional expectation operator</a>; nested conditioning: <a class="inline-link" href="./tower-smoothing.html">the tower property</a>.</li>
           <li>The orthogonality principle: <a class="inline-link" href="./mmse-orthogonality.html">MMSE estimation</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>. Refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Y is observed; X₁ and X₂ depend on Y; U is independent of (Y, X₁, X₂). A candidate φ(Y) for E[T | Y] is tested against g ∈ {1, Y, Y², 1{Y &gt; 0.5}, cos(πY)}; a passing test is a check on these g, not a proof for all g. On the discrete law every expectation is an exact sum; on the density law it is composite Simpson quadrature split where test functions jump, and the Gaussian part of X₂ is averaged in closed form. As in the lectures, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Y is observed; X₁ and X₂ depend on Y; U is independent of (Y, X₁, X₂). A candidate φ(Y) for E[T | Y] is tested against g ∈ {1, Y, Y², 1{Y &gt; 0.5}, cos(πY)}; a passing test is a check on these g, not a proof for all g. On the discrete law every expectation is an exact sum; on the density law it is composite Simpson quadrature split where test functions jump, and the Gaussian part of X₂ is averaged in closed form. Following the course convention, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
       <div class="controls">
         <label for="claw" class="select-label">Joint law<select id="claw"><option value="table" selected>Discrete: Y ∈ {−1, 0, 1, 2}, X₁, X₂ from a conditional table, U independent (exact sums)</option><option value="density">Density: f_Y(y) = 3y²/2 on [−1, 1], X₁ uniform on [y, y + 1 + y²] given Y = y (quadrature)</option></select></label>
       </div>
@@ -80,7 +80,7 @@
           <li><strong>Move to one side.</strong> If ψ(Y) is any other version, subtracting the two test equations gives E[(φ(Y) − ψ(Y))·g(Y)] = 0 for every g.</li>
           <li><strong>Choose g = sign(φ − ψ).</strong> Then the integrand is |φ(Y) − ψ(Y)| ≥ 0 with zero mean, so φ(Y) = ψ(Y) with probability 1.</li>
         </ol>
-        <p class="fineprint">The cards run step 1 numerically on five test functions; the lecture's argument covers every g.</p></aside>
+        <p class="fineprint">The cards run step 1 numerically on five test functions; the general argument covers every g.</p></aside>
     </section>
 
     <section class="panel" aria-labelledby="mmse-title" id="mmse">
@@ -101,7 +101,7 @@
         <figure><figcaption><strong>MSE along h + εg</strong><span>A parabola with its minimum at ε = 0. Dot: the chosen ε.</span></figcaption><svg id="mplot-eps" viewBox="0 0 440 340" role="img" aria-labelledby="mplot-eps-t"><title id="mplot-eps-t">MSE of perturbed estimators</title></svg></figure>
         <figure><figcaption><strong>MSE of constant estimators</strong><span>Minimum at E[X₁], height var X₁. Dashed: the MSE of E[X₁ | Y].</span></figcaption><svg id="mplot-c" viewBox="0 0 440 340" role="img" aria-labelledby="mplot-c-t"><title id="mplot-c-t">MSE of constant estimators</title></svg></figure>
       </div>
-      <aside class="ci-aside ci-beyond" aria-labelledby="tv-h"><h3 id="tv-h">Beyond the lecture: the law of total variance</h3>
+      <aside class="ci-aside ci-beyond" aria-labelledby="tv-h"><h3 id="tv-h">Beyond the core material: the law of total variance</h3>
         <p>Applying the same split with φ = E[X₁] gives var X₁ = E[var(X₁ | Y)] + var(E[X₁ | Y]): the spread within the conditional laws plus the spread of the conditional mean.</p>
         <div class="stats">
           <div><span>var X₁</span><strong id="tv-var">—</strong></div>
@@ -137,14 +137,11 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 17 (November 4, 2026), notes pp. 1–3:</strong> the orthogonality principle and uniqueness; <strong>pp. 3–5:</strong> linearity, unbiasedness and constants; <strong>pp. 5–7:</strong> the MMSE property; <strong>pp. 7–8:</strong> the orthogonality-principle theorem; <strong>pp. 8–9:</strong> independence; <strong>pp. 9–10:</strong> taking out what is known.</li>
-      </ul>
-      <p>The law of total variance is <strong>beyond the lecture</strong>: a standard consequence, added here as a labelled extra.</p>
+      <p>The law of total variance is <strong>supplemental</strong>: a standard consequence, added here as a labelled extra.</p>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The joint laws, test functions, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./conditional-independence.html" rel="prev">Conditional independence: neither implies the other</a></span><span>Next: <a href="./conditional-expectation-operator.html" rel="next">E[X | Y]: from a function of y to a random variable</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

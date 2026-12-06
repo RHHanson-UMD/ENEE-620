@@ -1,5 +1,5 @@
-/** Jensen's inequality: chords, supporting lines and the gap E g(X) − g(EX). Original functions and laws for
- *  ENEE 620 Lecture 23. Pure functions, no DOM.
+/** Jensen's inequality: chords, supporting lines and the gap E g(X) − g(EX). Original functions and laws.
+ *  Pure functions, no DOM.
  *
  *  A convex g may take the value +∞ outside its domain; then E g(X) = +∞ whenever X leaves the domain with positive
  *  probability. Jensen: if E|X| < ∞ and g is convex, g(EX) ≤ E g(X).

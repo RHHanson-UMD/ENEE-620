@@ -26,48 +26,43 @@ import * as convergence from './convergence-engine.js';
 import * as jensen from './jensen-engine.js';
 import * as sequences from './sequences-engine.js';
 import * as conditioning from './conditioning-engine.js';
-
-/** Chapters in index order (oldest lectures first), with the ids used on the course index. */
-export const CHAPTERS = [
-  { id: 'lectures-1-4', label: 'Lectures 1–4: Probability foundations' },
-  { id: 'lectures-5-8', label: 'Lectures 5–8: Random variables and expectation' },
-  { id: 'lectures-9-12', label: 'Lectures 9–12: Random vectors, moments and transformations' },
-  { id: 'lectures-13-14', label: 'Lectures 13–14: Independence and distribution transforms' },
-  { id: 'lectures-15-16', label: 'Lectures 15–16: Conditional laws and independence' },
-  { id: 'lectures-17-18', label: 'Lectures 17–18: Conditional expectation and estimation' },
-  { id: 'lectures-19-20', label: 'Lectures 19–20: Gaussian random vectors and estimation' },
-  { id: 'lectures-21-23', label: 'Lectures 21–23: Convergence of random sequences' },
-];
+import * as processes from './process-engine.js';
+import { SUBTOPICS } from './course-map.js';
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
 export const CODE_BASE = 64;
 export const MAX_SEED = 100000;
 
 export const LESSONS = [
-  { index: 0, slug: 'probability-spaces', chapter: 'lectures-1-4', title: 'Probability spaces: outcomes, events and the axioms', engine: space, note: "Answers within 0.001 count." },
-  { index: 1, slug: 'sigma-fields-event-limits', chapter: 'lectures-1-4', title: 'σ-fields, limits of events and sequential continuity', engine: sigma, note: "Answers within 0.001 count." },
-  { index: 2, slug: 'conditional-probability-bayes', chapter: 'lectures-1-4', title: "Conditioning, independence and Bayes' rule", engine: bayes, note: "Answers within 0.001 count." },
-  { index: 3, slug: 'distribution-functions', chapter: 'lectures-5-8', title: 'Random variables and the left-continuous CDF', engine: cdf, note: "Answers within 0.001 count." },
-  { index: 4, slug: 'discrete-continuous-laws', chapter: 'lectures-5-8', title: 'pmfs, pdfs and mixtures', engine: laws, note: "Answers within 0.001 count." },
-  { index: 5, slug: 'expectation-simple-functions', chapter: 'lectures-5-8', title: 'Building E[X] from staircases', engine: staircase, note: "Give E[X_1], E[X_2] and E[X]. Answers within 0.001 count." },
-  { index: 6, slug: 'joint-distributions', chapter: 'lectures-9-12', title: 'Joint CDFs, rectangles and marginals', engine: joint, note: "Answers within 0.001 count." },
-  { index: 7, slug: 'change-of-variables', chapter: 'lectures-9-12', title: 'Change of variables and Jacobians', engine: transform, note: "Answers within 0.5% are accepted; fractions are fine." },
-  { index: 8, slug: 'tail-bounds', chapter: 'lectures-9-12', title: 'How tight are the tail bounds? Markov, Chebyshev, Chernoff', engine: tail, note: "Give Markov's bound E[X]/t, Chebyshev's bound σ²/(t − m)² and the optimized Chernoff bound on P(X ≥ t). Answers within 1% count." },
-  { index: 9, slug: 'characteristic-functions', chapter: 'lectures-13-14', title: 'Characteristic functions: affine maps, sums and moments', engine: cf, note: "Give E[Y], Var Y and |φ_Y(v₀)|. Answers within 0.5% count." },
-  { index: 10, slug: 'independent-random-vectors', chapter: 'lectures-13-14', title: 'Independent random vectors: factor the law', engine: indvec, note: "Answers within 0.001 count." },
-  { index: 11, slug: 'uncorrelated-dependent', chapter: 'lectures-13-14', title: 'Uncorrelated is not independent', engine: dependence, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
-  { index: 22, slug: 'conditioning-limits', chapter: 'lectures-15-16', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Decide both questions exactly.", frame: t => `A pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). ${t}` },
-  { index: 13, slug: 'conditional-independence', chapter: 'lectures-15-16', title: 'Conditional independence: neither implies the other', engine: condind, note: "Answers within 0.001 count." },
-  { index: 12, slug: 'conditional-expectation-identities', chapter: 'lectures-15-16', title: 'Working rules for conditional expectation', engine: identities, note: "Answers within 0.001 count." },
-  { index: 14, slug: 'conditional-expectation-operator', chapter: 'lectures-17-18', title: 'E[X | Y]: from a function of y to a random variable', engine: condexp, note: "Answers within 0.001 count." },
-  { index: 15, slug: 'tower-smoothing', chapter: 'lectures-17-18', title: 'The tower property: projecting in two steps', engine: tower, note: "Answers within 0.001 count." },
-  { index: 16, slug: 'mmse-orthogonality', chapter: 'lectures-17-18', title: 'MMSE estimation and the orthogonality principle', engine: mmse, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
-  { index: 17, slug: 'joint-gaussian', chapter: 'lectures-19-20', title: 'Gaussian vectors: every projection is Gaussian', engine: gaussvec, note: "Answers within 0.001 count." },
-  { index: 18, slug: 'covariance-eigenbasis', chapter: 'lectures-19-20', title: 'Covariance eigenbasis and singular Gaussians', engine: covariance, note: "Original problems with integer entries. Answers within 0.01 (or 0.5%) are accepted." },
-  { index: 21, slug: 'real-sequences-cauchy', chapter: 'lectures-21-23', title: 'Real sequences, lim sup, lim inf and Cauchy criteria', engine: sequences, note: "Answers within 0.001 count." },
-  { index: 19, slug: 'convergence-modes', chapter: 'lectures-21-23', title: 'Modes of convergence: the map and its counterexamples', engine: convergence, note: "Decide whether X_n converges to the stated limit in each mode." },
-  { index: 20, slug: 'jensen-inequality', chapter: 'lectures-21-23', title: "Jensen's inequality: the chord, the tangent and the gap", engine: jensen, note: "Give g(EX), E g(X) and the gap. Answers within 0.001 count." },
+  { index: 0, slug: 'probability-spaces', chapter: 'probability-spaces', title: 'Probability spaces: outcomes, events and the axioms', engine: space, note: "Answers within 0.001 count." },
+  { index: 1, slug: 'sigma-fields-event-limits', chapter: 'probability-spaces', title: 'σ-fields, limits of events and sequential continuity', engine: sigma, note: "Answers within 0.001 count." },
+  { index: 2, slug: 'conditional-probability-bayes', chapter: 'conditioning-events', title: "Conditioning, independence and Bayes' rule", engine: bayes, note: "Answers within 0.001 count." },
+  { index: 3, slug: 'distribution-functions', chapter: 'distributions', title: 'Random variables and the left-continuous CDF', engine: cdf, note: "Answers within 0.001 count." },
+  { index: 4, slug: 'discrete-continuous-laws', chapter: 'distributions', title: 'pmfs, pdfs and mixtures', engine: laws, note: "Answers within 0.001 count." },
+  { index: 7, slug: 'change-of-variables', chapter: 'distributions', title: 'Change of variables and Jacobians', engine: transform, note: "Answers within 0.5% are accepted; fractions are fine." },
+  { index: 5, slug: 'expectation-simple-functions', chapter: 'expectation-inequalities', title: 'Building E[X] from staircases', engine: staircase, note: "Give E[X_1], E[X_2] and E[X]. Answers within 0.001 count." },
+  { index: 20, slug: 'jensen-inequality', chapter: 'expectation-inequalities', title: "Jensen's inequality: the chord, the tangent and the gap", engine: jensen, note: "Give g(EX), E g(X) and the gap. Answers within 0.001 count." },
+  { index: 8, slug: 'tail-bounds', chapter: 'expectation-inequalities', title: 'How tight are the tail bounds? Markov, Chebyshev, Chernoff', engine: tail, note: "Give Markov's bound E[X]/t, Chebyshev's bound σ²/(t − m)² and the optimized Chernoff bound on P(X ≥ t). Answers within 1% count." },
+  { index: 9, slug: 'characteristic-functions', chapter: 'transforms', title: 'Characteristic functions: affine maps, sums and moments', engine: cf, note: "Give E[Y], Var Y and |φ_Y(v₀)|. Answers within 0.5% count." },
+  { index: 6, slug: 'joint-distributions', chapter: 'joint-laws', title: 'Joint CDFs, rectangles and marginals', engine: joint, note: "Answers within 0.001 count." },
+  { index: 10, slug: 'independent-random-vectors', chapter: 'joint-laws', title: 'Independent random vectors: factor the law', engine: indvec, note: "Answers within 0.001 count." },
+  { index: 11, slug: 'uncorrelated-dependent', chapter: 'joint-laws', title: 'Uncorrelated is not independent', engine: dependence, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
+  { index: 18, slug: 'covariance-eigenbasis', chapter: 'joint-laws', title: 'Covariance eigenbasis and singular Gaussians', engine: covariance, note: "Original problems with integer entries. Answers within 0.01 (or 0.5%) are accepted." },
+  { index: 22, slug: 'conditioning-limits', chapter: 'conditioning', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Decide both questions exactly.", frame: t => `A pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). ${t}` },
+  { index: 13, slug: 'conditional-independence', chapter: 'conditioning', title: 'Conditional independence: neither implies the other', engine: condind, note: "Answers within 0.001 count." },
+  { index: 12, slug: 'conditional-expectation-identities', chapter: 'conditioning', title: 'Working rules for conditional expectation', engine: identities, note: "Answers within 0.001 count." },
+  { index: 14, slug: 'conditional-expectation-operator', chapter: 'conditional-expectation', title: 'E[X | Y]: from a function of y to a random variable', engine: condexp, note: "Answers within 0.001 count." },
+  { index: 15, slug: 'tower-smoothing', chapter: 'conditional-expectation', title: 'The tower property: projecting in two steps', engine: tower, note: "Answers within 0.001 count." },
+  { index: 16, slug: 'mmse-orthogonality', chapter: 'conditional-expectation', title: 'MMSE estimation and the orthogonality principle', engine: mmse, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
+  { index: 17, slug: 'joint-gaussian', chapter: 'gaussian-vectors', title: 'Gaussian vectors: every projection is Gaussian', engine: gaussvec, note: "Answers within 0.001 count." },
+  { index: 21, slug: 'real-sequences-cauchy', chapter: 'real-sequences', title: 'Real sequences, lim sup, lim inf and Cauchy criteria', engine: sequences, note: "Answers within 0.001 count." },
+  { index: 19, slug: 'convergence-modes', chapter: 'convergence-modes', title: 'Modes of convergence: the map and its counterexamples', engine: convergence, note: "Decide whether X_n converges to the stated limit in each mode." },
+  { index: 23, slug: 'process-models', chapter: 'process-models', title: 'Random sequences: sample paths and finite-dimensional laws', engine: processes, note: "Answers within 0.001 count." }
 ];
+
+/** Review topics: the subtopics of the course map that have at least one review lesson, in course-map order.
+ *  `chapter` on each lesson is its subtopic id (see course-map.js); the ids are used by review.html?chapter=. */
+export const CHAPTERS = SUBTOPICS.filter(s => LESSONS.some(L => L.chapter === s.id)).map(s => ({ id: s.id, label: `${s.areaTitle}: ${s.title}` }));
 
 export const lessonHref = L => `./visualizations/${L.slug}.html`;
 export const encodeCode = (L, seed) => (seed - 1) * CODE_BASE + L.index;

@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 19–20 / GAUSSIAN RANDOM VECTORS</p>
+    <p class="kicker">ENEE 620 / GAUSSIAN RANDOM VECTORS</p>
     <h1>Covariance eigenbasis and singular Gaussians<span class="period">.</span></h1>
     <p class="lead">Every Gaussian random vector is a fixed linear transformation of independent Gaussian components. Rotate and stretch the covariance to see those components, and watch what happens when the covariance loses rank and the joint density disappears.</p>
-    <p class="context">An <strong>original illustration</strong> of the two-dimensional case of results presented in Lecture 20. It is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong> of the two-dimensional case. It is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -96,7 +96,7 @@
       <span class="section-label">03 / DERIVATION</span><h2 id="explain-title">Why the independent representation works</h2>
       <div class="step-grid">
         <article><span class="step-label">A / FACTOR THE COVARIANCE</span><h3>R = P·diag(I<sub>r</sub>, 0)·Pᵀ</h3><p>Write R = QΛQᵀ with Q orthogonal and λ₁ ≥ … ≥ λᵣ &gt; 0 = λᵣ₊₁ = … . Put D = diag(√λ₁, …, √λᵣ, 1, …, 1) and P = QD. Then P·diag(I<sub>r</sub>,0)·Pᵀ = Q·D·diag(I<sub>r</sub>,0)·D·Qᵀ = QΛQᵀ = R.</p><p class="formula">det P = ±√(λ₁⋯λᵣ) ≠ 0, so P⁻¹ = D⁻¹Qᵀ exists</p></article>
-        <article><span class="step-label">B / TRANSFORM</span><h3>Z = P⁻¹(X − μ) is Gaussian</h3><p>A linear map of a Gaussian vector is Gaussian, with mean 0 and Cov[Z] = P⁻¹R(P⁻¹)ᵀ = diag(I<sub>r</sub>, 0). (The lecture writes Z = P⁻¹X with mean P⁻¹μ; subtracting μ only shifts the mean.)</p><p class="formula">Cov[Z] = P⁻¹ R (Pᵀ)⁻¹ = diag(I_r, 0)</p></article>
+        <article><span class="step-label">B / TRANSFORM</span><h3>Z = P⁻¹(X − μ) is Gaussian</h3><p>A linear map of a Gaussian vector is Gaussian, with mean 0 and Cov[Z] = P⁻¹R(P⁻¹)ᵀ = diag(I<sub>r</sub>, 0). (Writing Z = P⁻¹X instead gives mean P⁻¹μ; subtracting μ only shifts the mean.)</p><p class="formula">Cov[Z] = P⁻¹ R (Pᵀ)⁻¹ = diag(I_r, 0)</p></article>
         <article><span class="step-label">C / FACTOR THE CHARACTERISTIC FUNCTION</span><h3>Independence from a diagonal covariance</h3><p>Φ_Z(u) = exp(−½ uᵀ Cov[Z] u) = ∏ⱼ₌₁ʳ exp(−½uⱼ²) · ∏ⱼ₌ᵣ₊₁ⁿ 1. A product of one-variable characteristic functions means mutually independent components: N(0,1) for j ≤ r, and the constant 0 for j &gt; r.</p><p class="formula">X = μ + P Z,  Z₁,…,Zᵣ i.i.d. N(0,1)</p></article>
         <article><span class="step-label">D / DENSITY OR NOT</span><h3>Positive definite ⇔ a density exists</h3><p>If r = n, change variables x = μ + Pz in the product density of Z. The Jacobian is |det P⁻¹| = 1/√det R because det R = (det P)². If r &lt; n, X lies in the (r-dimensional) set μ + span(q₁,…,qᵣ), which has zero area, so no density can exist; the law is still fully described by Φ_X.</p><p class="formula">f_X(x) = exp(−½(x−μ)ᵀR⁻¹(x−μ)) / √((2π)ⁿ det R)</p></article>
       </div>
@@ -165,10 +165,12 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026, Lecture 20 (November 16, 2026), notes pp. 4–10: representation of a Gaussian vector through independent Gaussian components, positive definite versus singular covariance, and the joint density. Every plot here is original. The lecture states the general n-dimensional result; this page specializes it to n = 2.</p>
+      <p><strong>Topics:</strong> representation of a Gaussian vector through independent Gaussian components, positive definite versus singular covariance, and the joint density. Every plot here is original. The general result is n-dimensional; this page specializes it to n = 2.</p>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA).</p>
       <p><strong>Conventions:</strong> real-valued vectors; R = Cov[X]; eigenvalues sorted λ₁ ≥ λ₂ with unit eigenvectors forming a rotation Q (det Q = +1, first entry ≥ 0); θ = angle of q₁ from the X₁ axis in degrees; P = Q·diag(√λᵢ or 1); numerical rank with tolerance 10⁻¹⁰·λ₁ (a computed eigenvalue in (0, tolerance] is reported as below tolerance, not as mathematically zero). Simulations use a seeded generator, so the same seed reproduces the same figure.</p>
       <p><strong>Validation:</strong> the engine is tested against characteristic-polynomial roots, an independent power iteration, hand-worked matrices, grid integration of the density, and Monte Carlo coverage with binomial tolerances. See <a class="inline-link" href="https://github.com/RHHanson-UMD/ENEE-620/issues/31">issue #31</a>.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./uncorrelated-dependent.html" rel="prev">Uncorrelated is not independent</a></span><span>Next: <a href="./conditioning-limits.html" rel="next">Conditioning on a probability-zero event</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

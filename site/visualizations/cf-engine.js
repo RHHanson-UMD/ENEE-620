@@ -1,5 +1,5 @@
 /** Characteristic functions: curves, moments from derivatives, affine maps, 2-D slices with numeric
- *  inversion, sums of independent variables and MGF finiteness. Original models for ENEE 620 Lectures 12–13.
+ *  inversion, sums of independent variables and MGF finiteness. Original models.
  *  Pure functions, no DOM. Complex numbers are [re, im].
  *
  *  Conventions: φ_X(u) = E[e^{iuX}]; inversion f(x) = (2π)^{-1} ∫ e^{-iux} φ_X(u) du (and (2π)^{-n} in n dimensions).

@@ -1,8 +1,8 @@
 /** Independent random vectors: factorization of the CDF, the pmf or pdf, and the support; mutual against pairwise
  *  independence; functions of independent vectors; and E[∏Xᵢ] = ∏E[Xᵢ], including the complex case. Original laws
- *  for ENEE 620 Lecture 13. Pure functions, no DOM.
+ * . Pure functions, no DOM.
  *
- *  CDF convention, as in the lectures: F(x) = P(X < x), left-continuous; F(x, y) = P(X < x, Y < y).
+ *  CDF convention: F(x) = P(X < x), left-continuous; F(x, y) = P(X < x, Y < y).
  */
 
 // ---------------------------------------------------------------- 01 a discrete pair and a continuous pair, each with a mixing weight λ

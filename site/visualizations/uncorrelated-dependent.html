@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 13–14 / INDEPENDENCE</p>
+    <p class="kicker">ENEE 620 / INDEPENDENCE</p>
     <h1>Uncorrelated is not independent<span class="period">.</span></h1>
     <p class="lead">Independence forces zero covariance, but zero covariance can hide a perfect relationship. Choose a model, drag two intervals, and find events whose joint probability refuses to factor.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 14. The models, rectangles and examples here are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The models, rectangles and examples here are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -42,7 +42,7 @@
         <div class="actions"><button id="witness" type="button" class="lesson-button">Find a witness</button><button id="reset" type="button" class="lesson-button secondary">Reset</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
       <div class="preset-row" role="group" aria-label="Preset models">
         <span class="preset-label">Presets:</span>
-        <button type="button" class="chip" data-preset="lecture">Angle, c = π/2 (lecture range)</button>
+        <button type="button" class="chip" data-preset="standard">Angle, c = π/2</button>
         <button type="button" class="chip" data-preset="phase">Angle, c = π (random phase)</button>
         <button type="button" class="chip" data-preset="square">Square, symmetric</button>
         <button type="button" class="chip" data-preset="shifted">Square, shifted (correlated)</button>
@@ -148,9 +148,11 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026, Lecture 14 (October 26, 2026), notes pp. 1–6: the product rule for independent variables, independence through characteristic functions, the theorem that independence implies uncorrelatedness, and the remark that the converse fails. The angle model's c = π/2 setting matches the range used in the lecture's counterexample; the other models, the adjustable parameters, the rectangle search, the worked examples and all graphics are original.</p>
-      <p><strong>Conventions:</strong> X ⫫ Y means independent and X ⊥ Y means uncorrelated, as in the lecture. Intervals are closed; with continuous laws, endpoints carry no probability. Probabilities are computed exactly by splitting the latent variable at interval endpoints (the normal CDF uses an approximation accurate to 1.5×10⁻⁷). Cov(X², Y²) and the conditional-mean error use Simpson quadrature.</p>
+      <p><strong>Topics:</strong> the product rule for independent variables, independence through characteristic functions, the theorem that independence implies uncorrelatedness, and the fact that the converse fails. The models, the adjustable parameters, the rectangle search, the worked examples and all graphics are original.</p>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p><strong>Conventions:</strong> X ⫫ Y means independent and X ⊥ Y means uncorrelated. Intervals are closed; with continuous laws, endpoints carry no probability. Probabilities are computed exactly by splitting the latent variable at interval endpoints (the normal CDF uses an approximation accurate to 1.5×10⁻⁷). Cov(X², Y²) and the conditional-mean error use Simpson quadrature.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./independent-random-vectors.html" rel="prev">Independent random vectors: factor the law</a></span><span>Next: <a href="./covariance-eigenbasis.html" rel="next">Covariance eigenbasis and singular Gaussians</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

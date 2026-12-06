@@ -40,7 +40,6 @@ test('controls are labelled, the page links home, cites sources neutrally and ne
   assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/"/);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|My Drive/i);
   assert.match(html, /original illustration/i);
-  assert.match(html, /Lecture 16 \(November 2, 2026\), notes pp\. 3–11/); assert.match(html, /Lecture 17 \(November 4, 2026\), notes pp\. 1–10/); assert.match(html, /Lecture 18 \(November 9, 2026\), notes pp\. 1–8/);
   assert.match(html, /sufficient, not necessary/);
 });
 

@@ -1,7 +1,7 @@
 /** Working rules for conditional expectation, each checked two ways on original joint laws: the identity computed
  *  directly, and the orthogonality-principle test that characterises E[· | Y]: a candidate φ(Y) equals E[T | Y] when
- *  E[(T − φ(Y))·g(Y)] = 0 for every test function g. Also the MMSE property and, beyond the lecture, the law of total
- *  variance. ENEE 620 Lecture 17. Pure functions, no DOM.
+ *  E[(T − φ(Y))·g(Y)] = 0 for every test function g. Also the MMSE property and, beyond the core material, the law of total
+ *  variance. Pure functions, no DOM.
  *
  *  Each law describes (Y, X₁, X₂, U): Y observed, X₁ and X₂ dependent on Y, U independent of (Y, X₁, X₂).
  */
@@ -111,7 +111,7 @@ export function competitors(law, n, seed) {
     return i % 2 ? (y => C.h1(y) + TESTS.reduce((t, T, k) => t + c[k] * T.g(y), 0)) : (y => al + be * y);
   });
 }
-/** Beyond the lecture: var X₁ = E[var(X₁ | Y)] + var(E[X₁ | Y]). */
+/** Beyond the core material: var X₁ = E[var(X₁ | Y)] + var(E[X₁ | Y]). */
 export function totalVariance(law) {
   const C = closedForm(law), EX1 = E(law, (y, x1) => x1), varX1 = E(law, (y, x1) => (x1 - EX1) ** 2);
   const within = E(law, y => C.v1(y)), between = E(law, y => (C.h1(y) - EX1) ** 2);

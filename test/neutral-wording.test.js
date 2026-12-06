@@ -1,5 +1,5 @@
-// Public pages describe the course neutrally (issue #54): course material is cited by lecture
-// number, date and notes page only, and every chapter group links at least one open source.
+// Public pages describe the course neutrally (issue #54): lessons cite open sources, never lectures,
+// and every subtopic on the index links at least one open source.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -27,20 +27,20 @@ test('the index uses no verification wording at all', () => {
   for (const phrase of INDEX_BANNED) assert.ok(!text.includes(phrase), `"${phrase}" in index.html`);
 });
 
-test('lesson citations give the lecture date and notes pages', () => {
+test('every lesson cites an open source in its Sources section and no lecture notes', () => {
   for (const file of pages.filter(f => f.includes('visualizations'))) {
-    const html = readFileSync(file, 'utf8');
-    for (const [cite] of html.matchAll(/<li><strong>Lecture \d+[^<]*<\/strong>/g)) {
-      assert.match(cite, /^<li><strong>Lecture \d+ \([A-Z][a-z]+ \d+, 2026\), notes pp?\. /, `${file.slice(site.length)}: ${cite}`);
-    }
+    const html = readFileSync(file, 'utf8'), src = html.match(/<section class="source-note"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(src, `${file.slice(site.length)} has a Sources section`);
+    assert.match(src, /<strong>Free references?:<\/strong>[\s\S]*?<a class="inline-link" href="https:\/\//, file.slice(site.length));
+    assert.doesNotMatch(html, /Course grounding:<\/strong> ENEE 620|notes pp?\. \d/, file.slice(site.length));
   }
 });
 
-test('every chapter group on the index links an open source', () => {
+test('every subtopic with lessons on the index links an open source', () => {
   const html = readFileSync(join(site, 'index.html'), 'utf8');
-  const groups = html.match(/<details class="chapter-group[\s\S]*?<\/details>/g) ?? [];
-  assert.equal(groups.length, 9);
-  for (const g of groups) {
+  const subs = html.match(/<section class="subtopic" id="[\s\S]*?<\/section>/g) ?? [];
+  assert.ok(subs.length >= 10, `${subs.length} subtopics`);
+  for (const g of subs) {
     const id = g.match(/id="([^"]+)"/)[1];
     assert.match(g, /<p class="chapter-guidance">Open source: <a class="topic-source-link" href="https:\/\/[^"]+" rel="noopener noreferrer">/, id);
   }

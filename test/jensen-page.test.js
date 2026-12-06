@@ -45,7 +45,6 @@ test('the readouts report holds, equality, flips, domain exits and the failed hy
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /g\(αx \+ \(1−α\)x′\) ≤ αg\(x\) \+ \(1−α\)g\(x′\)/);
   assert.match(html, /Jensen's inequality assumes E\|X\| &lt; ∞/);
-  assert.match(html, /<li><strong>Lecture 23 \(December 2, 2026\), notes pp\. 13–15:<\/strong>/);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer"/);
   assert.match(html, /href="https:\/\/web\.stanford\.edu\/~boyd\/cvxbook\/" rel="noopener noreferrer"[^>]*>S\. Boyd and L\. Vandenberghe/);
   for (const page of ['tail-bounds', 'convergence-modes']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

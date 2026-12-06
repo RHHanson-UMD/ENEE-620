@@ -21,7 +21,7 @@ test('site: the anchor links on the index, review page and reference sheet exist
   const EXPECTED_ANCHORS = {
     'index.html': ['#topics', '#path'],
     'review.html': ['#chapters', '#problem', '#tally'],
-    'reference.html': ['#conventions', '#mastery', '#ref-lectures-1-4', '#ref-lectures-5-8', '#ref-lectures-9-12', '#ref-lectures-13-14', '#ref-lectures-15-16', '#ref-lectures-17-18', '#ref-lectures-19-20', '#ref-lectures-21-23'],
+    'reference.html': ['#conventions', '#mastery', '#ref-area-probability-foundations', '#ref-probability-spaces', '#ref-distributions', '#ref-joint-laws', '#ref-conditioning', '#ref-conditional-expectation', '#ref-gaussian-vectors', '#ref-convergence-modes'],
   };
   for (const [page, anchors] of Object.entries(EXPECTED_ANCHORS)) for (const a of anchors) assert.ok(read(page).includes(`href="${a}"`), `${page} ${a}`);
   assert.equal(checkLinks(site).filter(p => /#/.test(p)).length, 0);

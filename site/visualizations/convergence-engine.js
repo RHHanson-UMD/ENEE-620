@@ -1,6 +1,6 @@
 /** Modes of convergence: the implication map and its counterexamples.
- *  Original models for ENEE 620 Lectures 21–23. Pure functions, no DOM.
- *  CDF convention, as in the lectures: F(x) = P(X < x), left-continuous.
+ *  Original models. Pure functions, no DOM.
+ *  CDF convention: F(x) = P(X < x), left-continuous.
  */
 import { createUniform, createNormal } from './prng.js';
 import { normalCdf, NORMAL_CDF_MAX_ERROR } from './numerics.js';
@@ -11,7 +11,7 @@ export const MODES = ['as', 'mean', 'prob', 'dist'];
 export const MODE_LABEL = { as: 'almost surely', mean: 'in ν-th mean', prob: 'in probability', dist: 'in distribution' };
 export const MODE_SHORT = { as: 'a.s.', mean: 'ν-th mean', prob: 'P', dist: 'D' };
 
-/** The implications proved in the lectures; every other implication is a composition of these. */
+/** The standard implications; every other implication is a composition of these. */
 export const DIRECT = Object.freeze([['as', 'prob'], ['mean', 'prob'], ['prob', 'dist']]);
 
 /** Counterexample used for each implication that fails, keyed 'from>to'. */

@@ -32,9 +32,8 @@ test('page states: the probe matches f = F′, the default mixture is recovered,
 });
 
 test('conventions, sources, the Beyond-the-lecture label and scope are stated neutrally', () => {
-  assert.match(html, /As in the lectures, F\(x\) = P\(X &lt; x\), left-continuous, with right limit F\(x\+\) = P\(X ≤ x\)/);
-  assert.match(html, /<span class="section-label">04 \/ BEYOND THE LECTURE<\/span>/);
-  assert.match(html, /Lecture 5 \(September 16, 2026\), notes pp\. 7–10:/); assert.match(html, /Lecture 8 \(September 28, 2026\), notes pp\. 5–6:/);
+  assert.match(html, /Following the course convention, F\(x\) = P\(X &lt; x\), left-continuous, with right limit F\(x\+\) = P\(X ≤ x\)/);
+  assert.match(html, /<span class="section-label">04 \/ BEYOND THE CORE MATERIAL<\/span>/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['distribution-functions', 'expectation-simple-functions', 'joint-distributions']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);

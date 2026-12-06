@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 21–23 / CONVERGENCE</p>
+    <p class="kicker">ENEE 620 / CONVERGENCE</p>
     <h1>Modes of convergence: the map and its counterexamples<span class="period">.</span></h1>
     <p class="lead">A sequence of random variables X₁, X₂, … can converge to X almost surely, in ν-th mean, in probability or in distribution. Three implications hold, and every other arrow between the four modes fails. This page proves each arrow in outline, then gives a counterexample you can control for each arrow that fails: a spike whose moments you tune, a Borel–Cantelli playground, and a reflection that keeps the law but not the value.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 21–23. The sequences, presets, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The sequences, presets, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -35,7 +35,7 @@
           <li>Sequential continuity of probability: P(B_n) → P(∩ B_n) for decreasing events. It is also used in <a class="inline-link" href="./conditioning-limits.html">Conditioning on a probability-zero event</a>.</li>
           <li>Markov's inequality: P(Y ≥ t) ≤ E[Y]/t for Y ≥ 0 and t &gt; 0.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous. Every continuous law on this page has P(X &lt; x) = P(X ≤ x); section 05 compares the two where they differ. ν &gt; 0 throughout, and convergence in quadratic mean (q.m.) is the case ν = 2. Intervals are half-open, [s, t).</p>
+      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous. Every continuous law on this page has P(X &lt; x) = P(X ≤ x); section 05 compares the two where they differ. ν &gt; 0 throughout, and convergence in quadratic mean (q.m.) is the case ν = 2. Intervals are half-open, [s, t).</p>
     </section>
 
     <section class="panel" aria-labelledby="map-title" id="map">
@@ -92,7 +92,7 @@
         <li><strong>BC(i):</strong> if Σ p_n &lt; ∞, then P(A_n i.o.) = 0, whether or not the events are independent.</li>
         <li><strong>BC(ii):</strong> if Σ p_n = ∞ <em>and the events are independent</em>, then P(A_n i.o.) = 1.</li>
       </ul>
-      <p>Σ c·n^(−α) is finite exactly when α &gt; 1. With independent events and α ≤ 1, X_n = 1 infinitely often and X_n = 0 infinitely often, with probability 1: no almost-sure limit, although X_n → 0 in probability and in mean. The lecture's example of this gap uses a different construction. Switch to <strong>nested</strong> events A_n = {U &lt; p_n}, all built from one uniform U, to see Σ p_n = ∞ without independence: then each ω with U &gt; 0 sees only finitely many events.</p>
+      <p>Σ c·n^(−α) is finite exactly when α &gt; 1. With independent events and α ≤ 1, X_n = 1 infinitely often and X_n = 0 infinitely often, with probability 1: no almost-sure limit, although X_n → 0 in probability and in mean. Switch to <strong>nested</strong> events A_n = {U &lt; p_n}, all built from one uniform U, to see Σ p_n = ∞ without independence: then each ω with U &gt; 0 sees only finitely many events.</p>
       <div class="preset-row" role="group" aria-label="Borel–Cantelli presets">
         <span class="preset-label">Presets:</span>
         <button type="button" class="chip" data-bc="slow">Independent, α = 0.5</button>
@@ -146,7 +146,7 @@
         <figure><figcaption><strong>The values do not</strong><span>Curve: P(|X_n − X| &gt; ε) against ε, the same for every n. Ring: the current ε, with the simulated fraction.</span></figcaption><svg id="rgap" viewBox="0 0 440 400" role="img" aria-labelledby="rgap-t"><title id="rgap-t">Probability that X_n and X differ by more than ε</title></svg></figure>
       </div>
       <p class="fineprint">Uniform and Laplace: closed forms, with only floating-point rounding. Gaussian: Φ is evaluated with the A&amp;S 7.1.26 erf approximation, so the CDF carries error at most 0.75×10⁻⁷ and P(|X| &gt; ε/2) = 2(1 − Φ(ε/2)) at most 1.5×10⁻⁷. The sup-distance is computed on a 601-point grid; it is 0 by symmetry, and on the grid it is 0 up to rounding.</p>
-      <aside class="beyond" aria-labelledby="beyond-title"><h3 id="beyond-title">Beyond the lecture</h3><p>When the limit is a constant, X = c, convergence in distribution does imply convergence in probability: for ε &gt; 0, P(|X_n − c| ≥ ε) ≤ P(X_n &lt; c − ε/2) + 1 − P(X_n &lt; c + ε), and both c − ε/2 and c + ε are continuity points of the limit CDF, where it equals 0 and 1. The reflection needs a limit that is genuinely random.</p></aside>
+      <aside class="beyond" aria-labelledby="beyond-title"><h3 id="beyond-title">Beyond the core material</h3><p>When the limit is a constant, X = c, convergence in distribution does imply convergence in probability: for ε &gt; 0, P(|X_n − c| ≥ ε) ≤ P(X_n &lt; c − ε/2) + 1 − P(X_n &lt; c + ε), and both c − ε/2 and c + ε are continuity points of the limit CDF, where it equals 0 and 1. The reflection needs a limit that is genuinely random.</p></aside>
     </section>
 
     <section class="panel" aria-labelledby="jump-title" id="continuity">
@@ -196,16 +196,11 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 21 (November 23, 2026), notes pp. 8–11:</strong> why convergence of random variables needs care; limits of real sequences and the Cauchy criterion.</li>
-        <li><strong>Lecture 22 (November 30, 2026), notes pp. 2–12:</strong> limsup and liminf; the four modes of convergence; Cauchy criteria; a.s. ⇒ P.</li>
-        <li><strong>Lecture 23 (December 2, 2026), notes pp. 1–11:</strong> ν-th mean ⇒ P; P ⇒ D; the Borel–Cantelli lemmas.</li>
-      </ul>
-      <p><strong>Free references:</strong> B. Hajek, <em>Random Processes for Engineers</em>, the chapter on convergence of a sequence of random variables (a syllabus text, free from the author); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), lectures on convergence of random variables and the Borel–Cantelli lemmas.</p>
+      <p><strong>Free references:</strong> B. Hajek, <em>Random Processes for Engineers</em>, the chapter on convergence of a sequence of random variables (free from the author); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), lectures on convergence of random variables and the Borel–Cantelli lemmas.</p>
       <p>The spike, the Borel–Cantelli playground and its nested variant, the reflection, the continuity-point demonstration, the presets, the misconceptions, the practice generator and all graphics are original. Not covered here: Cauchy criteria in distribution, and uniform integrability, which is beyond this course.</p>
-      <p><strong>Conventions:</strong> F(x) = P(X &lt; x), left-continuous, as in the lectures; section 05 also shows P(X ≤ x). ν &gt; 0; q.m. is ν = 2. U is uniform on [0, 1). Simulations are seeded and reproducible.</p>
+      <p><strong>Conventions:</strong> F(x) = P(X &lt; x), left-continuous, as in the course; section 05 also shows P(X ≤ x). ν &gt; 0; q.m. is ν = 2. U is uniform on [0, 1). Simulations are seeded and reproducible.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./real-sequences-cauchy.html" rel="prev">Real sequences, lim sup, lim inf and Cauchy criteria</a></span><span>Next: <a href="./process-models.html" rel="next">Random sequences: sample paths and finite-dimensional laws</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main site</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

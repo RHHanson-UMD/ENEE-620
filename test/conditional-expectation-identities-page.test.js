@@ -37,9 +37,8 @@ test('page states: every rule card passes, the contrasts fail, and the MMSE read
 
 test('conventions, sources, the beyond-the-lecture label and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\) \(left-continuous\)/);
-  assert.match(html, /<h3 id="tv-h">Beyond the lecture: the law of total variance<\/h3>/);
+  assert.match(html, /<h3 id="tv-h">Beyond the core material: the law of total variance<\/h3>/);
   assert.match(html, /<h3 id="tpl-h">The proof template, in words<\/h3>/);
-  assert.match(html, /Lecture 17 \(November 4, 2026\), notes pp\. 1–3:/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['mmse-orthogonality', 'tower-smoothing', 'gaussian-conditioning', 'conditional-expectation-operator']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);

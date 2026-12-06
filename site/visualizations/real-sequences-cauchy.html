@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 21–22 / CONVERGENCE</p>
+    <p class="kicker">ENEE 620 / CONVERGENCE</p>
     <h1>Real sequences, lim sup, lim inf and Cauchy criteria<span class="period">.</span></h1>
     <p class="lead">Every mode of convergence for random variables rests on convergence of real sequences. This page starts there: the ε–N definition, monotone sequences, and lim sup and lim inf as the limits of two envelopes, which also describe limits of sets. Then it asks how to tell that a sequence converges without knowing its limit. The answer is the Cauchy criterion, first for real numbers and then in quadratic mean for a random sequence.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 21 and 22. The sequences, sets, weights, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The sequences, sets, weights, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -35,7 +35,7 @@
           <li>Expectation and variance of sums of independent variables (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./tail-bounds.html">tail bounds</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Sequences are indexed n = 1, 2, …. “Computed to n = 200 000” means a statement checked over that range; where an exact value is known it is used instead. As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Sequences are indexed n = 1, 2, …. “Computed to n = 200 000” means a statement checked over that range; where an exact value is known it is used instead. Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous.</p>
     </section>
 
     <section class="panel" aria-labelledby="eps-title" id="eps">
@@ -105,7 +105,7 @@
 
     <section class="panel" aria-labelledby="qm-title" id="qm">
       <span class="section-label">04 / IN QUADRATIC MEAN</span><h2 id="qm-title">The q.m. Cauchy criterion for a random sum</h2>
-      <p>A random sequence Xₙ converges in quadratic mean if and only if sup_{k≥1} E|X_{n+k} − Xₙ|² → 0 as n → ∞. The lecture's example is a weighted sum of i.i.d. terms. Here Xₙ = Σ_{t≤n} t^{−p} Z_t with Z_t independent and uniform on [−√3, √3], so E Z_t = 0 and var Z_t = 1. Then E|X_{n+k} − Xₙ|² = Σ_{t=n+1}^{n+k} t^{−2p}, which grows with k toward the tail Σ_{t&gt;n} t^{−2p}. The criterion holds exactly when Σ t^{−2p} &lt; ∞, that is p &gt; 1/2.</p>
+      <p>A random sequence Xₙ converges in quadratic mean if and only if sup_{k≥1} E|X_{n+k} − Xₙ|² → 0 as n → ∞. A standard example is a weighted sum of i.i.d. terms. Here Xₙ = Σ_{t≤n} t^{−p} Z_t with Z_t independent and uniform on [−√3, √3], so E Z_t = 0 and var Z_t = 1. Then E|X_{n+k} − Xₙ|² = Σ_{t=n+1}^{n+k} t^{−2p}, which grows with k toward the tail Σ_{t&gt;n} t^{−2p}. The criterion holds exactly when Σ t^{−2p} &lt; ∞, that is p &gt; 1/2.</p>
       <div class="controls">
         <label for="qp">Weight exponent p <output id="qp-value" for="qp">0.75</output><input id="qp" type="range" min="0.3" max="1.5" step="0.05" value="0.75"></label>
         <label for="qn">n <output id="qn-value" for="qn">20</output><input id="qn" type="range" min="1" max="200" step="1" value="20"></label>
@@ -127,7 +127,7 @@
         <tr><th scope="row">Almost surely</th><td>For almost every ω, the real sequence Xₙ(ω) is Cauchy. Equivalently, for every ε &gt; 0, P(sup_{k≥1} |X_{n+k} − Xₙ| &gt; ε) → 0 as n → ∞.</td></tr>
         <tr><th scope="row">In probability</th><td>For every ε &gt; 0, sup_{k≥1} P(|X_{n+k} − Xₙ| &gt; ε) → 0 as n → ∞.</td></tr>
         <tr><th scope="row">In the ν-th mean (ν &gt; 0)</th><td>sup_{k≥1} E|X_{n+k} − Xₙ|^ν → 0 as n → ∞. Section 04 is the case ν = 2.</td></tr>
-        <tr><th scope="row">In distribution</th><td>Fₙ(x) is a Cauchy sequence at every point x where the limiting CDF is continuous. The lecture notes that this may not be useful in practice: if the limit X is unknown, so are the continuity points of its CDF.<br><span class="rs-beyond">Beyond the lecture:</span> a pointwise limit of the Fₙ need not even be a CDF. If Xₙ is uniform on [−n, n], then Fₙ(x) → 1/2 for every x, because the mass escapes to ±∞; a limit law needs, in addition, that no mass escapes (the family is tight).</td></tr>
+        <tr><th scope="row">In distribution</th><td>Fₙ(x) is a Cauchy sequence at every point x where the limiting CDF is continuous. This may not be useful in practice: if the limit X is unknown, so are the continuity points of its CDF.<br><span class="rs-beyond">Beyond the core material:</span> a pointwise limit of the Fₙ need not even be a CDF. If Xₙ is uniform on [−n, n], then Fₙ(x) → 1/2 for every x, because the mass escapes to ±∞; a limit law needs, in addition, that no mass escapes (the family is tight).</td></tr>
       </tbody></table></div>
     </section>
 
@@ -158,14 +158,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 21 (November 23, 2026), notes pp. 9–11:</strong> real sequences, convergence and monotone sequences; <strong>p. 10:</strong> the Cauchy criterion.</li>
-        <li><strong>Lecture 22 (November 30, 2026), notes pp. 1–3:</strong> the recap, lim sup and lim inf; <strong>p. 6:</strong> the criteria for each mode; <strong>pp. 7–8:</strong> the lecture's q.m. example.</li>
-      </ul>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The sequences, sets, weights, step law, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./gaussian-conditioning.html" rel="prev">Gaussian conditional estimation</a></span><span>Next: <a href="./convergence-modes.html" rel="next">Modes of convergence: the map and its counterexamples</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

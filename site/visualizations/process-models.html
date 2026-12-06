@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURE 21 / RANDOM PROCESSES</p>
+    <p class="kicker">ENEE 620 / RANDOM PROCESSES</p>
     <h1>Random sequences: sample paths and finite-dimensional laws<span class="period">.</span></h1>
-    <p class="lead">A random sequence is one function of two arguments, X(ω, t). Fix the outcome ω and you get a sample path, an ordinary sequence of numbers. Fix the time t and you get a random variable. Its law is described by the joint CDFs of every finite set of times, and those have to agree with one another. This page draws both slices, checks that agreement, works through the lecture's random walk, and computes the probability of an event that involves infinitely many coordinates.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 21. The processes, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="lead">A random sequence is one function of two arguments, X(ω, t). Fix the outcome ω and you get a sample path, an ordinary sequence of numbers. Fix the time t and you get a random variable. Its law is described by the joint CDFs of every finite set of times, and those have to agree with one another. This page draws both slices, checks that agreement, works through a random walk, and computes the probability of an event that involves infinitely many coordinates.</p>
+    <p class="context">An <strong>original illustration</strong>. The processes, parameters, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -34,7 +34,7 @@
           <li>Covariance matrices (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./covariance-eigenbasis.html">the covariance eigenbasis</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous, and F⁽ᵏ⁾(a₁, …, a_k) = P(X₁ &lt; a₁, …, X_k &lt; a_k) at the times 1, …, k. Time runs t = 1, 2, …. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
+      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous, and F⁽ᵏ⁾(a₁, …, a_k) = P(X₁ &lt; a₁, …, X_k &lt; a_k) at the times 1, …, k. Time runs t = 1, 2, …. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
     </section>
 
     <section class="panel" aria-labelledby="paths-title" id="paths">
@@ -80,7 +80,7 @@
 
     <section class="panel" aria-labelledby="walk-title" id="walk">
       <span class="section-label">03 / THE RANDOM WALK</span><h2 id="walk-title">X = AZ, and its covariance AAᵀ</h2>
-      <p>The lecture's example is the random walk X_n = Z₁ + … + Z_n with independent steps. As a vector, X = AZ with A the lower-triangular matrix of ones. Its covariance is A·var(Z)·Aᵀ, so Cov(X_i, X_j) = var(Z)·min(i, j). The table compares that with the sample covariance of 20 000 seeded walks; the steps here are original.</p>
+      <p>A standard example is the random walk X_n = Z₁ + … + Z_n with independent steps. As a vector, X = AZ with A the lower-triangular matrix of ones. Its covariance is A·var(Z)·Aᵀ, so Cov(X_i, X_j) = var(Z)·min(i, j). The table compares that with the sample covariance of 20 000 seeded walks; the steps here are original.</p>
       <div class="controls">
         <label for="wstep" class="select-label">Step law<select id="wstep"><option value="coin" selected>Steps ±1 with probability ½ each</option><option value="uniform">Steps uniform on [−1.5, 1.5]</option></select></label>
         <label for="wn">Length n <output id="wn-value" for="wn">5</output><input id="wn" type="range" min="2" max="8" step="1" value="5"></label>
@@ -132,13 +132,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 21 (November 23, 2026), notes pp. 1–3:</strong> definitions and sample paths; <strong>pp. 3–4:</strong> finite-dimensional distributions; <strong>pp. 5–6:</strong> the lecture's random walk; <strong>pp. 6–8:</strong> events that involve infinitely many random variables.</li>
-      </ul>
       <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The processes, parameters, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./convergence-modes.html" rel="prev">Modes of convergence: the map and its counterexamples</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

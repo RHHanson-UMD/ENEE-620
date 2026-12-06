@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 5 AND 8 / LAWS ON ℝ</p>
+    <p class="kicker">ENEE 620 / LAWS ON ℝ</p>
     <h1>pmfs, pdfs and mixtures<span class="period">.</span></h1>
     <p class="lead">A discrete law is described by a pmf, and its CDF is a staircase whose steps are the probabilities. An absolutely continuous law is described by a pdf, and its CDF is the integral of the pdf. A density value is not a probability; only f(x)·dx over a short interval approximates one. Many laws mix the two kinds, and the CDF alone is enough to separate them. One law, the Cantor law, is neither.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 5 and 8. The laws, families, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The laws, families, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -33,7 +33,7 @@
           <li>Distribution functions and their jumps; integrals (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/integration-techniques/">integration techniques</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/lebesgue-decomposition/">Lebesgue decomposition of a probability law</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./distribution-functions.html">random variables and the left-continuous CDF</a>, <a class="inline-link" href="./expectation-simple-functions.html">building E[X] from staircases</a> and <a class="inline-link" href="./joint-distributions.html">joint CDFs, rectangles and marginals</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, F(x) = P(X &lt; x), left-continuous, with right limit F(x+) = P(X ≤ x). The jump at x is F(x+) − F(x) = P(X = x).</p>
+      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, F(x) = P(X &lt; x), left-continuous, with right limit F(x+) = P(X ≤ x). The jump at x is F(x+) − F(x) = P(X = x).</p>
     </section>
 
     <section class="panel" aria-labelledby="forms-title" id="forms">
@@ -95,7 +95,7 @@
     </section>
 
     <section class="panel beyond" aria-labelledby="cantor-title" id="cantor">
-      <span class="section-label">04 / BEYOND THE LECTURE</span><h2 id="cantor-title">The Cantor law: continuous, no density</h2>
+      <span class="section-label">04 / BEYOND THE CORE MATERIAL</span><h2 id="cantor-title">The Cantor law: continuous, no density</h2>
       <p>Start with the uniform law on [0, 1]. At each level, remove the open middle third of every remaining interval and spread the mass uniformly over the 2ⁿ pieces that are left. The level-n CDF is continuous. The total length of the pieces is (2/3)ⁿ and the density on them is (3/2)ⁿ. The CDFs converge uniformly to the Cantor function, which is continuous, so the limit law has no atoms. Its mass sits on a set of length zero, so it has no density either. Every CDF splits into a discrete part, an absolutely continuous part and a singular-continuous part; this law is purely singular-continuous. Shown by iterating the construction, not proved here.</p>
       <div class="controls">
         <label for="cn">Level n <output id="cn-value" for="cn">3</output><input id="cn" type="range" min="0" max="10" step="1" value="3"></label>
@@ -134,14 +134,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 5 (September 16, 2026), notes pp. 7–10:</strong> the discrete and absolutely continuous forms.</li>
-        <li><strong>Lecture 8 (September 28, 2026), notes pp. 5–6:</strong> the decomposition of a law.</li>
-      </ul>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
-      <p>The laws, the spike family, the mixtures, the recovery procedure, figures, misconceptions, the practice generator and all graphics are original. Section 04 is beyond the lecture.</p>
+      <p>The laws, the spike family, the mixtures, the recovery procedure, figures, misconceptions, the practice generator and all graphics are original. Section 04 is supplemental.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./distribution-functions.html" rel="prev">Random variables and the left-continuous CDF</a></span><span>Next: <a href="./change-of-variables.html" rel="next">Where does the probability go?</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

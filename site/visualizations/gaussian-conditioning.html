@@ -15,10 +15,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LATEST MATERIAL FIRST / LECTURE 20</p>
+    <p class="kicker">ENEE 620 / GAUSSIAN VECTORS</p>
     <h1>Gaussian conditional estimation<span class="period">.</span></h1>
     <p class="lead">Move the correlation and observation to see why the best mean-square estimate is affine, why the error is independent of the observation, and when a Gaussian covariance becomes singular.</p>
-    <p class="context">This is an <strong>original scalar illustration</strong> of the vector-valued results discussed in the November 16, 2026 lecture. It is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">This is an <strong>original scalar illustration</strong> of vector-valued Gaussian conditioning results. It is not an official course page.</p>
     <section class="panel" aria-labelledby="model-title" id="experiment">
       <div class="panel-heading"><div><span class="section-label">01 / EXPERIMENT</span><h2 id="model-title">Change the Gaussian model</h2></div>
         <div class="actions"><button id="reset" type="button" class="lesson-button">Reset example</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
@@ -55,7 +55,9 @@
       <ol class="practice"><li>Set ρ = 0. What happens to the estimate after changing y? Why?</li><li>Set ρ = −0.8. Does a positive observed Y raise or lower the estimate of X?</li><li>Move |ρ| toward 1. How do the error spread and covariance determinant change?</li><li>Why is the sample error correlation <em>not</em> a mathematical proof of independence?</li></ol>
       <details><summary>Show reasoning and answers</summary><p>At ρ = 0, E[X | Y = y] = 0 because jointly Gaussian and uncorrelated implies independence. For negative ρ, positive y decreases the estimate. As |ρ| approaches 1, conditional variance tends to zero and the determinant vanishes. Sample correlation is only a finite-sample statistic; the proof uses orthogonality plus joint Gaussianity.</p></details>
     </section>
-    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2><p><strong>Course grounding:</strong> ENEE 620 Fall 2026, Lecture 20 (November 16, 2026), notes pp. 1–4 (Gaussian MMSE / conditional Gaussianity), and pp. 5–10 (independent Gaussian representation and singular covariance). All explanations, numerical examples, and plots here are original.</p><p><strong>Model conventions:</strong> real-valued scalar random variables; σX and σY denote standard deviations, ρ is Pearson correlation, variances are squared units, and plots use arbitrary units. This module is the scalar case of the lecture's vector equations. Source reviewed November 17, 2026.</p></section>
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2><p><strong>Topics:</strong> Gaussian MMSE estimation and conditional Gaussianity, with the independent Gaussian representation and singular covariance. All explanations, numerical examples, and plots here are original.</p>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA).</p><p><strong>Model conventions:</strong> real-valued scalar random variables; σX and σY denote standard deviations, ρ is Pearson correlation, variances are squared units, and plots use arbitrary units. This module is the scalar case of the vector equations.</p></section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./joint-gaussian.html" rel="prev">Gaussian vectors: every projection is Gaussian</a></span><span>Next: <a href="./real-sequences-cauchy.html" rel="next">Real sequences, lim sup, lim inf and Cauchy criteria</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

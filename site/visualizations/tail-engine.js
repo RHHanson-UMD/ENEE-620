@@ -1,6 +1,6 @@
 /** Tail bounds: Markov, Chebyshev, q-th moment and Chernoff against exact tails.
- *  Original models for ENEE 620 Lectures 11–12. Pure functions, no DOM.
- *  CDF convention, as in the lectures: F(x) = P(X < x). Upper tails are reported both as P(X ≥ t) and P(X > t).
+ *  Original models. Pure functions, no DOM.
+ *  CDF convention: F(x) = P(X < x). Upper tails are reported both as P(X ≥ t) and P(X > t).
  */
 import { createUniform } from './prng.js';
 export { createUniform };

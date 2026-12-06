@@ -36,7 +36,6 @@ test('default states satisfy the axioms and every identity', () => {
 
 test('definitions, sources and scope are stated neutrally', () => {
   assert.match(html, /\(P1\) P\(E\) ≥ 0 for every event E\. \(P2\) P\(Ω\) = 1\. \(P3\)/);
-  assert.match(html, /Lecture 1 \(August 31, 2026\), notes pp\. 2–3:/); assert.match(html, /Lecture 2 \(September 2, 2026\), notes pp\. 6–8:/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   assert.match(html, /href="\.\/sigma-fields-event-limits\.html"/); assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/math\/conditional-probability\/"/);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b|\bdie\b|dice|coin|heads|tails|dart|disk|disc/i);

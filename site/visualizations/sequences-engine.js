@@ -1,4 +1,4 @@
-/** Real sequences, lim sup and lim inf, and Cauchy criteria (ENEE 620 Lectures 21–22). Original sequences only.
+/** Real sequences, lim sup and lim inf, and Cauchy criteria. Original sequences only.
  *  Pure functions, no DOM. Indices start at n = 1. */
 import { createUniform } from './prng.js';
 

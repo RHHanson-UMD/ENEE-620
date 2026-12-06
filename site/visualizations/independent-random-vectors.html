@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURE 13 / INDEPENDENCE</p>
+    <p class="kicker">ENEE 620 / INDEPENDENCE</p>
     <h1>Independent random vectors: factor the law<span class="period">.</span></h1>
     <p class="lead">Random vectors X and Y are independent when their joint law is the product of the marginal laws. In practice you test a factorization: the joint CDF, or the joint pmf or pdf, must equal the product of the marginal ones everywhere. A support that is not a product set fails at once. This page runs those tests on laws whose marginals stay fixed while the dependence changes, separates pairwise from mutual independence, and checks two consequences: functions of independent vectors are independent, and the expectation of a product factors.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 13. The laws, maps, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The laws, maps, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -34,7 +34,7 @@
           <li>Joint and marginal laws; expectation (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>, <a class="inline-link" href="./characteristic-functions.html">characteristic functions</a> and <a class="inline-link" href="./conditional-independence.html">conditional independence</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous, and a joint CDF is F(x, y) = P(X &lt; x, Y &lt; y). Independence of X and Y means P(X ∈ B₁, Y ∈ B₂) = P(X ∈ B₁)P(Y ∈ B₂) for all Borel sets; it is equivalent to F(x, y) = F_X(x)F_Y(y) for all x, y, and, when a joint pmf or pdf exists, to its factoring (for a pdf, almost everywhere). Discrete checks are exact sums; continuous checks use a 41 × 41 grid and closed forms.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous, and a joint CDF is F(x, y) = P(X &lt; x, Y &lt; y). Independence of X and Y means P(X ∈ B₁, Y ∈ B₂) = P(X ∈ B₁)P(Y ∈ B₂) for all Borel sets; it is equivalent to F(x, y) = F_X(x)F_Y(y) for all x, y, and, when a joint pmf or pdf exists, to its factoring (for a pdf, almost everywhere). Discrete checks are exact sums; continuous checks use a 41 × 41 grid and closed forms.</p>
     </section>
 
     <section class="panel" aria-labelledby="factor-title" id="factor">
@@ -58,7 +58,7 @@
 
     <section class="panel" aria-labelledby="pair-title" id="pairwise">
       <span class="section-label">02 / MUTUAL AND PAIRWISE</span><h2 id="pair-title">Every pair independent, the triple not</h2>
-      <p>Mutual independence of X, Y, Z asks the joint law of all three to factor; pairwise independence only asks it of each pair (Lecture 13, notes pp. 6–7). The original construction here uses three ternary variables: p(x, y, z) = p_X(x)p_Y(y)p_Z(z) + ε·a(x)b(y)c(z), where a, b, c each sum to zero. Summing out any one variable removes the ε term, so every pair is independent for every ε; the triple is mutually independent only at ε = 0.</p>
+      <p>Mutual independence of X, Y, Z asks the joint law of all three to factor; pairwise independence only asks it of each pair. The original construction here uses three ternary variables: p(x, y, z) = p_X(x)p_Y(y)p_Z(z) + ε·a(x)b(y)c(z), where a, b, c each sum to zero. Summing out any one variable removes the ε term, so every pair is independent for every ε; the triple is mutually independent only at ε = 0.</p>
       <p class="fineprint">p_X = (0.3, 0.4, 0.3), p_Y = (0.25, 0.35, 0.4), p_Z = (0.4, 0.3, 0.3); a = (1, 0, −1), b = (1, −1, 0), c = (0, 1, −1); |ε| ≤ 0.02 keeps every probability nonnegative.</p>
       <div class="controls">
         <label for="veps">Interaction ε <output id="veps-value" for="veps">0.020</output><input id="veps" type="range" min="-0.02" max="0.02" step="0.002" value="0.02"></label>
@@ -129,13 +129,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 13 (October 21, 2026), notes pp. 5–6:</strong> independence of random vectors; <strong>pp. 6–7:</strong> subfamilies, mutual and pairwise independence; <strong>p. 8:</strong> special cases; <strong>p. 9:</strong> functions of independent vectors; <strong>pp. 10–11:</strong> the expectation of a product.</li>
-      </ul>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The laws, the ternary construction, the maps, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./joint-distributions.html" rel="prev">Joint CDFs, rectangles and marginals</a></span><span>Next: <a href="./uncorrelated-dependent.html" rel="next">Uncorrelated is not independent</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

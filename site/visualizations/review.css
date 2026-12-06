@@ -10,3 +10,5 @@
 .rv-table td{text-align:right;font-variant-numeric:tabular-nums}
 #rv-prompt{font-size:1.02rem;line-height:1.6}
 @media (max-width:650px){.chapter-checks{grid-template-columns:1fr}}
+.chapter-area{grid-column:1/-1;margin:.5rem 0 0;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.chapter-area:first-of-type{margin-top:0}

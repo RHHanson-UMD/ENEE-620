@@ -5,24 +5,23 @@ const GREEK = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon'
 const SYMBOLS = { '≤': 'le', '≥': 'ge', '⇒': 'implies', '⟹': 'implies', '⇔': 'iff', '∩': 'intersection', '∪': 'union', '∈': 'in', '∞': 'infinity', '⊆': 'subset', '⊂': 'subset', '√': 'sqrt', '∫': 'integral', '∑': 'sum', '≠': 'ne', '≈': 'approx' };
 
 /** Lower-cases, spells out Greek letters and common symbols, folds accents and sub/superscripts (Xₙ → xn), turns
- *  dashes and punctuation into spaces, and writes "Lecture 9" / "Lectures 9" / "lec 9" as the token lecture9. */
+ *  dashes and punctuation into spaces. */
 export function normalize(s) {
   let t = String(s).toLowerCase().replace(/[α-ωϵϕς]/g, c => ` ${GREEK[c] ?? c} `).replace(/[≤≥⇒⟹⇔∩∪∈∞⊆⊂√∫∑≠≈]/g, c => ` ${SYMBOLS[c]} `);
   t = t.normalize('NFKD').replace(/[̀-ͯ]/g, '');
   t = t.replace(/[^a-z0-9]+/g, ' ');
-  return t.replace(/\b(?:lectures?|lec)\s+(\d{1,2})\b/g, 'lecture$1').trim();
+  return t.trim();
 }
 export const tokens = s => (normalize(s) || '').split(' ').filter(Boolean);
 
-/** Query tokens, each as its alternatives: "l9" also stands for lecture9. */
+/** Query tokens, each as a list of alternatives (currently just the token itself). */
 export function queryTokens(q) {
-  return [...new Set(tokens(q))].map(t => { const m = t.match(/^l(\d{1,2})$/); return m ? [t, `lecture${m[1]}`] : [t]; });
+  return [...new Set(tokens(q))].map(t => [t]);
 }
 
-const range = chapter => { const m = /^lectures-(\d+)-(\d+)$/.exec(chapter ?? ''); return m ? Array.from({ length: m[2] - m[1] + 1 }, (_, i) => `lecture${+m[1] + i}`) : []; };
-/** Searchable fields of a record, strongest first. The chapter's lecture numbers count as context. */
+/** Searchable fields of a record, strongest first. */
 export function prepare(records) {
-  return records.map((r, order) => ({ r, order, fields: [tokens(r.title), [...tokens(r.context ?? ''), ...range(r.chapter)], tokens(`${r.text ?? ''} ${r.cite ?? ''}`)] }));
+  return records.map((r, order) => ({ r, order, fields: [tokens(r.title), tokens(r.context ?? ''), tokens(`${r.text ?? ''} ${r.cite ?? ''}`)] }));
 }
 const WEIGHTS = [4, 2, 1];
 const hit = (alts, toks) => toks.some(w => alts.some(a => (a.length < 2 ? w === a : w.startsWith(a))));
@@ -33,10 +32,11 @@ const hit = (alts, toks) => toks.some(w => alts.some(a => (a.length < 2 ? w === 
 export function search(prepared, q, { kind = '', chapter = '' } = {}) {
   const qt = queryTokens(q);
   if (!qt.length) return [];
+  const allow = Array.isArray(chapter) ? chapter : chapter ? [chapter] : null; // one subtopic id, or a list of them
   const out = [];
   for (const p of prepared) {
     if (kind && p.r.kind !== kind) continue;
-    if (chapter && p.r.chapter !== chapter) continue;
+    if (allow && !allow.includes(p.r.chapter)) continue;
     let score = 0;
     for (const alts of qt) { const i = p.fields.findIndex(f => hit(alts, f)); if (i < 0) { score = -1; break; } score += WEIGHTS[i]; }
     if (score > 0 && p.fields[0].length && p.fields[0].every(w => qt.some(alts => alts.includes(w)))) score += 1; // the query names the whole title

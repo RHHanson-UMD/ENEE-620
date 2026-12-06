@@ -1,8 +1,8 @@
 /** E[X | Y] as an operator: h(y) = E[X | Y = y] for discrete and density models, the random variable h(Y), conditional
- *  probability as E[1_A | Y], essential uniqueness, and the vector case. Original joint laws for ENEE 620 Lectures 16–17.
+ *  probability as E[1_A | Y], essential uniqueness, and the vector case. Original joint laws.
  *  Pure functions, no DOM.
  *
- *  Conventions: F(x) = P(X < x), as in the lectures (left-continuous). The event in section 02 is A = {X > t}.
+ *  Conventions: F(x) = P(X < x), following the course convention (left-continuous). The event in section 02 is A = {X > t}.
  */
 import { erfc } from './tail-engine.js';
 import { createUniform, createNormal } from './prng.js';

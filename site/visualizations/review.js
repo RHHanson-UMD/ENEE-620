@@ -1,6 +1,7 @@
 // Controller for the mixed review page. Problems come from the lesson engines through review-registry.js.
 // The tally lives in memory only: nothing is stored on the device or sent anywhere.
 import { CHAPTERS, LESSONS, lessonHref, decodeCode, buildProblem, drawProblem, mulberry } from './review-registry.js';
+import { resolveTopic } from './course-map.js';
 
 const $ = id => document.getElementById(id);
 let rng, problem = null, attempted = false, solved = false;
@@ -27,7 +28,7 @@ function show(p) {
 }
 function next() {
   const ids = checked();
-  if (!ids.length) { $('rv-status').textContent = 'Select at least one chapter.'; return; }
+  if (!ids.length) { $('rv-status').textContent = 'Select at least one topic.'; return; }
   $('rv-status').textContent = ''; show(drawProblem(rng, ids));
 }
 function check(e) {
@@ -48,7 +49,7 @@ function solution() {
 export function startState(search) {
   const params = new URLSearchParams(search), seedParam = params.get('seed'), chapter = params.get('chapter');
   const decoded = seedParam == null ? null : decodeCode(seedParam);
-  return { decoded, sessionSeed: decoded ? Number(seedParam) : null, chapters: CHAPTERS.some(c => c.id === chapter) ? [chapter] : CHAPTERS.map(c => c.id), badSeed: seedParam != null && !decoded };
+  return { decoded, sessionSeed: decoded ? Number(seedParam) : null, chapters: (want => want.length ? want : CHAPTERS.map(c => c.id))(resolveTopic(chapter ?? '').filter(id => CHAPTERS.some(c => c.id === id))), badSeed: seedParam != null && !decoded };
 }
 function init() {
   const S = startState(location.search);

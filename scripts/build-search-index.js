@@ -1,13 +1,14 @@
 // Builds site/search-index.json for the search page (issue #12). It reads only published files in site/:
 //   - index.html: the topic cards, in page order (published lessons and topic outlines);
 //   - each published lesson page: its section headings and its Math Concepts refresher links;
-//   - reference.html: chapters, statements, citations and "I can" checklist lines;
+//   - reference.html: subtopics, statements, open-source citations and "I can" checklist lines;
 //   - visualizations/review-registry.js: which chapter each review lesson practises.
 // No network. The output is deterministic (sorted keys, stable record order, LF line endings and a trailing
 // newline); test/search.test.js rebuilds it and fails on any difference. Run: node scripts/build-search-index.js
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { SUBTOPICS } from '../site/visualizations/course-map.js';
 
 /** Section headings that are not searched: objectives, practice and source/scope. */
 export const SKIP_SECTION_IDS = new Set(['goals-title', 'practice-title', 'source-title']);
@@ -19,8 +20,10 @@ export const decode = s => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => 
 export const text = html => decode(html.replace(/<span class="period">\.<\/span>/g, '').replace(/<sub>/g, '_').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 const sortKeys = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
 
+/** Lesson cards and planned ("Coming") subtopics on the index, in page order. */
 function cards(indexHtml) {
-  return [...indexHtml.matchAll(/<article class="lesson-card">([\s\S]*?)<\/article>/g)].map(([, card]) => {
+  return [...indexHtml.matchAll(/<article class="lesson-card">([\s\S]*?)<\/article>|<section class="subtopic subtopic-coming" id="([\w-]+)"[^>]*><h3[^>]*>([\s\S]*?)<\/h3><p class="chapter-guidance">([\s\S]*?)<\/p>/g)].map(([, card, coming, ctitle, cline]) => {
+    if (coming) return { title: text(ctitle), blurb: text(cline), slug: null, chapter: coming };
     const title = text(card.match(/<h3>([\s\S]*?)<\/h3>/)[1]), blurb = text((card.match(/<p>([\s\S]*?)<\/p>/) || [, ''])[1]);
     const slug = (card.match(/href="\.\/visualizations\/([\w-]+)\.html"/) || [])[1] ?? null;
     return { title, blurb, slug };
@@ -29,12 +32,13 @@ function cards(indexHtml) {
 
 function reference(refHtml) {
   const chapters = [], entries = [];
-  for (const [, id, body] of refHtml.matchAll(/<section[^>]*\sid="ref-(lectures-\d+-\d+)"[^>]*>([\s\S]*?)<\/section>/g)) {
-    chapters.push({ id, title: text(body.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]) });
+  for (const [, id, body] of refHtml.matchAll(/<section class="ref-chapter" id="ref-([\w-]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
+    const sub = SUBTOPICS.find(s => s.id === id); if (!sub) throw new Error('reference section is not a course-map subtopic: ' + id);
+    chapters.push({ area: sub.area, id, title: text(body.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)[1]) });
     for (const [, art] of body.matchAll(/(<article class="ref-entry"[\s\S]*?<\/article>)/g)) {
       const [, anchor, lesson] = art.match(/id="(ref-[\w-]+)" data-lesson="([\w-]+)"/);
       const st = art.match(/<p class="ref-statement"><strong>([\s\S]*?)<\/strong>([\s\S]*?)<\/p>/);
-      entries.push({ anchor, lesson, chapter: id, lead: text(st[1]).replace(/\.$/, ''), statement: text(st[2]), can: text(art.match(/<label class="ref-can"[^>]*>([\s\S]*?)<\/label>/)[1]), cite: text(art.match(/<span class="ref-cite">([\s\S]*?)<\/span>/)[1]) });
+      entries.push({ anchor, lesson, chapter: id, lead: text(st[1]).replace(/\.$/, ''), statement: text(st[2]), can: text(art.match(/<label class="ref-can"[^>]*>([\s\S]*?)<\/label>/)[1]), cite: text(art.match(/<a class="ref-source"[^>]*>([\s\S]*?)<\/a>/)[1]) });
     }
   }
   return { chapters, entries };
@@ -52,8 +56,8 @@ export async function buildIndex(siteDir) {
   const list = cards(read('index.html'));
   const lessonTitle = new Map(list.filter(c => c.slug).map(c => [c.slug, c.title]));
   for (const c of list) {
-    if (!c.slug) { records.push({ id: `outline:${++outline}`, kind: 'outline', title: c.title, text: c.blurb, href: null, chapter: null }); continue; }
-    const chapter = reviewChapter.get(c.slug) ?? refChapter.get(c.slug) ?? null, page = `./visualizations/${c.slug}.html`;
+    if (!c.slug) { records.push({ id: `outline:${++outline}`, kind: 'outline', title: c.title, text: c.blurb, href: null, chapter: c.chapter ?? null }); continue; }
+    const chapter = SUBTOPICS.find(s => s.lessons.includes(c.slug))?.id ?? null, page = `./visualizations/${c.slug}.html`;
     const rec = { id: `lesson:${c.slug}`, kind: 'lesson', title: c.title, text: c.blurb, href: page, chapter };
     if (reviewChapter.has(c.slug)) rec.review = `./review.html?chapter=${reviewChapter.get(c.slug)}`;
     records.push(rec);

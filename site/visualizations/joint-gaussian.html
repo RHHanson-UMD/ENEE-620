@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 18–20 / GAUSSIAN VECTORS</p>
+    <p class="kicker">ENEE 620 / GAUSSIAN VECTORS</p>
     <h1>Gaussian vectors: every projection is Gaussian<span class="period">.</span></h1>
     <p class="lead">A random vector X is Gaussian when every linear combination αᵀX is a scalar Gaussian, where a constant counts as a Gaussian with variance 0. That one definition covers singular covariances, which have no density, and it makes the main properties short: X is determined by its mean μ and covariance R, any PSD R can be realized as μ + PZ from independent standard Gaussians Z, uncorrelated coordinates are independent, and affine maps keep X Gaussian. Two coordinates that are each Gaussian are not enough, as a sign-flipped pair shows.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 18–20. The covariances, the sign-flipped pair, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The covariances, the sign-flipped pair, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -34,7 +34,7 @@
           <li>Covariance matrices and eigenvalues (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance</a>, <a class="inline-link" href="https://rhhanson-umd.github.io/math/determinants-inverses/">determinants and inverses</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/multivariate-gaussian/">the multivariate Gaussian</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./characteristic-functions.html">characteristic functions</a>, <a class="inline-link" href="./covariance-eigenbasis.html">covariance and singularity</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Vectors are two-dimensional, μ is the mean and R = [[r11, r12], [r12, r22]] the covariance. α = (cos φ, sin φ) is a unit direction. As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous: an atom at x is not included in F(x). Samples use a fixed seed, so every figure is reproducible.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Vectors are two-dimensional, μ is the mean and R = [[r11, r12], [r12, r22]] the covariance. α = (cos φ, sin φ) is a unit direction. Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous: an atom at x is not included in F(x). Samples use a fixed seed, so every figure is reproducible.</p>
     </section>
 
     <section class="panel" aria-labelledby="proj-title" id="projections">
@@ -167,15 +167,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 18 (November 9, 2026), notes pp. 9–12:</strong> the scalar Gaussian.</li>
-        <li><strong>Lecture 19 (November 10, 2026), notes p. 2:</strong> the definition of a Gaussian vector; <strong>pp. 3–4:</strong> R is positive semidefinite; <strong>pp. 4–5:</strong> the characterization by the CF; <strong>pp. 6–8</strong> and <strong>pp. 8–9:</strong> properties of Gaussian vectors.</li>
-        <li><strong>Lecture 20 (November 16, 2026), notes pp. 4–6:</strong> X = PZ; <strong>pp. 6–10:</strong> the density.</li>
-      </ul>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The covariances, the sign-flipped pair, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./mmse-orthogonality.html" rel="prev">MMSE estimation and the orthogonality principle</a></span><span>Next: <a href="./gaussian-conditioning.html" rel="next">Gaussian conditional estimation</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

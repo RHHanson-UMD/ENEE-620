@@ -34,13 +34,12 @@ test('readouts and the statements printed on the page match the engine', () => {
   // "ω = 0.79 is in A_n for about 8% of n … in lim sup, not in lim inf"
   const f = setFraction(0.79); assert.ok(f > 0.075 && f < 0.085, f); assert.ok(inLimsup(0.79) && !inLiminf(0.79)); assert.ok(Math.abs((0.79 - 0.5) / 0.3 - 0.9667) < 1e-3);
   assert.match(html, /lim sup Aₙ = \[0, 0\.8\) and lim inf Aₙ = \[0, 0\.2\]/);
-  assert.match(html, /The lecture notes that this may not be useful in practice/); assert.match(html, /<span class="rs-beyond">Beyond the lecture:<\/span>/);
+  assert.match(html, /This may not be useful in practice/); assert.match(html, /<span class="rs-beyond">Beyond the core material:<\/span>/);
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous/);
-  assert.match(html, /<li><strong>Lecture 21 \(November 23, 2026\), notes pp\. 9–11:<\/strong>/);
-  assert.match(html, /<li><strong>Lecture 22 \(November 30, 2026\), notes pp\. 1–3:<\/strong>/);
+  
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer"/);
   for (const page of ['convergence-modes', 'tail-bounds']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW ?\d|recitation|discussion|\bexams?\b/i);

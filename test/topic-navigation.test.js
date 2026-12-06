@@ -1,32 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { AREAS, SUBTOPICS } from '../site/visualizations/course-map.js';
 
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../site/assets/styles.css', import.meta.url), 'utf8');
 const section = html.split('<section class="course-section" id="topics">')[1]?.split('<section class="course-section alt">')[0];
 
-test('lecture chapters expand into lesson cards, as in the ENEE 641 catalog', () => {
+test('topic areas expand into subtopics with their lesson cards', () => {
   assert.ok(section, 'topic section exists');
-  const groups = section.match(/<details class="chapter-group(?: roadmap-group)?"[\s\S]*?<\/details>/g) ?? [];
-  assert.equal(groups.length, 9, 'eight course chapters plus the coming-next group');
-  for (const group of groups) {
-    assert.match(group, /<summary>[\s\S]*?<\/summary>/);
+  assert.match(section, /<div class="section-label">02 \/ SUBJECT MAP<\/div><h2>What we'll explore/);
+  const groups = section.match(/<details class="chapter-group topic-area" id="[\s\S]*?<\/details>/g) ?? [];
+  assert.equal(groups.length, AREAS.length);
+  groups.forEach((group, i) => {
+    assert.match(group, new RegExp(`<summary><span class="chapter-name"><span class="chapter-number">${AREAS[i].number}</span><strong>`));
     assert.match(group, /<div class="chapter-lessons">/);
-    assert.equal((group.match(/class="lesson-card"/g) ?? []).length, 3);
-    assert.match(group, /class="chapter-count"/);
-  }
-  assert.equal((section.match(/class="lesson-card"/g) ?? []).length, 27);
-  assert.equal((section.match(/<\/details>/g) ?? []).length, 9);
+    assert.equal((group.match(/<section class="subtopic[^"]*" id=/g) ?? []).length, AREAS[i].subtopics.length, AREAS[i].id);
+    const n = AREAS[i].subtopics.reduce((k, s) => k + s.lessons.length, 0);
+    assert.match(group, new RegExp(`class="chapter-count">${n} interactives? <`), AREAS[i].id);
+  });
+  assert.equal((section.match(/class="lesson-card"/g) ?? []).length, SUBTOPICS.reduce((k, s) => k + s.lessons.length, 0));
+  assert.equal((section.match(/<\/details>/g) ?? []).length, AREAS.length);
+  assert.doesNotMatch(section.replace(/<[^>]+>/g, ' '), /LECTURES?|lecture ranges|COMING NEXT/i, 'visible text');
 });
 
-test('only implemented lessons have launch links', () => {
+test('only implemented lessons have launch links; planned subtopics say Coming and link nothing', () => {
   const links = [...section.matchAll(/<a class="demo-btn" href="([^"]+)"/g)];
-  assert.deepEqual(links.map(l => l[1]), ['./visualizations/probability-spaces.html', './visualizations/sigma-fields-event-limits.html', './visualizations/conditional-probability-bayes.html', './visualizations/distribution-functions.html', './visualizations/discrete-continuous-laws.html', './visualizations/expectation-simple-functions.html', './visualizations/joint-distributions.html', './visualizations/change-of-variables.html', './visualizations/tail-bounds.html', './visualizations/characteristic-functions.html', './visualizations/independent-random-vectors.html', './visualizations/uncorrelated-dependent.html', './visualizations/conditioning-limits.html', './visualizations/conditional-independence.html', './visualizations/conditional-expectation-identities.html', './visualizations/conditional-expectation-operator.html', './visualizations/tower-smoothing.html', './visualizations/mmse-orthogonality.html', './visualizations/joint-gaussian.html', './visualizations/gaussian-conditioning.html', './visualizations/covariance-eigenbasis.html', './visualizations/real-sequences-cauchy.html', './visualizations/convergence-modes.html', './visualizations/jensen-inequality.html', './visualizations/process-models.html']);
+  assert.deepEqual(links.map(l => l[1]), SUBTOPICS.flatMap(s => s.lessons).map(slug => `./visualizations/${slug}.html`));
   for (const [, href] of links) assert.ok(existsSync(new URL(`../site/${href.slice(2)}`, import.meta.url)), href);
-  assert.match(section, /Lesson coming/);
-  assert.match(section, /COMING NEXT/);
-  assert.match(section, /lecture ranges/i);
+  for (const s of SUBTOPICS.filter(s => s.coming)) {
+    const block = section.match(new RegExp(`<section class="subtopic subtopic-coming" id="${s.id}"[\\s\\S]*?</section>`))?.[0];
+    assert.ok(block, s.id); assert.match(block, /<span class="lesson-unavailable">Coming<\/span>/); assert.doesNotMatch(block, /href=/);
+  }
 });
 
 test('chapter navigation is keyboard accessible, responsive, and theme-neutral', () => {
@@ -42,7 +47,7 @@ const OPEN_SOURCES = ['https://ocw.mit.edu/courses/', 'https://www.probabilityco
 test('chapter section never links to restricted course storage; external links are vetted open sources', () => {
   assert.doesNotMatch(section, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   for (const [, dest] of section.matchAll(/href="([^"]+)"/g)) {
-    assert.ok(dest.startsWith('./visualizations/') || /^\.\/review\.html\?chapter=lectures-[0-9-]+$/.test(dest) || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
+    assert.ok(dest.startsWith('./visualizations/') || /^\.\/review\.html\?chapter=[a-z-]+$/.test(dest) || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
   }
 });
 

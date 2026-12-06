@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 16–17 / CONDITIONAL EXPECTATION</p>
+    <p class="kicker">ENEE 620 / CONDITIONAL EXPECTATION</p>
     <h1>E[X | Y]: from a function of y to a random variable<span class="period">.</span></h1>
     <p class="lead">E[X | Y = y] is a number for each y: an ordinary function h(y). E[X | Y] is something else, the random variable h(Y), whose value at an outcome ω is h(Y(ω)). The recipe is to compute h and then substitute Y. This page follows the recipe for a discrete law and two densities. It then treats a conditional probability as the conditional expectation of an indicator, shows why h only matters up to sets of probability zero, and shows that for a vector X only the conditional law of each coordinate matters.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 16 and 17. The joint laws, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The joint laws, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -34,7 +34,7 @@
           <li>Conditional pmfs and conditional densities (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on a probability-zero event</a>, <a class="inline-link" href="./mmse-orthogonality.html">the orthogonality principle</a>, <a class="inline-link" href="./tower-smoothing.html">the tower property</a>, <a class="inline-link" href="./conditional-expectation-identities.html">working rules for conditional expectation</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> h(y) = E[X | Y = y] and E[X | Y] = h(Y). For a discrete Y, h is defined where P(Y = y) &gt; 0. For a density, h(y) = ∫x f(x, y)dx / f_Y(y) where f_Y(y) &gt; 0. The event in section 02 is A = {X &gt; t}. As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous, so P(X &gt; t) = 1 − F(t) − P(X = t). Samples use a fixed seed.</p>
+      <p class="fineprint"><strong>Conventions.</strong> h(y) = E[X | Y = y] and E[X | Y] = h(Y). For a discrete Y, h is defined where P(Y = y) &gt; 0. For a density, h(y) = ∫x f(x, y)dx / f_Y(y) where f_Y(y) &gt; 0. The event in section 02 is A = {X &gt; t}. Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous, so P(X &gt; t) = 1 − F(t) − P(X = t). Samples use a fixed seed.</p>
     </section>
 
     <section class="panel" aria-labelledby="recipe-title" id="recipe">
@@ -132,14 +132,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 16 (November 2, 2026), notes pp. 3–5:</strong> definitions and the recipe; <strong>p. 6:</strong> remarks, including the vector case.</li>
-        <li><strong>Lecture 17 (November 4, 2026), notes pp. 1–3:</strong> essential uniqueness; <strong>pp. 4–5:</strong> conditional probability.</li>
-      </ul>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The joint laws, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./conditional-expectation-identities.html" rel="prev">Working rules for conditional expectation</a></span><span>Next: <a href="./tower-smoothing.html" rel="next">The tower property: projecting in two steps</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

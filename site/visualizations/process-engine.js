@@ -1,7 +1,7 @@
 /** Random sequences as functions of (ω, t): sample paths, finite-dimensional distributions, the random walk X = AZ,
- *  and events that involve infinitely many coordinates. Original models for ENEE 620 Lecture 21. Pure functions, no DOM.
+ *  and events that involve infinitely many coordinates. Original models. Pure functions, no DOM.
  *
- *  Conventions: F(x) = P(X < x), as in the lectures, and F⁽ᵏ⁾(a₁, …, a_k) = P(X₁ < a₁, …, X_k < a_k). Time t = 1, 2, ….
+ *  Conventions: F(x) = P(X < x), following the course convention, and F⁽ᵏ⁾(a₁, …, a_k) = P(X₁ < a₁, …, X_k < a_k). Time t = 1, 2, ….
  */
 import { createUniform, createNormal } from './prng.js';
 

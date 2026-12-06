@@ -31,8 +31,7 @@ test('page states: the default mixture is dependent with a product support; λ =
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous, and a joint CDF is F\(x, y\) = P\(X &lt; x, Y &lt; y\)/);
-  assert.match(html, /only asks it of each pair \(Lecture 13, notes pp\. 6–7\)\. The original construction here uses three ternary variables/);
-  assert.match(html, /Lecture 13 \(October 21, 2026\), notes pp\. 5–6:/);
+  assert.match(html, /only asks it of each pair\. The original construction here uses three ternary variables/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['uncorrelated-dependent', 'characteristic-functions', 'conditional-independence']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /mod 3|XOR|⊕|Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);

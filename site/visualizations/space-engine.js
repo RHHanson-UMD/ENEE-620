@@ -1,5 +1,5 @@
-/** Probability spaces: three kinds of Ω, point masses, the axioms and their consequences. Original experiments for
- *  ENEE 620 Lectures 1–2. Pure functions, no DOM. */
+/** Probability spaces: three kinds of Ω, point masses, the axioms and their consequences. Original experiments.
+ *  Pure functions, no DOM. */
 
 // ---------------------------------------------------------------- finite Ω: a spinner with five unequal sectors
 
