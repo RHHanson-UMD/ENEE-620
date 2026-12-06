@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: characteristic functions as curves in the unit disc, moments from derivatives at 0, affine maps, two-dimensional slices with numeric inversion, sums of independent variables and where the MGF is finite.">
+  <title>Characteristic functions: affine maps, sums and moments | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./characteristic-functions.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./characteristic-functions.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#curve">The curve</a><a href="#slice">Slices</a><a href="#sums">Sums</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 12–13 / TRANSFORMS</p>
+    <h1>Characteristic functions: affine maps, sums and moments<span class="period">.</span></h1>
+    <p class="lead">The characteristic function φ_X(u) = E[e^{iuX}] always exists, never leaves the unit disc, and turns the awkward operations on random variables into easy ones: an affine map rescales and rotates it, a sum of independent variables multiplies it, and its derivatives at 0 are the moments. This page lets you see each of those facts and check it numerically.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 12–13. The laws, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>explain why |φ_X(u)| ≤ 1 and φ_X(0) = 1 for every random variable;</li>
+          <li>read E[X] and E[X²] from the derivatives of φ_X at 0, and recognize when they do not exist;</li>
+          <li>apply φ_{aX+b}(v) = e^{ibv}φ_X(av), and its vector form φ_Y(v) = e^{ibv}φ_X(Aᵀv) for Y = AX + b;</li>
+          <li>use φ_{X+Y} = φ_Xφ_Y for independent X and Y;</li>
+          <li>say on which s the moment generating function ψ_X(s) = E[e^{sX}] is finite.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>Expectation of a function of a random variable (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
+          <li>Complex exponentials e^{iθ} = cos θ + i sin θ, and the Fourier transform (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/fourier-transform/">Fourier transform</a>).</li>
+          <li>Moment generating functions (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/moment-generating-functions/">moment generating functions</a>).</li>
+          <li>Gaussian vectors: <a class="inline-link" href="./covariance-eigenbasis.html">Covariance eigenbasis</a> and <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditioning</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> φ_X(u) = E[e^{iuX}], with the plus sign in the exponent. For a vector, φ_X(u) = E[e^{iuᵀX}]. Inversion uses the opposite sign: f_X(x) = (2π)^{−n} ∫ e^{−iuᵀx} φ_X(u) du in n dimensions, when φ_X is integrable. ψ_X(s) = E[e^{sX}] is the moment generating function.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="curve-title" id="curve">
+      <span class="section-label">01 / THE CURVE</span><h2 id="curve-title">φ_X(u) traced in the complex plane</h2>
+      <p>For each u, e^{iuX} is a point on the unit circle, and φ_X(u) is the average of those points. An average of points on the circle lies inside the disc, so |φ_X(u)| ≤ 1, and at u = 0 every point is 1, so φ_X(0) = 1. A law symmetric about 0 has a real φ_X; a law that leans to one side makes the curve swing into the imaginary direction.</p>
+      <div class="controls">
+        <label for="law" class="select-label">Law<select id="law"><option value="exponential" selected>Exponential</option><option value="laplace">Laplace (mean 0)</option><option value="uniform">Uniform on [−1, 1]</option><option value="binomial">Sum of n Bernoulli(p)</option><option value="cauchy">Cauchy (no mean)</option></select></label>
+        <label for="plam" data-law="exponential">Rate λ <output id="plam-value" for="plam">1.5</output><input id="plam" type="range" min="0.2" max="5" step="0.1" value="1.5"></label>
+        <label for="pbeta" data-law="laplace">Scale β <output id="pbeta-value" for="pbeta">0.8</output><input id="pbeta" type="range" min="0.1" max="3" step="0.1" value="0.8"></label>
+        <label for="pn" data-law="binomial">Number of terms n <output id="pn-value" for="pn">6</output><input id="pn" type="range" min="1" max="30" step="1" value="6"></label>
+        <label for="pp" data-law="binomial">p <output id="pp-value" for="pp">0.35</output><input id="pp" type="range" min="0.05" max="0.95" step="0.05" value="0.35"></label>
+        <label for="pgam" data-law="cauchy">Scale γ <output id="pgam-value" for="pgam">1</output><input id="pgam" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+        <label for="u">Argument u <output id="u-value" for="u">1.2</output><input id="u" type="range" min="-12" max="12" step="0.05" value="1.2"></label>
+      </div>
+      <p id="law-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>φ_X(u)</span><strong id="phi-u">—</strong></div>
+        <div><span>|φ_X(u)|</span><strong id="phi-abs">—</strong></div>
+        <div><span>φ_X(0)</span><strong id="phi-0">—</strong></div>
+        <div><span>Largest |φ_X| on the plotted range</span><strong id="phi-max">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>The complex plane</strong><span>Dashed: the unit circle. Solid: φ_X(u) for u from −12 to 12. The ring marks the current u.</span></figcaption><svg id="plane" viewBox="0 0 440 400" role="img" aria-labelledby="plane-t"><title id="plane-t">Characteristic function as a curve in the complex plane</title></svg></figure>
+        <figure><figcaption><strong>Real and imaginary parts against u</strong><span>Solid: Re φ_X(u). Dashed: Im φ_X(u). The vertical line marks the current u.</span></figcaption><svg id="reim" viewBox="0 0 440 400" role="img" aria-labelledby="reim-t"><title id="reim-t">Real and imaginary parts of the characteristic function</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mom-title" id="moments">
+      <span class="section-label">02 / MOMENTS</span><h2 id="mom-title">Moments are derivatives at 0</h2>
+      <p>When E|X|^k &lt; ∞, φ_X can be differentiated k times and φ_X^{(k)}(0) = i^k E[X^k]. So E[X] = φ′(0)/i and E[X²] = −φ″(0). The readouts estimate the derivatives by central differences with step h and compare them with the exact moments. Choose the Cauchy law to see what happens without a mean: φ(u) = e^{−γ|u|} has a kink at 0, and the slopes from the left and right disagree however small h is.</p>
+      <div class="controls">
+        <label for="hexp">Step h = 10^x, with x <output id="hexp-value" for="hexp">−2</output><input id="hexp" type="range" min="-4" max="-0.3" step="0.1" value="-2"></label>
+      </div>
+      <div class="actions"><button type="button" id="to-cauchy" class="lesson-button secondary">Switch to the Cauchy law</button></div>
+      <div class="stats">
+        <div><span>E[X]: exact, from φ′(0)</span><strong id="m1">—</strong></div>
+        <div><span>E[X²]: exact, from φ″(0)</span><strong id="m2">—</strong></div>
+        <div><span>Slope of Re φ from the right, from the left</span><strong id="slopes">—</strong></div>
+      </div>
+      <p class="status-message" id="mom-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>φ_X near u = 0</strong><span>Solid: Re φ_X. Dashed: Im φ_X. Dotted: the chords from 0 to ±h that the readouts use.</span></figcaption><svg id="zoom" viewBox="0 0 880 300" role="img" aria-labelledby="zoom-t"><title id="zoom-t">Characteristic function near zero with difference chords</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="aff-title" id="affine">
+      <span class="section-label">03 / AFFINE MAPS</span><h2 id="aff-title">φ_{aX+b}(v) = e^{ibv}φ_X(av)</h2>
+      <p>Scaling X by a stretches φ along the axis by 1/a, and adding b multiplies by the unit-modulus factor e^{ibv}, which spins the curve without changing |φ|. The dots are the empirical characteristic function (1/n)Σ e^{ivY_j} of 4000 seeded draws of Y = aX + b, using the law chosen in section 01.</p>
+      <div class="controls">
+        <label for="aa">Scale a <output id="aa-value" for="aa">−1.5</output><input id="aa" type="range" min="-3" max="3" step="0.1" value="-1.5"></label>
+        <label for="ab">Shift b <output id="ab-value" for="ab">1</output><input id="ab" type="range" min="-3" max="3" step="0.1" value="1"></label>
+      </div>
+      <div class="stats">
+        <div><span>E[Y] = aE[X] + b</span><strong id="a-mean">—</strong></div>
+        <div><span>Largest gap, formula against draws</span><strong id="a-gap">—</strong></div>
+      </div>
+      <div class="plots one">
+        <figure><figcaption><strong>φ_Y(v) from the formula and from draws</strong><span>Solid: Re. Dashed: Im. Dots: the empirical values. The faint curve is |φ_Y| = |φ_X(av)|.</span></figcaption><svg id="affplot" viewBox="0 0 880 320" role="img" aria-labelledby="affplot-t"><title id="affplot-t">Characteristic function of an affine map against an empirical estimate</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="slice-title" id="slice">
+      <span class="section-label">04 / SLICES IN TWO DIMENSIONS</span><h2 id="slice-title">A linear combination is a slice of φ_X</h2>
+      <p>For a random vector X = (X₁, X₂) and Y = aᵀX + b = a₁X₁ + a₂X₂ + b, φ_Y(v) = E[e^{iv(aᵀX + b)}] = e^{ibv}φ_X(v·a). So φ_Y is φ_X read along the line through 0 in the direction a. The heat map shows |φ_X(u₁, u₂)| with that line drawn on it. Inverting φ_Y numerically gives the density of Y, which the page compares with a histogram of 20 000 seeded draws.</p>
+      <div class="controls">
+        <label for="pair" class="select-label">Pair<select id="pair"><option value="exponential" selected>Independent exponential pair (rates 1, 2.5)</option><option value="laplace">Independent Laplace pair (scales 0.6, 1.3)</option><option value="gauss">Gaussian pair (σ 1, 0.7; ρ 0.55)</option></select></label>
+        <label for="sang">Direction of a (degrees) <output id="sang-value" for="sang">30</output><input id="sang" type="range" min="0" max="180" step="1" value="30"></label>
+        <label for="slen">Length of a <output id="slen-value" for="slen">1</output><input id="slen" type="range" min="0.3" max="2" step="0.1" value="1"></label>
+        <label for="sb">Shift b <output id="sb-value" for="sb">0</output><input id="sb" type="range" min="-2" max="2" step="0.1" value="0"></label>
+      </div>
+      <div class="stats">
+        <div><span>a = (a₁, a₂)</span><strong id="s-a">—</strong></div>
+        <div><span>E[Y] and Var Y</span><strong id="s-mv">—</strong></div>
+        <div><span>Largest gap, inverted density against histogram</span><strong id="s-gap">—</strong></div>
+      </div>
+      <p class="status-message" id="slice-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>|φ_X(u₁, u₂)| on [−6, 6]²</strong><span>Brighter is closer to 1. The line is {v·a}; the ring marks v = 1.</span></figcaption><svg id="heat" viewBox="0 0 400 400" role="img" aria-labelledby="heat-t"><title id="heat-t">Heat map of the modulus of the joint characteristic function with the slice line</title></svg></figure>
+        <figure><figcaption><strong>The density of Y</strong><span>Bars: histogram of draws. Curve: numeric inversion of φ_Y.</span></figcaption><svg id="dens" viewBox="0 0 440 400" role="img" aria-labelledby="dens-t"><title id="dens-t">Histogram of Y against the density obtained by inverting its characteristic function</title></svg></figure>
+      </div>
+      <p class="fineprint">The inversion f_Y(y) = (1/π)∫₀^V Re(e^{−ivy}φ_Y(v)) dv uses Simpson's rule with V = 300. It is accurate where f_Y is smooth; at a jump in the density, such as y = b when only one exponential coordinate enters, the truncation leaves small ripples. The Gaussian pair's characteristic function exp(−½uᵀΣu) is used here as a known result.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="sums-title" id="sums">
+      <span class="section-label">05 / SUMS</span><h2 id="sums-title">Independent sums multiply characteristic functions</h2>
+      <p>If X and Y are independent, E[e^{iu(X+Y)}] = E[e^{iuX}e^{iuY}] = E[e^{iuX}]E[e^{iuY}], since the expectation of a product of functions of independent variables factors. So φ_{X+Y} = φ_Xφ_Y, with no convolution integral in sight. The converse direction, that a factoring joint characteristic function means independence, is the factorization theorem behind <a class="inline-link" href="./uncorrelated-dependent.html">Uncorrelated versus independent</a>.</p>
+      <div class="controls">
+        <label for="sumx" class="select-label">X<select id="sumx"><option value="exponential" selected>Exponential, λ = 1.5</option><option value="laplace">Laplace, β = 0.8</option><option value="uniform">Uniform on [−1, 1]</option><option value="binomial">Sum of 6 Bernoulli(0.35)</option></select></label>
+        <label for="sumy" class="select-label">Y<select id="sumy"><option value="exponential">Exponential, λ = 1.5</option><option value="laplace">Laplace, β = 0.8</option><option value="uniform" selected>Uniform on [−1, 1]</option><option value="binomial">Sum of 6 Bernoulli(0.35)</option></select></label>
+        <label for="sumseed">Random seed<input id="sumseed" type="number" min="0" max="4294967295" step="1" value="21" inputmode="numeric"></label>
+      </div>
+      <p id="sum-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>Draws of X + Y</span><strong id="sum-n">—</strong></div>
+        <div><span>Largest gap, product against draws</span><strong id="sum-gap">—</strong></div>
+      </div>
+      <div class="plots one">
+        <figure><figcaption><strong>φ_Xφ_Y against the empirical φ_{X+Y}</strong><span>Solid: Re of the product. Dashed: Im. Dots: empirical values from the draws.</span></figcaption><svg id="sumplot" viewBox="0 0 880 320" role="img" aria-labelledby="sumplot-t"><title id="sumplot-t">Product of characteristic functions against the empirical characteristic function of the sum</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mgf-title" id="mgf">
+      <span class="section-label">06 / WHERE THE MGF IS FINITE</span><h2 id="mgf-title">ψ_X(s) = E[e^{sX}] may be infinite</h2>
+      <p>Unlike φ_X, the moment generating function can be infinite. It is always finite at s = 0, and the set where it is finite is an interval containing 0. When that interval contains a neighborhood of 0, ψ_X determines the law and its derivatives at 0 are the moments. Each strip below shows the interval for one law; an open end is drawn as a ring, a closed end as a dot.</p>
+      <div class="plots one">
+        <figure><figcaption><strong>The set {s : ψ_X(s) &lt; ∞} for s in [−3, 3]</strong><span>Parameters as in section 01 for the five laws there, plus a standard Gaussian and a lognormal with σ = 0.7.</span></figcaption><svg id="strip" viewBox="0 0 880 330" role="img" aria-labelledby="strip-t"><title id="strip-t">Intervals where the moment generating function is finite</title></svg></figure>
+      </div>
+      <p>The lognormal X = e^Z, with Z Gaussian, has every moment, E[X^k] = e^{kμ + k²σ²/2}, yet ψ_X(s) = ∞ for every s &gt; 0: its tail is too heavy for any exponential. Finite moments of all orders do not make the MGF finite near 0.</p>
+      <div class="table-wrap"><table class="cf-table"><caption>Lognormal moments with μ = 0, σ = 0.7</caption><thead><tr><th scope="col">k</th><th scope="col">E[X^k]</th></tr></thead><tbody id="ln-rows"></tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">07 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“A characteristic function might not exist.”</dt><dd>|e^{iuX}| = 1, so the expectation is always finite. It is the moment generating function that can fail to exist.</dd>
+        <dt>“If φ is differentiable everywhere except at one point, the moments are fine.”</dt><dd>The point that matters is u = 0. The Cauchy φ is smooth everywhere except there, and that one kink is exactly the missing mean.</dd>
+        <dt>“φ_{aX+b}(v) = aφ_X(v) + b.”</dt><dd>The map acts inside the argument and as a phase: φ_{aX+b}(v) = e^{ibv}φ_X(av). The shift never changes |φ|.</dd>
+        <dt>“φ_{X+Y} = φ_Xφ_Y for any X and Y.”</dt><dd>It needs independence. Take Y = −X: then X + Y = 0 and φ_{X+Y} = 1, while φ_X(u)φ_{−X}(u) = |φ_X(u)|², which is below 1 at some u for every law that is not a single point.</dd>
+        <dt>“All moments finite means the MGF is finite near 0.”</dt><dd>The lognormal in section 06 is the counterexample.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">08 / PRACTICE</span><h2 id="practice-title">An affine map of a known law</h2>
+        </div><div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Give E[Y], Var Y and |φ_Y(v₀)|. Answers within 0.5% count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-mean" class="select-label">E[Y]<input id="ans-mean" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-var" class="select-label">Var Y<input id="ans-var" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-mod" class="select-label">|φ_Y(v₀)|<input id="ans-mod" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 12 (October 19, 2026), notes pp. 5–9:</strong> from the moment generating function to the characteristic function, and the properties of the characteristic function.</li>
+        <li><strong>Lecture 13 (October 21, 2026), notes pp. 1–4:</strong> the characteristic function under affine maps of random vectors and the moment generating function of a vector; <strong>pp. 10–11:</strong> the expectation of a product of independent random variables.</li>
+      </ul>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), the lectures on transforms; R. Durrett, <em>Probability: Theory and Examples</em>, section 3.3 (free from the author).</p>
+      <p>The laws, parameters, pairs, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
