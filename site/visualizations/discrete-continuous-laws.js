@@ -65,7 +65,7 @@ function updateForms() {
 
 function updateDensity() {
   const cc = +$('dc').value, x = +$('dx').value, dx = 10 ** +$('ddx').value, S = smallInterval(cc, x, dx), c = K();
-  $('dc-value').textContent = String(cc); $('dx-value').textContent = fmt(x, 2); $('ddx-value').textContent = dx < 1e-3 ? minus(dx.toExponential(1)) : fmt(dx, 4);
+  $('dc-value').textContent = String(cc); $('dx-value').textContent = fmt(x, 2); $('ddx-value').textContent = `s = ${fmt(+$('ddx').value, 2)}, dx = ${dx < 1e-3 ? minus(dx.toExponential(1)) : fmt(dx, 4)}`;
   $('d-peak').textContent = fmt(spike.f(cc, 1 - 1e-12), 2); $('d-f').textContent = fmt(spike.f(cc, x)); $('d-fdx').textContent = sci(S.fdx); $('d-P').textContent = sci(S.P); $('d-gap').textContent = `${fmt((100 * Math.abs(S.fdx - S.P)) / S.P, 2)}%`;
   const svg = $('dplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), top = Math.max(1, cc + 1), P = frame({ l: 56, t: 14, w: 680, h: 270 }, [0, 1], [0, top]);
   axes(g, P, c, { xl: 'x', yl: 'f_c(x)', yd: 0 });
