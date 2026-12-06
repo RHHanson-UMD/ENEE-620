@@ -1,0 +1,11 @@
+/* Jensen's-inequality lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--jn0:#eef3fb;--jn1:#8be6d9;--jn2:#f2c18c;--jn3:#b6a5fa}
+[data-theme="light"]{--jn0:#1b2430;--jn1:#13695d;--jn2:#a05b16;--jn3:#6453a4}
+.check-label{display:flex;align-items:center;gap:10px;align-self:end;font-weight:600}
+.check-label input{width:20px;height:20px;margin:0}
+.controls select:disabled{opacity:.5}
+.cards-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.jn-card{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.jn-card p{margin:.4rem 0}
+.jn-check{font-variant-numeric:tabular-nums;color:var(--ink)}
+@media(max-width:820px){.cards-3{grid-template-columns:1fr}}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: Jensen's inequality through chords and supporting lines, the gap E g(X) − g(EX), equality cases, the concave flip, why E|X| &lt; ∞ matters, and three consequences checked live.">
+  <title>Jensen's inequality: the chord, the tangent and the gap | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./jensen-inequality.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./jensen-inequality.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#chord">Chord</a><a href="#tangent">Tangent</a><a href="#consequences">Consequences</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURE 23 / CONVEXITY</p>
+    <h1>Jensen's inequality: the chord, the tangent and the gap<span class="period">.</span></h1>
+    <p class="lead">A convex function lies below each of its chords and above each of its supporting lines. The second fact, applied at the point EX, is Jensen's inequality: g(EX) ≤ E g(X). This page draws both pictures, measures the gap E g(X) − g(EX), shows when it is zero, flips it for concave functions, and shows what goes wrong without E|X| &lt; ∞.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 23. The functions, laws, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>state the chord definition of convexity, including functions that take the value +∞;</li>
+          <li>prove Jensen's inequality with a supporting line at EX;</li>
+          <li>say when the gap E g(X) − g(EX) is zero;</li>
+          <li>reverse the inequality for concave functions such as log;</li>
+          <li>derive E X² ≥ (EX)², (E|X|)ᵖ ≤ E|X|ᵖ and the AM–GM inequality from it.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Expectation of a function of X (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
+          <li>Convex sets and functions (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/convexity/">convexity</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./tail-bounds.html">tail bounds</a>, where Markov's inequality is another one-line expectation bound, and <a class="inline-link" href="./convergence-modes.html">modes of convergence</a>, where (E|X|)ᵖ ≤ E|X|ᵖ orders the Lᵖ modes.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> g: ℝ → (−∞, +∞] is convex if g(αx + (1−α)x′) ≤ αg(x) + (1−α)g(x′) for all x, x′ and α ∈ [0, 1], with the usual arithmetic of +∞. g is concave if −g is convex. Jensen's inequality assumes E|X| &lt; ∞. A supporting line at x₀ is ℓ(x) = g(x₀) + s(x − x₀) with ℓ ≤ g everywhere; at a kink, any slope s between the one-sided derivatives works.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="chord-title" id="chord">
+      <span class="section-label">01 / THE CHORD PICTURE</span><h2 id="chord-title">Convex means below every chord</h2>
+      <p>Pick two points x and x′ and a weight α. The point αx + (1−α)x′ sits between them, and convexity says the graph there is no higher than the chord: g(αx + (1−α)x′) ≤ αg(x) + (1−α)g(x′). Where g is +∞, the right side is +∞ too, so the inequality still holds.</p>
+      <div class="controls">
+        <label for="cg" class="select-label">Convex function<select id="cg"><option value="exp" selected>g(x) = eˣ</option><option value="abs">g(x) = |x|</option><option value="quartic">g(x) = x⁴</option><option value="pwl">g(x) = max(−x, 0.5x + 0.6, 2x − 1.8)</option><option value="neglog">g(x) = −log x on (0, ∞)</option><option value="barrier">g(x) = (x − 0.5)² on [−1, 2], +∞ outside</option></select></label>
+        <label for="cx">x <output id="cx-value" for="cx">−1.2</output><input id="cx" type="range" min="-3" max="3" step="0.05" value="-1.2"></label>
+        <label for="cxp">x′ <output id="cxp-value" for="cxp">1.8</output><input id="cxp" type="range" min="-3" max="3" step="0.05" value="1.8"></label>
+        <label for="ca">α <output id="ca-value" for="ca">0.35</output><input id="ca" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+      </div>
+      <div class="stats">
+        <div><span>αx + (1−α)x′</span><strong id="c-m">—</strong></div>
+        <div><span>g(αx + (1−α)x′)</span><strong id="c-lhs">—</strong></div>
+        <div><span>αg(x) + (1−α)g(x′)</span><strong id="c-rhs">—</strong></div>
+      </div>
+      <p class="status-message" id="c-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>The graph and the chord</strong><span>Curve: g. Straight segment: the chord from (x, g(x)) to (x′, g(x′)). Ring: the graph at αx + (1−α)x′. Dot: the chord there.</span></figcaption><svg id="chordplot" viewBox="0 0 880 360" role="img" aria-labelledby="chordplot-t"><title id="chordplot-t">Convex function with a chord</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tan-title" id="tangent">
+      <span class="section-label">02 / THE TANGENT PROOF</span><h2 id="tan-title">A supporting line at EX</h2>
+      <p>Let ℓ be a supporting line of g at EX. Then g(X) ≥ ℓ(X) for every outcome, so E g(X) ≥ E ℓ(X). Because ℓ is affine, E ℓ(X) = ℓ(EX), and ℓ touches g there, so ℓ(EX) = g(EX). Together: E g(X) ≥ g(EX). The gap E g(X) − g(EX) is the average height of g above ℓ, drawn as the shaded segment at EX.</p>
+      <div class="controls">
+        <label for="jg" class="select-label">Function<select id="jg"><option value="exp" selected>g(x) = eˣ</option><option value="abs">g(x) = |x|</option><option value="quartic">g(x) = x⁴</option><option value="pwl">g(x) = max(−x, 0.5x + 0.6, 2x − 1.8)</option><option value="neglog">g(x) = −log x on (0, ∞)</option><option value="barrier">g(x) = (x − 0.5)² on [−1, 2], +∞ outside</option></select></label>
+        <label for="jlaw" class="select-label">Law of X<select id="jlaw"><option value="twopoint">Two points: −0.6 (probability 0.65) or 1.4</option><option value="uniform">Uniform on [0.2, 1.8]</option><option value="gamma">Gamma, shape 2.5, scale 0.5</option><option value="discrete" selected>Four points: 0.3, 0.9, 1.5, 2.6</option><option value="point">Point mass at 0.8</option><option value="heavy">Pareto tail, index 0.8 (E|X| = ∞)</option></select></label>
+        <label for="jaffine" class="check-label"><input id="jaffine" type="checkbox">Make it affine: g(x) = 0.6x + 0.4</label>
+        <label for="jflip" class="check-label"><input id="jflip" type="checkbox">Flip to the concave −g</label>
+      </div>
+      <div class="stats">
+        <div><span>EX</span><strong id="j-ex">—</strong></div>
+        <div><span id="j-gex-label">g(EX)</span><strong id="j-gex">—</strong></div>
+        <div><span id="j-eg-label">E g(X)</span><strong id="j-eg">—</strong></div>
+        <div><span id="j-gap-label">Gap E g(X) − g(EX)</span><strong id="j-gap">—</strong></div>
+      </div>
+      <p class="status-message" id="j-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>g, the supporting line at EX, and the law of X</strong><span>Curve: g (or −g). Dashed: the supporting line ℓ. Dots on the curve: the atoms of X, sized by probability; a band at the bottom shows a density. Shaded segment at EX: from g(EX) to E g(X).</span></figcaption><svg id="jplot" viewBox="0 0 880 380" role="img" aria-labelledby="jplot-t"><title id="jplot-t">Convex function, supporting line and Jensen gap</title></svg></figure>
+      </div>
+      <div class="two-col">
+        <div><h3 class="mini-head">When the gap is zero</h3><p>If g is affine, g = ℓ and the gap vanishes for every law: tick “make it affine”. If X is almost surely constant, X = EX and the gap vanishes for every g: choose the point mass. For a strictly convex g those are the only ways.</p></div>
+        <div><h3 class="mini-head">Concave functions and the integrability hypothesis</h3><p>For a concave h = −g the argument runs the other way: E h(X) ≤ h(EX). With g = −log x, the flip gives E log X ≤ log EX. Jensen needs E|X| &lt; ∞ so that EX is a number at which to draw ℓ. The Pareto preset has EX = +∞: there is no point EX and no supporting line, and the statement says nothing.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="cons-title" id="consequences">
+      <span class="section-label">03 / CONSEQUENCES</span><h2 id="cons-title">Three inequalities in one line each</h2>
+      <p>Each card applies Jensen with a particular convex or concave function and checks the result on the law chosen in section 02.</p>
+      <div class="controls"><label for="cp">p for the second card <output id="cp-value" for="cp">2</output><input id="cp" type="range" min="1" max="4" step="0.25" value="2"></label></div>
+      <div class="cards-3">
+        <article class="jn-card"><h3 class="mini-head">E X² ≥ (EX)²</h3><p>g(x) = x² is convex. Equivalently, the variance E X² − (EX)² is non-negative.</p><p class="jn-check" id="k-var">—</p></article>
+        <article class="jn-card"><h3 class="mini-head">(E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1</h3><p>Apply Jensen to |X| with g(y) = yᵖ, which is convex on [0, ∞) for p ≥ 1.</p><p class="jn-check" id="k-pow">—</p></article>
+        <article class="jn-card"><h3 class="mini-head">AM–GM</h3><p>For X &gt; 0, log is concave, so E log X ≤ log EX. Exponentiate: exp(E log X) ≤ EX. For a law on x₁, …, xₙ with weights wᵢ this reads Π xᵢ^{wᵢ} ≤ Σ wᵢxᵢ.</p><p class="jn-check" id="k-amgm">—</p></article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“Jensen says E g(X) = g(EX) up to a small error.”</dt><dd>The gap can be large. Try x⁴ with the four-point law.</dd>
+        <dt>“The supporting line is the tangent, so g must be differentiable.”</dt><dd>Any line under g that touches at EX works. At the kinks of |x| or the piecewise-linear g there are many.</dd>
+        <dt>“A zero gap means g is affine.”</dt><dd>Not for every law: with a point mass the gap is zero for every g.</dd>
+        <dt>“For a concave function the inequality still points the same way.”</dt><dd>It reverses: E log X ≤ log EX. Tick the flip.</dd>
+        <dt>“Jensen always applies.”</dt><dd>It needs E|X| &lt; ∞, and a convex g. With the Pareto preset EX is not a number.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">05 / PRACTICE</span><h2 id="practice-title">Measure a gap by hand</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Give g(EX), E g(X) and the gap. Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-gex" class="select-label">g(EX)<input id="ans-gex" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-eg" class="select-label">E g(X)<input id="ans-eg" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-gap" class="select-label">Gap<input id="ans-gap" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 23 (December 2, 2026), notes pp. 13–15:</strong> convex and concave functions, and Jensen's inequality with the supporting-line proof.</li>
+      </ul>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://web.stanford.edu/~boyd/cvxbook/" rel="noopener noreferrer">S. Boyd and L. Vandenberghe, <em>Convex Optimization</em></a>, section 3.1.8 (free from the authors).</p>
+      <p>The functions, laws, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
