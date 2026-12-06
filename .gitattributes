@@ -1,0 +1,2 @@
+# The search index is compared byte for byte with a fresh build (test/search.test.js), so keep it LF on Windows too.
+site/search-index.json text eol=lf
