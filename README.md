@@ -40,7 +40,7 @@ built-ins only. It verifies that:
 - the theme toggle restores, switches and stores the theme, even when storage is blocked.
 
 Each check also runs on the deliberately broken mini-site in
-`test/fixtures/static-fixtures.js`, written to a temporary directory, to show it
+`test/lib/static-fixtures.js`, written to a temporary directory, to show it
 reports exactly the planted defects.
 
 These checks cannot establish contrast, layout at small widths, focus order or

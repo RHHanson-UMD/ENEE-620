@@ -7,7 +7,7 @@
 // newline); test/search.test.js rebuilds it and fails on any difference. Run: node scripts/build-search-index.js
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Section headings that are not searched: objectives, practice and source/scope. */
 export const SKIP_SECTION_IDS = new Set(['goals-title', 'practice-title', 'source-title']);
@@ -44,7 +44,7 @@ function reference(refHtml) {
 export async function buildIndex(siteDir) {
   const read = f => readFileSync(join(siteDir, f), 'utf8');
   const { chapters, entries } = reference(read('reference.html'));
-  const { LESSONS: REVIEW_LESSONS } = await import(new URL(`file://${resolve(siteDir, 'visualizations/review-registry.js')}`));
+  const { LESSONS: REVIEW_LESSONS } = await import(pathToFileURL(resolve(siteDir, 'visualizations/review-registry.js')).href);
   const reviewChapter = new Map(REVIEW_LESSONS.map(l => [l.slug, l.chapter]));
   const refChapter = new Map(entries.map(e => [e.lesson, e.chapter]));
   const records = [], refreshers = new Map();
