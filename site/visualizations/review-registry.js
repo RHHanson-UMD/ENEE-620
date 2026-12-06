@@ -27,16 +27,16 @@ import * as jensen from './jensen-engine.js';
 import * as sequences from './sequences-engine.js';
 import * as conditioning from './conditioning-engine.js';
 
-/** Chapters in index order, with the ids used on the course index. */
+/** Chapters in index order (oldest lectures first), with the ids used on the course index. */
 export const CHAPTERS = [
-  { id: 'lectures-21-23', label: 'Lectures 21–23: Convergence of random sequences' },
-  { id: 'lectures-19-20', label: 'Lectures 19–20: Gaussian random vectors and estimation' },
-  { id: 'lectures-17-18', label: 'Lectures 17–18: Conditional expectation and estimation' },
-  { id: 'lectures-15-16', label: 'Lectures 15–16: Conditional laws and independence' },
-  { id: 'lectures-13-14', label: 'Lectures 13–14: Independence and distribution transforms' },
-  { id: 'lectures-9-12', label: 'Lectures 9–12: Random vectors, moments and transformations' },
-  { id: 'lectures-5-8', label: 'Lectures 5–8: Random variables and expectation' },
   { id: 'lectures-1-4', label: 'Lectures 1–4: Probability foundations' },
+  { id: 'lectures-5-8', label: 'Lectures 5–8: Random variables and expectation' },
+  { id: 'lectures-9-12', label: 'Lectures 9–12: Random vectors, moments and transformations' },
+  { id: 'lectures-13-14', label: 'Lectures 13–14: Independence and distribution transforms' },
+  { id: 'lectures-15-16', label: 'Lectures 15–16: Conditional laws and independence' },
+  { id: 'lectures-17-18', label: 'Lectures 17–18: Conditional expectation and estimation' },
+  { id: 'lectures-19-20', label: 'Lectures 19–20: Gaussian random vectors and estimation' },
+  { id: 'lectures-21-23', label: 'Lectures 21–23: Convergence of random sequences' },
 ];
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
@@ -56,17 +56,17 @@ export const LESSONS = [
   { index: 9, slug: 'characteristic-functions', chapter: 'lectures-13-14', title: 'Characteristic functions: affine maps, sums and moments', engine: cf, note: "Give E[Y], Var Y and |φ_Y(v₀)|. Answers within 0.5% count." },
   { index: 10, slug: 'independent-random-vectors', chapter: 'lectures-13-14', title: 'Independent random vectors: factor the law', engine: indvec, note: "Answers within 0.001 count." },
   { index: 11, slug: 'uncorrelated-dependent', chapter: 'lectures-13-14', title: 'Uncorrelated is not independent', engine: dependence, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
-  { index: 12, slug: 'conditional-expectation-identities', chapter: 'lectures-15-16', title: 'Working rules for conditional expectation', engine: identities, note: "Answers within 0.001 count." },
+  { index: 22, slug: 'conditioning-limits', chapter: 'lectures-15-16', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Decide both questions exactly.", frame: t => `A pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). ${t}` },
   { index: 13, slug: 'conditional-independence', chapter: 'lectures-15-16', title: 'Conditional independence: neither implies the other', engine: condind, note: "Answers within 0.001 count." },
+  { index: 12, slug: 'conditional-expectation-identities', chapter: 'lectures-15-16', title: 'Working rules for conditional expectation', engine: identities, note: "Answers within 0.001 count." },
   { index: 14, slug: 'conditional-expectation-operator', chapter: 'lectures-17-18', title: 'E[X | Y]: from a function of y to a random variable', engine: condexp, note: "Answers within 0.001 count." },
   { index: 15, slug: 'tower-smoothing', chapter: 'lectures-17-18', title: 'The tower property: projecting in two steps', engine: tower, note: "Answers within 0.001 count." },
   { index: 16, slug: 'mmse-orthogonality', chapter: 'lectures-17-18', title: 'MMSE estimation and the orthogonality principle', engine: mmse, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
   { index: 17, slug: 'joint-gaussian', chapter: 'lectures-19-20', title: 'Gaussian vectors: every projection is Gaussian', engine: gaussvec, note: "Answers within 0.001 count." },
   { index: 18, slug: 'covariance-eigenbasis', chapter: 'lectures-19-20', title: 'Covariance eigenbasis and singular Gaussians', engine: covariance, note: "Original problems with integer entries. Answers within 0.01 (or 0.5%) are accepted." },
+  { index: 21, slug: 'real-sequences-cauchy', chapter: 'lectures-21-23', title: 'Real sequences, lim sup, lim inf and Cauchy criteria', engine: sequences, note: "Answers within 0.001 count." },
   { index: 19, slug: 'convergence-modes', chapter: 'lectures-21-23', title: 'Modes of convergence: the map and its counterexamples', engine: convergence, note: "Decide whether X_n converges to the stated limit in each mode." },
   { index: 20, slug: 'jensen-inequality', chapter: 'lectures-21-23', title: "Jensen's inequality: the chord, the tangent and the gap", engine: jensen, note: "Give g(EX), E g(X) and the gap. Answers within 0.001 count." },
-  { index: 21, slug: 'real-sequences-cauchy', chapter: 'lectures-21-23', title: 'Real sequences, lim sup, lim inf and Cauchy criteria', engine: sequences, note: "Answers within 0.001 count." },
-  { index: 22, slug: 'conditioning-limits', chapter: 'lectures-15-16', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Decide both questions exactly.", frame: t => `A pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). ${t}` },
 ];
 
 export const lessonHref = L => `./visualizations/${L.slug}.html`;
