@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: the tower property on finite probability spaces, where conditional expectation averages over the blocks a random variable induces; both orders of smoothing; the projection analogy in three dimensions; equivalent observations; and conditioning first before taking an expectation.">
+  <title>The tower property: projecting in two steps | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./tower-smoothing.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./tower-smoothing.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#blocks">Blocks</a><a href="#equivalent">Same info</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 17–18 / CONDITIONAL EXPECTATION</p>
+    <h1>The tower property: projecting in two steps<span class="period">.</span></h1>
+    <p class="lead">If l(Y) is a function of Y, it carries less information than Y. Averaging X over what Y reveals and then over what l(Y) reveals is the same as averaging over l(Y) at once: E[E[X | Y] | l(Y)] = E[X | l(Y)]. In the other order, E[E[X | l(Y)] | Y] = E[X | l(Y)], because E[X | l(Y)] is already known once Y is. On a finite space both statements are visible: conditioning is averaging over blocks, and l(Y) has coarser blocks than Y.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 17 and 18. The spaces, maps, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>compute E[X | Y] on a finite space by averaging over the blocks of Y's partition;</li>
+          <li>state both orders of the tower property and say why each holds;</li>
+          <li>explain why the identity can fail when the second variable is not a function of Y;</li>
+          <li>recognise that one-to-one relabellings of Y give the same conditional expectation;</li>
+          <li>compute E[l̃(Z)X | Y] by conditioning on (Y, Z) first and pulling out l̃(Z).</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>E[X | Y] as the random variable h(Y): see <a class="inline-link" href="./conditional-expectation-operator.html">the conditional expectation operator</a>.</li>
+          <li>Projections and the orthogonality principle: see <a class="inline-link" href="./mmse-orthogonality.html">the orthogonality principle</a>, and the refresher on <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> Ω is finite and every outcome has positive probability, so E[X | Y] is defined on every outcome. E[X | Y](ω) is the p-weighted average of X over the block {ω′ : Y(ω′) = Y(ω)}. Where a CDF appears in the course, it is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="blocks-title" id="blocks">
+      <span class="section-label">01 / BLOCKS</span><h2 id="blocks-title">Smoothing in both orders</h2>
+      <p>Each bar is one outcome ω; its width is P(ω), so the bar areas on a block add up to the block's contribution to E[X]. Colours mark the blocks of Y. Brackets underneath mark the blocks of the second variable. Step through the stages: each conditioning step replaces the values on a block by their weighted average.</p>
+      <div class="controls">
+        <label for="tspace" class="select-label">Finite space<select id="tspace"><option value="grid" selected>Two four-valued coordinates, 16 equally likely outcomes</option><option value="weighted">12 outcomes with unequal probabilities</option><option value="random">A random finite space (seeded)</option></select></label>
+        <label for="tseed" class="select-label">Seed (random space)<input id="tseed" type="number" min="1" max="99999" step="1" value="1" inputmode="numeric"></label>
+        <label for="tsecond" class="select-label">Second variable<select id="tsecond"><option value="coarse" selected>l(Y), a function of Y</option><option value="other">W, not a function of Y</option></select></label>
+        <label for="torder" class="select-label">Order<select id="torder"><option value="yz" selected>First Y, then the second variable</option><option value="zy">First the second variable, then Y</option></select></label>
+        <label for="tstage">Stage <output id="tstage-value" for="tstage">0</output><input id="tstage" type="range" min="0" max="2" step="1" value="0"></label>
+      </div>
+      <div class="actions"><button id="tplay" type="button" class="lesson-button">Play the stages</button></div>
+      <p id="t-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>Showing</span><strong id="t-stage">—</strong></div>
+        <div><span>The second variable</span><strong id="t-second">—</strong></div>
+        <div><span>max |E[E[X | Y] | ·] − E[X | ·]|</span><strong id="t-errYZ">—</strong></div>
+        <div><span>max |E[E[X | ·] | Y] − E[X | ·]|</span><strong id="t-errZY">—</strong></div>
+        <div><span>E[X] (unchanged by every stage)</span><strong id="t-EX">—</strong></div>
+      </div>
+      <p id="t-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>Values on Ω, stage by stage</strong><span>Bar width: P(ω). Colour: the block of Y. Brackets: the blocks of the second variable. Dashed: E[X].</span></figcaption><svg id="tomega" viewBox="0 0 880 360" role="img" aria-labelledby="tomega-t"><title id="tomega-t">Values on the outcomes at the chosen stage</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="proj-title" id="projection">
+      <span class="section-label">02 / AN ANALOGY</span><h2 id="proj-title">Plane, then line, in three dimensions</h2>
+      <p>Conditional expectation is an orthogonal projection in the space of finite-variance random variables, and information that is a function of Y gives a smaller subspace. This ordinary ℝ³ picture is an <strong>analogy</strong> for that geometry, not the space itself. Project x onto a plane and then onto a line inside the plane: the result is the direct projection onto the line. Tilt the line out of the plane and the subspaces are no longer nested, so the two-step answer changes.</p>
+      <div class="controls">
+        <label for="px">x₁ <output id="px-value" for="px">1.2</output><input id="px" type="range" min="-2" max="2" step="0.1" value="1.2"></label>
+        <label for="py">x₂ <output id="py-value" for="py">0.8</output><input id="py" type="range" min="-2" max="2" step="0.1" value="0.8"></label>
+        <label for="pz">x₃ <output id="pz-value" for="pz">1.5</output><input id="pz" type="range" min="-2" max="2" step="0.1" value="1.5"></label>
+        <label for="pphi">Line direction in the plane, φ (degrees) <output id="pphi-value" for="pphi">30</output><input id="pphi" type="range" min="0" max="180" step="5" value="30"></label>
+        <label for="ptau">Tilt out of the plane, τ (degrees) <output id="ptau-value" for="ptau">0</output><input id="ptau" type="range" min="0" max="60" step="5" value="0"></label>
+      </div>
+      <div class="stats">
+        <div><span>Plane, then line</span><strong id="p-two">—</strong></div>
+        <div><span>Directly onto the line</span><strong id="p-direct">—</strong></div>
+        <div><span>Line, then plane</span><strong id="p-rev">—</strong></div>
+        <div><span>|Two steps − direct|</span><strong id="p-err">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>The projections</strong><span>Shaded: the plane x₃ = 0. Line: the target line. Arrows: x, its projection on the plane, and the projections onto the line.</span></figcaption><svg id="tproj" viewBox="0 0 880 380" role="img" aria-labelledby="tproj-t"><title id="tproj-t">A vector projected onto a plane and a line</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="eq-title" id="equivalent">
+      <span class="section-label">03 / EQUIVALENT OBSERVATIONS</span><h2 id="eq-title">Different formulas, the same random variable</h2>
+      <p>If V = k(Y) with k one-to-one on the values Y takes, then Y and V determine each other and generate the same blocks, so E[X | Y] = E[X | V] as random variables. The deterministic functions a(y) = E[X | Y = y] and b(v) = E[X | V = v] need not be equal: they are defined on different sets and have different formulas. What holds is the computational form E[X | Y = y] = E[X | V = k(y)], that is, a = b ∘ k. A map that is not one-to-one merges blocks, and the equality of the random variables breaks. Uses the space chosen in section 01.</p>
+      <div class="controls">
+        <label for="tmap" class="select-label">Map<select id="tmap"><option value="cube" selected>V = (Y − 2.5)³ (one-to-one)</option><option value="exp">V = 2^Y (one-to-one)</option><option value="square">V = (Y − 2.5)² (not one-to-one)</option></select></label>
+      </div>
+      <div class="stats">
+        <div><span>Values Y takes / V takes</span><strong id="q-count">—</strong></div>
+        <div><span>max over ω of |a(Y(ω)) − b(V(ω))|</span><strong id="q-err">—</strong></div>
+      </div>
+      <p id="q-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <div class="table-wrap"><table class="tw-table"><caption>a(y) and b(v), row by row</caption><thead><tr><th scope="col">y</th><th scope="col">a(y)</th><th scope="col">v = k(y)</th><th scope="col">b(v)</th></tr></thead><tbody id="q-rows"></tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="pull-title" id="pullout">
+      <span class="section-label">04 / CONDITION FIRST, THEN PULL OUT</span><h2 id="pull-title">E[l̃(Z)X | Y] through (Y, Z)</h2>
+      <p>Add a third variable Z. To compute E[l̃(Z)X | Y], first condition on the larger information (Y, Z): there l̃(Z) is known and comes outside, so E[l̃(Z)X | Y, Z] = l̃(Z)·h(Y, Z) with h(y, z) = E[X | Y = y, Z = z]. Then condition down to Y by the tower property:</p>
+      <p class="tw-display">E[l̃(Z)X | Y] = E[l̃(Z)·E[X | Y, Z] | Y].</p>
+      <p>With l̃ ≡ 1 this is the special case E[E[X | Y, Z] | Y] = E[X | Y]. The table checks both sides for every y, next to the shortcut E[l̃(Z) | Y]·E[X | Y], which is not valid in general. Uses the space chosen in section 01; Z is shown in each space's description.</p>
+      <div class="controls">
+        <label for="tl" class="select-label">Function l̃ of Z<select id="tl"><option value="z" selected>l̃(z) = z</option><option value="sq">l̃(z) = z² − 5</option><option value="ind">l̃(z) = 1 if z ≥ 3, else 0</option><option value="cos">l̃(z) = cos(πz/3)</option></select></label>
+      </div>
+      <div class="stats">
+        <div><span>The third variable Z</span><strong id="g-Z">—</strong></div>
+        <div><span>max over y of |left − right|</span><strong id="g-err">—</strong></div>
+        <div><span>max over y of |left − shortcut|</span><strong id="g-wrong">—</strong></div>
+        <div><span>max |E[E[X | Y, Z] | Y] − E[X | Y]|</span><strong id="g-special">—</strong></div>
+      </div>
+      <div class="table-wrap"><table class="tw-table"><caption>Both sides for each value of Y</caption><thead><tr><th scope="col">y</th><th scope="col">E[l̃(Z)X | Y = y]</th><th scope="col">E[l̃(Z)·h(Y, Z) | Y = y]</th><th scope="col">Shortcut E[l̃(Z) | Y = y]·E[X | Y = y]</th></tr></thead><tbody id="g-rows"></tbody></table></div>
+      <p class="fineprint"><strong>Warm-up, unconditional form.</strong> Taking an expectation instead of conditioning on Y, with Y itself pulled out: E[Y·X] = <span id="g-warm-direct">—</span> and E[Y·E[X | Y]] = <span id="g-warm-via">—</span>.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“Conditioning twice is the same as conditioning on both.”</dt><dd>The tower property needs nesting: one variable a function of the other. With W not a function of Y, E[E[X | Y] | W] and E[X | W] differ in general (switch section 01 to W).</dd>
+        <dt>“The order matters.”</dt><dd>For nested information both orders give E[X | l(Y)]: the coarser conditioning wins.</dd>
+        <dt>“Different formulas for E[X | Y = y] and E[X | V = v] mean different estimates.”</dt><dd>If Y and V determine each other, a(Y) = b(V) outcome by outcome. Only the labelling of the blocks changed.</dd>
+        <dt>“Given Y, l̃(Z) and X can be averaged separately.”</dt><dd>E[l̃(Z) | Y]·E[X | Y] is a shortcut that needs l̃(Z) and X to be conditionally uncorrelated given Y. Conditioning on (Y, Z) first is always correct.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Eight outcomes</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-a1" class="select-label">E[X | Y = 1]<input id="ans-a1" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-a2" class="select-label">E[X | Y = 2]<input id="ans-a2" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-c" class="select-label">E[X | l(Y) = 0]<input id="ans-c" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 17 (November 4, 2026), notes p. 10:</strong> the statement of smoothing.</li>
+        <li><strong>Lecture 18 (November 9, 2026), notes pp. 2–3:</strong> smoothing, both parts; <strong>p. 3:</strong> the special case E[E[X | Y, Z] | Y] = E[X | Y]; <strong>pp. 3–4:</strong> conditioning first, then pulling out; <strong>pp. 4–5:</strong> equivalent observations.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The finite spaces, maps, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
