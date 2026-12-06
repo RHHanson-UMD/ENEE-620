@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Search ENEE 620: published lessons and their sections, reference-sheet statements and checklist lines, and the Math Concepts refreshers the lessons link to.">
+  <title>Search the course | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css"><link rel="stylesheet" href="./visualizations/gaussian-conditioning.css"><link rel="stylesheet" href="./visualizations/lesson-common.css"><link rel="stylesheet" href="./visualizations/search.css">
+  <script src="./assets/course.js" defer></script><script type="module" src="./visualizations/search.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to search</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="./index.html">Course home</a><a href="./review.html">Review</a><a href="./reference.html">Reference</a><a href="./search.html" aria-current="page">Search</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / SEARCH</p>
+    <h1>Search the course<span class="period">.</span></h1>
+    <p class="lead">Searches the published lessons and their sections, the reference-sheet statements and checklist lines, and the Math Concepts refreshers the lessons link to. Topics whose lessons are not yet published are listed but not linked.</p>
+
+    <section class="panel" aria-labelledby="search-title" id="search">
+      <span class="section-label">01 / SEARCH</span><h2 id="search-title">Find a topic</h2>
+      <form id="sr-form" class="sr-form" role="search" novalidate>
+        <div class="sr-field sr-query"><label for="sr-q">Search for</label><input id="sr-q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. Borel–Cantelli, σ-field, Lecture 9"></div>
+        <div class="sr-field"><label for="sr-type">Type</label><select id="sr-type"><option value="">Everything</option></select></div>
+        <div class="sr-field"><label for="sr-chapter">Chapter</label><select id="sr-chapter"><option value="">All chapters</option></select></div>
+        <div class="sr-actions"><button type="submit" class="lesson-button">Search</button><button type="button" id="sr-clear" class="lesson-button secondary">Clear filters</button></div>
+      </form>
+      <p class="fineprint">Every word must match the start of a word in a result. Greek letters can be typed or spelled out, and “Lecture 9” or “L9” finds the chapter that covers Lecture 9.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="results-title" id="results">
+      <span class="section-label">02 / RESULTS</span><h2 id="results-title">Results</h2>
+      <p id="sr-count" class="status-message" role="status" aria-live="polite">Loading the search index…</p>
+      <div id="sr-empty" class="sr-empty" hidden><p>Try fewer or shorter words, or clear the filters. You can also browse the <a class="inline-link" href="./index.html#topics">topic list</a> or the <a class="inline-link" href="./reference.html">reference sheet</a>.</p></div>
+      <ol id="sr-results" class="sr-results"></ol>
+      <noscript><p>Search needs JavaScript. Browse the <a class="inline-link" href="./index.html#topics">topic list</a>, the <a class="inline-link" href="./reference.html">reference sheet</a> or the <a class="inline-link" href="./review.html">mixed review</a> instead.</p></noscript>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

@@ -70,6 +70,11 @@ The course roadmap is illustrative, not an instructor syllabus. The homepage fol
 
 - [Reference sheet: definitions, conventions and key results](site/reference.html) restates, one line each, the definitions and results the published lessons state, chapter by chapter, with each lesson’s own lecture citation and a link to the lesson. A conventions box sits at the top, and a print stylesheet fits it on a few Letter pages.
 
+## Search
+
+- [Search](site/search.html) finds published lessons and their sections, reference-sheet statements and checklist lines, and the Math Concepts refreshers the lessons link to. Topics whose lessons are not yet published are listed but not linked.
+- It searches `site/search-index.json`, which `node scripts/build-search-index.js` builds from `site/index.html`, the lesson pages, `site/reference.html` and `site/visualizations/review-registry.js`. **Rebuild it after changing any of those files**: `test/search.test.js` fails when the committed index differs from a fresh build.
+
 ## Interactive lessons (newest course material first)
 
 - [How tight are the tail bounds? Markov, Chebyshev, Chernoff](site/visualizations/tail-bounds.html) — original interactive illustration of ENEE 620 Fall 2026 Lectures 11–12: Markov, second-moment, q-th moment, generalized Markov and Chernoff bounds against exact tails for six laws, the indicator picture, Chebyshev against Chernoff for sample means, and a seeded practice generator.
