@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: finite, countable and uncountable sample spaces with original experiments, why point masses cannot describe an uncountable space, the consequences of the axioms checked on a five-sector spinner, and countable additivity as a limit of partial sums.">
+  <title>Probability spaces: outcomes, events and the axioms | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./probability-spaces.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./probability-spaces.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#spaces">Spaces</a><a href="#venn">Axioms</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 1–2 / FOUNDATIONS</p>
+    <h1>Probability spaces: outcomes, events and the axioms<span class="period">.</span></h1>
+    <p class="lead">A probability space has three parts: the outcomes Ω, the events ℱ, and a probability P on the events. On a finite or countable Ω, P is fixed by point masses: P(E) is the sum of the masses of the outcomes in E. On an uncountable Ω, point masses cannot carry the whole probability, and P has to be given on events directly. Everything else in the course follows from three axioms.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 1 and 2. The experiments, events, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>describe Ω, ℱ and P for a finite, a countable and an uncountable experiment;</li>
+          <li>compute P(E) from point masses, and explain why that fails on an uncountable Ω;</li>
+          <li>use the consequences of the axioms: complements, monotonicity, inclusion–exclusion and the union bound;</li>
+          <li>see countable additivity as a limit of partial sums.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Sets, unions, intersections and complements; geometric series (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a>).</li>
+          <li>Related lesson: <a class="inline-link" href="./sigma-fields-event-limits.html">σ-fields, limits of events and sequential continuity</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>The axioms.</strong> (P1) P(E) ≥ 0 for every event E. (P2) P(Ω) = 1. (P3) If E₁, E₂, … are pairwise disjoint events, P(∪ Eᵢ) = Σ P(Eᵢ).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="spaces-title" id="spaces">
+      <span class="section-label">01 / THREE KINDS OF Ω</span><h2 id="spaces-title">Finite, countable, uncountable</h2>
+      <h3 class="mini-head">Finite: a spinner with five unequal sectors</h3>
+      <p>Ω = {red, amber, green, blue, violet}, numbered 1 to 5. Type sector weights; the page divides by their total to get the point masses pᵢ. Type an event as sector numbers, for example <code>1,3</code>. P(E) is the sum of the masses in E, and the page checks (P1)–(P3) on all 3⁵ = 243 pairs of disjoint events.</p>
+      <fieldset class="omega-values"><legend>Sector weights</legend>
+        <label for="w-1">1 red<input id="w-1" inputmode="decimal" autocomplete="off" value="32"></label>
+        <label for="w-2">2 amber<input id="w-2" inputmode="decimal" autocomplete="off" value="8"></label>
+        <label for="w-3">3 green<input id="w-3" inputmode="decimal" autocomplete="off" value="21"></label>
+        <label for="w-4">4 blue<input id="w-4" inputmode="decimal" autocomplete="off" value="27"></label>
+        <label for="w-5">5 violet<input id="w-5" inputmode="decimal" autocomplete="off" value="12"></label>
+      </fieldset>
+      <div class="controls"><label for="sev" class="select-label wide">Event E<input id="sev" autocomplete="off" value="1,3"></label></div>
+      <div class="stats">
+        <div><span>P(E)</span><strong id="s-PE">—</strong></div>
+        <div><span>(P1) smallest P</span><strong id="s-p1">—</strong></div>
+        <div><span>(P2) P(Ω)</span><strong id="s-p2">—</strong></div>
+        <div><span>(P3) largest additivity gap</span><strong id="s-p3">—</strong></div>
+      </div>
+      <p id="s-status" class="status-message" role="status" aria-live="polite"></p>
+      <h3 class="mini-head">Countable: tests until the first pass</h3>
+      <p>A part is tested until it first passes; each test passes with probability q, independently of the others. Ω = {1, 2, 3, …} counts the tests, with point masses P({k}) = (1 − q)^{k−1} q, which add up to 1 over infinitely many outcomes.</p>
+      <div class="controls">
+        <label for="cq">q <output id="cq-value" for="cq">0.35</output><input id="cq" type="range" min="0.05" max="0.95" step="0.05" value="0.35"></label>
+        <label for="cev" class="select-label">Event<select id="cev"><option value="early" selected>N ≤ 3</option><option value="middle">4 ≤ N ≤ 8</option><option value="late">N ≥ 10</option></select></label>
+      </div>
+      <div class="stats"><div><span>P(event)</span><strong id="c-P">—</strong></div><div><span>Largest point mass</span><strong id="c-max">—</strong></div></div>
+      <h3 class="mini-head">Uncountable: a point uniform in the unit square</h3>
+      <p>Ω = [0, 1)², and P(E) is the area of E. Every single point has probability 0, so the masses of the points in E add up to 0 however large E is: on this Ω, point masses say nothing, and P is given on events.</p>
+      <div class="controls"><label for="uev" class="select-label">Event<select id="uev"><option value="strip" selected>x &lt; 0.4</option><option value="corner">x + y &lt; 0.8</option><option value="curve">y &gt; x³</option></select></label></div>
+      <div class="stats"><div><span>P(event) = area</span><strong id="u-P">—</strong></div><div><span>P({ω}) for any ω</span><strong id="u-pt">0</strong></div></div>
+      <div class="plots">
+        <figure><figcaption><strong>Spinner and tests</strong><span>Left: the spinner, with E outlined. Right: the first 15 point masses of N, with the event shaded.</span></figcaption><svg id="splot" viewBox="0 0 440 360" role="img" aria-labelledby="splot-t"><title id="splot-t">The spinner and the point masses of the test count</title></svg></figure>
+        <figure><figcaption><strong>The uniform square</strong><span>The shaded area is the probability.</span></figcaption><svg id="uplot" viewBox="0 0 440 360" role="img" aria-labelledby="uplot-t"><title id="uplot-t">An event in the unit square</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="pts-title" id="points">
+      <span class="section-label">02 / WHY POINTS ARE NOT ENOUGH</span><h2 id="pts-title">At most n points can weigh 1/n</h2>
+      <p>On any Ω, the set of outcomes with P({ω}) ≥ 1/n has at most n members. So at most countably many outcomes carry positive mass, and on an uncountable Ω all but countably many outcomes have mass 0. The example puts mass c/k² on the point 1/(k + 1) of [0, 1) for k = 1, 2, …, with c = 6/π² so the masses add up to 1. Move n and compare the count with its bound.</p>
+      <div class="controls"><label for="pn">n <output id="pn-value" for="pn">20</output><input id="pn" type="range" min="1" max="200" step="1" value="20"></label></div>
+      <div class="stats"><div><span>Points with mass ≥ 1/n</span><strong id="p-count">—</strong></div><div><span>Bound</span><strong id="p-bound">—</strong></div><div><span>Their total mass</span><strong id="p-mass">—</strong></div></div>
+      <div class="plots one"><figure><figcaption><strong>Point masses c/k² and the level 1/n</strong><span>Bars at or above the dashed line are counted.</span></figcaption><svg id="pplot" viewBox="0 0 760 300" role="img" aria-labelledby="pplot-t"><title id="pplot-t">Point masses against the level one over n</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="venn-title" id="venn">
+      <span class="section-label">03 / AXIOMS TO PROPERTIES</span><h2 id="venn-title">A Venn calculator on the spinner</h2>
+      <p>Using the spinner's masses from section 01, type three events as sector numbers. The page evaluates each consequence of the axioms on both sides: complements, monotonicity (shown when A ⊆ B), inclusion–exclusion for two and three events, and the union bound.</p>
+      <div class="controls">
+        <label for="va" class="select-label">A<input id="va" autocomplete="off" value="1,2"></label>
+        <label for="vb" class="select-label">B<input id="vb" autocomplete="off" value="2,3,4"></label>
+        <label for="vc" class="select-label">C<input id="vc" autocomplete="off" value="4,5"></label>
+      </div>
+      <div class="stats">
+        <div><span>P(Aᶜ) and 1 − P(A)</span><strong id="v-comp">—</strong></div>
+        <div><span>A ⊆ B: P(A) ≤ P(B)</span><strong id="v-mono">—</strong></div>
+        <div><span>P(A ∪ B) and P(A) + P(B) − P(A ∩ B)</span><strong id="v-ie2">—</strong></div>
+        <div><span>P(A ∪ B ∪ C) and the seven-term sum</span><strong id="v-ie3">—</strong></div>
+        <div><span>P(A ∪ B ∪ C) ≤ P(A) + P(B) + P(C)</span><strong id="v-ub">—</strong></div>
+      </div>
+      <p id="v-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>The three events</strong><span>Each region of the diagram shows its probability: the masses of the sectors that lie in exactly that combination of events.</span></figcaption><svg id="vplot" viewBox="0 0 760 340" role="img" aria-labelledby="vplot-t"><title id="vplot-t">Venn diagram with region probabilities</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="sig-title" id="sigma">
+      <span class="section-label">04 / ADDITIVITY TO σ-ADDITIVITY</span><h2 id="sig-title">Partial sums reach 1 only in the limit</h2>
+      <p>The events {N = 1}, {N = 2}, … from the test count partition Ω. Finite additivity covers any finite batch of them, and every finite batch has total probability below 1. Only countable additivity, (P3) with infinitely many events, gives P(Ω) = 1 = Σ P(N = k). The shortfall after K terms is (1 − q)^K. The value of q is the one set in section 01.</p>
+      <div class="controls"><label for="sk">K <output id="sk-value" for="sk">10</output><input id="sk" type="range" min="1" max="60" step="1" value="10"></label></div>
+      <div class="stats"><div><span>Σ_{k≤K} P(N = k)</span><strong id="g-sum">—</strong></div><div><span>Shortfall (1 − q)^K</span><strong id="g-short">—</strong></div></div>
+      <div class="plots one"><figure><figcaption><strong>Partial sums against K</strong><span>Dashed: 1. The partial sums climb towards it without reaching it.</span></figcaption><svg id="gplot" viewBox="0 0 760 300" role="img" aria-labelledby="gplot-t"><title id="gplot-t">Partial sums of the point masses approaching one</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“Probability 0 means impossible.”</dt><dd>In the uniform square every point has probability 0, and one of them occurs.</dd>
+        <dt>“P is always a sum of point masses.”</dt><dd>Only on a finite or countable Ω, or for a law with countably many atoms; section 02 shows why.</dd>
+        <dt>“Finite additivity is enough.”</dt><dd>Section 04: no finite batch of {N = k} reaches probability 1.</dd>
+        <dt>“The union bound is an equality.”</dt><dd>Only when the overlaps carry no probability; section 03 shows the gap.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Events on a spinner</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-union" class="select-label">P(A ∪ B)<input id="ans-union" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-acb" class="select-label">P(Aᶜ ∩ B)<input id="ans-acb" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-inter" class="select-label">P(A ∩ B)<input id="ans-inter" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 1 (August 31, 2026), notes pp. 2–3:</strong> probability spaces; <strong>pp. 4–7:</strong> finite and countable Ω; <strong>pp. 7–9:</strong> uncountable Ω.</li>
+        <li><strong>Lecture 2 (September 2, 2026), notes pp. 6–8:</strong> the axioms and their consequences.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The experiments, events, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
