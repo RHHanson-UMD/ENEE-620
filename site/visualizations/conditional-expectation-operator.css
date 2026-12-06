@@ -1,0 +1,8 @@
+/* Conditional-expectation-operator lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--ce0:#eef3fb;--ce1:#8be6d9;--ce2:#f2c18c;--ce3:#b6a5fa}
+[data-theme="light"]{--ce0:#1b2430;--ce1:#13695d;--ce2:#a05b16;--ce3:#6453a4}
+.table-wrap{overflow-x:auto;margin:16px 0 0}
+.table-wrap[hidden]{display:none}
+.ce-table{border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.ce-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.ce-table th,.ce-table td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}

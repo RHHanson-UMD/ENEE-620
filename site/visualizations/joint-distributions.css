@@ -1,0 +1,4 @@
+/* Joint-distributions lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--jd0:#eef3fb;--jd1:#8be6d9;--jd2:#f2c18c}
+[data-theme="light"]{--jd0:#1b2430;--jd1:#13695d;--jd2:#a05b16}
+svg.draggable{touch-action:none;cursor:grab}

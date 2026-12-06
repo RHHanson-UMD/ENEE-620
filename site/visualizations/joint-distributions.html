@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: the joint CDF F(a₁, a₂) = P(X₁ < a₁, X₂ < a₂) as a heat map, marginals as limits, rectangle probabilities from four signed corners, staircase approximations of a region, same marginals with different joint laws, and a law on a curve with no joint pdf.">
+  <title>Joint CDFs, rectangles and marginals | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./joint-distributions.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./joint-distributions.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#cdf">CDF</a><a href="#rect">Rectangles</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 8–9 / JOINT LAWS</p>
+    <h1>Joint CDFs, rectangles and marginals<span class="period">.</span></h1>
+    <p class="lead">The joint law of a random vector is pinned down by its joint CDF, F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂). Send one argument to +∞ and a marginal CDF appears. Four values of F give the probability of any rectangle. Unions of thin rectangles give other regions. The marginals alone do not fix the joint law, and a joint law can have no pdf even when each coordinate has one.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 8 and 9. The laws, the region, the curve, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>read a joint CDF and get each marginal CDF as a limit;</li>
+          <li>compute a rectangle probability from four signed corner values of F;</li>
+          <li>approximate the probability of a region by unions of rectangles;</li>
+          <li>build two joint laws with the same marginals;</li>
+          <li>explain why a law carried by a curve has no joint pdf.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>One-dimensional CDFs and pdfs; continuity of probability for increasing events; double integrals (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/integration-techniques/">integration techniques</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./change-of-variables.html">change of variables</a> and <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂), with strict inequalities, so F is left-continuous in each argument. Rectangles are half-open, [a₁, b₁) × [a₂, b₂), and then the four-corner formula is exact even when the law has atoms. Below, X and Y stand for X₁ and X₂.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="cdf-title" id="cdf">
+      <span class="section-label">01 / THE JOINT CDF</span><h2 id="cdf-title">The joint CDF and its marginals</h2>
+      <p>The heat map shades F(a₁, a₂) over the plane: it rises to the upper right and never decreases in either argument. Fix a₁ and let a₂ grow: F(a₁, a₂) increases to P(X &lt; a₁) = F_X(a₁), the marginal CDF. The events {X &lt; a₁, Y &lt; a₂} increase to {X &lt; a₁}, so this follows from continuity of probability.</p>
+      <div class="controls">
+        <label for="jlaw" class="select-label">Joint law<select id="jlaw"><option value="logistic" selected>Bivariate logistic, F = 1/(1 + e^{−a₁} + e^{−a₂})</option><option value="quad">f = (3/2)(x² + y²) on the unit square</option><option value="tilt">Uniform marginals with a tilt, f = 1 + 0.8(1 − 2x)(1 − 2y)</option><option value="atoms">Nine atoms on {0, 0.5, 1}²</option><option value="curve">Mass on the curve y = 0.5 + 0.35 sin 2πx</option></select></label>
+        <label for="ja">Fixed first argument a₁ <output id="ja-value" for="ja">0.60</output><input id="ja" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+        <label for="jt">Second argument a₂ <output id="jt-value" for="jt">0.30</output><input id="jt" type="range" min="0" max="2" step="0.01" value="0.3"></label>
+        <div class="actions"><button id="jplay" type="button" class="lesson-button">Send a₂ toward +∞</button></div>
+      </div>
+      <div class="stats">
+        <div><span>(a₁, a₂)</span><strong id="c-point">—</strong></div>
+        <div><span>F(a₁, a₂)</span><strong id="c-F">—</strong></div>
+        <div><span>Marginal F_X(a₁)</span><strong id="c-FX">—</strong></div>
+        <div><span>Gap F_X(a₁) − F(a₁, a₂)</span><strong id="c-gap">—</strong></div>
+      </div>
+      <p id="c-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots">
+        <figure><figcaption><strong>F(a₁, a₂) over the plane</strong><span>Darker means larger. The dot is (a₁, a₂); the dashed line is a₁ fixed.</span></figcaption><svg id="jheat" viewBox="0 0 440 420" role="img" aria-labelledby="jheat-t"><title id="jheat-t">Heat map of the joint CDF</title></svg></figure>
+        <figure><figcaption><strong>a₂ ↦ F(a₁, a₂) and its limit</strong><span>The curve rises to the dashed level F_X(a₁); the horizontal axis runs past the map's edge.</span></figcaption><svg id="jlim" viewBox="0 0 440 420" role="img" aria-labelledby="jlim-t"><title id="jlim-t">F with the first argument fixed, against the second</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="rect-title" id="rect">
+      <span class="section-label">02 / RECTANGLES</span><h2 id="rect-title">Four signed corners</h2>
+      <p>For a₁ &lt; b₁ and a₂ &lt; b₂, P(a₁ ≤ X &lt; b₁, a₂ ≤ Y &lt; b₂) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂). The quadrant below the lower-left corner is subtracted twice, so it is added back once. Drag a corner of the rectangle on the map, or use the sliders. The law is the one chosen in section 01.</p>
+      <div class="controls">
+        <label for="ra1">a₁ <output id="ra1-value" for="ra1">0.30</output><input id="ra1" type="range" min="0" max="1" step="0.01" value="0.3"></label>
+        <label for="rb1">b₁ <output id="rb1-value" for="rb1">0.70</output><input id="rb1" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+        <label for="ra2">a₂ <output id="ra2-value" for="ra2">0.35</output><input id="ra2" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+        <label for="rb2">b₂ <output id="rb2-value" for="rb2">0.80</output><input id="rb2" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      </div>
+      <div class="stats">
+        <div><span>+F(b₁, b₂)</span><strong id="r-bb">—</strong></div>
+        <div><span>−F(a₁, b₂)</span><strong id="r-ab">—</strong></div>
+        <div><span>−F(b₁, a₂)</span><strong id="r-ba">—</strong></div>
+        <div><span>+F(a₁, a₂)</span><strong id="r-aa">—</strong></div>
+        <div><span>P(rectangle)</span><strong id="r-prob">—</strong></div>
+      </div>
+      <p id="r-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>The rectangle and its corners</strong><span>The shading is the law itself: the pdf, the atoms or the curve. Mint corners are added, warm corners subtracted.</span></figcaption><svg id="rmap" viewBox="0 0 640 460" role="img" aria-labelledby="rmap-t" class="draggable"><title id="rmap-t">The rectangle on the law, with signed corners</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="reg-title" id="region">
+      <span class="section-label">03 / OTHER REGIONS</span><h2 id="reg-title">A region from rectangles</h2>
+      <p>The region R = {0 ≤ x &lt; 1, y &lt; 0.25 + 0.5x³} lies under a cubic. Cut [0, 1) into n strips [x_{k−1}, x_k). Each strip under a fixed height c has probability F(x_k, c) − F(x_{k−1}, c), so the staircase probability uses F alone. The curve rises, so heights taken at the left ends give a union inside R and heights at the right ends a union containing R. The two bracket P(R) and close in as n grows.</p>
+      <div class="controls">
+        <label for="glaw" class="select-label">Law<select id="glaw"><option value="quad" selected>f = (3/2)(x² + y²)</option><option value="tilt">Tilted uniform marginals</option><option value="uniform">Independent uniforms</option></select></label>
+        <label for="gn">Strips n <output id="gn-value" for="gn">6</output><input id="gn" type="range" min="1" max="64" step="1" value="6"></label>
+      </div>
+      <div class="stats">
+        <div><span>Inner staircase</span><strong id="g-lower">—</strong></div>
+        <div><span>Exact P(R)</span><strong id="g-exact">—</strong></div>
+        <div><span>Outer staircase</span><strong id="g-upper">—</strong></div>
+        <div><span>Width of the bracket</span><strong id="g-width">—</strong></div>
+      </div>
+      <div class="plots"><figure><figcaption><strong>The region and the staircases</strong><span>Solid strips: the inner union. Outlined strips: the outer union. Line: y = 0.25 + 0.5x³.</span></figcaption><svg id="gmap" viewBox="0 0 440 420" role="img" aria-labelledby="gmap-t"><title id="gmap-t">The region under the cubic and the staircases</title></svg></figure>
+        <figure><figcaption><strong>The bracket against n</strong><span>Inner and outer staircase probabilities for n = 1 to 64; dashed line: exact P(R).</span></figcaption><svg id="gconv" viewBox="0 0 440 420" role="img" aria-labelledby="gconv-t"><title id="gconv-t">The staircase bracket as the number of strips grows</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="same-title" id="same">
+      <span class="section-label">04 / MARGINALS ARE NOT ENOUGH</span><h2 id="same-title">Same marginals, different joint laws</h2>
+      <p>Each pair below has identical marginal CDFs. Their joint laws still differ, and a square [0, c) × [0, c) shows it.</p>
+      <div class="controls">
+        <label for="spair" class="select-label">Pair<select id="spair"><option value="quad" selected>(3/2)(x² + y²) and the product of its marginals</option><option value="tilt">The tilted law and independent uniforms</option></select></label>
+        <label for="sc">Square side c <output id="sc-value" for="sc">0.50</output><input id="sc" type="range" min="0.05" max="1" step="0.05" value="0.5"></label>
+      </div>
+      <div class="stats">
+        <div><span>Largest marginal CDF difference</span><strong id="s-marg">—</strong></div>
+        <div><span>P(square), first law</span><strong id="s-p1">—</strong></div>
+        <div><span>P(square), second law</span><strong id="s-p2">—</strong></div>
+      </div>
+      <p id="s-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots">
+        <figure><figcaption><strong id="s-cap1">First law: pdf</strong><span>The square [0, c)² outlined.</span></figcaption><svg id="smap1" viewBox="0 0 440 420" role="img" aria-labelledby="smap1-t"><title id="smap1-t">The first joint pdf</title></svg></figure>
+        <figure><figcaption><strong id="s-cap2">Second law: pdf</strong><span>Same shade scale as the first.</span></figcaption><svg id="smap2" viewBox="0 0 440 420" role="img" aria-labelledby="smap2-t"><title id="smap2-t">The second joint pdf</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="curve-title" id="curve">
+      <span class="section-label">05 / MASS ON A CURVE</span><h2 id="curve-title">Each coordinate has a pdf, the pair does not</h2>
+      <p>Let X be uniform on [0, 1) and Y = 0.5 + 0.35 sin 2πX. X has a pdf, and so does Y: its pdf has an arcsine shape on (0.15, 0.85). But (X, Y) always lies on the graph of a function, a set of zero area. A joint pdf would give that set probability zero; it has probability one. The band within δ of the curve makes the same point numerically: its probability is 1, while its area is at most 2δ.</p>
+      <div class="controls">
+        <label for="cdelta">Band half-width δ <output id="cdelta-value" for="cdelta">0.050</output><input id="cdelta" type="range" min="0.005" max="0.1" step="0.005" value="0.05"></label>
+      </div>
+      <div class="stats">
+        <div><span>P(band)</span><strong id="v-prob">—</strong></div>
+        <div><span>Area of the band, at most</span><strong id="v-area">—</strong></div>
+        <div><span>P / area, at least</span><strong id="v-ratio">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>400 draws of (X, Y) and the band</strong><span>Fixed seed. Every draw lies on the curve.</span></figcaption><svg id="cmap" viewBox="0 0 440 420" role="img" aria-labelledby="cmap-t"><title id="cmap-t">Draws on the curve and the band around it</title></svg></figure>
+        <figure><figcaption><strong>The pdf of Y</strong><span>Arcsine shape; it is unbounded at 0.15 and 0.85 but integrable.</span></figcaption><svg id="cpdf" viewBox="0 0 440 420" role="img" aria-labelledby="cpdf-t"><title id="cpdf-t">The marginal pdf of Y</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“The marginals determine the joint law.”</dt><dd>Section 04: two different joint laws share both marginals.</dd>
+        <dt>“If X and Y each have a pdf, (X, Y) has one.”</dt><dd>Section 05: the pair can live on a curve.</dd>
+        <dt>“P(rectangle) = F(b₁, b₂) − F(a₁, a₂).”</dt><dd>That subtracts only the lower-left quadrant; the two side strips need their own corners.</dd>
+        <dt>“With F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂), a closed rectangle comes from the same formula.”</dt><dd>The four-corner formula gives the half-open rectangle [a₁, b₁) × [a₂, b₂). Atoms on the top or right edge are left out (try the atoms law).</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Probabilities from F</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-rect" class="select-label">P(rectangle)<input id="ans-rect" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-marg" class="select-label">F_X(b₁)<input id="ans-marg" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-strip" class="select-label">P(X ≥ a₁, Y &lt; b₂)<input id="ans-strip" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 8 (September 28, 2026), notes pp. 2–4:</strong> the joint CDF and marginals; <strong>pp. 4–6:</strong> the discrete and continuous cases and the decomposition; <strong>pp. 6–7:</strong> a law on a curve.</li>
+        <li><strong>Lecture 9 (September 30, 2026), notes pp. 1–2:</strong> the Borel σ-field on ℝⁿ; <strong>pp. 2–4:</strong> rectangles; <strong>pp. 4–5:</strong> non-rectangular sets; <strong>pp. 5–6:</strong> the pmf and pdf cases.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The laws, the region, the curve, figures, misconceptions, the practice generator and all graphics are original. The bivariate logistic CDF is a standard textbook law.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
