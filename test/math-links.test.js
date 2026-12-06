@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const PUBLISHED = new Set(['leibniz-integral-rule', 'determinants-inverses', 'conditional-probability', 'bayes-rule', 'covariance', 'eigenvalues-eigenvectors', 'expectation', 'fourier-transform', 'moment-generating-functions']);
+const PUBLISHED = new Set(['leibniz-integral-rule', 'determinants-inverses', 'conditional-probability', 'bayes-rule', 'covariance', 'eigenvalues-eigenvectors', 'expectation', 'fourier-transform', 'moment-generating-functions', 'convexity']);
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
 
