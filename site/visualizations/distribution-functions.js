@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 export const DEFAULTS = { ca: 0, ia: 0, ib: 1.5, jn: 1 };
 export const SELECTS = { mfield: 'four', mmap: 'steps', claw: 'mixed', cconv: 'lt', itype: 'cc' };
-export const XIDS = OMEGA.map(w => `xo-${w}`);
+export const XIDS = OMEGA.map((_, i) => `xo-${i + 1}`);
 
 const minus = s => String(s).replace(/-/g, '−');
 export const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
