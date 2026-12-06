@@ -1,6 +1,6 @@
 // Math Concepts refresher links (issue #30). Lessons link only to published
 // concept pages on the main site; a planned page or a mistyped slug must not slip in.
-// PUBLISHED lists the slugs verified live (HTTP 200) on 2026-12-05. Add a slug here only after
+// PUBLISHED lists the slugs verified live (HTTP 200) on 2026-12-05; the first four were added on 2026-12-06. Add a slug here only after
 // opening its page at https://rhhanson-umd.github.io/math/<slug>/.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const PUBLISHED = new Set(['leibniz-integral-rule', 'determinants-inverses', 'conditional-probability', 'bayes-rule', 'covariance', 'eigenvalues-eigenvectors', 'expectation', 'fourier-transform', 'moment-generating-functions', 'convexity', 'integration-techniques', 'multivariate-gaussian']);
+const PUBLISHED = new Set(['sigma-fields-measurability', 'borel-cantelli', 'lebesgue-decomposition', 'conditional-independence', 'leibniz-integral-rule', 'determinants-inverses', 'conditional-probability', 'bayes-rule', 'covariance', 'eigenvalues-eigenvectors', 'expectation', 'fourier-transform', 'moment-generating-functions', 'convexity', 'integration-techniques', 'multivariate-gaussian']);
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
 
