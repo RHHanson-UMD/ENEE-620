@@ -39,6 +39,9 @@ test('readouts and the statements printed on the page match the engine', () => {
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1, 'exactly one CDF convention note');
+  assert.match(notes[0], /Some references write F\(x\) = P\(X ≤ x\)[\s\S]*this page uses[\s\S]*F\(x\) = P\(X &lt; x\), which is left-continuous/);
   
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer"/);
   for (const page of ['convergence-modes', 'tail-bounds']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

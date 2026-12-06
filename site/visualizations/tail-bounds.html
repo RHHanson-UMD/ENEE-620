@@ -28,24 +28,27 @@
           <li>derive Markov's inequality from the pointwise bound |y|^k ≥ ε^k·𝟙(|y| &gt; ε), and Chebyshev's and the q-th moment bound from it;</li>
           <li>apply the generalized Markov bound E g(X)/g(t) and choose g well;</li>
           <li>optimize the Chernoff bound ψ_X(s)e^(−st) over s, and say when it is unavailable;</li>
-          <li>compare how Chebyshev and Chernoff bounds on a sample mean decay with n.</li></ul></div>
+          <li>compare how Chebyshev and Chernoff bounds on a sample mean decay with n;</li>
+          <li>prove the Cauchy–Schwarz inequality by minimizing a mean square, and use the words correlation, uncorrelated and orthogonal precisely.</li></ul></div>
         <div><h3 class="mini-head">You should already know</h3><ul class="tight">
-          <li>Expectation, variance and moments; the moment generating function ψ_X(s) = E[e^(sX)].</li>
+          <li>Expectation, variance and moments; the moment generating function ψ_X(s) = E[e^(sX)], s real.</li>
           <li>The Binomial, Poisson, Gamma, Gaussian and lognormal laws.</li>
           <li>Dependence and moments: <a class="inline-link" href="./uncorrelated-dependent.html">Uncorrelated but dependent</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), so P(X ≥ t) = 1 − F(t). Every bound here caps P(X ≥ t); for the discrete laws the page also shows P(X &gt; t), which differs from P(X ≥ t) exactly when t is a possible value. m = E[X] and σ² = Var X. A moment bound written with (t − m) applies for t &gt; m.</p>
+      <p class="convention-note"><strong>CDF convention.</strong> This page uses the left-continuous CDF: a CDF is F(x) = P(X &lt; x), so P(X ≥ t) = 1 − F(t), and the jump F(t+) − F(t) = P(X = t). Some references write F(x) = P(X ≤ x), so that P(X &gt; t) = 1 − F(t); the two differ only at atoms.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Every bound here caps P(X ≥ t); for the discrete laws the page also shows P(X &gt; t), which differs from P(X ≥ t) exactly when t is a possible value. m = E[X] and σ² = Var X. A moment bound written with (t − m) applies for t &gt; m.</p>
     </section>
 
     <section class="panel" aria-labelledby="bounds-title" id="bounds">
       <span class="section-label">01 / THE BOUNDS</span><h2 id="bounds-title">Every bound against the exact tail</h2>
-      <p>Each bound uses a different piece of information about X:</p>
+      <p>All of them come from one statement, the <strong>general Markov inequality</strong>: for k &gt; 0 and ε &gt; 0, P(|Y| &gt; ε) ≤ E|Y|^k/ε^k. Markov's inequality is k = 1; Chebyshev's is k = 2 with the centered variable Y = X − m. The proof in section 02 splits Ω into {|Y| &gt; ε} and its complement; splitting into {|Y| ≥ ε} and its complement works just as well, so the non-strict tail obeys the same bound. The two tails differ only when |Y| has an atom at ε, which can happen only for a law with atoms. A more general form replaces the power by a function: for a nonnegative, nondecreasing Borel g with g(ε) &gt; 0, P(X ≥ ε) ≤ E g(X)/g(ε).</p>
+      <p>Each bound uses a different piece of information about X, and more information buys a tighter bound far enough into the tail. A bound says something only when it is below 1.</p>
       <ul class="tight">
         <li><strong>Markov</strong> (k = 1): P(X ≥ t) ≤ P(|X| ≥ t) ≤ E|X|/t, for t &gt; 0.</li>
         <li><strong>Second moment, uncentered:</strong> P(X ≥ t) ≤ E[X²]/t². <strong>Centered (Chebyshev):</strong> P(X ≥ t) ≤ P(|X − m| ≥ t − m) ≤ σ²/(t − m)².</li>
         <li><strong>q-th moment:</strong> P(X ≥ t) ≤ E|X − m|^q/(t − m)^q, for any real q &gt; 0.</li>
-        <li><strong>Generalized Markov:</strong> P(X ≥ t) ≤ E g(X)/g(t) for any g ≥ 0 that is nondecreasing on [t, ∞), since then X ≥ t forces g(X) ≥ g(t). Here g(y) = (y − m + c)² with c ≥ 0, so E g(X) = σ² + c².</li>
-        <li><strong>Chernoff:</strong> P(X ≥ t) ≤ ψ_X(s)e^(−st) for every s ≥ 0 where ψ_X is finite. The best s, s*, minimizes it.</li>
+        <li><strong>Generalized Markov:</strong> P(X ≥ t) ≤ E g(X)/g(t). The proof needs only g ≥ 0 everywhere and g nondecreasing on [t, ∞), since then X ≥ t forces g(X) ≥ g(t). Here g(y) = (y − m + c)² with c ≥ 0, so E g(X) = σ² + c².</li>
+        <li><strong>Chernoff:</strong> g(x) = e^(sx) with s &gt; 0 gives P(X ≥ t) ≤ ψ_X(s)e^(−st) for every s &gt; 0 where ψ_X is finite; the slider also allows s = 0, which gives the trivial bound 1. The best s, s*, minimizes it. Optimizing an exponential moment over s is the first step toward measure concentration: tail bounds that fall off exponentially fast.</li>
       </ul>
       <div class="controls">
         <label for="law" class="select-label">Law<select id="law"><option value="binom">Binomial (sum of Bernoullis)</option><option value="poisson" selected>Poisson</option><option value="gamma">Gamma</option><option value="exponential">Exponential</option><option value="gauss">Gaussian, mean 0</option><option value="lognormal">Lognormal (heavy-tailed)</option></select></label>
@@ -81,7 +84,7 @@
 
     <section class="panel" aria-labelledby="ind-title" id="indicator">
       <span class="section-label">02 / WHERE THE BOUNDS COME FROM</span><h2 id="ind-title">The indicator picture</h2>
-      <p>For every real y, |y|^k ≥ ε^k·𝟙(|y| &gt; ε): where |y| ≤ ε the right side is 0, and where |y| &gt; ε the left side is larger than ε^k. Put a random variable in for y and take expectations: E|Y|^k ≥ ε^k·P(|Y| &gt; ε). With Y = X this is Markov's inequality (k = 1); with Y = X − m and k = 2 it is Chebyshev's. The gap between the two curves is what each bound gives away.</p>
+      <p>For every real y, |y|^k ≥ ε^k·𝟙(|y| &gt; ε): where |y| ≤ ε the right side is 0, and where |y| &gt; ε the left side is larger than ε^k. Put a random variable in for y and take expectations: E|Y|^k ≥ ε^k·P(|Y| &gt; ε). With Y = X this is Markov's inequality (k = 1); with Y = X − m and k = 2 it is Chebyshev's. The generalized form has the same proof: g(X) ≥ g(ε)·𝟙(X ≥ ε) because g ≥ 0 and g is nondecreasing; take expectations. The gap between the two curves is what each bound gives away.</p>
       <div class="controls">
         <label for="ik">Power k <output id="ik-value" for="ik">2.0</output><input id="ik" type="range" min="0.25" max="4" step="0.25" value="2"></label>
         <label for="ie">Level ε <output id="ie-value" for="ie">1.2</output><input id="ie" type="range" min="0.2" max="2.5" step="0.1" value="1.2"></label>
@@ -89,6 +92,9 @@
       <div class="plots one">
         <figure><figcaption><strong>|y|^k and ε^k·𝟙(|y| &gt; ε)</strong><span>Solid: |y|^k. Dashed: the step. The solid curve never drops below the step.</span></figcaption><svg id="ind" viewBox="0 0 880 320" role="img" aria-labelledby="ind-t"><title id="ind-t">Power function and scaled indicator</title></svg></figure>
       </div>
+      <h3 class="mini-head">Cauchy–Schwarz from a minimization</h3>
+      <p>Second moments give one more inequality by the same move: the expectation of something nonnegative is nonnegative. For X₁, X₂ with finite second moments and every real a, 0 ≤ E[(X₁ − aX₂)²] = E[X₁²] − 2aE[X₁X₂] + a²E[X₂²]. If E[X₂²] &gt; 0, the minimizing a is a* = E[X₁X₂]/E[X₂²], the coefficient of the projection of X₁ onto X₂, and the minimum value is E[X₁²] − (E[X₁X₂])²/E[X₂²] ≥ 0. Hence (E[X₁X₂])² ≤ E[X₁²]E[X₂²], with equality if and only if X₁ = a*X₂ almost surely. (If E[X₂²] = 0, then X₂ = 0 a.s. and both sides are 0.)</p>
+      <p class="fineprint"><strong>Vocabulary.</strong> The correlation of X₁ and X₂ is E[X₁X₂]. They are orthogonal when E[X₁X₂] = 0 and uncorrelated when Cov(X₁, X₂) = 0. The correlation coefficient ρ = Cov(X₁, X₂)/(σ₁σ₂) always lies in [−1, 1]. Some references use “correlation” for ρ itself; this page uses it for E[X₁X₂].</p>
     </section>
 
     <section class="panel" aria-labelledby="mean-title" id="mean">

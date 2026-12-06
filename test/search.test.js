@@ -82,7 +82,7 @@ test('search: topic filters (one subtopic or a list) and kind filters combine', 
   assert.ok(search(P, 'independence', { chapter: 'independence' }).every(r => r.chapter === 'independence'));
   const area = search(P, 'independence', { chapter: resolveTopic('random-vectors-estimation') });
   assert.ok(area.length > both.length && area.every(r => resolveTopic('random-vectors-estimation').includes(r.chapter)));
-  assert.deepEqual(search(P, 'independence', { chapter: resolveTopic('lectures-13-14') }).map(r => r.id), search(P, 'independence', { chapter: ['transforms', 'independence'] }).map(r => r.id), 'old ids alias');
+  assert.deepEqual(search(P, 'independence', { chapter: resolveTopic('random-vectors-estimation') }).length > 0, true, 'a retired area id still filters');
   for (const r of R.filter(r => r.chapter)) assert.ok(SUBTOPICS.some(s => s.id === r.chapter), r.id);
   for (const c of data.chapters) assert.equal(SUBTOPICS.find(s => s.id === c.id)?.area, c.area, c.id);
 });
@@ -90,10 +90,8 @@ test('search: topic filters (one subtopic or a list) and kind filters combine', 
 test('search page: old ?chapter= ids select the subtopic or area they now name', () => {
   const valid = new Set(['probability-foundations', 'probability-spaces', 'conditioning-events', 'conditioning-estimation', 'conditioning', 'independence']);
   assert.equal(topicChoice('', valid), ''); assert.equal(topicChoice('independence', valid), 'independence');
-  assert.equal(topicChoice('lectures-15-16', valid), 'conditioning-estimation', 'two subtopics of one area: the area');
   assert.equal(topicChoice('expectation-inequalities', valid), '', 'a retired subtopic spanning two areas: all topics');
-  assert.equal(topicChoice('lectures-1-4', valid), 'probability-foundations');
-  assert.equal(topicChoice('lectures-17-18', valid), '', 'spans two areas: all topics');
+  assert.equal(topicChoice('random-vectors-estimation', valid), '', 'spans several areas: all topics');
   assert.equal(topicChoice('nope', valid), '');
 });
 

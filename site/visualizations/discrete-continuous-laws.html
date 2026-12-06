@@ -33,14 +33,15 @@
           <li>Distribution functions and their jumps; integrals (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/integration-techniques/">integration techniques</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/lebesgue-decomposition/">Lebesgue decomposition of a probability law</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./distribution-functions.html">random variables and the left-continuous CDF</a>, <a class="inline-link" href="./expectation-simple-functions.html">building E[X] from staircases</a> and <a class="inline-link" href="./joint-distributions.html">joint CDFs, rectangles and marginals</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, F(x) = P(X &lt; x), left-continuous, with right limit F(x+) = P(X ≤ x). The jump at x is F(x+) − F(x) = P(X = x).</p>
+      <p class="convention-note"><strong>Convention.</strong> This page uses F(x) = P(X &lt; x), left-continuous, with right limit F(x+) = P(X ≤ x). Because F is left-continuous, the jump at x is F(x+) − F(x) = P(X = x). Some references write F(x) = P(X ≤ x), which is right-continuous, and then the jump is F(x) − F(x−); the two agree except at atoms.</p>
+      <p class="fineprint"><strong>Notation.</strong> A discrete law sits on a countable support x₁, x₂, … and has pmf p_X(xᵢ) = P(X = xᵢ). An absolutely continuous law has a pdf f_X with F_X(a) = ∫_{−∞}^{a} f_X(t) dt; the integration variable t is kept distinct from the limit a. Subscripts name the variable and are dropped when it is clear. Families are written Bin(m, p) and Poisson(λ), and an exponential rate is written with a letter such as a. A CDF has at most countably many jumps, so a discrete law has a countable support.</p>
     </section>
 
     <section class="panel" aria-labelledby="forms-title" id="forms">
       <span class="section-label">01 / THE TWO FORMS</span><h2 id="forms-title">Staircase and integral</h2>
       <p>Left: a pmf p and its CDF, which is flat between atoms and jumps by p(xᵢ) at each atom, so F(xᵢ+) − F(xᵢ) = p(xᵢ). Right: a pdf f and its CDF F(x) = ∫_{−∞}^{x} f(t) dt, which has no jumps and whose slope is f wherever f is continuous. The probe x reads both.</p>
       <div class="controls">
-        <label for="fpmf" class="select-label">pmf<select id="fpmf"><option value="poisson" selected>Poisson, mean λ</option><option value="four">Four atoms at −1, 0.5, 2 and 3.5</option></select></label>
+        <label for="fpmf" class="select-label">pmf<select id="fpmf"><option value="poisson" selected>Poisson(λ)</option><option value="four">Four atoms at −1, 0.5, 2 and 3.5</option></select></label>
         <label for="flam">λ <output id="flam-value" for="flam">2.5</output><input id="flam" type="range" min="0.5" max="6" step="0.1" value="2.5"></label>
         <label for="fpdf" class="select-label">pdf<select id="fpdf"><option value="gamma2" selected>f(x) = x e^{−x} for x &gt; 0</option><option value="tri">Triangle on [0, 3] with its peak at 1</option><option value="logistic">Logistic, f(x) = e^{−x}/(1 + e^{−x})²</option></select></label>
         <label for="fx">Probe x <output id="fx-value" for="fx">2.00</output><input id="fx" type="range" min="-2" max="8" step="0.05" value="2"></label>
@@ -59,7 +60,7 @@
 
     <section class="panel" aria-labelledby="dens-title" id="density">
       <span class="section-label">02 / A DENSITY IS NOT A PROBABILITY</span><h2 id="dens-title">Peaks without bound, mass 1</h2>
-      <p>The family f_c(x) = (c + 1)x^c on [0, 1) has total mass 1 for every c ≥ 0, yet its value near x = 1 is close to c + 1, as large as you like. A pdf value is a rate: P(x ≤ X &lt; x + dx) ≈ f(x)·dx only for short intervals, and the ratio P/dx tends to f(x) as dx → 0 wherever f is continuous.</p>
+      <p>The family f_c(x) = (c + 1)x^c on [0, 1) has total mass 1 for every c ≥ 0, yet its value near x = 1 is close to c + 1, as large as you like. A pdf value is a rate, probability per unit length on [x, x + dx): P(x ≤ X &lt; x + dx) ≈ f(x)·dx only for short intervals, and the ratio P/dx tends to f(x) as dx → 0 wherever f is continuous.</p>
       <div class="controls">
         <label for="dc">c <output id="dc-value" for="dc">12</output><input id="dc" type="range" min="0" max="30" step="1" value="12"></label>
         <label for="dx">x <output id="dx-value" for="dx">0.90</output><input id="dx" type="range" min="0" max="0.99" step="0.01" value="0.9"></label>
@@ -77,7 +78,7 @@
 
     <section class="panel" aria-labelledby="mix-title" id="mixtures">
       <span class="section-label">03 / MIXTURES</span><h2 id="mix-title">F = αF⁽¹⁾ + (1 − α)F⁽²⁾, and back</h2>
-      <p>Mix an absolutely continuous law F⁽¹⁾ with weight α and the four-atom discrete law F⁽²⁾ with weight 1 − α. The CDF alone gives the decomposition back. Scan a fine grid for steps too large for a bounded density, locate each jump by bisection, and read its size as F(x+) − F(x). The jumps add up to 1 − α, and subtracting them leaves α times the continuous CDF. The scan works because each continuous part offered here has a bounded density, so over one short grid cell it adds only a little probability, while every atom adds a fixed amount.</p>
+      <p>Mixed laws do occur, but most later lessons work with laws that are purely discrete or purely continuous; this section only shows that the CDF determines the split. Mix an absolutely continuous law F⁽¹⁾ with weight α and the four-atom discrete law F⁽²⁾ with weight 1 − α. The CDF alone gives the decomposition back. Scan a fine grid for steps too large for a bounded density, locate each jump by bisection, and read its size as F(x+) − F(x). The jumps add up to 1 − α, and subtracting them leaves α times the continuous CDF. The scan works because each continuous part offered here has a bounded density, so over one short grid cell it adds only a little probability, while every atom adds a fixed amount.</p>
       <div class="controls">
         <label for="malpha">α <output id="malpha-value" for="malpha">0.60</output><input id="malpha" type="range" min="0" max="1" step="0.05" value="0.6"></label>
         <label for="mpdf" class="select-label">Continuous part<select id="mpdf"><option value="gamma2" selected>f(x) = x e^{−x} for x &gt; 0</option><option value="tri">Triangle on [0, 3] with its peak at 1</option><option value="logistic">Logistic, f(x) = e^{−x}/(1 + e^{−x})²</option></select></label>
@@ -96,7 +97,7 @@
 
     <section class="panel beyond" aria-labelledby="cantor-title" id="cantor">
       <span class="section-label">04 / BEYOND THE CORE MATERIAL</span><h2 id="cantor-title">The Cantor law: continuous, no density</h2>
-      <p>Start with the uniform law on [0, 1]. At each level, remove the open middle third of every remaining interval and spread the mass uniformly over the 2ⁿ pieces that are left. The level-n CDF is continuous. The total length of the pieces is (2/3)ⁿ and the density on them is (3/2)ⁿ. The CDFs converge uniformly to the Cantor function, which is continuous, so the limit law has no atoms. Its mass sits on a set of length zero, so it has no density either. Every CDF splits into a discrete part, an absolutely continuous part and a singular-continuous part; this law is purely singular-continuous. Shown by iterating the construction, not proved here.</p>
+      <p>Start with the uniform law on [0, 1]. At each level, remove the open middle third of every remaining interval and spread the mass uniformly over the 2ⁿ pieces that are left. The level-n CDF is continuous. The total length of the pieces is (2/3)ⁿ and the density on them is (3/2)ⁿ. The CDFs converge uniformly to the Cantor function, which is continuous, so the limit law has no atoms. Its mass sits on a set of length zero, so it has no density either. Every CDF splits into a discrete part, an absolutely continuous part and a singular-continuous part; this law is purely singular-continuous. Here “singular” means that the law puts all its mass on a set of length zero while having no atoms; a pure-jump law is called discrete, not singular. Shown by iterating the construction, not proved here.</p>
       <div class="controls">
         <label for="cn">Level n <output id="cn-value" for="cn">3</output><input id="cn" type="range" min="0" max="10" step="1" value="3"></label>
       </div>

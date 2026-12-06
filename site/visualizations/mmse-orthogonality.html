@@ -25,7 +25,8 @@
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>state the orthogonality principle and use it to show that E[X | Y] minimizes the mean-squared error over all square-integrable g(Y);</li>
+          <li>state the orthogonality principle in product form and in error form, and use it to show that E[X | Y] minimizes the mean-squared error over all square-integrable g(Y);</li>
+          <li>prove the converse: an estimator in 𝒢₂ with minimum MSE has an error orthogonal to every square-integrable function of Y;</li>
           <li>derive the linear MMSE coefficients a*, b* from orthogonality to 1 and Y, and say when they are unique;</li>
           <li>split any affine estimator's MSE into MMSE, the price of linearity, and its own excess;</li>
           <li>distinguish a residual that is orthogonal to (uncorrelated with) the data from one that is independent of it, and name assumptions under which the second holds.</li></ul></div>
@@ -37,8 +38,25 @@
       </div>
     </section>
 
+    <section class="panel" aria-labelledby="op-title" id="principle">
+      <span class="section-label">01 / THE PRINCIPLE</span><h2 id="op-title">Estimators, classes and the orthogonality principle</h2>
+      <p><strong>Estimator and estimate.</strong> X is real and is not observed; Y ∈ ℝᵐ is (m = 1 in the experiment below; for X ∈ ℝⁿ apply everything coordinate by coordinate). An <em>estimator</em> is a deterministic Borel map g: ℝᵐ → ℝ. The <em>estimate</em> is g(Y), a random variable, or g(y), a number once Y = y has been observed. Its quality is the mean-squared error MSE(g) = E[(X − g(Y))²], minimised over a class of estimators:</p>
+      <ul class="tight">
+        <li>𝒢₂, all Borel g with E[g(Y)²] &lt; ∞. Its optimum is the MMSE estimator, g(y) = E[X | Y = y].</li>
+        <li>𝒢ₗ, the estimators g(y) = aᵀy + b. They are called linear although they are affine. The optimum is written with a hat, Ê[X | Y = y].</li>
+      </ul>
+      <p><strong>The orthogonality principle (OP).</strong> Let E[X²] &lt; ∞. In product form, E[g(Y)·E[X | Y]] = E[g(Y)·X]; in error form, E[(X − E[X | Y])·g(Y)] = 0. Both hold for every g ∈ 𝒢₂: the error is orthogonal to every square-integrable Borel function of Y, not only to the linear ones.</p>
+      <p><strong>Theorem.</strong> Let E[X²] &lt; ∞ and h ∈ 𝒢₂. Then E[(X − h(Y))·g(Y)] = 0 for every g ∈ 𝒢₂ if and only if h attains the minimum of MSE(g) over 𝒢₂.</p>
+      <ol class="tight">
+        <li><strong>Orthogonality ⇒ minimum (the MMSE property).</strong> For g ∈ 𝒢₂ write X − g(Y) = (X − h(Y)) + (h(Y) − g(Y)). Since h − g ∈ 𝒢₂, the cross term 2E[(X − h(Y))(h(Y) − g(Y))] is 0, so MSE(g) = MSE(h) + E[(h(Y) − g(Y))²] ≥ MSE(h), with equality only if g(Y) = h(Y) with probability 1.</li>
+        <li><strong>Minimum ⇒ orthogonality, by contradiction.</strong> Suppose h is optimal but E[(X − h(Y))·g(Y)] = c ≠ 0 for some g ∈ 𝒢₂; then E[g(Y)²] &gt; 0. Step from h along g: MSE(h + εg) = MSE(h) − 2εc + ε²E[g(Y)²], which is smaller than MSE(h) for ε = c/E[g(Y)²]. That contradicts optimality.</li>
+      </ol>
+      <p><strong>Corollary.</strong> The constants form a subclass, and orthogonality to g ≡ 1 picks out the mean: E[(X − c)²] = Var X + (E X − c)² is smallest at c = E X. The same test g ≡ 1 shows that the MMSE error e = X − E[X | Y] has zero mean; being orthogonal to every g(Y) and zero-mean, e is uncorrelated with every square-integrable function of Y. Uncorrelated is still not independent (section 05).</p>
+      <p><strong>Projection picture.</strong> E[X | Y] is the orthogonal projection of X onto the subspace of square-integrable functions of Y, and the error X − E[X | Y] is perpendicular to that subspace. A planar sketch with a line for the subspace shows the right angle but understates the nonlinear case: the subspace contains every nonlinear function of Y, and the affine class 𝒢ₗ is only a small part of it.</p>
+    </section>
+
     <section class="panel" aria-labelledby="model-title" id="experiment">
-      <div class="panel-heading"><div><span class="section-label">01 / EXPERIMENT</span><h2 id="model-title">Estimate X from Y</h2></div>
+      <div class="panel-heading"><div><span class="section-label">02 / EXPERIMENT</span><h2 id="model-title">Estimate X from Y</h2></div>
         <div class="actions"><button id="snap" type="button" class="lesson-button">Set g to Ê</button><button id="reset" type="button" class="lesson-button secondary">Reset</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
       <div class="preset-row" role="group" aria-label="Preset models">
         <span class="preset-label">Presets:</span>
@@ -103,7 +121,7 @@
     </section>
 
     <section class="panel" id="steps" aria-labelledby="steps-title">
-      <div class="panel-heading"><div><span class="section-label">02 / STEP THROUGH</span><h2 id="steps-title">From the estimation problem to independence</h2></div>
+      <div class="panel-heading"><div><span class="section-label">03 / STEP THROUGH</span><h2 id="steps-title">From the estimation problem to independence</h2></div>
         <div class="actions"><button id="step-prev" type="button" class="lesson-button secondary">◀ Previous</button><button id="step-next" type="button" class="lesson-button">Next ▶</button></div></div>
       <p>The steps use the model and estimator currently selected above.</p>
       <ol class="step-dots" id="step-dots" aria-label="Derivation progress"></ol>
@@ -111,7 +129,7 @@
     </section>
 
     <section class="panel" aria-labelledby="worked-title">
-      <span class="section-label">03 / WORKED EXAMPLES</span><h2 id="worked-title">Two cases where a line is not enough</h2>
+      <span class="section-label">04 / WORKED EXAMPLES</span><h2 id="worked-title">Two cases where a line is not enough</h2>
       <div class="step-grid">
         <article><span class="step-label">EXAMPLE 1 / A BINARY SIGNAL IN GAUSSIAN NOISE</span><h3>X = ±1 equally likely, Y = X + N, N ~ N(0, 1)</h3>
           <p><strong>Linear:</strong> E X = 0, Var X = 1, Cov(X, Y) = Var X = 1, Var Y = 2. So a* = ½, b* = 0 and the linear MMSE is 1 − 1²/2 = ½.</p>
@@ -129,7 +147,7 @@
     </section>
 
     <section class="panel" aria-labelledby="mis-title">
-      <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
       <dl class="misconceptions">
         <dt>“The MMSE residual is orthogonal to the data, so it is independent of the data.”</dt><dd>Orthogonality says E[e·g(Y)] = 0 for every g, so E[e | Y] = 0. It says nothing about the spread of e given Y. In the binary model, Var(e | Y = y) = 1 − tanh²(y/σ² + ½ ln(p/(1−p))) depends on y, so e and Y are dependent.</dd>
         <dt>“With Gaussian noise the linear estimator is optimal.”</dt><dd>What matters is the joint law of (X, Y). In the binary model the noise is Gaussian but X is not, so (X, Y) is not jointly Gaussian and E[X | Y] = tanh(Y/σ² + ½ ln(p/(1−p))) is nonlinear.</dd>
@@ -140,7 +158,7 @@
     </section>
 
     <section class="panel" id="practice" aria-labelledby="practice-title">
-      <div class="panel-heading"><div><span class="section-label">05 / PRACTICE</span><h2 id="practice-title">Linear MMSE from second moments</h2></div>
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Linear MMSE from second moments</h2></div>
         <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
       <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.005 are accepted; fractions such as 1/4 are fine.</p>
       <form id="practice-form" class="practice-grid" novalidate>
@@ -156,8 +174,8 @@
     </section>
 
     <section class="panel" aria-labelledby="apps-title">
-      <span class="section-label">06 / APPLICATIONS (SUPPLEMENTAL)</span><h2 id="apps-title">Where this shows up</h2>
-      <p>General engineering context, not claims about course coverage.</p>
+      <span class="section-label">07 / APPLICATIONS (SUPPLEMENTAL)</span><h2 id="apps-title">Where this shows up</h2>
+      <p>General engineering context, beyond the core material.</p>
       <ul class="tight">
         <li><strong>Soft decisions in digital receivers:</strong> tanh(y/σ² + ½ ln(p/(1−p))) is the conditional-mean estimate of a ±1 symbol, which iterative decoders exchange instead of hard decisions.</li>
         <li><strong>Wiener and Kalman filtering:</strong> linear MMSE estimators built from second moments alone. Their errors are orthogonal to the data, and joint Gaussianity guarantees independence.</li>
@@ -168,7 +186,7 @@
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA).</p>
       <p>The derivation of a* and b* from orthogonality to 1 and Y, the Pythagorean split, the four models, the test functions, the independence witnesses, the worked examples and all graphics are original.</p>
-      <p><strong>Conventions:</strong> X ⫫ Y means independent and e ⊥ Y means orthogonal (here, with E[e] = 0, uncorrelated), following the course convention. 𝒢₂ is the set of Borel g with E[g(Y)²] &lt; ∞, and 𝒢ₗ is the set of affine g(y) = a·y + b. sign(Y) is used as a test function with sign(0) = 0. This choice is immaterial, since {Y = 0} has probability zero in every model here.</p>
+      <p><strong>Conventions:</strong> X ⫫ Y means independent and e ⊥ Y means orthogonal (here, with E[e] = 0, uncorrelated). 𝒢₂ is the set of Borel g with E[g(Y)²] &lt; ∞, and 𝒢ₗ is the set of affine g(y) = a·y + b (aᵀy + b for a vector Y). sign(Y) is used as a test function with sign(0) = 0. This choice is immaterial, since {Y = 0} has probability zero in every model here.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./tower-smoothing.html" rel="prev">The tower property: projecting in two steps</a></span><span>Next: <a href="./joint-gaussian.html" rel="next">Gaussian vectors: every projection is Gaussian</a></span></nav><!-- /lesson-sequence -->
   </main>

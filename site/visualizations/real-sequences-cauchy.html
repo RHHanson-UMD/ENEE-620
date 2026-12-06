@@ -18,29 +18,31 @@
   <main class="container lesson" id="main">
     <p class="kicker">ENEE 620 / CONVERGENCE</p>
     <h1>Real sequences, lim sup, lim inf and Cauchy criteria<span class="period">.</span></h1>
-    <p class="lead">Every mode of convergence for random variables rests on convergence of real sequences. This page starts there: the ε–N definition, monotone sequences, and lim sup and lim inf as the limits of two envelopes, which also describe limits of sets. Then it asks how to tell that a sequence converges without knowing its limit. The answer is the Cauchy criterion, first for real numbers and then in quadratic mean for a random sequence.</p>
+    <p class="lead">Every mode of convergence for random variables rests on convergence of real sequences. This page starts there: the ε–N(ε) definition and uniqueness of the limit, then the Cauchy criterion, which tells that a sequence converges without knowing its limit, then monotone sequences and lim sup and lim inf as the limits of two envelopes, which also describe limits of sets. Finally the Cauchy criterion becomes the template for random sequences, first in quadratic mean.</p>
     <p class="context">An <strong>original illustration</strong>. The sequences, sets, weights, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>find N(ε) for a convergent sequence and say why bounded monotone sequences converge;</li>
+          <li>find N(ε) for a convergent sequence and show that a limit is unique;</li>
+          <li>state the Cauchy criterion with N depending on ε only, uniformly in k, and use it without knowing the limit;</li>
+          <li>say why monotone sequences have a limit in the extended reals;</li>
           <li>compute lim sup and lim inf as limits of sup_{k≥n} x_k and inf_{k≥n} x_k, including ±∞;</li>
           <li>connect lim sup and lim inf of sets to those of their indicators;</li>
-          <li>apply the Cauchy criterion to real sequences and, in quadratic mean, to random ones;</li>
+          <li>apply the Cauchy criterion in quadratic mean to a random sequence;</li>
           <li>state a Cauchy-type criterion for each mode of convergence.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Supremum and infimum of a set of reals.</li>
           <li>Expectation and variance of sums of independent variables (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./tail-bounds.html">tail bounds</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Sequences are indexed n = 1, 2, …. “Computed to n = 200 000” means a statement checked over that range; where an exact value is known it is used instead. Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Sequences are indexed n = 1, 2, …. “Computed to n = 200 000” means a statement checked over that range; where an exact value is known it is used instead. Limits may be ±∞ in the extended reals [−∞, +∞].</p>
     </section>
 
     <section class="panel" aria-labelledby="eps-title" id="eps">
-      <span class="section-label">01 / ε AND N</span><h2 id="eps-title">Convergence, and monotone sequences</h2>
-      <p>xₙ → L means: for every ε &gt; 0 there is an N with |xₙ − L| &lt; ε for every n ≥ N. Shrink the band and watch N(ε) move. A monotone sequence needs no band to decide: if it is bounded it converges, to its supremum when increasing and its infimum when decreasing, and if it is unbounded it goes to ±∞.</p>
+      <span class="section-label">01 / ε AND N(ε)</span><h2 id="eps-title">Convergence, and a unique limit</h2>
+      <p><strong>Definition.</strong> xₙ → L means: for every ε &gt; 0 there is an N(ε) with |xₙ − L| &lt; ε for every n ≥ N(ε). <strong>The limit is unique:</strong> if also xₙ → L′, then for n ≥ max(N(ε), N′(ε)), |L − L′| ≤ |xₙ − L| + |xₙ − L′| &lt; 2ε, and ε &gt; 0 is arbitrary, so L = L′. Shrink the band and watch N(ε) move. The increasing and decreasing presets are monotone sequences, taken up in section 03.</p>
       <div class="controls">
         <label for="eseq" class="select-label">Sequence<select id="eseq"><option value="decay" selected>xₙ = 2 + (−1)ⁿ·3/√n: oscillation with decaying amplitude</option><option value="rise">xₙ = 3 − 4/(n + 1): increasing and bounded</option><option value="fall">xₙ = 1 + 5/(n + 2): decreasing and bounded</option><option value="log">xₙ = ln n: increasing and unbounded</option></select></label>
         <label for="eL">ε = 10^v, v <output id="eL-value" for="eL">−1</output><input id="eL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
@@ -54,9 +56,29 @@
       <div class="plots one"><figure><figcaption><strong>xₙ and the ε-band</strong><span>Dots: xₙ for n ≤ 400. Shaded: L ± ε. Vertical line: N(ε); every dot to its right lies in the band.</span></figcaption><svg id="epsplot" viewBox="0 0 880 300" role="img" aria-labelledby="epsplot-t"><title id="epsplot-t">A sequence and its epsilon band</title></svg></figure></div>
     </section>
 
+    <section class="panel" aria-labelledby="cauchy-title" id="cauchy">
+      <span class="section-label">02 / CAUCHY SEQUENCES</span><h2 id="cauchy-title">Convergence without knowing the limit</h2>
+      <p><strong>Definition.</strong> (xₙ) is Cauchy when |x_{n+k} − xₙ| → 0 as n → ∞, uniformly in k ≥ 1: for every ε &gt; 0 there is an N(ε) with |x_{n+k} − xₙ| &lt; ε for all n ≥ N(ε) and all k ≥ 1. <strong>N depends on ε only, not on k.</strong> If N were allowed to depend on k, the condition would only say that each fixed-lag gap |x_{n+k} − xₙ| tends to 0, which the harmonic sums below satisfy while diverging. A real sequence converges if and only if it is Cauchy. The point of the criterion is that it uses only the terms, never the limit, so it proves convergence when the limit is unknown, and it is the template for the criteria for random sequences in sections 04 and 05. The heat map shows |x_{n+k} − xₙ| over n and k; for a Cauchy sequence the whole region beyond N(ε) is below ε, uniformly in k. Small consecutive gaps |x_{n+1} − xₙ| are not enough.</p>
+      <div class="controls">
+        <label for="cseq" class="select-label">Sequence<select id="cseq"><option value="alt" selected>sₙ = 1 − 1/2 + 1/3 − … ± 1/n: converges (to ln 2)</option><option value="harm">Hₙ = 1 + 1/2 + … + 1/n: gaps shrink, but it diverges</option><option value="drift">xₙ = sin √n: gaps shrink, but it keeps wandering</option></select></label>
+        <label for="cL">ε = 10^v, v <output id="cL-value" for="cL">−1</output><input id="cL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
+        <label for="cn">n <output id="cn-value" for="cn">10</output><input id="cn" type="range" min="1" max="60" step="1" value="10"></label>
+      </div>
+      <div class="stats">
+        <div><span>|x_{n+1} − xₙ|</span><strong id="c-step">—</strong></div>
+        <div><span>sup_{k≥1} |x_{n+k} − xₙ|</span><strong id="c-sup">—</strong></div>
+        <div><span>Cauchy N(ε)</span><strong id="c-N">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>|x_{n+k} − xₙ| over (n, k)</strong><span>n across, k up, both 1 to 60. Mint: below ε. Warm: at least ε; darker is larger. Vertical line: the chosen n.</span></figcaption><svg id="heatplot" viewBox="0 0 440 440" role="img" aria-labelledby="heatplot-t"><title id="heatplot-t">Heat map of differences between terms</title></svg></figure>
+        <figure><figcaption><strong>The sequence, n ≤ 2000</strong><span>Log-scaled n. Dashed: the limit, where there is one.</span></figcaption><svg id="cseqplot" viewBox="0 0 440 440" role="img" aria-labelledby="cseqplot-t"><title id="cseqplot-t">The sequence over a long range</title></svg></figure>
+      </div>
+    </section>
+
     <section class="panel" aria-labelledby="env-title" id="envelopes">
-      <span class="section-label">02 / ENVELOPES</span><h2 id="env-title">lim sup and lim inf</h2>
-      <p>For each n let Sₙ = sup_{k≥n} x_k and Iₙ = inf_{k≥n} x_k. As n grows the sup is over fewer terms, so Sₙ is non-increasing and Iₙ is non-decreasing. Monotone, they have limits in [−∞, +∞]: lim sup xₙ = lim Sₙ and lim inf xₙ = lim Iₙ. Always lim inf ≤ lim sup, and the sequence converges exactly when the two are equal and finite.</p>
+      <span class="section-label">03 / ENVELOPES</span><h2 id="env-title">Monotone sequences, lim sup and lim inf</h2>
+      <p><strong>Monotone sequences.</strong> A monotone sequence always has a limit in the extended reals: an increasing sequence tends to its supremum, which is finite if the sequence is bounded and +∞ otherwise; a decreasing one tends to its infimum, finite or −∞. The monotone presets of section 01 show both kinds.</p>
+      <p>For each n let Sₙ = sup_{k≥n} x_k and Iₙ = inf_{k≥n} x_k. As n grows the sup is over fewer terms, so Sₙ is non-increasing and Iₙ is non-decreasing. Being monotone, they always have limits in [−∞, +∞]: lim inf xₙ = lim Iₙ, the limit of the tail infima, and lim sup xₙ = lim Sₙ, the mirror image; they are also written with an underbar, <span class="ul">lim</span> xₙ, and an overbar, <span class="ol">lim</span> xₙ. Always lim inf ≤ lim sup. The limit of xₙ exists in the extended reals exactly when the two agree, and xₙ converges to a real number when they are equal and finite.</p>
       <div class="controls">
         <label for="vseq" class="select-label">Sequence<select id="vseq"><option value="decay">xₙ = 2 + (−1)ⁿ·3/√n: oscillation with decaying amplitude</option><option value="clusters" selected>xₙ = 0.5 + (−1)ⁿ(1 + 2/n): two cluster points</option><option value="grow">xₙ = (−1)ⁿ√n: growing oscillation</option><option value="drift">xₙ = sin √n: a slowly drifting cluster</option></select></label>
         <label for="vn">n <output id="vn-value" for="vn">20</output><input id="vn" type="range" min="1" max="200" step="1" value="20"></label>
@@ -84,25 +106,6 @@
       <div class="plots one"><figure><figcaption><strong>Which Aₙ contain ω</strong><span>Bars: Aₙ = [0, aₙ) for n ≤ 60. Horizontal line: ω. A filled dot on bar n means ω ∈ Aₙ. Dashed: 0.8 and 0.2. The indicator limits are read from n = 100 000 to 200 000.</span></figcaption><svg id="indplot" viewBox="0 0 880 300" role="img" aria-labelledby="indplot-t"><title id="indplot-t">Sets A_n and a point omega</title></svg></figure></div>
     </section>
 
-    <section class="panel" aria-labelledby="cauchy-title" id="cauchy">
-      <span class="section-label">03 / CAUCHY SEQUENCES</span><h2 id="cauchy-title">Convergence without knowing the limit</h2>
-      <p>A real sequence converges if and only if it is Cauchy: for every ε &gt; 0 there is an N with |x_{n+k} − xₙ| &lt; ε for all n ≥ N and all k ≥ 1. The criterion uses only the terms, never the limit. The heat map shows |x_{n+k} − xₙ| over n and k; for a Cauchy sequence the whole region beyond N(ε) is below ε, uniformly in k. Small consecutive gaps |x_{n+1} − xₙ| are not enough.</p>
-      <div class="controls">
-        <label for="cseq" class="select-label">Sequence<select id="cseq"><option value="alt" selected>sₙ = 1 − 1/2 + 1/3 − … ± 1/n: converges (to ln 2)</option><option value="harm">Hₙ = 1 + 1/2 + … + 1/n: gaps shrink, but it diverges</option><option value="drift">xₙ = sin √n: gaps shrink, but it keeps wandering</option></select></label>
-        <label for="cL">ε = 10^v, v <output id="cL-value" for="cL">−1</output><input id="cL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
-        <label for="cn">n <output id="cn-value" for="cn">10</output><input id="cn" type="range" min="1" max="60" step="1" value="10"></label>
-      </div>
-      <div class="stats">
-        <div><span>|x_{n+1} − xₙ|</span><strong id="c-step">—</strong></div>
-        <div><span>sup_{k≥1} |x_{n+k} − xₙ|</span><strong id="c-sup">—</strong></div>
-        <div><span>Cauchy N(ε)</span><strong id="c-N">—</strong></div>
-      </div>
-      <div class="plots">
-        <figure><figcaption><strong>|x_{n+k} − xₙ| over (n, k)</strong><span>n across, k up, both 1 to 60. Mint: below ε. Warm: at least ε; darker is larger. Vertical line: the chosen n.</span></figcaption><svg id="heatplot" viewBox="0 0 440 440" role="img" aria-labelledby="heatplot-t"><title id="heatplot-t">Heat map of differences between terms</title></svg></figure>
-        <figure><figcaption><strong>The sequence, n ≤ 2000</strong><span>Log-scaled n. Dashed: the limit, where there is one.</span></figcaption><svg id="cseqplot" viewBox="0 0 440 440" role="img" aria-labelledby="cseqplot-t"><title id="cseqplot-t">The sequence over a long range</title></svg></figure>
-      </div>
-    </section>
-
     <section class="panel" aria-labelledby="qm-title" id="qm">
       <span class="section-label">04 / IN QUADRATIC MEAN</span><h2 id="qm-title">The q.m. Cauchy criterion for a random sum</h2>
       <p>A random sequence Xₙ converges in quadratic mean if and only if sup_{k≥1} E|X_{n+k} − Xₙ|² → 0 as n → ∞. A standard example is a weighted sum of i.i.d. terms. Here Xₙ = Σ_{t≤n} t^{−p} Z_t with Z_t independent and uniform on [−√3, √3], so E Z_t = 0 and var Z_t = 1. Then E|X_{n+k} − Xₙ|² = Σ_{t=n+1}^{n+k} t^{−2p}, which grows with k toward the tail Σ_{t&gt;n} t^{−2p}. The criterion holds exactly when Σ t^{−2p} &lt; ∞, that is p &gt; 1/2.</p>
@@ -123,11 +126,13 @@
 
     <section class="panel" aria-labelledby="crit-title" id="criteria">
       <span class="section-label">05 / EVERY MODE</span><h2 id="crit-title">Cauchy criteria for each mode</h2>
+      <p>Each mode of convergence for random variables has a Cauchy-type criterion built on the template of section 02: it involves only the terms, and it is uniform in k ≥ 1.</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict inequality: a CDF is F(x) = P(X &lt; x), which is left-continuous. At continuity points of the limit the two choices give the same notion of convergence in distribution.</p>
       <div class="table-wrap"><table class="rs-table rs-text"><caption>Xₙ converges in the given mode if and only if the condition holds</caption><thead><tr><th scope="col">Mode</th><th scope="col">Cauchy-type condition</th></tr></thead><tbody>
-        <tr><th scope="row">Almost surely</th><td>For almost every ω, the real sequence Xₙ(ω) is Cauchy. Equivalently, for every ε &gt; 0, P(sup_{k≥1} |X_{n+k} − Xₙ| &gt; ε) → 0 as n → ∞.</td></tr>
-        <tr><th scope="row">In probability</th><td>For every ε &gt; 0, sup_{k≥1} P(|X_{n+k} − Xₙ| &gt; ε) → 0 as n → ∞.</td></tr>
+        <tr><th scope="row">Almost surely</th><td>For almost every ω, the real sequence Xₙ(ω) is Cauchy. Equivalently, for every ε &gt; 0, P(sup_{k≥1} |X_{n+k} − Xₙ| ≥ ε) → 0 as n → ∞.</td></tr>
+        <tr><th scope="row">In probability</th><td>For every ε &gt; 0, sup_{k≥1} P(|X_{n+k} − Xₙ| ≥ ε) → 0 as n → ∞.</td></tr>
         <tr><th scope="row">In the ν-th mean (ν &gt; 0)</th><td>sup_{k≥1} E|X_{n+k} − Xₙ|^ν → 0 as n → ∞. Section 04 is the case ν = 2.</td></tr>
-        <tr><th scope="row">In distribution</th><td>Fₙ(x) is a Cauchy sequence at every point x where the limiting CDF is continuous. This may not be useful in practice: if the limit X is unknown, so are the continuity points of its CDF.<br><span class="rs-beyond">Beyond the core material:</span> a pointwise limit of the Fₙ need not even be a CDF. If Xₙ is uniform on [−n, n], then Fₙ(x) → 1/2 for every x, because the mass escapes to ±∞; a limit law needs, in addition, that no mass escapes (the family is tight).</td></tr>
+        <tr><th scope="row">In distribution</th><td>Fₙ(x) = P(Xₙ &lt; x) is a Cauchy sequence at every point x where the limiting CDF is continuous. This may not be useful in practice: if the limit X is unknown, so are the continuity points of its CDF.<br><span class="rs-beyond">Beyond the core material:</span> a pointwise limit of the Fₙ need not even be a CDF. If Xₙ is uniform on [−n, n], then Fₙ(x) → 1/2 for every x, because the mass escapes to ±∞; a limit law needs, in addition, that no mass escapes (the family is tight).</td></tr>
       </tbody></table></div>
     </section>
 

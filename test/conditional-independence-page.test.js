@@ -32,7 +32,9 @@ test('page states: each structure shows its status, the default event fails for 
 });
 
 test('definitions, sources and scope are stated neutrally', () => {
-  assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\) \(left-continuous\)/);
+  assert.equal((html.match(/<p class="convention-note">/g) ?? []).length, 1);
+  assert.match(html, /this page uses F\(x\) = P\(X &lt; x\), which is left-continuous/);
+  assert.match(html, /P\(X &lt; x, Z &lt; z \| Y = y\) = P\(X &lt; x \| Y = y\)P\(Z &lt; z \| Y = y\)/);
   assert.match(html, /conditionally independent given C, where P\(C\) &gt; 0, when P\(A ∩ B \| C\) = P\(A \| C\)P\(B \| C\)/);
   
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);

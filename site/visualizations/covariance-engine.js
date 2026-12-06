@@ -3,7 +3,7 @@
  *
  *  Conventions (stated once, used everywhere):
  *  - X = [X1, X2]^T is real-valued with mean vector mu and covariance
- *    R = E[(X - mu)(X - mu)^T]  (the course writes Cov[X] = R).
+ *    R = E[(X - mu)(X - mu)^T]  (written Cov(X) = R).
  *  - Matrices are row-major arrays [[r11, r12], [r21, r22]].
  *  - Eigenvalues are sorted lambda1 >= lambda2; eigenvectors are the columns
  *    of an orthogonal Q with det Q = +1 and Q[0][0] >= 0 (rotation by theta,
@@ -224,8 +224,8 @@ export function derivationSteps(R,mu=[0,0]) {
     {title:'Diagonalize with an orthogonal Q',formula:`λ1 = ${f(l1)},  λ2 = ${f(l2)},  Q = ${M(rep.Q)}`,detail:`Eigenvalues solve λ² − (trace)λ + det = 0. The columns of Q are unit eigenvectors, so QᵀQ = I and R = Q diag(λ1, λ2) Qᵀ.`},
     {title:'Read off the rank',formula:`r = ${r}`,detail:r===2?'Both eigenvalues are positive, so R is positive definite.':r===1?'One eigenvalue is zero: R is singular and all variability lies along the first eigenvector.':'Both eigenvalues are zero: X equals its mean with probability one.'},
     {title:'Build a nonsingular P',formula:`P = Q diag(${f(rep.d[0])}, ${f(rep.d[1])}) = ${M(rep.P)}`,detail:`Scale each eigenvector by √λ, using 1 instead of √0 for zero eigenvalues so that P stays invertible (det P = ${f(rep.detP)}). Then R = P diag(I_r, 0) Pᵀ.${rep.pIsOrthogonal?' Here P happens to be orthogonal because every scale factor is 1.':' This P is not orthogonal: PᵀP = diag(d1², d2²) ≠ I.'}`},
-    {title:'Change coordinates',formula:`Z = P⁻¹(X − μ),  P⁻¹ = ${M(rep.Pinv)}`,detail:'A linear map of a Gaussian vector is Gaussian, with Cov[Z] = P⁻¹ R (P⁻¹)ᵀ.'},
-    {title:'Covariance of Z is diag(I_r, 0)',formula:`Cov[Z] = ${M(rep.zCovariance)}`,detail:'The characteristic function of Z factors into one term per coordinate, so the components are mutually independent: N(0,1) for j ≤ r and constant (variance 0) for j > r.'},
+    {title:'Change coordinates',formula:`Z = P⁻¹(X − μ),  P⁻¹ = ${M(rep.Pinv)}`,detail:'A linear map of a Gaussian vector is Gaussian, with Cov(Z) = P⁻¹ R (P⁻¹)ᵀ.'},
+    {title:'Covariance of Z is diag(I_r, 0)',formula:`Cov(Z) = ${M(rep.zCovariance)}`,detail:'The characteristic function of Z factors into one term per coordinate, so the components are mutually independent: N(0,1) for j ≤ r and constant (variance 0) for j > r.'},
     {title:'Density, or no density',formula:r===2?`f_X(x) = exp(−½(x−μ)ᵀR⁻¹(x−μ)) / (2π√det R),  √det R = ${f(Math.sqrt(Math.max(0,detR)))} = |det P|`:'No density on ℝ²',detail:r===2?'Change variables x = μ + Pz: |det P⁻¹| = 1/√det R supplies the normalizing constant.':'The distribution puts probability 1 on a set of zero area, so no function f_X can integrate to it. The law is still Gaussian and is fully described by its characteristic function.'}
   ];
 }

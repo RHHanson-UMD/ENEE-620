@@ -68,7 +68,7 @@ function updateProj() {
   $('p-mean').textContent = fmt(L.mean, 4); $('p-var').textContent = fmt(L.variance, 4); $('p-corr').textContent = fmt(S.corr, 4);
   $('p-atom').textContent = L.atom > 0 && L.variance > 0 ? fmt(L.atom, 4) : 'none'; $('p-dist').textContent = sci(S.dist); $('p-ks').textContent = fmt(S.ks, 4);
   $('p-verdict').textContent = model === 'gauss' ? `Normal, as for every direction: αᵀX ~ N(${fmt(L.mean, 3)}, ${fmt(L.variance, 3)}). The sample distance is sampling noise of order 1/√n.`
-    : S.dist < 1e-9 ? `Exactly N(0, ${fmt(L.variance, 3)}) in this direction${deg % 180 === 0 || deg === 90 ? ': a coordinate is standard normal' : ''}. Try φ = 45° or 135°.`
+    : S.dist < 1e-9 ? `Exactly N(0, ${fmt(L.variance, 3)}) in this direction${deg % 180 === 0 || deg === 90 ? ': a coordinate is standard normal' : ''}. Try θ = 45° or 135°.`
     : `Not normal: the exact law differs from N(0, ${fmt(L.variance, 3)}) by ${fmt(S.dist, 4)}${L.atom > 0 ? `, including an atom of mass ${fmt(L.atom, 4)} at 0` : ''}. So (X₁, X₂) is not a Gaussian vector.`;
   const al = alpha(deg), h = 4.2, c0 = model === 'flip' ? [0, 0] : PROJ_GAUSS.mu, F = plane($('pscatter'), 440, 440, c0, h);
   dots(F, S.xs, col(1));

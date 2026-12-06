@@ -15,10 +15,10 @@ export { problemText, solutionText };
 /** Proof idea or counterexample for each ordered pair of modes, keyed 'from>to'. */
 export const EXPLAIN = {
   'as>prob': { title: 'a.s. ⇒ P', body: [
-    'Fix ε > 0 and let B_n(ε) = ∪_{m ≥ n} {|X_m − X| > ε}. These sets decrease in n. Their intersection is the event that |X_m − X| > ε for infinitely many m, which lies inside {X_n ↛ X} and so has probability 0.',
-    'Sequential continuity of P (continuity from above) gives P(B_n(ε)) → 0, and P(|X_n − X| > ε) ≤ P(B_n(ε)).'] },
+    'Fix ε > 0 and let B_n(ε) = ∪_{m ≥ n} {|X_m − X| ≥ ε}, the event of some deviation of at least ε at time n or later. These events decrease in n. Their intersection is the event that |X_m − X| ≥ ε for infinitely many m, which lies inside {X_n ↛ X} and so has probability 0.',
+    'Sequential continuity of P (continuity from above) gives P(B_n(ε)) → 0, and P(|X_n − X| ≥ ε) ≤ P(B_n(ε)).'] },
   'mean>prob': { title: 'ν-th mean ⇒ P', body: [
-    'Apply Markov’s inequality to the nonnegative variable |X_n − X|^ν: P(|X_n − X| > ε) ≤ P(|X_n − X|^ν ≥ ε^ν) ≤ E|X_n − X|^ν / ε^ν → 0.',
+    'Apply Markov’s inequality to the nonnegative variable |X_n − X|^ν: P(|X_n − X| ≥ ε) = P(|X_n − X|^ν ≥ ε^ν) ≤ E|X_n − X|^ν / ε^ν → 0.',
     'Convergence in quadratic mean is the case ν = 2.'] },
   'prob>dist': { title: 'P ⇒ D', body: [
     'Use F(x) = P(X < x). If X_n < x and |X_n − X| < ε, then X < x + ε, so F_{X_n}(x) ≤ F_X(x + ε) + P(|X_n − X| ≥ ε). If X < x − ε and |X_n − X| < ε, then X_n < x, so F_X(x − ε) ≤ F_{X_n}(x) + P(|X_n − X| ≥ ε).',
@@ -333,8 +333,8 @@ function updateJump() {
   $('jlim-l').textContent = String(J.limitLess); $('jlim-le').textContent = String(J.limitLessEq);
   $('jok-l').textContent = J.less === J.limitLess ? 'yes' : 'no'; $('jok-le').textContent = J.lessEq === J.limitLessEq ? 'yes' : 'no';
   $('jump-status').textContent = dir > 0
-    ? 'From above: P(X_n < c) = 0 = P(c < c), so the course’s F happens to converge at c, but P(X_n ≤ c) = 0 never reaches P(c ≤ c) = 1. c is a jump of the limit, so the definition does not ask for convergence there.'
-    : 'From below: P(X_n < c) = 1 for every n, while P(c < c) = 0, so the course’s F does not converge at c, although P(X_n ≤ c) = 1 = P(c ≤ c) does. c is a jump of the limit, so the definition does not ask for convergence there.';
+    ? 'From above: P(X_n < c) = 0 = P(c < c), so this page’s F happens to converge at c, but P(X_n ≤ c) = 0 never reaches P(c ≤ c) = 1. c is a jump of the limit, so the definition does not ask for convergence there.'
+    : 'From below: P(X_n < c) = 1 for every n, while P(c < c) = 0, so this page’s F does not converge at c, although P(X_n ≤ c) = 1 = P(c ≤ c) does. c is a jump of the limit, so the definition does not ask for convergence there.';
 
   const svg = $('jump'); clearSvg(svg);
   const W = narrow() ? 440 : 880; svg.setAttribute('viewBox', `0 0 ${W} 400`);

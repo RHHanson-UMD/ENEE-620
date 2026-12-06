@@ -12,7 +12,7 @@
   <a href="#main" class="skip-link">Skip to lesson</a>
   <header class="site-header"><div class="container nav-row">
     <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
-    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#paths">Paths</a><a href="#fdd">Laws</a><a href="#walk">Walk</a><a href="#practice">Practice</a></nav>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#model">Model</a><a href="#paths">Paths</a><a href="#fdd">Laws</a><a href="#walk">Walk</a><a href="#practice">Practice</a></nav>
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
@@ -25,6 +25,7 @@
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>define a stochastic process on one probability space, classify it by its index set, and state the measurability requirement;</li>
           <li>read a random sequence as a sample path (ω fixed) or a random variable (t fixed);</li>
           <li>define the finite-dimensional distributions and state their consistency;</li>
           <li>write the random walk as X = AZ and compute its covariance AAᵀ;</li>
@@ -34,11 +35,25 @@
           <li>Covariance matrices (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./covariance-eigenbasis.html">the covariance eigenbasis</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous, and F⁽ᵏ⁾(a₁, …, a_k) = P(X₁ &lt; a₁, …, X_k &lt; a_k) at the times 1, …, k. Time runs t = 1, 2, …. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
+      <p class="fineprint"><strong>Conventions.</strong> The probability space is (Ω, 𝒜, P). Time runs t = 1, 2, …, and the figures use F⁽ᵏ⁾ at the times 1, …, k. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict inequality: a CDF is F(x) = P(X &lt; x), which is left-continuous, and likewise every finite-dimensional distribution F⁽ᵏ⁾(a₁, …, a_k) = P(X_{t₁} &lt; a₁, …, X_{t_k} &lt; a_k) uses strict inequalities.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="model-title" id="model">
+      <span class="section-label">01 / THE MODEL</span><h2 id="model-title">What a stochastic process is</h2>
+      <p><strong>Definition.</strong> A stochastic process (SP) {X_t, t ∈ T} is a family of ℝⁿ-valued random variables, all defined on one probability space (Ω, 𝒜, P) and indexed by a set T that can be anything. It is written X_t or X(t); as a function of both arguments, X_t(ω) = X(ω, t).</p>
+      <ul class="tight">
+        <li><strong>Classified by T.</strong> T a subset of ℝᵐ, typically m ≥ 2: a random field. T countable, such as {1, 2, …} or ℤ: a random sequence (discrete time). T an interval of ℝ: a continuous-parameter process. This lesson and the ones after it work mainly in discrete time.</li>
+        <li><strong>Sample path.</strong> Fixing ω gives the sample path t ↦ X_t(ω), an ordinary function of t. An experiment reveals a single ω, so only one path is ever observed; statements about the process are statements about the whole family of paths and their probabilities.</li>
+        <li><strong>Measurability.</strong> Each X_t must be a random variable: {ω : X_t(ω) &lt; a} ∈ 𝒜 for every t ∈ T and every threshold a ∈ ℝⁿ, with the strict inequality read componentwise.</li>
+        <li><strong>Finite-dimensional distributions.</strong> For every k and every choice of times t₁, …, t_k ∈ T, F⁽ᵏ⁾(a₁, …, a_k) = P(X_{t₁} &lt; a₁, …, X_{t_k} &lt; a_k). The family is redundant, since lower-order members are limits of higher-order ones (section 03), so in practice a process is specified by a generating rule, such as a recursion or independent steps, from which every F⁽ᵏ⁾ follows.</li>
+        <li><strong>Events about infinitely many variables.</strong> These are limits of finite intersections, and their probabilities follow from sequential continuity of P (section 05).</li>
+      </ul>
+      <p>Some references say random process throughout; this page says stochastic process, or random sequence when T is countable.</p>
     </section>
 
     <section class="panel" aria-labelledby="paths-title" id="paths">
-      <span class="section-label">01 / TWO SLICES</span><h2 id="paths-title">Fix ω for a path, fix t for a random variable</h2>
+      <span class="section-label">02 / TWO SLICES</span><h2 id="paths-title">Fix ω for a path, fix t for a random variable</h2>
       <p>Each line below is one outcome ω, drawn as its whole path t ↦ X(ω, t). The vertical line picks a time t. Down that line, the values across many outcomes are draws of the single random variable X_t, summarised in the histogram.</p>
       <div class="controls">
         <label for="proc" class="select-label">Process<select id="proc"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="ar1" selected>Markov recursion X_t = 0.75 X_{t−1} + Z_t, with Z_t Gaussian of variance 1 − 0.75², so each X_t is N(0, 1)</option><option value="telegraph">Telegraph signal: ±1, switching with probability 0.2 per step</option></select></label>
@@ -59,8 +74,8 @@
     </section>
 
     <section class="panel" aria-labelledby="fdd-title" id="fdd">
-      <span class="section-label">02 / FINITE-DIMENSIONAL LAWS</span><h2 id="fdd-title">F⁽ᵏ⁾ and its consistency</h2>
-      <p>The law of the whole sequence is pinned down by the family F⁽¹⁾, F⁽²⁾, …, for every finite set of times. The family must be consistent: sending the last argument to +∞ removes that coordinate, so F⁽ᵏ⁾(a₁, …, a_k) = lim_{b→∞} F⁽ᵏ⁺¹⁾(a₁, …, a_k, b). The plot sweeps b for the process chosen in section 01.</p>
+      <span class="section-label">03 / FINITE-DIMENSIONAL LAWS</span><h2 id="fdd-title">F⁽ᵏ⁾ and its consistency</h2>
+      <p>The law of the whole sequence is pinned down by the family F⁽¹⁾, F⁽²⁾, …, for every finite set of times. The family must be consistent: sending the last argument to +∞ removes that coordinate, so F⁽ᵏ⁾(a₁, …, a_k) = lim_{b→∞} F⁽ᵏ⁺¹⁾(a₁, …, a_k, b). The plot sweeps b for the process chosen in section 02.</p>
       <div class="controls">
         <label for="fk">k <output id="fk-value" for="fk">2</output><input id="fk" type="range" min="1" max="3" step="1" value="2"></label>
         <label for="fa1">a₁ <output id="fa1-value" for="fa1">0.5</output><input id="fa1" type="range" min="-3" max="3" step="0.1" value="0.5"></label>
@@ -79,7 +94,7 @@
     </section>
 
     <section class="panel" aria-labelledby="walk-title" id="walk">
-      <span class="section-label">03 / THE RANDOM WALK</span><h2 id="walk-title">X = AZ, and its covariance AAᵀ</h2>
+      <span class="section-label">04 / THE RANDOM WALK</span><h2 id="walk-title">X = AZ, and its covariance AAᵀ</h2>
       <p>A standard example is the random walk X_n = Z₁ + … + Z_n with independent steps. As a vector, X = AZ with A the lower-triangular matrix of ones. Its covariance is A·var(Z)·Aᵀ, so Cov(X_i, X_j) = var(Z)·min(i, j). The table compares that with the sample covariance of 20 000 seeded walks; the steps here are original.</p>
       <div class="controls">
         <label for="wstep" class="select-label">Step law<select id="wstep"><option value="coin" selected>Steps ±1 with probability ½ each</option><option value="uniform">Steps uniform on [−1.5, 1.5]</option></select></label>
@@ -94,7 +109,7 @@
     </section>
 
     <section class="panel" aria-labelledby="always-title" id="always">
-      <span class="section-label">04 / INFINITELY MANY COORDINATES</span><h2 id="always-title">P(X_t ≥ 0 for every t) as a limit</h2>
+      <span class="section-label">05 / INFINITELY MANY COORDINATES</span><h2 id="always-title">P(X_t ≥ 0 for every t) as a limit</h2>
       <p>The event {X_t ≥ 0 for all t} involves infinitely many coordinates, so no single F⁽ᵏ⁾ gives its probability. But it is the decreasing limit of B_N = {X₁ ≥ 0, …, X_N ≥ 0}, and sequential continuity gives P(all t) = lim P(B_N). For independent coordinates P(B_N) is a product of the P(X_t ≥ 0); it can tend to 0 or to a positive number. The telegraph signal is not independent but Markov, so its P(B_N) is P(X₁ = +1) times a product of transition probabilities, P(stay at +1) = 0.8 at each later step.</p>
       <div class="controls">
         <label for="aset" class="select-label">Sequence<select id="aset"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="drift" selected>Independent Gaussians with means 1 + t/2, unit variance</option><option value="telegraph">The telegraph signal above</option></select></label>
@@ -108,7 +123,7 @@
     </section>
 
     <section class="panel" aria-labelledby="mis-title">
-      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
       <dl class="misconceptions">
         <dt>“The marginals F⁽¹⁾ at each t describe the process.”</dt><dd>They say nothing about how times relate. The Markov recursion here has a standard Gaussian marginal at every t, exactly like a sequence of independent standard Gaussians, yet its paths wander slowly while the independent ones jump around.</dd>
         <dt>“A sample path is random.”</dt><dd>Once ω is fixed, the path is an ordinary deterministic sequence. Randomness is the choice of ω.</dd>
@@ -118,7 +133,7 @@
     </section>
 
     <section class="panel" id="practice" aria-labelledby="practice-title">
-      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Covariances and products</h2></div>
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Covariances and products</h2></div>
         <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
       <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
       <form id="practice-form" class="practice-grid" novalidate>

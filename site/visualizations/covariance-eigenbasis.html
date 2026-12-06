@@ -26,12 +26,12 @@
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
           <li>diagonalize a 2×2 covariance R = QΛQᵀ and interpret eigenvectors as the axes of the probability ellipses;</li>
-          <li>build a <em>nonsingular</em> P with R = P·diag(I<sub>r</sub>, 0)·Pᵀ and explain why Z = P⁻¹(X − μ) has independent components;</li>
-          <li>decide whether a Gaussian vector has a joint density from the rank of R;</li>
+          <li>build a <em>nonsingular</em> P with R = P·diag(I<sub>r</sub>, 0)·Pᵀ and explain why Z = P⁻¹(X − μ) has independent components (Property 5);</li>
+          <li>decide whether a Gaussian vector has a joint density from the rank of R, and derive the density by the change of variables x = μ + Pz (Property 6);</li>
           <li>compute the probability inside a k-level ellipse, and explain what a sample can and cannot show.</li></ul></div>
         <div><h3 class="mini-head">You should already know</h3><ul class="tight">
-          <li>Mean vectors and covariance matrices; Cov[AX] = A·Cov[X]·Aᵀ (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance matrices</a>).</li>
-          <li>Characteristic functions of Gaussian vectors, and that independence ⇔ the joint characteristic function factors.</li>
+          <li>Mean vectors and covariance matrices; Cov(AX) = A·Cov(X)·Aᵀ (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance matrices</a>).</li>
+          <li>Characteristic functions φ_X(u) = E[exp(iuᵀX)] of Gaussian vectors, and that independence ⇔ the joint characteristic function factors (<a class="inline-link" href="./joint-gaussian.html">Gaussian vectors</a>, Properties 1–3).</li>
           <li>Eigenvalues of a symmetric matrix are real and its eigenvectors can be chosen orthonormal (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/">eigenvalues and eigenvectors</a>).</li>
           <li>Scalar Gaussian conditioning: <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation lesson</a>.</li></ul></div>
       </div>
@@ -68,7 +68,7 @@
         <div><span>|det P| (= √det R when r = 2)</span><strong id="detp">—</strong></div>
         <div><span>Theory: P(inside k-level region)</span><strong id="coverage-theory">—</strong></div>
         <div><span>Sample: fraction inside (n points)</span><strong id="coverage-sample">—</strong></div>
-        <div><span>Sample Cov[Z] (should be near diag(I<sub>r</sub>,0))</span><strong id="zcov">—</strong></div>
+        <div><span>Sample Cov(Z) (should be near diag(I<sub>r</sub>,0))</span><strong id="zcov">—</strong></div>
         <div><span>Joint density at μ</span><strong id="density">—</strong></div>
       </div>
       <p class="status-message" id="status" role="status"></p>
@@ -95,10 +95,10 @@
     <section class="panel" id="explain" aria-labelledby="explain-title">
       <span class="section-label">03 / DERIVATION</span><h2 id="explain-title">Why the independent representation works</h2>
       <div class="step-grid">
-        <article><span class="step-label">A / FACTOR THE COVARIANCE</span><h3>R = P·diag(I<sub>r</sub>, 0)·Pᵀ</h3><p>Write R = QΛQᵀ with Q orthogonal and λ₁ ≥ … ≥ λᵣ &gt; 0 = λᵣ₊₁ = … . Put D = diag(√λ₁, …, √λᵣ, 1, …, 1) and P = QD. Then P·diag(I<sub>r</sub>,0)·Pᵀ = Q·D·diag(I<sub>r</sub>,0)·D·Qᵀ = QΛQᵀ = R.</p><p class="formula">det P = ±√(λ₁⋯λᵣ) ≠ 0, so P⁻¹ = D⁻¹Qᵀ exists</p></article>
-        <article><span class="step-label">B / TRANSFORM</span><h3>Z = P⁻¹(X − μ) is Gaussian</h3><p>A linear map of a Gaussian vector is Gaussian, with mean 0 and Cov[Z] = P⁻¹R(P⁻¹)ᵀ = diag(I<sub>r</sub>, 0). (Writing Z = P⁻¹X instead gives mean P⁻¹μ; subtracting μ only shifts the mean.)</p><p class="formula">Cov[Z] = P⁻¹ R (Pᵀ)⁻¹ = diag(I_r, 0)</p></article>
-        <article><span class="step-label">C / FACTOR THE CHARACTERISTIC FUNCTION</span><h3>Independence from a diagonal covariance</h3><p>Φ_Z(u) = exp(−½ uᵀ Cov[Z] u) = ∏ⱼ₌₁ʳ exp(−½uⱼ²) · ∏ⱼ₌ᵣ₊₁ⁿ 1. A product of one-variable characteristic functions means mutually independent components: N(0,1) for j ≤ r, and the constant 0 for j &gt; r.</p><p class="formula">X = μ + P Z,  Z₁,…,Zᵣ i.i.d. N(0,1)</p></article>
-        <article><span class="step-label">D / DENSITY OR NOT</span><h3>Positive definite ⇔ a density exists</h3><p>If r = n, change variables x = μ + Pz in the product density of Z. The Jacobian is |det P⁻¹| = 1/√det R because det R = (det P)². If r &lt; n, X lies in the (r-dimensional) set μ + span(q₁,…,qᵣ), which has zero area, so no density can exist; the law is still fully described by Φ_X.</p><p class="formula">f_X(x) = exp(−½(x−μ)ᵀR⁻¹(x−μ)) / √((2π)ⁿ det R)</p></article>
+        <article><span class="step-label">PROPERTY 5 / FACTOR THE COVARIANCE</span><h3>R = P·diag(I<sub>r</sub>, 0)·Pᵀ</h3><p><strong>Property 5.</strong> If X ∈ ℝⁿ is Gaussian with covariance R of rank r, there is a nonsingular n×n matrix P with R = P·diag(I<sub>r</sub>, 0)·Pᵀ, and X = μ + PZ where Z has mutually independent Gaussian components. P is not unique and need not be orthogonal. One construction: write R = QΛQᵀ with Q orthogonal and λ₁ ≥ … ≥ λᵣ &gt; 0 = λᵣ₊₁ = … . Put D = diag(√λ₁, …, √λᵣ, 1, …, 1) and P = QD. Then P·diag(I<sub>r</sub>,0)·Pᵀ = Q·D·diag(I<sub>r</sub>,0)·D·Qᵀ = QΛQᵀ = R: the eigenbasis scaled by the square roots of the eigenvalues. For any such P with r = n, taking determinants gives det R = (det P)².</p><p class="formula">det P = ±√(λ₁⋯λᵣ) ≠ 0, so P⁻¹ = D⁻¹Qᵀ exists</p></article>
+        <article><span class="step-label">B / TRANSFORM</span><h3>Z = P⁻¹(X − μ) is Gaussian</h3><p>A linear map of a Gaussian vector is Gaussian, with mean 0 and Cov(Z) = P⁻¹R(P⁻¹)ᵀ = diag(I<sub>r</sub>, 0). Without centring, Z = P⁻¹X has the same covariance and mean P⁻¹μ: r components with unit variance, and n − r components that are constants.</p><p class="formula">Cov(Z) = P⁻¹ R (Pᵀ)⁻¹ = diag(I_r, 0)</p></article>
+        <article><span class="step-label">C / FACTOR THE CHARACTERISTIC FUNCTION</span><h3>Independence from a diagonal covariance</h3><p>φ_Z(u) = E[exp(iuᵀZ)] = exp(−½ uᵀ Cov(Z) u) = ∏ⱼ₌₁ʳ exp(−½uⱼ²) · ∏ⱼ₌ᵣ₊₁ⁿ 1. A product of one-variable characteristic functions means mutually independent components: N(0,1) for j ≤ r, and the constant 0 for j &gt; r.</p><p class="formula">X = μ + P Z,  Z₁,…,Zᵣ i.i.d. N(0,1)</p></article>
+        <article><span class="step-label">PROPERTY 6 / DENSITY OR NOT</span><h3>Positive definite ⇔ a density exists</h3><p><strong>Property 6.</strong> X has a pdf if and only if R is positive definite. If r = n, change variables x = μ + Pz in the product density of Z. The Jacobian is |det P⁻¹| = 1/√det R because det R = (det P)², which gives the normaliser ((2π)ⁿ det R)^{−1/2}, and zᵀz = (x − μ)ᵀ(P⁻¹)ᵀP⁻¹(x − μ) = (x − μ)ᵀR⁻¹(x − μ) is the quadratic form. If r &lt; n, X lies in the (r-dimensional) set μ + span(q₁,…,qᵣ), which has zero area, so no density can exist. This degenerate case is still Gaussian: φ_X(u) = exp(iuᵀμ − ½uᵀRu) determines the law.</p><p class="formula">f_X(x) = exp(−½(x−μ)ᵀR⁻¹(x−μ)) / √((2π)ⁿ det R)</p></article>
       </div>
     </section>
 
@@ -167,7 +167,7 @@
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
       <p><strong>Topics:</strong> representation of a Gaussian vector through independent Gaussian components, positive definite versus singular covariance, and the joint density. Every plot here is original. The general result is n-dimensional; this page specializes it to n = 2.</p>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA).</p>
-      <p><strong>Conventions:</strong> real-valued vectors; R = Cov[X]; eigenvalues sorted λ₁ ≥ λ₂ with unit eigenvectors forming a rotation Q (det Q = +1, first entry ≥ 0); θ = angle of q₁ from the X₁ axis in degrees; P = Q·diag(√λᵢ or 1); numerical rank with tolerance 10⁻¹⁰·λ₁ (a computed eigenvalue in (0, tolerance] is reported as below tolerance, not as mathematically zero). Simulations use a seeded generator, so the same seed reproduces the same figure.</p>
+      <p><strong>Conventions:</strong> real-valued column vectors; R = R_X = Cov(X) = E[(X − μ_X)(X − μ_X)ᵀ]. Some references write the covariance matrix as Σ; this page uses R. Eigenvalues are sorted λ₁ ≥ λ₂ with unit eigenvectors forming a rotation Q (det Q = +1, first entry ≥ 0); θ = angle of q₁ from the X₁ axis in degrees; P = Q·diag(√λᵢ or 1); numerical rank with tolerance 10⁻¹⁰·λ₁ (a computed eigenvalue in (0, tolerance] is reported as below tolerance, not as mathematically zero). Simulations use a seeded generator, so the same seed reproduces the same figure.</p>
       <p><strong>Validation:</strong> the engine is tested against characteristic-polynomial roots, an independent power iteration, hand-worked matrices, grid integration of the density, and Monte Carlo coverage with binomial tolerances. See <a class="inline-link" href="https://github.com/RHHanson-UMD/ENEE-620/issues/31">issue #31</a>.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./gaussian-conditioning.html" rel="prev">Gaussian conditional estimation</a></span><span>Next: <a href="./process-models.html" rel="next">Random sequences: sample paths and finite-dimensional laws</a></span></nav><!-- /lesson-sequence -->

@@ -60,10 +60,13 @@ test('controls are labelled; the page links home, to the related lesson, and now
 
 test('the CDF convention, sources and scope are stated', () => {
   assert.match(html, /F\(x\) = P\(X &lt; x\), which is left-continuous/);
+  const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? [];
+  assert.equal(notes.length, 1, 'exactly one CDF convention note');
+  assert.match(notes[0], /Some references write F\(x\) = P\(X ≤ x\)[\s\S]*this page uses[\s\S]*F\(x\) = P\(X &lt; x\), which is left-continuous/);
   
   assert.match(html, /Hajek/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer">MIT OpenCourseWare 6\.436J/, 'one linked open source');
-  assert.match(html, /uniform integrability, which is beyond this course/);
+  assert.match(html, /uniform integrability, which is beyond the scope of this page/);
   assert.match(html, /Beyond the core material/);
   assert.doesNotMatch(html, /homework|HW ?\d|discussion \d|problem set|solution manual|\bexam\b/i);
 });
