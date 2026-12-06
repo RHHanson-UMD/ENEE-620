@@ -1,0 +1,4 @@
+/* Discrete-continuous-laws lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--dl0:#eef3fb;--dl1:#8be6d9;--dl2:#f2c18c;--dl3:#111821}
+[data-theme="light"]{--dl0:#1b2430;--dl1:#13695d;--dl2:#a05b16;--dl3:#ffffff}
+.panel.beyond{border-style:dashed}
