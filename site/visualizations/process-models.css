@@ -1,0 +1,8 @@
+/* Random-sequences lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--pr0:#eef3fb;--pr1:#8be6d9;--pr2:#f2c18c;--pr3:#b6a5fa}
+[data-theme="light"]{--pr0:#1b2430;--pr1:#13695d;--pr2:#a05b16;--pr3:#6453a4}
+.controls input:disabled{opacity:.45}
+.table-wrap{overflow-x:auto;margin:16px 0 0}
+.pr-table{border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.pr-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.pr-table th,.pr-table td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}

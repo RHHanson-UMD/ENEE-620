@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: a random sequence as a function of outcome and time, its finite-dimensional distributions and their consistency, the random walk X = AZ and its covariance, and probabilities of events about infinitely many coordinates.">
+  <title>Random sequences: sample paths and finite-dimensional laws | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./process-models.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./process-models.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#paths">Paths</a><a href="#fdd">Finite-dimensional laws</a><a href="#walk">Random walk</a><a href="#always">Infinitely many</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURE 21 / RANDOM PROCESSES</p>
+    <h1>Random sequences: sample paths and finite-dimensional laws<span class="period">.</span></h1>
+    <p class="lead">A random sequence is one function of two arguments, X(ω, t). Fix the outcome ω and you get a sample path, an ordinary sequence of numbers. Fix the time t and you get a random variable. Its law is described by the joint CDFs of every finite set of times, and those have to agree with one another. This page draws both slices, checks that agreement, works through the lecture's random walk, and computes the probability of an event that involves infinitely many coordinates.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 21. The processes, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>read a random sequence as a sample path (ω fixed) or a random variable (t fixed);</li>
+          <li>define the finite-dimensional distributions and state their consistency;</li>
+          <li>write the random walk as X = AZ and compute its covariance AAᵀ;</li>
+          <li>find the probability of an event about infinitely many coordinates as a limit.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Joint CDFs and independence of random vectors.</li>
+          <li>Covariance matrices (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./covariance-eigenbasis.html">the covariance eigenbasis</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous, and F⁽ᵏ⁾(a₁, …, a_k) = P(X₁ &lt; a₁, …, X_k &lt; a_k) at the times 1, …, k. Time runs t = 1, 2, …. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="paths-title" id="paths">
+      <span class="section-label">01 / TWO SLICES</span><h2 id="paths-title">Fix ω for a path, fix t for a random variable</h2>
+      <p>Each line below is one outcome ω, drawn as its whole path t ↦ X(ω, t). The vertical line picks a time t. Down that line, the values across many outcomes are draws of the single random variable X_t, summarised in the histogram.</p>
+      <div class="controls">
+        <label for="proc" class="select-label">Process<select id="proc"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="ar1" selected>Markov recursion X_t = 0.75 X_{t−1} + Z_t (Gaussian, unit variance)</option><option value="telegraph">Telegraph signal: ±1, switching with probability 0.2 per step</option></select></label>
+        <label for="pw">Outcome ω (path number) <output id="pw-value" for="pw">3</output><input id="pw" type="range" min="1" max="30" step="1" value="3"></label>
+        <label for="pt">Time t <output id="pt-value" for="pt">20</output><input id="pt" type="range" min="1" max="60" step="1" value="20"></label>
+        <label for="pseed" class="select-label">Seed<input id="pseed" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric"></label>
+      </div>
+      <p class="status-message" id="p-error" role="status"></p>
+      <div class="stats">
+        <div><span>X(ω, t) for the chosen ω and t</span><strong id="p-val">—</strong></div>
+        <div><span>Mean of X_t over 600 outcomes</span><strong id="p-mean">—</strong></div>
+        <div><span>Fraction with X_t &lt; 0, against F(0)</span><strong id="p-frac">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>Sample paths t ↦ X(ω, t)</strong><span>Faint: 30 outcomes. Bold: the chosen ω. Vertical line: the chosen t.</span></figcaption><svg id="pathplot" viewBox="0 0 560 360" role="img" aria-labelledby="pathplot-t"><title id="pathplot-t">Sample paths of the process</title></svg></figure>
+        <figure><figcaption><strong>The random variable X_t</strong><span>Histogram of X_t over 600 outcomes, with the exact marginal density or masses.</span></figcaption><svg id="histplot" viewBox="0 0 360 360" role="img" aria-labelledby="histplot-t"><title id="histplot-t">Histogram of the process at a fixed time</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="fdd-title" id="fdd">
+      <span class="section-label">02 / FINITE-DIMENSIONAL LAWS</span><h2 id="fdd-title">F⁽ᵏ⁾ and its consistency</h2>
+      <p>The law of the whole sequence is pinned down by the family F⁽¹⁾, F⁽²⁾, …, for every finite set of times. The family must be consistent: sending the last argument to +∞ removes that coordinate, so F⁽ᵏ⁾(a₁, …, a_k) = lim_{b→∞} F⁽ᵏ⁺¹⁾(a₁, …, a_k, b). The plot sweeps b for the process chosen in section 01.</p>
+      <div class="controls">
+        <label for="fk">k <output id="fk-value" for="fk">2</output><input id="fk" type="range" min="1" max="3" step="1" value="2"></label>
+        <label for="fa1">a₁ <output id="fa1-value" for="fa1">0.5</output><input id="fa1" type="range" min="-3" max="3" step="0.1" value="0.5"></label>
+        <label for="fa2">a₂ <output id="fa2-value" for="fa2">0.2</output><input id="fa2" type="range" min="-3" max="3" step="0.1" value="0.2"></label>
+        <label for="fa3">a₃ <output id="fa3-value" for="fa3">1</output><input id="fa3" type="range" min="-3" max="3" step="0.1" value="1"></label>
+      </div>
+      <div class="stats">
+        <div><span>F⁽ᵏ⁾(a₁, …, a_k)</span><strong id="f-k">—</strong></div>
+        <div><span>Monte Carlo, 20 000 paths</span><strong id="f-mc">—</strong></div>
+        <div><span>F⁽ᵏ⁺¹⁾(a₁, …, a_k, b) at b = 6</span><strong id="f-k1">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>F⁽¹⁾(a) = P(X₁ &lt; a)</strong><span>At each jump, the filled dot is the value F takes at the jump point itself: the lower one, because F(a) = P(X &lt; a) is left-continuous.</span></figcaption><svg id="f1plot" viewBox="0 0 360 340" role="img" aria-labelledby="f1plot-t"><title id="f1plot-t">One-dimensional CDF</title></svg></figure>
+        <figure><figcaption><strong>b ↦ F⁽ᵏ⁺¹⁾(a₁, …, a_k, b)</strong><span>Solid: the (k + 1)-dimensional CDF as b grows. Dashed: F⁽ᵏ⁾(a₁, …, a_k), its limit.</span></figcaption><svg id="fkplot" viewBox="0 0 560 340" role="img" aria-labelledby="fkplot-t"><title id="fkplot-t">Consistency of finite-dimensional distributions</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="walk-title" id="walk">
+      <span class="section-label">03 / THE RANDOM WALK</span><h2 id="walk-title">X = AZ, and its covariance AAᵀ</h2>
+      <p>The lecture's example is the random walk X_n = Z₁ + … + Z_n with independent steps. As a vector, X = AZ with A the lower-triangular matrix of ones. Its covariance is A·var(Z)·Aᵀ, so Cov(X_i, X_j) = var(Z)·min(i, j). The table compares that with the sample covariance of 20 000 seeded walks; the steps here are original.</p>
+      <div class="controls">
+        <label for="wstep" class="select-label">Step law<select id="wstep"><option value="coin" selected>Steps ±1 with probability ½ each</option><option value="uniform">Steps uniform on [−1.5, 1.5]</option></select></label>
+        <label for="wn">Length n <output id="wn-value" for="wn">5</output><input id="wn" type="range" min="2" max="8" step="1" value="5"></label>
+      </div>
+      <div class="stats">
+        <div><span>var(Z)</span><strong id="w-var">—</strong></div>
+        <div><span>Largest |sample − exact| entry</span><strong id="w-err">—</strong></div>
+      </div>
+      <div class="table-wrap"><table class="pr-table"><caption>Each cell: exact var(Z)·min(i, j), then the sample value</caption><thead id="w-head"></thead><tbody id="w-rows"></tbody></table></div>
+      <div class="plots one"><figure><figcaption><strong>Twelve walks</strong><span>Each is one ω; the dashed curves are ±2·√(var(Z)·n).</span></figcaption><svg id="walkplot" viewBox="0 0 880 300" role="img" aria-labelledby="walkplot-t"><title id="walkplot-t">Sample paths of the random walk</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="always-title" id="always">
+      <span class="section-label">04 / INFINITELY MANY COORDINATES</span><h2 id="always-title">P(X_t ≥ 0 for every t) as a limit</h2>
+      <p>The event {X_t ≥ 0 for all t} involves infinitely many coordinates, so no single F⁽ᵏ⁾ gives its probability. But it is the decreasing limit of B_N = {X₁ ≥ 0, …, X_N ≥ 0}, and sequential continuity gives P(all t) = lim P(B_N). For independent coordinates P(B_N) is a product; it can tend to 0 or to a positive number.</p>
+      <div class="controls">
+        <label for="aset" class="select-label">Sequence<select id="aset"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="drift" selected>Independent Gaussians with means 1 + t/2, unit variance</option><option value="telegraph">The telegraph signal above</option></select></label>
+        <label for="aN">N <output id="aN-value" for="aN">10</output><input id="aN" type="range" min="1" max="40" step="1" value="10"></label>
+      </div>
+      <div class="stats">
+        <div><span>P(X₁ ≥ 0, …, X_N ≥ 0)</span><strong id="a-pN">—</strong></div>
+        <div><span>P(X_t ≥ 0 for every t)</span><strong id="a-lim">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>P(B_N) against N</strong><span>Dots: P(B_N), non-increasing. Dashed: the limit. Ring: the chosen N.</span></figcaption><svg id="alwaysplot" viewBox="0 0 880 300" role="img" aria-labelledby="alwaysplot-t"><title id="alwaysplot-t">Probability that the first N coordinates are non-negative</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“The marginals F⁽¹⁾ at each t describe the process.”</dt><dd>They say nothing about how times relate. The Markov recursion here has a standard Gaussian marginal at every t, exactly like a sequence of independent standard Gaussians, yet its paths wander slowly while the independent ones jump around.</dd>
+        <dt>“A sample path is random.”</dt><dd>Once ω is fixed, the path is an ordinary deterministic sequence. Randomness is the choice of ω.</dd>
+        <dt>“Events about all t are not events.”</dt><dd>They are countable intersections of events, so they are events, and sequential continuity gives their probabilities.</dd>
+        <dt>“If each P(X_t ≥ 0) is large, P(all t) is large.”</dt><dd>For independent coordinates with a fixed P(X_t ≥ 0) &lt; 1 the product goes to 0. It stays positive only if P(X_t &lt; 0) shrinks fast enough, as in the drifting preset.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Covariances and products</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-cov" class="select-label">Cov(X_i, X_j)<input id="ans-cov" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-var" class="select-label">var(X_n)<input id="ans-var" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-all" class="select-label">P(Y₁, …, Y_N ≥ 0)<input id="ans-all" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 21 (November 23, 2026), notes pp. 1–3:</strong> definitions and sample paths; <strong>pp. 3–4:</strong> finite-dimensional distributions; <strong>pp. 5–6:</strong> the lecture's random walk; <strong>pp. 6–8:</strong> events that involve infinitely many random variables.</li>
+      </ul>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The processes, parameters, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
