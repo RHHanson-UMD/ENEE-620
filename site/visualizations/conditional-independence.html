@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: independence and conditional independence do not imply each other. Edit a 3 × 3 × 3 joint table and check both factorizations exactly, compare common-effect, common-cause and chain structures, test events, and see why disjoint groups of an independent family stay independent given a third group.">
+  <title>Conditional independence: neither implies the other | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./conditional-independence.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./conditional-independence.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#table">Table</a><a href="#events">Events</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 4 AND 16 / CONDITIONAL INDEPENDENCE</p>
+    <h1>Conditional independence: neither implies the other<span class="period">.</span></h1>
+    <p class="lead">X and Z are independent when p(x, z) = p(x)p(z) for every pair. They are conditionally independent given Y when the same factorization holds inside every slice {Y = y} with P(Y = y) &gt; 0. Neither property implies the other. Two independent causes become dependent once you look only at cases with a given effect; two effects of a common cause are dependent, but not once the cause is fixed. Every check on this page is exact table arithmetic on three-valued variables.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 4 and 16. The tables, structures, figures, examples and practice are independently authored; the lecture's own examples are not used here. This is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>state conditional independence for events (given C with P(C) &gt; 0) and for random variables (given Y);</li>
+          <li>check both independence and conditional independence of a joint table by factorization;</li>
+          <li>give a structure that is independent but not conditionally independent, and one that is the reverse;</li>
+          <li>explain why a chain X → Y → Z makes X and Z independent given Y;</li>
+          <li>state and check the grouping property for a mutually independent family.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Conditional probability and independence of events and random variables (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on probability-zero events</a>, whose last panel also touches this topic with different tables, and <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Definitions and conventions.</strong> Events A and B are conditionally independent given C, where P(C) &gt; 0, when P(A ∩ B | C) = P(A | C)P(B | C). Random variables X and Z are conditionally independent given Y, written X ⫫ Z | Y, when P(X = x, Z = z | Y = y) = P(X = x | Y = y)P(Z = z | Y = y) for every x, z and every y with P(Y = y) &gt; 0. X, Y and Z take values in {0, 1, 2}. A table is a set of nonnegative weights; probabilities are the weights divided by their total. Factorizations are tested to 10⁻¹² (rounding only). As in the lectures, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="table-title" id="table">
+      <span class="section-label">01 / THE TABLE</span><h2 id="table-title">Edit a joint table and test both factorizations</h2>
+      <p>Each block is one slice Y = y; rows are x and columns are z. Load a structure, then change any weight: the checks recompute exactly. A single edit usually breaks a factorization that held, because the property depends on every cell at once.</p>
+      <div class="controls">
+        <label for="kpreset" class="select-label">Structure<select id="kpreset"><option value="collider" selected>Common effect: X and Z independent, Y depends on both</option><option value="fork">Common cause: Y first, then X and Z separately given Y</option><option value="chain">Chain: X, then Y given X, then Z given Y</option><option value="independent">All three independent</option></select></label>
+      </div>
+      <div class="actions"><button id="kreset" type="button" class="lesson-button">Reload the structure</button></div>
+      <div id="kgrid" class="ck-grid" role="group" aria-label="Joint weights, one 3 by 3 block per value of Y"></div>
+      <p id="k-error" class="status-message" role="status"></p>
+      <div class="stats">
+        <div><span>X ⫫ Z? max |p(x, z) − p(x)p(z)|</span><strong id="k-indep">—</strong></div>
+        <div><span>X ⫫ Z | Y? max over slices</span><strong id="k-ci">—</strong></div>
+        <div><span>P(Y = 0), P(Y = 1), P(Y = 2)</span><strong id="k-py">—</strong></div>
+      </div>
+      <p id="k-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>Where the factorizations fail</strong><span>Left: p(x, z) − p(x)p(z). Then, for each y: p(x, z | y) − p(x | y)p(z | y). Mint positive, warm negative, blank zero.</span></figcaption><svg id="kheat" viewBox="0 0 880 260" role="img" aria-labelledby="kheat-t"><title id="kheat-t">Factorization gaps, unconditional and per slice</title></svg></figure></div>
+      <p class="fineprint"><strong>Why each structure behaves as it does.</strong> Common effect: X and Z are drawn separately, so they are independent, but learning Y = y tells you about a combination of them, which couples them. Common cause and chain: Z depends on X only through Y, so once Y is fixed nothing links them; without Y, both carry information about Y and so about each other.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="events-title" id="events">
+      <span class="section-label">02 / EVENTS</span><h2 id="events-title">The event definition, one triple at a time</h2>
+      <p>For A = {X = a}, B = {Z = b} and C = {Y = c}, compare P(A ∩ B | C) with P(A | C)P(B | C). One triple can factor by coincidence; conditional independence of the random variables asks for every triple. In the common-effect table the whole slice Y = 1 factors, because P(Y = 1 | x, z) = 3/11 does not depend on (x, z); the slices Y = 0 and Y = 2 do not. Uses the table in section 01.</p>
+      <div class="controls">
+        <label for="ea" class="select-label">a in A = {X = a}<select id="ea"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></label>
+        <label for="eb" class="select-label">b in B = {Z = b}<select id="eb"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option></select></label>
+        <label for="ec" class="select-label">c in C = {Y = c}<select id="ec"><option value="0" selected>0</option><option value="1">1</option><option value="2">2</option></select></label>
+      </div>
+      <div class="stats">
+        <div><span>P(A ∩ B | C) and P(A | C)P(B | C)</span><strong id="e-cond">—</strong></div>
+        <div><span>P(A ∩ B) and P(A)P(B)</span><strong id="e-uncond">—</strong></div>
+        <div><span>Triples (a, b, c) that factor given C, of 27</span><strong id="e-count">—</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="group-title" id="grouping">
+      <span class="section-label">03 / GROUPING</span><h2 id="group-title">Disjoint groups of an independent family</h2>
+      <p>If W₁, W₂, W₃, W₄ are mutually independent, then any two disjoint groups are independent given a third disjoint group: for example (W₁, W₂) ⫫ W₃ | W₄. The statement is checked here by exact enumeration of all 81 outcomes, not proved. Groups that share a variable are not independent given W₄, since the shared variable links them.</p>
+      <p class="fineprint">The family: P(W₁ = 0, 1, 2) = 0.15, 0.5, 0.35; P(W₂) = 0.45, 0.2, 0.35; P(W₃) = 0.3, 0.3, 0.4; P(W₄) = 0.55, 0.3, 0.15.</p>
+      <div class="controls">
+        <label for="kgroup" class="select-label">Groups<select id="kgroup"><option value="disjoint" selected>(W₁, W₂) and W₃ given W₄ (disjoint groups)</option><option value="disjoint2">W₁ and (W₂, W₃) given W₄ (disjoint groups)</option><option value="overlap">(W₁, W₂) and (W₂, W₃) given W₄ (they share W₂)</option></select></label>
+      </div>
+      <div class="stats"><div><span>Largest factorization gap given W₄</span><strong id="g-gap">—</strong></div></div>
+      <p id="g-verdict" class="status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">04 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“Independent variables stay independent after conditioning.”</dt><dd>Not given a common effect. Load the common-effect structure: X ⫫ Z holds, X ⫫ Z | Y fails.</dd>
+        <dt>“Conditionally independent variables are independent.”</dt><dd>Not with a common cause or a chain: given Y they factor, but without Y they are linked through it.</dd>
+        <dt>“One factoring triple of events shows conditional independence.”</dt><dd>The random-variable statement needs every (a, b, c) with P(Y = c) &gt; 0; section 02 counts them.</dd>
+        <dt>“Any two groups of an independent family are independent given a third.”</dt><dd>Only disjoint groups. Groups that share a variable are linked through it.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">05 / PRACTICE</span><h2 id="practice-title">A common cause</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-joint" class="select-label">P(X = 1, Z = 1)<input id="ans-joint" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-product" class="select-label">P(X = 1)P(Z = 1)<input id="ans-product" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-given" class="select-label">P(X = 1, Z = 1 | Y = 2)<input id="ans-given" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 4 (September 14, 2026), notes pp. 5–6:</strong> conditional independence of events.</li>
+        <li><strong>Lecture 16 (November 2, 2026), notes pp. 1–2:</strong> conditional mutual independence of random variables, the two remarks (neither property implies the other) and the grouping statement.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The tables, structures, the independent family, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

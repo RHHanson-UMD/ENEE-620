@@ -1,0 +1,10 @@
+/* Conditional-independence lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--ck0:#eef3fb;--ck1:#8be6d9;--ck2:#f2c18c}
+[data-theme="light"]{--ck0:#1b2430;--ck1:#13695d;--ck2:#a05b16}
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:14px 0}
+.ck-block{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.ck-block legend{padding:0 4px;color:var(--muted);font-size:.85rem}
+.ck-block table{border-collapse:collapse;width:100%}
+.ck-block th{font-weight:500;color:var(--muted);font-size:.8rem;padding:2px 4px}
+.ck-block td{padding:2px}
+.ck-block input{width:100%;min-width:0;box-sizing:border-box;font-variant-numeric:tabular-nums}
