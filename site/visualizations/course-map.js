@@ -1,5 +1,5 @@
 /** ENEE 620 course map: the single source of order for the course index, the review page, the reference sheet
- *  and search. Two levels: overarching topic areas (numbered 01–05, in the order the material builds), each with
+ *  and search. Two levels: overarching topic areas (numbered 01–05, in the order the course teaches the material), each with
  *  named subtopics. A subtopic lists its published lessons by slug, in order; `coming: true` marks a planned
  *  subtopic with no lesson yet (shown without a link). Regenerate the pages with: node scripts/build-course-map.mjs */
 const OCW436 = { title: 'MIT OCW 6.436J, <em>Fundamentals of Probability</em>', url: 'https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/', license: 'CC BY-NC-SA' };
@@ -13,24 +13,30 @@ export const AREAS = [
     { id: 'probability-spaces', title: 'Probability spaces', line: 'Outcomes, events and the axioms; σ-fields and limits of events.', source: OCW436, lessons: ['probability-spaces', 'sigma-fields-event-limits'] },
     { id: 'conditioning-events', title: 'Conditioning and independence of events', line: 'Conditional probability, independence of events and Bayes’ rule.', source: OCW436, lessons: ['conditional-probability-bayes'] },
   ] },
-  { id: 'random-variables-expectation', number: '02', title: 'Random variables and expectation', subtopics: [
-    { id: 'distributions', title: 'Distributions', line: 'Random variables, distribution functions, discrete and continuous laws, and transformed variables.', source: OCW041, lessons: ['distribution-functions', 'discrete-continuous-laws', 'change-of-variables'] },
-    { id: 'expectation-inequalities', title: 'Expectation and inequalities', line: 'Expectation as an integral, Jensen’s inequality and tail bounds.', source: OCW041, lessons: ['expectation-simple-functions', 'jensen-inequality', 'tail-bounds'] },
+  { id: 'random-variables-expectation', number: '02', title: 'Random variables, expectation and joint laws', subtopics: [
+    { id: 'distributions', title: 'Distributions', line: 'Random variables, distribution functions, and discrete and continuous laws.', source: OCW041, lessons: ['distribution-functions', 'discrete-continuous-laws'] },
+    { id: 'expectation', title: 'Expectation', line: 'Expectation built from simple random variables.', source: OCW041, lessons: ['expectation-simple-functions'] },
+    { id: 'joint-laws', title: 'Joint laws', line: 'Joint distribution functions, rectangles and marginals.', source: PISHRO, lessons: ['joint-distributions'] },
+    { id: 'transformations', title: 'Transformations', line: 'Functions of random variables and vectors: preimages and Jacobians.', source: OCW041, lessons: ['change-of-variables'] },
+    { id: 'moment-bounds', title: 'Moment bounds', line: 'Markov, Chebyshev and Chernoff bounds on tail probabilities.', source: OCW041, lessons: ['tail-bounds'] },
     { id: 'transforms', title: 'Transforms', line: 'Characteristic functions: affine maps, sums and moments.', source: OCW436, lessons: ['characteristic-functions'] },
+    { id: 'independence', title: 'Independence and correlation', line: 'Independent random vectors, and uncorrelated variables that are not independent.', source: PISHRO, lessons: ['independent-random-vectors', 'uncorrelated-dependent'] },
   ] },
-  { id: 'random-vectors-estimation', number: '03', title: 'Random vectors, conditioning and estimation', subtopics: [
-    { id: 'joint-laws', title: 'Joint laws and independence', line: 'Joint distributions and marginals, independent random vectors, correlation and covariance.', source: PISHRO, lessons: ['joint-distributions', 'independent-random-vectors', 'uncorrelated-dependent', 'covariance-eigenbasis'] },
-    { id: 'conditioning', title: 'Conditioning', line: 'Conditioning on probability-zero events, conditional independence and conditional expectation identities.', source: OCW041, lessons: ['conditioning-limits', 'conditional-independence', 'conditional-expectation-identities'] },
-    { id: 'conditional-expectation', title: 'Conditional expectation and estimation', line: 'The conditional expectation operator, the tower property and the orthogonality principle.', source: OCW432, lessons: ['conditional-expectation-operator', 'tower-smoothing', 'mmse-orthogonality'] },
-    { id: 'gaussian-vectors', title: 'Gaussian random vectors', line: 'Jointly Gaussian models and conditional Gaussian estimation.', source: OCW432, lessons: ['joint-gaussian', 'gaussian-conditioning'] },
+  { id: 'conditioning-estimation', number: '03', title: 'Conditioning and estimation', subtopics: [
+    { id: 'conditioning', title: 'Conditioning', line: 'Conditioning on probability-zero events, and conditional independence.', source: OCW041, lessons: ['conditioning-limits', 'conditional-independence'] },
+    { id: 'conditional-expectation', title: 'Conditional expectation', line: 'The conditional expectation operator, its working rules and the tower property.', source: OCW432, lessons: ['conditional-expectation-operator', 'conditional-expectation-identities', 'tower-smoothing'] },
+    { id: 'estimation', title: 'Estimation', line: 'MMSE estimation and the orthogonality principle.', source: OCW432, lessons: ['mmse-orthogonality'] },
   ] },
-  { id: 'limits-convergence', number: '04', title: 'Limits and convergence', subtopics: [
+  { id: 'gaussian-random-vectors', number: '04', title: 'Gaussian random vectors', subtopics: [
+    { id: 'gaussian-vectors', title: 'Jointly Gaussian vectors', line: 'The projection definition and conditional Gaussian estimation.', source: OCW432, lessons: ['joint-gaussian', 'gaussian-conditioning'] },
+    { id: 'covariance-structure', title: 'Covariance structure', line: 'Eigendecomposition of a covariance matrix and singular Gaussians.', source: OCW432, lessons: ['covariance-eigenbasis'] },
+  ] },
+  { id: 'random-processes', number: '05', title: 'Random processes and limits', subtopics: [
+    { id: 'process-models', title: 'Process models and stationarity', line: 'Sample paths, finite-dimensional laws and stationarity.', source: OCW262, lessons: ['process-models'] },
     { id: 'real-sequences', title: 'Real sequences', line: 'lim sup, lim inf and Cauchy criteria.', source: OCW436, lessons: ['real-sequences-cauchy'] },
     { id: 'convergence-modes', title: 'Modes of convergence', line: 'Almost sure, in probability, in mean and in distribution, and how they relate.', source: OCW436, lessons: ['convergence-modes'] },
+    { id: 'convexity-jensen', title: 'Convexity and Jensen’s inequality', line: 'Convex functions, the chord and tangent views, and the Jensen gap.', source: OCW436, lessons: ['jensen-inequality'] },
     { id: 'limit-theorems', title: 'Laws of large numbers and the central limit theorem', line: 'Averages of independent variables and their limits.', source: OCW436, lessons: [], coming: true },
-  ] },
-  { id: 'random-processes', number: '05', title: 'Random processes', subtopics: [
-    { id: 'process-models', title: 'Process models and stationarity', line: 'Sample paths, finite-dimensional laws and stationarity.', source: OCW262, lessons: ['process-models'] },
     { id: 'power-spectral-density', title: 'Power spectral density', line: 'Spectral representations, units and normalization.', source: OCW262, lessons: [], coming: true },
     { id: 'filtering-spectral-estimation', title: 'Filtering and spectral estimation', line: 'Time- and frequency-domain analysis.', source: OCW262, lessons: [], coming: true },
     { id: 'markov-chains', title: 'Markov chains', line: 'Transition probabilities and long-run behaviour.', source: OCW262, lessons: [], coming: true },
@@ -39,17 +45,20 @@ export const AREAS = [
 
 export const SUBTOPICS = AREAS.flatMap(a => a.subtopics.map(s => ({ ...s, area: a.id, areaTitle: a.title })));
 
-/** Old identifiers (lecture-range chapters and the former roadmap group) and the subtopics they now cover. */
+/** Old identifiers (earlier chapter, area and subtopic ids) and the subtopics they now cover. */
 export const ALIASES = {
   'lectures-1-4': ['probability-spaces', 'conditioning-events'],
-  'lectures-5-8': ['distributions', 'expectation-inequalities'],
-  'lectures-9-12': ['joint-laws', 'distributions', 'expectation-inequalities'],
-  'lectures-13-14': ['transforms', 'joint-laws'],
-  'lectures-15-16': ['conditioning'],
-  'lectures-17-18': ['conditional-expectation'],
-  'lectures-19-20': ['gaussian-vectors', 'joint-laws'],
-  'lectures-21-23': ['real-sequences', 'convergence-modes', 'expectation-inequalities'],
+  'lectures-5-8': ['distributions', 'expectation', 'joint-laws'],
+  'lectures-9-12': ['joint-laws', 'transformations', 'moment-bounds', 'transforms'],
+  'lectures-13-14': ['transforms', 'independence'],
+  'lectures-15-16': ['conditioning', 'conditional-expectation'],
+  'lectures-17-18': ['conditional-expectation', 'estimation', 'gaussian-vectors'],
+  'lectures-19-20': ['gaussian-vectors', 'covariance-structure', 'estimation'],
+  'lectures-21-23': ['process-models', 'real-sequences', 'convergence-modes', 'convexity-jensen'],
   'future-roadmap': ['process-models'],
+  'random-vectors-estimation': ['joint-laws', 'transformations', 'independence', 'conditioning', 'conditional-expectation', 'estimation', 'gaussian-vectors', 'covariance-structure'],
+  'limits-convergence': ['real-sequences', 'convergence-modes', 'limit-theorems'],
+  'expectation-inequalities': ['expectation', 'moment-bounds', 'convexity-jensen'],
 };
 
 /** A ?chapter= value → the subtopic ids it selects: a subtopic, every subtopic of an area, or an old alias. */
