@@ -1,0 +1,8 @@
+/* Tower-smoothing lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--tw0:#eef3fb;--tw1:#8be6d9;--tw2:#f2c18c;--tw3:#b6a5fa}
+[data-theme="light"]{--tw0:#1b2430;--tw1:#13695d;--tw2:#a05b16;--tw3:#6453a4}
+.table-wrap{overflow-x:auto;margin:16px 0 0}
+.tw-table{border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.tw-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.tw-table th,.tw-table td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tw-display{text-align:center;font-size:1.05rem;margin:10px 0}
