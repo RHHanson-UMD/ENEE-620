@@ -1,5 +1,5 @@
 // Controller for the Jensen's-inequality lesson. All mathematics lives in jensen-engine.js.
-import { gPreset, law, jensen, chord, consequences, PRACTICE_G, practiceProblem } from './jensen-engine.js';
+import { gPreset, law, jensen, chord, consequences, PRACTICE_G, practiceProblem, problemText, solutionText, grade } from './jensen-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -133,16 +133,7 @@ function updateCards() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `X takes the values ${P.atoms.map(a => minus(a.x)).join(', ')} with probabilities ${P.atoms.map(a => a.p).join(', ')}, and ${PRACTICE_G[P.g].text}.`;
-export function solutionText(P) {
-  const f = PRACTICE_G[P.g].f;
-  return [`EX = ${P.atoms.map(a => `${minus(a.x)}·${a.p}`).join(' + ')} = ${fmt(P.EX)}, so g(EX) = ${fmt(P.answers.gEX)}.`,
-    `E g(X) = ${P.atoms.map(a => `${fmt(f(a.x), 4)}·${a.p}`).join(' + ')} = ${fmt(P.answers.Eg)}.`,
-    `Gap = ${fmt(P.answers.Eg)} − ${fmt(P.answers.gEX)} = ${fmt(P.answers.gap)} ≥ 0, as Jensen requires.`];
-}
-export function grade(answers, raw) {
-  return ['gEX', 'Eg', 'gap'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
-}
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

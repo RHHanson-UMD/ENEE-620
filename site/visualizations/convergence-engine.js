@@ -224,3 +224,60 @@ export function practiceProblem(seed) {
   else p = { kind, nu, law: pick(rand, ['uniform', 'gauss', 'laplace']) };
   return { ...p, answers: modesOf(p) };
 }
+
+// ---- practice text, solution and grading (moved from the page controller) ----
+
+const yes = b => (b ? 'Yes' : 'No');
+const round6 = v => Math.round(v * 1e6) / 1e6;
+const minus = t => String(t).replace(/^-/, '−');
+
+const YES_NO = [['', 'Choose…'], ['yes', 'Yes'], ['no', 'No']];
+/** Answer controls of the practice form, in grading order (the MODES order). */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-as', label: 'Almost surely?', options: YES_NO },
+  { id: 'ans-mean', label: 'In ν-th mean?', options: YES_NO },
+  { id: 'ans-prob', label: 'In probability?', options: YES_NO },
+  { id: 'ans-dist', label: 'In distribution?', options: YES_NO },
+];
+
+export function problemText(p) {
+  switch (p.kind) {
+    case 'spike': return `U is uniform on [0, 1) and X_n = n^${p.a} · 1{U < n^(−${p.b})}. Limit: 0. Take ν = ${p.nu}.`;
+    case 'bc': return `X_n = 1(A_n) for independent events with P(A_n) = ${p.c}·n^(−${p.alpha}). Limit: 0. Take ν = ${p.nu}.`;
+    case 'nested': return `U is uniform on [0, 1) and X_n = 1{U < ${p.c}·n^(−${p.alpha})}. Limit: 0. Take ν = ${p.nu}.`;
+    default: return `X has the law “${SYMMETRIC_LAWS[p.law].label}” and X_n = −X for every n. Limit: X. Take ν = ${p.nu}.`;
+  }
+}
+export function solutionText(p) {
+  const A = p.answers;
+  switch (p.kind) {
+    case 'spike': {
+      const e = round6(p.a * p.nu - p.b);
+      return [`Almost surely: ${yes(A.as)}. For U > 0, X_n = 0 once n^(−${p.b}) ≤ U, so every path is eventually 0.`,
+        `ν-th mean: ${yes(A.mean)}. E|X_n|^${p.nu} = n^(${p.a}·${p.nu} − ${p.b}) = n^(${minus(e)}), which ${e < 0 ? '→ 0' : e === 0 ? 'equals 1 for every n' : '→ ∞'}.`,
+        `In probability: ${yes(A.prob)}. P(X_n ≠ 0) = n^(−${p.b}) → 0.`, `In distribution: ${yes(A.dist)}, implied by convergence in probability.`];
+    }
+    case 'bc': return [
+      A.as ? `Almost surely: Yes. α = ${p.alpha} > 1, so Σ P(A_n) < ∞ and BC(i) gives finitely many A_n with probability 1.`
+        : `Almost surely: No. α = ${p.alpha} ≤ 1, so Σ P(A_n) = ∞; the events are independent, so BC(ii) gives X_n = 1 infinitely often, while X_n = 0 infinitely often too.`,
+      `ν-th mean: Yes. E|X_n|^${p.nu} = P(A_n) = ${p.c}·n^(−${p.alpha}) → 0.`, `In probability: Yes. P(|X_n| > ε) ≤ P(A_n) → 0.`, 'In distribution: Yes, implied by convergence in probability.'];
+    case 'nested': return [
+      `Almost surely: Yes. A fixed U > 0 lies below ${p.c}·n^(−${p.alpha}) for only finitely many n${p.alpha <= 1 ? ', even though Σ P(A_n) = ∞: the events are nested, not independent, so BC(ii) does not apply' : ''}.`,
+      `ν-th mean: Yes. E|X_n|^${p.nu} = P(U < ${p.c}·n^(−${p.alpha})) → 0.`, 'In probability: Yes.', 'In distribution: Yes.'];
+    default: return [
+      'Almost surely: No. X_n − X = −2X, which is not 0 unless X = 0, an event of probability 0.',
+      `ν-th mean: No. E|X_n − X|^${p.nu} = 2^${p.nu}·E|X|^${p.nu}, a positive constant.`,
+      'In probability: No. P(|X_n − X| > ε) = P(|X| > ε/2) is the same for every n and positive for small ε.',
+      'In distribution: Yes. X is symmetric, so every X_n = −X has the law of X.'];
+  }
+}
+
+/** One boolean per PRACTICE_FIELDS entry: each yes/no select must match the mode's truth value. */
+export function grade(answers, raw) {
+  return MODES.map((k, i) => raw[i] === (answers[k] ? 'yes' : 'no'));
+}
+
+/** Fully correct raw entries, in PRACTICE_FIELDS order. */
+export function answerKey(p) {
+  return MODES.map(k => (p.answers[k] ? 'yes' : 'no'));
+}

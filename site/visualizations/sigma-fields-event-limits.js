@@ -1,5 +1,5 @@
 // Controller for the sigma-fields-event-limits lesson. All mathematics lives in sigma-engine.js.
-import { maskName, parseClass, CLASSES, closure, generated, squaresCount, SEQS, inA, tailMembership, envelopes, pointApprox, closedApprox, practiceProblem } from './sigma-engine.js';
+import { maskName, parseClass, CLASSES, closure, generated, squaresCount, SEQS, inA, tailMembership, envelopes, pointApprox, closedApprox, practiceProblem, problemText, solutionText, grade } from './sigma-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -112,14 +112,7 @@ function updateExt() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => String(v);
-export const problemText = P => `Under the uniform law on [0, 1), let A_n = [${num(P.p)}/n, ${num(P.q)} + ${num(P.r)}/n) for n = 1, 2, …. Find P(A₄), P(lim A_n) and P(∪_{k≥2} A_k).`;
-export function solutionText(P) {
-  return [`A₄ = [${fmt(P.p / 4, 3)}, ${fmt(P.q + P.r / 4, 3)}), so P(A₄) = ${fmt(P.answers.P4, 4)}.`,
-    `Each ω in (0, ${num(P.q)}] is eventually in every A_n, each ω > ${num(P.q)} is eventually out, and 0 is never in. So lim A_n = (0, ${num(P.q)}] and P(lim A_n) = ${fmt(P.answers.Plim, 4)}.`,
-    `The union over k ≥ 2 has left ends p/k decreasing to 0 (never reached) and largest right end at k = 2: it is (0, ${fmt(P.q + P.r / 2, 3)}), with probability ${fmt(P.answers.Punion, 4)}.`];
-}
-export function grade(answers, raw) { return ['P4', 'Plim', 'Punion'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

@@ -1,8 +1,10 @@
 // Controller for the tail-bounds lesson. All mathematics lives in tail-engine.js.
 import {
-  mean, variance, tail, bounds, generalizedMarkov, bestShift, chernoffAt, chernoffClosed, mgfDomain, indicatorPicture,
-  klBernoulli, sampleMeanBounds, PRESETS, presetKind, practiceProblem, LAW_LABEL,
+  mean, variance, bounds, generalizedMarkov, bestShift, chernoffAt, chernoffClosed, mgfDomain, indicatorPicture,
+  klBernoulli, sampleMeanBounds, PRESETS, presetKind, practiceProblem, LAW_LABEL, problemText, solutionText, grade,
 } from './tail-engine.js';
+
+export { problemText, solutionText };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -155,18 +157,6 @@ function updateMean() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export function problemText(p) {
-  const law = { poisson: `X ~ Poisson(λ = ${p.P.lambda})`, gamma: p.P.k === 1 ? `X ~ exponential with mean θ = ${p.P.theta}` : `X ~ Gamma(k = ${p.P.k}, θ = ${p.P.theta})`, binom: `X ~ Binomial(n = ${p.P.n}, p = ${p.P.p})` }[p.kind];
-  return `${law}, and t = ${p.t}.`;
-}
-export function solutionText(p) {
-  const m = mean(p.kind, p.P), v = variance(p.kind, p.P), C = chernoffClosed(p.kind, p.P, p.t);
-  const mgf = { poisson: 'ψ_X(s) = exp(λ(e^s − 1)), so s* = ln(t/λ)', gamma: 'ψ_X(s) = (1 − θs)^(−k) for s < 1/θ, so s* = 1/θ − k/t', binom: 'ψ_X(s) = (1 − p + pe^s)^n, so s* = ln(t(1 − p)/((n − t)p))' }[p.kind];
-  return [`m = E[X] = ${fix(m, 4)} and σ² = ${fix(v, 4)}.`,
-    `Markov: m/t = ${fix(m, 4)}/${p.t} = ${prob(p.answers.markov)}.`,
-    `Chebyshev: σ²/(t − m)² = ${fix(v, 4)}/${fix(p.t - m, 4)}² = ${prob(p.answers.chebyshev)}.`,
-    `Chernoff: ${mgf} = ${fix(C.s, 4)}, and ψ_X(s*)e^(−s*t) = ${prob(p.answers.chernoff)}. The exact tail is ${prob(tail(p.kind, p.P, p.t).ge)}.`];
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);
@@ -189,11 +179,8 @@ function init() {
   $('practice-new').addEventListener('click', () => { practiceN++; showPractice(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = practice.answers; let right = 0;
-    for (const [id, want] of [['ans-markov', A.markov], ['ans-cheb', A.chebyshev], ['ans-chern', A.chernoff]]) {
-      const raw = $(id).value.trim().replace('−', '-').replace(/\s*[x×]\s*10\^?/i, 'e'), v = Number(raw), ok = raw !== '' && Number.isFinite(v) && Math.abs(v - want) <= 0.01 * Math.abs(want);
-      $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++;
-    }
+    const ids = ['ans-markov', 'ans-cheb', 'ans-chern'], oks = grade(practice.answers, ids.map(id => $(id).value)); let right = 0;
+    ids.forEach((id, i) => { const ok = oks[i]; $(id).setAttribute('aria-invalid', String(!ok)); if (ok) right++; });
     $('practice-feedback').textContent = right === 3 ? 'All three correct.' : `${right} of 3 correct.`;
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });

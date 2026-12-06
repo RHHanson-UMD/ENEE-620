@@ -1,6 +1,6 @@
 import {
   angleFromSlider, makeModel, rectangleProbabilities, moments, supportBox, conditionalMean, predictorComparison,
-  squaresCovariance, findWitness, sample, sampleCorrelation, derivationSteps, practiceProblem, checkNumeric, GAP_TOL,
+  squaresCovariance, findWitness, sample, sampleCorrelation, derivationSteps, practiceProblem, problemText, solutionText, grade, GAP_TOL,
 } from './dependence-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -192,7 +192,7 @@ const num = v => +v.toFixed(4);
 function showProblem() {
   const p = practiceProblem(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-text').textContent = `X ~ Uniform[−${p.w}, ${p.w}] and Y = X². Let A = [−${num(p.a)}, ${num(p.a)}] for X and B = [${num(p.b)}, ${p.w * p.w}] for Y. Find the three probabilities and decide whether this rectangle factors.`;
+  $('practice-text').textContent = problemText(p);
   for (const id of ['ans-pa', 'ans-pb', 'ans-pab', 'ans-ind']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; hintsShown = 0;
   return p;
@@ -204,14 +204,6 @@ function hintsFor(p) {
     `Both events together need √${num(p.b)} ≤ |X| ≤ ${num(p.a)}, which may be empty.`,
   ];
 }
-function solutionFor(p) {
-  const A = p.answers, s = Math.sqrt(p.b);
-  return [`P(X ∈ A) = 2·${num(p.a)} / ${2 * p.w} = ${fmt(A.pA)}.`,
-    `P(Y ∈ B) = P(|X| ≥ ${num(s)}) = 2·(${p.w} − ${num(s)}) / ${2 * p.w} = ${fmt(A.pB)}.`,
-    A.pAB > 0 ? `P(A∩B) = P(${num(s)} ≤ |X| ≤ ${num(p.a)}) = 2·(${num(p.a)} − ${num(s)}) / ${2 * p.w} = ${fmt(A.pAB)}.` : `P(A∩B) = 0 because |X| ≤ ${num(p.a)} forces Y ≤ ${num(p.a * p.a)} < ${num(p.b)}.`,
-    `Product P(A)P(B) = ${fmt(A.pA * A.pB)} ${A.independent ? '=' : '≠'} ${fmt(A.pAB)}, so the rectangle ${A.independent ? 'factors' : 'does not factor and X, Y are dependent'}. (Cov[X,Y] = E[X³] = 0 nevertheless.)`];
-}
-
 function init() {
   for (const s of Object.values(sliders)) s.addEventListener('input', update);
   $('model').addEventListener('change', update);
@@ -230,11 +222,8 @@ function init() {
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; problem = showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = problem.answers;
-    const checks = [['ans-pa', A.pA], ['ans-pb', A.pB], ['ans-pab', A.pAB]].map(([id, exp]) => { const ok = checkNumeric(exp, $(id).value); $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); return ok; });
-    const indOk = $('ans-ind').value === (A.independent ? 'yes' : 'no');
-    $('ans-ind').setAttribute('aria-invalid', indOk ? 'false' : 'true');
-    checks.push(indOk);
+    const ids = ['ans-pa', 'ans-pb', 'ans-pab', 'ans-ind'], checks = grade(problem.answers, ids.map(id => $(id).value));
+    ids.forEach((id, i) => $(id).setAttribute('aria-invalid', checks[i] ? 'false' : 'true'));
     const right = checks.filter(Boolean).length, wrong = ['P(A)', 'P(B)', 'P(A∩B)', 'factorization'].filter((_, i) => !checks[i]);
     $('practice-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Check: ${wrong.join(', ')}${hintsShown < 3 ? '. Try a hint' : ''}.`;
   });
@@ -245,7 +234,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => {
     const sol = $('practice-solution');
-    sol.replaceChildren(...solutionFor(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     sol.hidden = false;
   });
   update();

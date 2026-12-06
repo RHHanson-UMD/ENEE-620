@@ -76,3 +76,26 @@ export function practiceProblem(seed) {
   const PA = probOf(p, A), PB = probOf(p, B), AB = A.filter(i => B.includes(i)), PAB = probOf(p, AB);
   return { p, A, B, answers: { union: PA + PB - PAB, AcB: PB - PAB, inter: PAB } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from probability-spaces.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const setName = E => (E.length === 0 ? '∅' : `{${E.map(i => i + 1).join(', ')}}`);
+export const problemText = P => `A spinner has five sectors with probabilities ${P.p.map(String).join(', ')} (sectors 1 to 5). Let A = ${setName(P.A)} and B = ${setName(P.B)}. Find P(A ∪ B), P(Aᶜ ∩ B) and P(A ∩ B).`;
+export function solutionText(P) {
+  const AB = P.A.filter(i => P.B.includes(i)), PA = probOf(P.p, P.A), PB = probOf(P.p, P.B);
+  return [`P(A) = ${fmt(PA, 4)}, P(B) = ${fmt(PB, 4)} and A ∩ B = ${setName(AB)}, so P(A ∪ B) = ${fmt(PA, 4)} + ${fmt(PB, 4)} − ${fmt(P.answers.inter, 4)} = ${fmt(P.answers.union, 4)}.`,
+    `B splits into the disjoint pieces A ∩ B and Aᶜ ∩ B, so P(Aᶜ ∩ B) = P(B) − P(A ∩ B) = ${fmt(P.answers.AcB, 4)}.`,
+    `P(A ∩ B) adds the masses of ${setName(AB)}: ${fmt(P.answers.inter, 4)}.`];
+}
+export function grade(answers, raw) { return ['union', 'AcB', 'inter'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-union', label: 'P(A ∪ B)' },
+  { id: 'ans-acb', label: 'P(Aᶜ ∩ B)' },
+  { id: 'ans-inter', label: 'P(A ∩ B)' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.union), String(P.answers.AcB), String(P.answers.inter)]; }

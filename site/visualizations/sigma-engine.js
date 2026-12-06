@@ -80,3 +80,25 @@ export function practiceProblem(seed) {
   const p = pick([0.1, 0.2]), q = pick([0.5, 0.6]), r = pick([0.2, 0.3, 0.4]);
   return { p, q, r, answers: { P4: q + r / 4 - p / 4, Plim: q, Punion: q + r / 2 } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from sigma-fields-event-limits.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => String(v);
+export const problemText = P => `Under the uniform law on [0, 1), let A_n = [${num(P.p)}/n, ${num(P.q)} + ${num(P.r)}/n) for n = 1, 2, …. Find P(A₄), P(lim A_n) and P(∪_{k≥2} A_k).`;
+export function solutionText(P) {
+  return [`A₄ = [${fmt(P.p / 4, 3)}, ${fmt(P.q + P.r / 4, 3)}), so P(A₄) = ${fmt(P.answers.P4, 4)}.`,
+    `Each ω in (0, ${num(P.q)}] is eventually in every A_n, each ω > ${num(P.q)} is eventually out, and 0 is never in. So lim A_n = (0, ${num(P.q)}] and P(lim A_n) = ${fmt(P.answers.Plim, 4)}.`,
+    `The union over k ≥ 2 has left ends p/k decreasing to 0 (never reached) and largest right end at k = 2: it is (0, ${fmt(P.q + P.r / 2, 3)}), with probability ${fmt(P.answers.Punion, 4)}.`];
+}
+export function grade(answers, raw) { return ['P4', 'Plim', 'Punion'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-p4', label: 'P(A₄)' },
+  { id: 'ans-lim', label: 'P(lim Aₙ)' },
+  { id: 'ans-union', label: 'P(∪_{k≥2} A_k)' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.P4), String(P.answers.Plim), String(P.answers.Punion)]; }

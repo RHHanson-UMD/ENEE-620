@@ -395,3 +395,45 @@ export function checkNumeric(expected, given, tol = 0.005) {
   if (frac) g = Number(frac[2]) === 0 ? NaN : Number(frac[1]) / Number(frac[2]);
   return Number.isFinite(g) && Math.abs(g - expected) <= (expected === 0 ? 1e-9 : tol * Math.abs(expected)); // relative, as the page promises
 }
+
+// ---- practice text, solution and grading (moved from the page controller) ----
+
+const fmtPractice = (v, d = 4) => (!Number.isFinite(v) ? (v > 0 ? '∞' : '—') : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d));
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-nb', label: 'Branches at the first y' },
+  { id: 'ans-in', label: 'f_Y at the first y' },
+  { id: 'ans-out', label: 'f_Y at the second y' },
+  { id: 'ans-cdf', label: 'P(Y ≤ third y)' },
+];
+
+/** Plain-text prompt for practiceProblem(seed). */
+export function problemText(P) {
+  const {a, b, yIn, yOut, yC} = P;
+  return `X is uniform on [−${a}, ${b}] and Y = X². Find the number of inverse branches and f_Y at y = ${+yIn.toFixed(4)}, then f_Y at y = ${+yOut.toFixed(4)}, then P(Y ≤ ${+yC.toFixed(4)}).`;
+}
+
+/** Worked solution, one plain-text step per entry. */
+export function solutionText(P) {
+  const {a, b, yIn, yOut, yC, answers: A} = P, L = a + b;
+  return [
+    `f_X = 1/${L} on [−${a}, ${b}]. Y ranges over [0, ${b * b}].`,
+    `y = ${+yIn.toFixed(4)} < a² = ${a * a}: both branches ±√y lie in [−${a}, ${b}], so 2 branches and f_Y = 2 · (1/${L}) · 1/(2√y) = 1/(${L}√y) = ${fmtPractice(A.densityIn)}.`,
+    `y = ${+yOut.toFixed(4)} is between a² = ${a * a} and b² = ${b * b}: only x = √y is in the support, so f_Y = (1/${L}) · 1/(2√y) = ${fmtPractice(A.densityOut)}.`,
+    `P(Y ≤ ${+yC.toFixed(4)}) = P(−√y ≤ X ≤ √y) = 2√y/${L} = ${fmtPractice(A.cdf)}.`,
+    `Cross-check with the engine: ${fmtPractice(A.engine.densityIn)}, ${fmtPractice(A.engine.densityOut)}, ${fmtPractice(A.engine.cdf)}.`,
+  ];
+}
+
+/** One boolean per PRACTICE_FIELDS entry: the branch count to 1e-9, the rest to 0.5% relative. */
+export function grade(answers, raw) {
+  return [checkNumeric(answers.branchesIn, raw[0], 1e-9), checkNumeric(answers.densityIn, raw[1]),
+    checkNumeric(answers.densityOut, raw[2]), checkNumeric(answers.cdf, raw[3])];
+}
+
+/** Fully correct raw entries, in PRACTICE_FIELDS order. */
+export function answerKey(P) {
+  const A = P.answers;
+  return [A.branchesIn, A.densityIn, A.densityOut, A.cdf].map(String);
+}

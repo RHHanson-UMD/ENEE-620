@@ -1,5 +1,6 @@
 // Controller for the expectation-from-staircases lesson. All mathematics lives in staircase-engine.js.
-import { MAX_N, law, staircase, staircaseExpectation, curve, signedLaw, signedExpectation, formulaMean, practiceProblem } from './staircase-engine.js';
+import { MAX_N, law, staircase, staircaseExpectation, curve, signedLaw, signedExpectation, formulaMean, practiceProblem, problemText, solutionText, grade } from './staircase-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -96,16 +97,6 @@ function updateSigned() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `X takes the values ${P.atoms.map(a => a.x).join(', ')} with probabilities ${P.atoms.map(a => a.p).join(', ')}.`;
-export function solutionText(P) {
-  const row = n => P.atoms.map(a => `${a.x} → ${staircase(a.x, n)}`).join(', ');
-  return [`n = 1 (grid 1/2, cap 2): ${row(1)}. E[X_1] = ${P.atoms.map(a => `${staircase(a.x, 1)}·${a.p}`).join(' + ')} = ${fmt(P.answers.e1)}.`,
-    `n = 2 (grid 1/4, cap 4): ${row(2)}. E[X_2] = ${fmt(P.answers.e2)}.`,
-    `E[X] = Σ x p(x) = ${P.atoms.map(a => `${a.x}·${a.p}`).join(' + ')} = ${fmt(P.answers.mean)}, and E[X_1] ≤ E[X_2] ≤ E[X].`];
-}
-export function grade(answers, raw) {
-  return ['e1', 'e2', 'mean'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
-}
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

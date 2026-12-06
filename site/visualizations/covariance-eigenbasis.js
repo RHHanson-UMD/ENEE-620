@@ -1,7 +1,7 @@
 import {
   covarianceFromParams, representation, gaussianDensity, contour, coverageProbability,
   sampleRepresentation, sampleCovariance, empiricalCoverage, derivationSteps,
-  practiceProblem, checkNumeric,
+  practiceProblem, problemText, solutionText, grade,
 } from './covariance-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -157,7 +157,7 @@ let hintsShown = 0;
 function showProblem() {
   const pr = practiceProblem(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-matrix').textContent = `R = [[${pr.R[0][0]}, ${pr.R[0][1]}], [${pr.R[1][0]}, ${pr.R[1][1]}]]`;
+  $('practice-matrix').textContent = problemText(pr);
   for (const id of ['ans-l1', 'ans-l2', 'ans-det', 'ans-rank']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = '';
   $('practice-hints').replaceChildren();
@@ -174,13 +174,6 @@ function hintsFor(pr) {
     'The rank is the number of nonzero eigenvalues; it is 2 exactly when det R > 0.',
   ];
 }
-function solutionFor(pr) {
-  const [[a, b], [, c]] = pr.R, A = pr.answers, disc = (a + c) ** 2 - 4 * A.det;
-  return [`trace = ${a + c}, det = ${a}·${c} − ${b * b} = ${A.det}.`,
-    `λ = (${a + c} ± √${disc}) / 2, so λ₁ = ${fmt(A.lambda1)} and λ₂ = ${fmt(A.lambda2)}.`,
-    `Rank ${A.rank}: ${A.hasDensity ? 'R is positive definite, so a Gaussian vector with this covariance has a joint density.' : 'R is singular, so a Gaussian vector with this covariance has no joint density on ℝ².'}`];
-}
-
 function init() {
   for (const s of Object.values(sliders)) s.addEventListener('input', update);
   $('count').addEventListener('change', update);
@@ -197,12 +190,8 @@ function init() {
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; problem = showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = problem.answers;
-    const checks = [['ans-l1', A.lambda1], ['ans-l2', A.lambda2], ['ans-det', A.det], ['ans-rank', A.rank]].map(([id, exp]) => {
-      const r = checkNumeric(exp, $(id).value);
-      $(id).setAttribute('aria-invalid', r.ok ? 'false' : 'true');
-      return r.ok;
-    });
+    const ids = ['ans-l1', 'ans-l2', 'ans-det', 'ans-rank'], checks = grade(problem.answers, ids.map(id => $(id).value));
+    ids.forEach((id, i) => $(id).setAttribute('aria-invalid', checks[i] ? 'false' : 'true'));
     const right = checks.filter(Boolean).length;
     const wrong = ['λ₁', 'λ₂', 'det R', 'rank'].filter((_, i) => !checks[i]);
     $('practice-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Check: ${wrong.join(', ')}${hintsShown < 3 ? '. Try a hint' : ''}.`;
@@ -214,7 +203,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => {
     const sol = $('practice-solution');
-    sol.replaceChildren(...solutionFor(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     sol.hidden = false;
   });
   update();

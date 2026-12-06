@@ -114,3 +114,27 @@ export function practiceProblem(seed) {
   const atoms = xs.map((x, i) => ({ x, p: ps[i] })), EX = atoms.reduce((s, t) => s + t.x * t.p, 0), Eg = atoms.reduce((s, t) => s + t.p * f(t.x), 0);
   return { atoms, g: gk, answers: { gEX: f(EX), Eg, gap: Eg - f(EX) }, EX };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from jensen-inequality.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `X takes the values ${P.atoms.map(a => minus(a.x)).join(', ')} with probabilities ${P.atoms.map(a => a.p).join(', ')}, and ${PRACTICE_G[P.g].text}.`;
+export function solutionText(P) {
+  const f = PRACTICE_G[P.g].f;
+  return [`EX = ${P.atoms.map(a => `${minus(a.x)}·${a.p}`).join(' + ')} = ${fmt(P.EX)}, so g(EX) = ${fmt(P.answers.gEX)}.`,
+    `E g(X) = ${P.atoms.map(a => `${fmt(f(a.x), 4)}·${a.p}`).join(' + ')} = ${fmt(P.answers.Eg)}.`,
+    `Gap = ${fmt(P.answers.Eg)} − ${fmt(P.answers.gEX)} = ${fmt(P.answers.gap)} ≥ 0, as Jensen requires.`];
+}
+export function grade(answers, raw) {
+  return ['gEX', 'Eg', 'gap'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
+}
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-gex', label: 'g(EX)' },
+  { id: 'ans-eg', label: 'E g(X)' },
+  { id: 'ans-gap', label: 'Gap' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.gEX), String(P.answers.Eg), String(P.answers.gap)]; }
