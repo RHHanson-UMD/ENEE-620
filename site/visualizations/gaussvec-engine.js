@@ -3,7 +3,7 @@
  *  affine maps, and a sign-flipped pair with Gaussian marginals that is not jointly Gaussian. Original models.
  *  Pure functions, no DOM.
  *
- *  Conventions: F(x) = P(X < x), following the course convention (left-continuous). Vectors are 2-D; R = [[r11, r12], [r12, r22]].
+ *  Conventions: F(x) = P(X < x), left-continuous. Vectors are 2-D; R = [[r11, r12], [r12, r22]].
  */
 import { erfc } from './tail-engine.js';
 import { createNormal } from './prng.js';

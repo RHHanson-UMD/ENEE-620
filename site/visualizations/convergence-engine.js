@@ -9,7 +9,7 @@ import { normalCdf, NORMAL_CDF_MAX_ERROR } from './numerics.js';
 
 export const MODES = ['as', 'mean', 'prob', 'dist'];
 export const MODE_LABEL = { as: 'almost surely', mean: 'in ν-th mean', prob: 'in probability', dist: 'in distribution' };
-export const MODE_SHORT = { as: 'a.s.', mean: 'ν-th mean', prob: 'P', dist: 'D' };
+export const MODE_SHORT = { as: 'a.s.', mean: 'ν.m.', prob: 'P', dist: 'D' };
 
 /** The standard implications; every other implication is a composition of these. */
 export const DIRECT = Object.freeze([['as', 'prob'], ['mean', 'prob'], ['prob', 'dist']]);
