@@ -1,0 +1,5 @@
+/* Sigma-fields-event-limits lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--sf0:#eef3fb;--sf1:#8be6d9;--sf2:#f2c18c}
+[data-theme="light"]{--sf0:#1b2430;--sf1:#13695d;--sf2:#a05b16}
+.controls .wide{flex:2 1 18rem}
+.controls .wide input{width:100%}
