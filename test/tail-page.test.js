@@ -32,8 +32,7 @@ test('probabilities format across many decades', () => {
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), so P\(X ≥ t\) = 1 − F\(t\)/);
-  assert.match(html, /Lecture 11 \(October 14, 2026\), notes pp\. 7–12:/);
-  assert.match(html, /Lecture 12 \(October 19, 2026\), notes pp\. 1–2:/);
+  
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013\/" rel="noopener noreferrer"/);
   assert.match(html, /ψ_X\(s\) = ∞ for every s &gt; 0/);
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW\s*\d|recitation|discussion|\bexams?\b/i);

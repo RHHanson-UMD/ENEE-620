@@ -1,6 +1,6 @@
 /** Pure engine: uncorrelated is weaker than independent.
  *
- *  Notation follows Lecture 14: X ⫫ Y (independent) implies X ⊥ Y
+ *  Notation: X ⫫ Y (independent) implies X ⊥ Y
  *  (uncorrelated, Cov[X,Y] = 0) when both variances are finite; the converse fails.
  *
  *  Every model is built from a single latent random variable t (plus, for the

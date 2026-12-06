@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 4 AND 16 / CONDITIONAL INDEPENDENCE</p>
+    <p class="kicker">ENEE 620 / CONDITIONAL INDEPENDENCE</p>
     <h1>Conditional independence: neither implies the other<span class="period">.</span></h1>
     <p class="lead">X and Z are independent when p(x, z) = p(x)p(z) for every pair. They are conditionally independent given Y when the same factorization holds inside every slice {Y = y} with P(Y = y) &gt; 0. Neither property implies the other. Two independent causes become dependent once you look only at cases with a given effect; two effects of a common cause are dependent, but not once the cause is fixed. Every check on this page is exact table arithmetic on three-valued variables.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 4 and 16. The tables, structures, figures, examples and practice are independently authored; the lecture's own examples are not used here. This is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The tables, structures, figures, examples and practice are independently authored. This is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -34,7 +34,7 @@
           <li>Conditional probability and independence of events and random variables (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-independence/">conditional independence</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on probability-zero events</a>, whose last panel also touches this topic with different tables, and <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Definitions and conventions.</strong> Events A and B are conditionally independent given C, where P(C) &gt; 0, when P(A ∩ B | C) = P(A | C)P(B | C). Random variables X and Z are conditionally independent given Y, written X ⫫ Z | Y, when P(X = x, Z = z | Y = y) = P(X = x | Y = y)P(Z = z | Y = y) for every x, z and every y with P(Y = y) &gt; 0. X, Y and Z take values in {0, 1, 2}. A table is a set of nonnegative weights; probabilities are the weights divided by their total. Factorizations are tested to 10⁻¹² (rounding only). As in the lectures, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+      <p class="fineprint"><strong>Definitions and conventions.</strong> Events A and B are conditionally independent given C, where P(C) &gt; 0, when P(A ∩ B | C) = P(A | C)P(B | C). Random variables X and Z are conditionally independent given Y, written X ⫫ Z | Y, when P(X = x, Z = z | Y = y) = P(X = x | Y = y)P(Z = z | Y = y) for every x, z and every y with P(Y = y) &gt; 0. X, Y and Z take values in {0, 1, 2}. A table is a set of nonnegative weights; probabilities are the weights divided by their total. Factorizations are tested to 10⁻¹² (rounding only). Following the course convention, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
     </section>
 
     <section class="panel" aria-labelledby="table-title" id="table">
@@ -107,14 +107,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 4 (September 14, 2026), notes pp. 5–6:</strong> conditional independence of events.</li>
-        <li><strong>Lecture 16 (November 2, 2026), notes pp. 1–2:</strong> conditional mutual independence of random variables, the two remarks (neither property implies the other) and the grouping statement.</li>
-      </ul>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The tables, structures, the independent family, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./conditioning-limits.html" rel="prev">Conditioning on a probability-zero event</a></span><span>Next: <a href="./conditional-expectation-identities.html" rel="next">Working rules for conditional expectation</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

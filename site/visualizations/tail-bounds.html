@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 11–12 / TAIL BOUNDS</p>
+    <p class="kicker">ENEE 620 / TAIL BOUNDS</p>
     <h1>How tight are the tail bounds? Markov, Chebyshev, Chernoff<span class="period">.</span></h1>
     <p class="lead">A tail bound trades knowledge for certainty: from a mean, a variance, a higher moment or the whole moment generating function, it caps P(X ≥ t) without computing it. This page puts each bound next to the exact tail for six laws, so you can see how much each extra piece of information buys, and where a bound stops working.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 11–12. The laws, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The laws, parameters, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -34,7 +34,7 @@
           <li>The Binomial, Poisson, Gamma, Gaussian and lognormal laws.</li>
           <li>Dependence and moments: <a class="inline-link" href="./uncorrelated-dependent.html">Uncorrelated but dependent</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), so P(X ≥ t) = 1 − F(t). Every bound here caps P(X ≥ t); for the discrete laws the page also shows P(X &gt; t), which differs from P(X ≥ t) exactly when t is a possible value. m = E[X] and σ² = Var X. A moment bound written with (t − m) applies for t &gt; m.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), so P(X ≥ t) = 1 − F(t). Every bound here caps P(X ≥ t); for the discrete laws the page also shows P(X &gt; t), which differs from P(X ≥ t) exactly when t is a possible value. m = E[X] and σ² = Var X. A moment bound written with (t − m) applies for t &gt; m.</p>
     </section>
 
     <section class="panel" aria-labelledby="bounds-title" id="bounds">
@@ -137,14 +137,10 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 11 (October 14, 2026), notes pp. 7–12:</strong> Markov's and Chebyshev's inequalities and the generalized Markov inequality.</li>
-        <li><strong>Lecture 12 (October 19, 2026), notes pp. 1–2:</strong> the q-th moment bound and Chernoff's method.</li>
-      </ul>
       <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OpenCourseWare 6.041SC, <em>Probabilistic Systems Analysis and Applied Probability</em></a> (CC BY-NC-SA), the unit on limit theorems and inequalities; <a class="inline-link" href="https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.html" rel="noopener noreferrer">R. Vershynin, <em>High-Dimensional Probability</em></a>, ch. 2 (free from the author).</p>
       <p>The laws, parameters, threshold scale, the shifted-square choice of g, the sample-mean panel, the misconceptions, the practice generator and all graphics are original.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./jensen-inequality.html" rel="prev">Jensen's inequality: the chord, the tangent and the gap</a></span><span>Next: <a href="./characteristic-functions.html" rel="next">Characteristic functions: affine maps, sums and moments</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

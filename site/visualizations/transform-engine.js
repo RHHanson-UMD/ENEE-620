@@ -1,6 +1,6 @@
 /** Pure engine: distributions of transformed random variables (change of variables).
  *
- *  Course grounding (Lectures 9–10): the derived measure P_Y(B) = P_X(f⁻¹(B)); the discrete
+ *  Topics: the derived measure P_Y(B) = P_X(f⁻¹(B)); the discrete
  *  case p_Y(y) = Σ_{x ∈ f⁻¹(y)} p_X(x); and, for a one-to-one map with C¹ inverse g = f⁻¹,
  *  f_Y(y) = f_X(g(y)) |det J_g(y)|.
  *  Supplemental (derived here, tested independently): when f is piecewise monotone the
@@ -366,7 +366,7 @@ export function derivationSteps(m, y, dy = 0.05) {
     {title: 'One monotone branch: the Jacobian factor', formula: 'f_Y(y) = f_X(g(y)) · |g′(y)|,   g = f⁻¹ on the branch',
       detail: 'Differentiate F_Y(y) = P(X ≤ g(y)) (increasing f) or 1 − P(X ≤ g(y)) (decreasing f) with Leibniz’s rule; the absolute value covers both cases. In n dimensions |g′| becomes |det J_g|.'},
     {title: 'Several branches add', formula: br.length ? `f_Y(${f4(y)}) = ${br.slice(0, br.length > 4 ? 3 : 4).map(b => `f_X(${f4(b.x)})·${f4(b.dinv)}`).join(' + ')}${br.length > 4 ? ` + … (${br.length} branches in all)` : ''} = ${f4(densityY(m, y))}` : `No inverse branch reaches y = ${f4(y)}: f_Y(${f4(y)}) = 0`,
-      detail: 'When f is not one-to-one, the preimage of a small interval is several small intervals. Their contributions add. (The lecture handles Y = X² through the CDF; this sum is the same result written per branch.)'},
+      detail: 'When f is not one-to-one, the preimage of a small interval is several small intervals. Their contributions add. (The CDF route for Y = X² gives the same result; this sum writes it per branch.)'},
     {title: 'Flat pieces make point masses', formula: at.length ? at.map(a => `P(Y = ${+a.y.toFixed(4)}) = ${f4(a.p)}`).slice(0, 4).join(',  ') + (at.length > 4 ? ', …' : '') : 'No flat pieces: Y has no point masses',
       detail: 'If f is constant on an interval of positive probability, Y takes that value with positive probability. No density formula can describe that mass; the CDF jumps instead.'},
     {title: 'Total probability is conserved', formula: `∫ f_Y(y) dy + Σ P(Y = y_j) = ${f4(densityIntegral(m) + at.reduce((s, a) => s + a.p, 0))}`,

@@ -34,8 +34,7 @@ test('page states: each structure shows its status, the default event fails for 
 test('definitions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\) \(left-continuous\)/);
   assert.match(html, /conditionally independent given C, where P\(C\) &gt; 0, when P\(A ∩ B \| C\) = P\(A \| C\)P\(B \| C\)/);
-  assert.match(html, /Lecture 4 \(September 14, 2026\), notes pp\. 5–6:/); assert.match(html, /Lecture 16 \(November 2, 2026\), notes pp\. 1–2:/);
-  assert.match(html, /the lecture's own examples are not used here/);
+  
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['conditioning-limits', 'uncorrelated-dependent']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b|exercise/i);

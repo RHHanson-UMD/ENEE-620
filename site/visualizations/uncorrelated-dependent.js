@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const DEFAULTS = { model: 'angle', c: Math.PI / 2, m: 0, w: 1, a1: 0.5, a2: 0.75, b1: 0, b2: 0.5, count: 800, seed: 14 };
 // Interval sliders hold fractions of the plotted range of each variable.
 const PRESETS = {
-  lecture: { model: 'angle', c: Math.PI / 2, a1: 0.5, a2: 0.75, b1: 0, b2: 0.5 },
+  standard: { model: 'angle', c: Math.PI / 2, a1: 0.5, a2: 0.75, b1: 0, b2: 0.5 },
   phase: { model: 'angle', c: Math.PI, a1: 0.75, a2: 1, b1: 0.75, b2: 1 },
   square: { model: 'square', m: 0, w: 1, a1: 0.25, a2: 0.75, b1: 0.5, b2: 1 },
   shifted: { model: 'square', m: 0.5, w: 1, a1: 0, a2: 0.5, b1: 0.5, b2: 1 },

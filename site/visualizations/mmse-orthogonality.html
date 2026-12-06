@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 17–18 / ESTIMATION</p>
+    <p class="kicker">ENEE 620 / ESTIMATION</p>
     <h1>MMSE estimation and the orthogonality principle<span class="period">.</span></h1>
     <p class="lead">The best estimate of X from Y is the one whose error is orthogonal to everything you could compute from Y. Restrict yourself to straight lines and the same principle gives the linear MMSE estimator, with a gap you can measure. Orthogonal, though, does not mean independent.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 17–18. The models, test functions, decompositions and examples here are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. The models, test functions, decompositions and examples here are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -166,16 +166,11 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
-      <ul>
-        <li><strong>Lecture 16 (November 2, 2026), notes pp. 3–11:</strong> the orthogonality principle for E[X | Y] and the start of the proof of its uniqueness, continued in Lecture 17.</li>
-        <li><strong>Lecture 17 (November 4, 2026), notes pp. 1–10:</strong> the orthogonality principle as the property defining E[X | Y], and its essential uniqueness. Also its properties: linearity, unbiasedness, the MMSE property and its corollary, the orthogonality-principle theorem over square-integrable estimators, independence, taking out what is known, and smoothing.</li>
-        <li><strong>Lecture 18 (November 9, 2026), notes pp. 1–8:</strong> smoothing and its consequences; the estimation problem, with Borel estimators and the mean-squared error; and the classes 𝒢₂ and 𝒢ₗ, with Ê for the linear MMSE estimate.</li>
-        <li><strong>Lecture 19 (November 10, 2026), notes pp. 12–16:</strong> the jointly Gaussian case, E[X | Y] = Ê[X | Y], is presented there and is used here only as context.</li>
-      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA).</p>
       <p>The derivation of a* and b* from orthogonality to 1 and Y, the Pythagorean split, the four models, the test functions, the independence witnesses, the worked examples and all graphics are original.</p>
-      <p><strong>Conventions:</strong> X ⫫ Y means independent and e ⊥ Y means orthogonal (here, with E[e] = 0, uncorrelated), as in the lectures. 𝒢₂ is the set of Borel g with E[g(Y)²] &lt; ∞, and 𝒢ₗ is the set of affine g(y) = a·y + b. sign(Y) is used as a test function with sign(0) = 0. This choice is immaterial, since {Y = 0} has probability zero in every model here.</p>
+      <p><strong>Conventions:</strong> X ⫫ Y means independent and e ⊥ Y means orthogonal (here, with E[e] = 0, uncorrelated), following the course convention. 𝒢₂ is the set of Borel g with E[g(Y)²] &lt; ∞, and 𝒢ₗ is the set of affine g(y) = a·y + b. sign(Y) is used as a test function with sign(0) = 0. This choice is immaterial, since {Y = 0} has probability zero in every model here.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./tower-smoothing.html" rel="prev">The tower property: projecting in two steps</a></span><span>Next: <a href="./joint-gaussian.html" rel="next">Gaussian vectors: every projection is Gaussian</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

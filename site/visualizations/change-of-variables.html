@@ -16,10 +16,10 @@
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
-    <p class="kicker">ENEE 620 / LECTURES 9–12 / TRANSFORMED RANDOM VARIABLES</p>
+    <p class="kicker">ENEE 620 / TRANSFORMED RANDOM VARIABLES</p>
     <h1>Where does the probability go?<span class="period">.</span></h1>
     <p class="lead">When Y = f(X), every bit of probability carried by X lands somewhere on the y-axis. Follow it: through one inverse branch or several, stretched or squeezed by the Jacobian, or piled into a single point when f is flat.</p>
-    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 9–10. Models, examples and graphics are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+    <p class="context">An <strong>original illustration</strong>. Models, examples and graphics are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
@@ -43,7 +43,7 @@
         <div class="actions"><button id="reset" type="button" class="lesson-button secondary">Reset</button><button id="resample" type="button" class="lesson-button secondary">New sample</button></div></div>
       <div class="preset-row" role="group" aria-label="Preset examples">
         <span class="preset-label">Presets:</span>
-        <button type="button" class="chip" data-preset="lecture">Lecture: X ~ N(0,1), Y = X²</button>
+        <button type="button" class="chip" data-preset="standard">Standard: X ~ N(0,1), Y = X²</button>
         <button type="button" class="chip" data-preset="decreasing">Decreasing affine map</button>
         <button type="button" class="chip" data-preset="lognormal">Y = eˣ (lognormal)</button>
         <button type="button" class="chip" data-preset="cube">Y = x³: unbounded density</button>
@@ -100,7 +100,7 @@
         <label for="celly">Cell corner x₂ <output id="celly-value" for="celly">0.20</output><input id="celly" type="range" min="-1.5" max="1.3" step="0.05" value="0.2"></label>
         <label for="cellw">Cell width <output id="cellw-value" for="cellw">0.30</output><input id="cellw" type="range" min="0.05" max="0.7" step="0.05" value="0.3"></label>
       </div>
-      <div class="actions"><button type="button" class="chip" data-preset2="lecture2">Lecture: Y = AX, X standard normal</button><button type="button" class="chip" data-preset2="singular">Singular A (det A = 0)</button><button type="button" class="chip" data-preset2="polar">Polar coordinates</button><button type="button" class="chip" data-preset2="fold">Fold: two branches</button></div>
+      <div class="actions"><button type="button" class="chip" data-preset2="standard2">Standard: Y = AX, X standard normal</button><button type="button" class="chip" data-preset2="singular">Singular A (det A = 0)</button><button type="button" class="chip" data-preset2="polar">Polar coordinates</button><button type="button" class="chip" data-preset2="fold">Fold: two branches</button></div>
       <div class="stats eight">
         <div><span>det J_f at the cell centre</span><strong id="jac">—</strong></div>
         <div><span>Image area ÷ cell area</span><strong id="ratio">—</strong></div>
@@ -132,7 +132,7 @@
         <article><span class="step-label">EXAMPLE 1 / TWO BRANCHES</span><h3>X ~ N(0, 1), Y = X², at y = 1</h3>
           <p>The branches are x = ±√y, each with |dx/dy| = 1/(2√y) = ½ at y = 1. Summing:</p>
           <p class="formula">f_Y(1) = φ(−1)·½ + φ(1)·½ = φ(1) ≈ 0.2420 = e^(−1/2)/√(2π·1)</p>
-          <p>This matches the lecture's CDF route, which gives e^(−a/2)/√(2πa). Using only the positive branch would give half the answer and a total probability of ½.</p>
+          <p>This matches the CDF route, which gives e^(−a/2)/√(2πa). Using only the positive branch would give half the answer and a total probability of ½.</p>
           <button type="button" class="lesson-button secondary" data-load="ex1">Load into the experiment</button></article>
         <article><span class="step-label">EXAMPLE 2 / A LINEAR MAP</span><h3>Y = A X, A = [[2, 1], [0.5, 1]], X standard normal</h3>
           <p>det A = 2·1 − 1·0.5 = 1.5, so every cell's image has 1.5 times its area and |det J_g| = 1/1.5. At y = 0:</p>
@@ -190,10 +190,12 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 Lecture 9 (September 30, 2026), notes pp. 10–11 (derived measure P_Y(B) = P_X(f⁻¹(B)) and the discrete case), and Lecture 10 (October 5, 2026), notes pp. 1–11 (the one-to-one Jacobian formula with g = f⁻¹, its one-dimensional proof by the CDF and Leibniz's rule for increasing and decreasing maps, the example X ~ N(0, 1), Y = X², the linear Gaussian example Y = AX, and LOTUS).</p>
-      <p><strong>Supplemental (not stated in the lecture):</strong> the sum over inverse branches, point masses from flat pieces, the cube, sine, ReLU and floor maps, polar and fold maps, the uniform-square input, the sample-based checks and every graphic. The branch sum is checked against the lecture's CDF result for Y = X².</p>
-      <p><strong>Conventions:</strong> the lecture writes the CDF as P(Y &lt; y). For variables with a density this equals P(Y ≤ y). Where Y has point masses (ReLU, floor) the two differ at the jump; this page uses F_Y(y) = P(Y ≤ y). The result uses |det A|, so it holds for any nonsingular A, which is what the experiment allows.</p>
+      <p><strong>Topics:</strong> the derived measure P_Y(B) = P_X(f⁻¹(B)) and the discrete case; the one-to-one Jacobian formula with g = f⁻¹, its one-dimensional proof by the CDF and Leibniz's rule for increasing and decreasing maps; the example X ~ N(0, 1), Y = X²; the linear Gaussian example Y = AX; and LOTUS.</p>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p><strong>Supplemental:</strong> the sum over inverse branches, point masses from flat pieces, the cube, sine, ReLU and floor maps, polar and fold maps, the uniform-square input, the sample-based checks and every graphic. The branch sum is checked against the CDF result for Y = X².</p>
+      <p><strong>Conventions:</strong> the course writes the CDF as P(Y &lt; y). For variables with a density this equals P(Y ≤ y). Where Y has point masses (ReLU, floor) the two differ at the jump; this page uses F_Y(y) = P(Y ≤ y). The result uses |det A|, so it holds for any nonsingular A, which is what the experiment allows.</p>
     </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./discrete-continuous-laws.html" rel="prev">pmfs, pdfs and mixtures</a></span><span>Next: <a href="./expectation-simple-functions.html" rel="next">Building E[X] from staircases</a></span></nav><!-- /lesson-sequence -->
   </main>
   <footer><div class="container footer-row"><div class="footer-brand">ENEE 620 Learning Lab — Independent educational project, not an official UMD website.</div><div class="footer-links"><a href="../index.html">Course home</a><a href="https://rhhanson-umd.github.io/">Main portal</a><a href="https://github.com/RHHanson-UMD/ENEE-620">Source code</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>

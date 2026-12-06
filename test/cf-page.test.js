@@ -38,8 +38,7 @@ test('number formatting and the Cauchy kink readout', () => {
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /φ_X\(u\) = E\[e\^\{iuX\}\], with the plus sign in the exponent/);
   assert.match(html, /f_X\(x\) = \(2π\)\^\{−n\} ∫ e\^\{−iuᵀx\} φ_X\(u\) du/);
-  assert.match(html, /<li><strong>Lecture 12 \(October 19, 2026\), notes pp\. 5–9:<\/strong>/);
-  assert.match(html, /<li><strong>Lecture 13 \(October 21, 2026\), notes pp\. 1–4:<\/strong>/);
+  
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer"/);
   for (const page of ['covariance-eigenbasis', 'gaussian-conditioning', 'uncorrelated-dependent']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW ?\d|recitation|discussion|\bexams?\b/i);

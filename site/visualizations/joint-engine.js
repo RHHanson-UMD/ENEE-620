@@ -1,6 +1,6 @@
-/** Joint CDFs, rectangles and marginals: original joint laws for ENEE 620 Lectures 8–9. Pure functions, no DOM.
+/** Joint CDFs, rectangles and marginals: original joint laws. Pure functions, no DOM.
  *
- *  CDF convention, as in the lectures: F(a₁, a₂) = P(X₁ < a₁, X₂ < a₂), left-continuous in each argument. With it the
+ *  CDF convention: F(a₁, a₂) = P(X₁ < a₁, X₂ < a₂), left-continuous in each argument. With it the
  *  rectangle formula gives P(a₁ ≤ X₁ < b₁, a₂ ≤ X₂ < b₂) exactly, atoms included.
  */
 

@@ -37,7 +37,6 @@ test('readouts: slices, consistency, walk covariance', () => {
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous/);
   assert.match(html, /F⁽ᵏ⁾\(a₁, …, a_k\) = lim_\{b→∞\} F⁽ᵏ⁺¹⁾\(a₁, …, a_k, b\)/);
-  assert.match(html, /<li><strong>Lecture 21 \(November 23, 2026\), notes pp\. 1–3:<\/strong>/);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-262-discrete-stochastic-processes-spring-2011\/" rel="noopener noreferrer"/);
   for (const page of ['convergence-modes', 'covariance-eigenbasis']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW ?\d|recitation|discussion|\bexams?\b/i);

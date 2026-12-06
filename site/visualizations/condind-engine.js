@@ -1,6 +1,6 @@
 /** Conditional independence by exact table arithmetic. Joint pmfs of (X, Y, Z) on {0, 1, 2}³, with Y the conditioning
- *  variable; event-level checks; and the grouping property for a mutually independent family. Original presets for
- *  ENEE 620 Lectures 4 and 16. Pure functions, no DOM.
+ *  variable; event-level checks; and the grouping property for a mutually independent family. Original presets.
+ *  Pure functions, no DOM.
  *
  *  A table is w[x][y][z] ≥ 0 (weights); probabilities are w / Σw.
  */

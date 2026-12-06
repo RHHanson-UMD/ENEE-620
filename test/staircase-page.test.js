@@ -40,8 +40,7 @@ test('the panels report finite, infinite and undefined means correctly', () => {
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\)/);
   assert.match(html, /E\[X_n\] = Σ_k \(k\/2ⁿ\)\[F\(\(k\+1\)\/2ⁿ\) − F\(k\/2ⁿ\)\] \+ 2ⁿ\[1 − F\(2ⁿ\)\]/);
-  assert.match(html, /<li><strong>Lecture 6 \(September 21, 2026\), notes pp\. 5–8:<\/strong>/);
-  assert.match(html, /<li><strong>Lecture 7 \(September 23, 2026\), notes pp\. 1–4:<\/strong>/);
+  
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer"/);
   assert.match(html, /href="\.\/change-of-variables\.html"/);
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW ?\d|recitation|discussion|\bexams?\b/i);

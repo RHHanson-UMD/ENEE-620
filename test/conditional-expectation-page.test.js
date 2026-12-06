@@ -42,8 +42,7 @@ test('page states: the recipe, conditional probability, versions and the vector 
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous/);
-  assert.match(html, /Lecture 16 \(November 2, 2026\), notes pp\. 3–5:/);
-  assert.match(html, /Lecture 17 \(November 4, 2026\), notes pp\. 1–3:/);
+  
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const slug of ['conditional-probability', 'expectation']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
   for (const page of ['conditioning-limits', 'mmse-orthogonality', 'gaussian-conditioning']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

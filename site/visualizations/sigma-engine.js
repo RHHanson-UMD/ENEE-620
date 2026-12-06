@@ -1,4 +1,4 @@
-/** σ-fields, limits of events and sequential continuity: original classes and sequences for ENEE 620 Lectures 2–3.
+/** σ-fields, limits of events and sequential continuity: original classes and sequences.
  *  Pure functions, no DOM. Sets of a five-point Ω are bit masks 0..31; events on [0, 1) are interval lists. */
 
 // ---------------------------------------------------------------- 01 field or σ-field?

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Mixed review for ENEE 620: practice problems drawn at random from every published lesson, with answer checking, worked solutions and links back to each lesson.">
-  <title>Mixed review: practice across every chapter | ENEE 620 Learning Lab</title>
+  <title>Mixed review: practice across every topic | ENEE 620 Learning Lab</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/styles.css"><link rel="stylesheet" href="./visualizations/gaussian-conditioning.css"><link rel="stylesheet" href="./visualizations/lesson-common.css"><link rel="stylesheet" href="./visualizations/review.css">
   <script src="./assets/course.js" defer></script><script type="module" src="./visualizations/review.js"></script>
@@ -12,25 +12,34 @@
   <a href="#main" class="skip-link">Skip to review</a>
   <header class="site-header"><div class="container nav-row">
     <a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
-    <nav class="site-nav" aria-label="Primary"><a href="./index.html">Course home</a><a href="./search.html">Search</a><a href="#chapters">Chapters</a><a href="#problem">Problem</a><a href="#tally">Tally</a></nav>
+    <nav class="site-nav" aria-label="Primary"><a href="./index.html">Course home</a><a href="./search.html">Search</a><a href="#chapters">Topics</a><a href="#problem">Problem</a><a href="#tally">Tally</a></nav>
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson" id="main">
     <p class="kicker">ENEE 620 / REVIEW</p>
-    <h1>Mixed review: practice across every chapter<span class="period">.</span></h1>
-    <p class="lead">Each problem is drawn at random from the practice generator of a published lesson in the chapters you select. Check your answers, open the worked solution, and follow the link back to the lesson whenever a problem needs more than practice.</p>
+    <h1>Mixed review: practice across every topic<span class="period">.</span></h1>
+    <p class="lead">Each problem is drawn at random from the practice generator of a published lesson in the topics you select. Check your answers, open the worked solution, and follow the link back to the lesson whenever a problem needs more than practice.</p>
 
     <section class="panel" aria-labelledby="chapters-title" id="chapters">
-      <span class="section-label">01 / CHAPTERS</span><h2 id="chapters-title">Choose what to practice</h2>
+      <span class="section-label">01 / TOPICS</span><h2 id="chapters-title">Choose what to practice</h2>
       <fieldset class="chapter-checks"><legend>Draw problems from</legend>
-          <label class="chapter-check" for="ch-lectures-21-23"><input type="checkbox" id="ch-lectures-21-23" checked> Lectures 21–23: Convergence of random sequences</label>
-          <label class="chapter-check" for="ch-lectures-19-20"><input type="checkbox" id="ch-lectures-19-20" checked> Lectures 19–20: Gaussian random vectors and estimation</label>
-          <label class="chapter-check" for="ch-lectures-17-18"><input type="checkbox" id="ch-lectures-17-18" checked> Lectures 17–18: Conditional expectation and estimation</label>
-          <label class="chapter-check" for="ch-lectures-15-16"><input type="checkbox" id="ch-lectures-15-16" checked> Lectures 15–16: Conditional laws and independence</label>
-          <label class="chapter-check" for="ch-lectures-13-14"><input type="checkbox" id="ch-lectures-13-14" checked> Lectures 13–14: Independence and distribution transforms</label>
-          <label class="chapter-check" for="ch-lectures-9-12"><input type="checkbox" id="ch-lectures-9-12" checked> Lectures 9–12: Random vectors, moments and transformations</label>
-          <label class="chapter-check" for="ch-lectures-5-8"><input type="checkbox" id="ch-lectures-5-8" checked> Lectures 5–8: Random variables and expectation</label>
-          <label class="chapter-check" for="ch-lectures-1-4"><input type="checkbox" id="ch-lectures-1-4" checked> Lectures 1–4: Probability foundations</label>
+          <p class="chapter-area">01 Probability foundations</p>
+          <label class="chapter-check" for="ch-probability-spaces"><input type="checkbox" id="ch-probability-spaces" checked> Probability spaces</label>
+          <label class="chapter-check" for="ch-conditioning-events"><input type="checkbox" id="ch-conditioning-events" checked> Conditioning and independence of events</label>
+          <p class="chapter-area">02 Random variables and expectation</p>
+          <label class="chapter-check" for="ch-distributions"><input type="checkbox" id="ch-distributions" checked> Distributions</label>
+          <label class="chapter-check" for="ch-expectation-inequalities"><input type="checkbox" id="ch-expectation-inequalities" checked> Expectation and inequalities</label>
+          <label class="chapter-check" for="ch-transforms"><input type="checkbox" id="ch-transforms" checked> Transforms</label>
+          <p class="chapter-area">03 Random vectors, conditioning and estimation</p>
+          <label class="chapter-check" for="ch-joint-laws"><input type="checkbox" id="ch-joint-laws" checked> Joint laws and independence</label>
+          <label class="chapter-check" for="ch-conditioning"><input type="checkbox" id="ch-conditioning" checked> Conditioning</label>
+          <label class="chapter-check" for="ch-conditional-expectation"><input type="checkbox" id="ch-conditional-expectation" checked> Conditional expectation and estimation</label>
+          <label class="chapter-check" for="ch-gaussian-vectors"><input type="checkbox" id="ch-gaussian-vectors" checked> Gaussian random vectors</label>
+          <p class="chapter-area">04 Limits and convergence</p>
+          <label class="chapter-check" for="ch-real-sequences"><input type="checkbox" id="ch-real-sequences" checked> Real sequences</label>
+          <label class="chapter-check" for="ch-convergence-modes"><input type="checkbox" id="ch-convergence-modes" checked> Modes of convergence</label>
+          <p class="chapter-area">05 Random processes</p>
+          <label class="chapter-check" for="ch-process-models"><input type="checkbox" id="ch-process-models" checked> Process models and stationarity</label>
       </fieldset>
       <div class="actions"><button id="rv-all" type="button" class="lesson-button secondary">Select all</button><button id="rv-none" type="button" class="lesson-button secondary">Clear all</button></div>
     </section>
@@ -53,9 +62,9 @@
     </section>
 
     <section class="panel" aria-labelledby="tally-title" id="tally">
-      <span class="section-label">03 / THIS SESSION</span><h2 id="tally-title">Tally by chapter</h2>
+      <span class="section-label">03 / THIS SESSION</span><h2 id="tally-title">Tally by topic</h2>
       <p>A problem counts as attempted when you first check it, and as correct once every answer is right. The tally lives only in this page: it is not saved on your device or sent anywhere, and reloading clears it.</p>
-      <div class="table-wrap"><table class="rv-table"><thead><tr><th scope="col">Chapter</th><th scope="col">Attempted</th><th scope="col">Correct</th></tr></thead><tbody id="tally-body"></tbody></table></div>
+      <div class="table-wrap"><table class="rv-table"><thead><tr><th scope="col">Topic</th><th scope="col">Attempted</th><th scope="col">Correct</th></tr></thead><tbody id="tally-body"></tbody></table></div>
     </section>
   </main>
   <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>

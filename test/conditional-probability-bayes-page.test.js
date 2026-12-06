@@ -35,7 +35,6 @@ test('page states: conditioning is a probability, the default pair is independen
 
 test('definitions, sources and scope are stated neutrally', () => {
   assert.match(html, /For P\(A\) &gt; 0, P\(B \| A\) = P\(A ∩ B\)\/P\(A\)/);
-  assert.match(html, /Lecture 4 \(September 14, 2026\), notes pp\. 1–2:/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['conditional-independence', 'conditioning-limits', 'independent-random-vectors']) assert.match(html, new RegExp(`href="\\./${page}\\.html(#[a-z-]+)?"`), page);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b|lecture's example/i);

@@ -1,6 +1,6 @@
 /** The tower property on finite probability spaces: conditional expectation as block averaging over the partition a
  *  random variable induces, both orders of smoothing, the ℝ³ projection analogy, equivalent observations, and
- *  conditioning first before taking an expectation. Original spaces for ENEE 620 Lectures 17–18. Pure functions, no DOM.
+ *  conditioning first before taking an expectation. Original spaces. Pure functions, no DOM.
  *
  *  A space is { p, X, Y, Z, W, coarse }: outcome probabilities p[ω], values X(ω), Y(ω) ∈ {1, …}, a third variable
  *  Z(ω) ∈ {1, …}, a variable W(ω) that is not a function of Y, and the coarse function l(Y) as a map from y to a label.

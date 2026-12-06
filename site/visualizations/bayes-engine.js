@@ -1,4 +1,4 @@
-/** Conditioning, independence of events, and Bayes' rule: original spaces and scenarios for ENEE 620 Lecture 4.
+/** Conditioning, independence of events, and Bayes' rule: original spaces and scenarios.
  *  Pure functions, no DOM. */
 
 // ---------------------------------------------------------------- 01 P(· | A) on a finite space

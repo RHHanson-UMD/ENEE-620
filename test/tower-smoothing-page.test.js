@@ -42,7 +42,6 @@ test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /<strong>analogy<\/strong>/);
   assert.match(html, /need not be equal/); assert.match(html, /E\[X \| Y = y\] = E\[X \| V = k\(y\)\]/);
   assert.match(html, /E\[l̃\(Z\)X \| Y\] = E\[l̃\(Z\)·E\[X \| Y, Z\] \| Y\]/);
-  assert.match(html, /Lecture 17 \(November 4, 2026\), notes p\. 10:/); assert.match(html, /Lecture 18 \(November 9, 2026\), notes pp\. 2–3:/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['conditional-expectation-operator', 'mmse-orthogonality']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);

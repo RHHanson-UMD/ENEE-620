@@ -1,45 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { AREAS, SUBTOPICS, ALIASES, subtopicOf } from '../site/visualizations/course-map.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
 const html = read('reference.html'), css = read('visualizations/reference.css'), index = read('index.html');
 const decode = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&');
 const text = s => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const entries = [...html.matchAll(/<article class="ref-entry" id="([^"]+)" data-lesson="([a-z-]+)">([\s\S]*?)<\/article>/g)].map(([, id, slug, body]) => ({ id, slug, body }));
-/** The lesson's Sources text from the citation of a lecture up to the next lecture citation. */
-function sourceSegment(page, lecture) {
-  const src = text(page.slice(page.indexOf('id="source-title"') >= 0 ? page.indexOf('id="source-title"') : page.search(/Lecture \d+ \([A-Z]/)));
-  const at = src.indexOf(lecture); if (at < 0) return null;
-  const rest = src.slice(at + lecture.length), next = rest.search(/Lecture \d+ \([A-Z][a-z]+ \d+, 2026\)/);
-  return next < 0 ? rest : rest.slice(0, next);
-}
+const OPEN_SOURCES = ['https://ocw.mit.edu/courses/', 'https://www.probabilitycourse.com/'];
 
-test('chapters follow the index, and every entry links a published lesson in that chapter', () => {
-  const chapters = [...index.matchAll(/<details class="chapter-group" id="(lectures-[0-9-]+)">([\s\S]*?)<\/details>/g)];
-  assert.deepEqual([...html.matchAll(/<section class="ref-chapter" id="ref-([^"]+)"/g)].map(m => m[1]), chapters.map(m => m[1]));
-  for (const [, id, body] of chapters) {
-    const section = html.match(new RegExp(`<section class="ref-chapter" id="ref-${id}"[\\s\\S]*?</section>`))[0];
-    const slugs = [...body.matchAll(/demo-btn" href="\.\/visualizations\/([a-z-]+)\.html"/g)].map(m => m[1]);
-    for (const [, slug] of section.matchAll(/data-lesson="([a-z-]+)"/g)) assert.ok(slugs.includes(slug), `${slug} in ${id}`);
-    for (const slug of slugs) assert.ok(section.includes(`data-lesson="${slug}"`), `${id} has no entry for ${slug}`);
-  }
+test('sections follow the course map, and every entry sits under its lesson’s subtopic', () => {
+  const sections = [...html.matchAll(/<section class="ref-chapter" id="ref-([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(sections.map(m => m[1]), SUBTOPICS.filter(s => s.lessons.some(l => entries.some(E => E.slug === l))).map(s => s.id));
+  for (const [, id, body] of sections) for (const [, slug] of body.matchAll(/data-lesson="([a-z-]+)"/g)) assert.equal(subtopicOf(slug), id, `${slug} in ${id}`);
+  const areas = [...html.matchAll(/<h2 class="ref-area" id="ref-area-([a-z-]+)">/g)].map(m => m[1]);
+  assert.deepEqual(areas, AREAS.filter(a => sections.some(m => a.subtopics.some(s => s.id === m[1]))).map(a => a.id));
   assert.ok(entries.length >= 60, `${entries.length} entries`);
   assert.equal(new Set(entries.map(e => e.id)).size, entries.length);
+  for (const old of Object.keys(ALIASES).filter(k => k.startsWith('lectures-'))) assert.ok(html.includes(`id="ref-${old}"`), `old anchor ref-${old} still resolves`);
 });
 
-test('each citation is the lesson’s own: its lecture and pages appear in that lesson’s Sources', () => {
+test('each entry links its lesson and at least one open source, and cites no lecture', () => {
   for (const E of entries) {
     const page = read(`visualizations/${E.slug}.html`);
     assert.match(E.body, new RegExp(`<a class="ref-lesson" href="\\./visualizations/${E.slug}\\.html" data-short="${E.slug}">`), E.id);
     assert.equal(decode(E.body.match(/class="ref-lesson"[^>]*>([^<]+)</)[1]), decode(page.match(/<title>([\s\S]*?) \| ENEE 620 Learning Lab<\/title>/)[1]), E.id);
-    const cites = [...E.body.matchAll(/<span class="ref-cite">([^<]+)<\/span>/g)].map(m => decode(m[1]));
-    assert.ok(cites.length >= 1, E.id);
-    for (const c of cites) {
-      const m = c.match(/^(Lecture \d+ \([A-Z][a-z]+ \d+, 2026\)), notes ((?:pp?\. \d+(?:–\d+)?)(?: and pp?\. \d+(?:–\d+)?)*)$/); assert.ok(m, `${E.id}: ${c}`);
-      const seg = sourceSegment(page, m[1]); assert.ok(seg != null, `${E.id}: ${m[1]} is not cited by ${E.slug}`);
-      for (const pages of m[2].split(' and ')) assert.ok(new RegExp(`(^|[^0-9–])${pages.replace('.', '\\.')}(?![0-9])`).test(seg), `${E.id}: ${pages} not in ${E.slug}'s ${m[1]} citation`);
-    }
+    const src = [...E.body.matchAll(/<a class="ref-source" href="([^"]+)" rel="noopener noreferrer">/g)].map(m => m[1]);
+    assert.ok(src.length >= 1 && src.every(u => OPEN_SOURCES.some(o => u.startsWith(o))), E.id);
+    assert.equal(src[0], SUBTOPICS.find(s => s.id === subtopicOf(E.slug)).source.url, E.id);
+    assert.doesNotMatch(E.body, /ref-cite|Lecture \d|notes pp?\./, E.id);
   }
 });
 

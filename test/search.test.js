@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { buildIndex, SKIP_SECTION_IDS } from '../scripts/build-search-index.js';
 import { normalize, queryTokens, prepare, search, resultHtml, countText, readState, writeState, KIND_LABELS } from '../site/visualizations/search-engine.js';
 import { idsOf, checkLinks, checkLabels, checkScriptIds } from './lib/static-checks.js';
+import { SUBTOPICS, resolveTopic } from '../site/visualizations/course-map.js';
+import { topicChoice } from '../site/visualizations/search.js';
+import { CHAPTERS as REVIEW_TOPICS } from '../site/visualizations/review-registry.js';
 
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const read = f => readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
@@ -42,21 +45,20 @@ test('index: every link resolves; checklist lines land on their own entry; secti
   }
   for (const r of R.filter(r => r.kind === 'mastery')) { const a = r.href.split('#')[1]; assert.match(a, /^ref-[\w-]+-\d+$/); assert.ok(ref.has(a), a); assert.equal(a, `ref-${r.id.slice(8)}`); }
   for (const r of R.filter(r => r.kind === 'section')) { assert.ok(!SKIP_SECTION_IDS.has(r.href.split('#')[1]), r.id); assert.match(r.title, / › /); }
-  for (const r of R.filter(r => r.review)) assert.ok(data.chapters.some(c => r.review === `./review.html?chapter=${c.id}`), r.review);
+  for (const r of R.filter(r => r.review)) assert.ok(REVIEW_TOPICS.some(c => r.review === `./review.html?chapter=${c.id}`), r.review);
   for (const r of R.filter(r => r.kind === 'refresher')) { assert.match(r.href, /^https:\/\/rhhanson-umd\.github\.io\/math\/[a-z0-9-]+\/$/); assert.ok(r.lessons.length > 0); }
   assert.ok(R.filter(r => r.href && !r.href.startsWith('./')).every(r => r.kind === 'refresher'));
   assert.ok(!R.some(r => /&[a-z#0-9]+;|<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?>/i.test(JSON.stringify(r))), 'no markup or entities in records');
 });
 
-test('normalize: case, Greek, symbols, sub/superscripts, dashes and lecture numbers', () => {
+test('normalize: case, Greek, symbols, sub/superscripts and dashes', () => {
   assert.equal(normalize('σ-Field'), 'sigma field');
   assert.equal(normalize('Borel–Cantelli'), 'borel cantelli');
   assert.equal(normalize('Xₙ ⇒ X'), 'xn implies x');
   assert.equal(normalize('E|X|² ≤ ∞'), 'e x 2 le infinity');
-  assert.equal(normalize('Lecture 22 (November 30)'), 'lecture22 november 30');
-  assert.equal(normalize('Lectures 9–12'), 'lecture9 12');
+  assert.equal(normalize('Modes 9–12'), 'modes 9 12');
   assert.equal(normalize('  ¿? '), '');
-  assert.deepEqual(queryTokens('L9 l9 lec 9'), [['l9', 'lecture9'], ['lecture9']]);
+  assert.deepEqual(queryTokens('jensen Jensen gap'), [['jensen'], ['gap']]);
 });
 
 test('search: Greek typed or spelled out, punctuation, prefixes, and every word required', () => {
@@ -73,14 +75,25 @@ test('search: empty and whitespace queries return nothing and say so', () => {
   assert.equal(countText('x', 0, 0), 'No matches.'); assert.equal(countText('x', 1, 1), '1 match.'); assert.equal(countText('x', 80, 50), '80 matches; showing the first 50.');
 });
 
-test('search: lecture numbers find their chapter; filters combine', () => {
-  const l9 = search(P, 'L9');
-  assert.ok(l9.length > 0 && l9.every(r => r.chapter === 'lectures-9-12' || /Lecture 9\b/.test(r.cite ?? '')));
-  assert.deepEqual(ids('lecture 9'), ids('L9'));
-  const both = search(P, 'independence', { kind: 'statement', chapter: 'lectures-13-14' });
-  assert.ok(both.length > 0 && both.every(r => r.kind === 'statement' && r.chapter === 'lectures-13-14'));
+test('search: topic filters (one subtopic or a list) and kind filters combine', () => {
+  const both = search(P, 'independence', { kind: 'statement', chapter: 'joint-laws' });
+  assert.ok(both.length > 0 && both.every(r => r.kind === 'statement' && r.chapter === 'joint-laws'));
   assert.ok(both.length < search(P, 'independence', { kind: 'statement' }).length);
-  assert.ok(search(P, 'independence', { chapter: 'lectures-13-14' }).every(r => r.chapter === 'lectures-13-14'));
+  assert.ok(search(P, 'independence', { chapter: 'joint-laws' }).every(r => r.chapter === 'joint-laws'));
+  const area = search(P, 'independence', { chapter: resolveTopic('random-vectors-estimation') });
+  assert.ok(area.length > both.length && area.every(r => resolveTopic('random-vectors-estimation').includes(r.chapter)));
+  assert.deepEqual(search(P, 'independence', { chapter: resolveTopic('lectures-13-14') }).map(r => r.id), search(P, 'independence', { chapter: ['transforms', 'joint-laws'] }).map(r => r.id), 'old ids alias');
+  for (const r of R.filter(r => r.chapter)) assert.ok(SUBTOPICS.some(s => s.id === r.chapter), r.id);
+  for (const c of data.chapters) assert.equal(SUBTOPICS.find(s => s.id === c.id)?.area, c.area, c.id);
+});
+
+test('search page: old ?chapter= ids select the subtopic or area they now name', () => {
+  const valid = new Set(['probability-foundations', 'probability-spaces', 'conditioning-events', 'random-vectors-estimation', 'conditioning', 'joint-laws']);
+  assert.equal(topicChoice('', valid), ''); assert.equal(topicChoice('joint-laws', valid), 'joint-laws');
+  assert.equal(topicChoice('lectures-15-16', valid), 'conditioning');
+  assert.equal(topicChoice('lectures-1-4', valid), 'probability-foundations');
+  assert.equal(topicChoice('lectures-9-12', valid), '', 'spans two areas: all topics');
+  assert.equal(topicChoice('nope', valid), '');
 });
 
 test('search: title matches rank first; ties keep index order; duplicate titles both appear', () => {
@@ -99,15 +112,15 @@ test('search: title matches rank first; ties keep index order; duplicate titles 
 });
 
 test('resultHtml: escapes text, links only linked records, offers practice', () => {
-  const html = resultHtml({ kind: 'statement', title: 'A < B & "C"', text: 'x', cite: 'Lecture 1', href: './reference.html#ref-x-1', chapter: null });
-  assert.match(html, /href="\.\/reference\.html#ref-x-1">A &lt; B &amp; &quot;C&quot;<\/a>/); assert.match(html, /Reference statement · Lecture 1/);
+  const html = resultHtml({ kind: 'statement', title: 'A < B & "C"', text: 'x', cite: 'MIT OCW 6.436J', href: './reference.html#ref-x-1', chapter: null });
+  assert.match(html, /href="\.\/reference\.html#ref-x-1">A &lt; B &amp; &quot;C&quot;<\/a>/); assert.match(html, /Reference statement · MIT OCW 6\.436J/);
   const outline = resultHtml(R.find(r => r.kind === 'outline'));
   assert.doesNotMatch(outline, /<a /); assert.match(outline, new RegExp(KIND_LABELS.outline));
-  assert.match(resultHtml(R.find(r => r.review)), /href="\.\/review\.html\?chapter=lectures-[\d-]+">Practise this/);
+  assert.match(resultHtml(R.find(r => r.review)), /href="\.\/review\.html\?chapter=[a-z-]+">Practise this/);
 });
 
 test('URL state round-trips', () => {
-  const s = { q: 'σ-field  ', kind: 'section', chapter: 'lectures-1-4' };
+  const s = { q: 'σ-field  ', kind: 'section', chapter: 'probability-spaces' };
   assert.deepEqual(readState(writeState(s)), { ...s, q: 'σ-field' });
   assert.equal(writeState({ q: ' ', kind: '', chapter: '' }), '');
   assert.deepEqual(readState(''), { q: '', kind: '', chapter: '' });

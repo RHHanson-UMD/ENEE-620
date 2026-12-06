@@ -33,7 +33,6 @@ test('page states: the default class is a σ-field, the strip-chart bars nest, a
 
 test('definitions, sources and scope are stated neutrally', () => {
   assert.match(html, /lim inf Aₙ = ∪ₙ ∩_\{k≥n\} A_k and lim sup Aₙ = ∩ₙ ∪_\{k≥n\} A_k/);
-  assert.match(html, /Lecture 2 \(September 2, 2026\), notes pp\. 1–5:/); assert.match(html, /Lecture 3 \(September 9, 2026\), notes pp\. 1–2:/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['real-sequences-cauchy', 'convergence-modes']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b|\(−1\)/i);

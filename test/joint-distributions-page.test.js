@@ -35,7 +35,6 @@ test('page states: the default point is below its marginal, the default rectangl
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /F\(a₁, a₂\) = P\(X₁ &lt; a₁, X₂ &lt; a₂\), with strict inequalities, so F is left-continuous in each argument/);
-  assert.match(html, /Lecture 8 \(September 28, 2026\), notes pp\. 2–4:/); assert.match(html, /Lecture 9 \(September 30, 2026\), notes pp\. 1–2:/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['change-of-variables', 'uncorrelated-dependent']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);

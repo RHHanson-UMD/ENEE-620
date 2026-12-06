@@ -41,9 +41,7 @@ test('X = PZ readouts: sample covariance near R, singular presets on the subspac
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous/);
-  assert.match(html, /Lecture 18 \(November 9, 2026\), notes pp\. 9–12:/);
-  assert.match(html, /Lecture 19 \(November 10, 2026\), notes p\. 2:/);
-  assert.match(html, /Lecture 20 \(November 16, 2026\), notes pp\. 4–6:/);
+  
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const slug of ['covariance', 'determinants-inverses']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
   for (const page of ['characteristic-functions', 'covariance-eigenbasis', 'gaussian-conditioning']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));

@@ -17,8 +17,8 @@ test('preset chips match the controller presets, and worked-example buttons are 
   const chips = [...html.matchAll(/data-preset="([a-z0-9]+)"/g)].map(m => m[1]);
   const chips2 = [...html.matchAll(/data-preset2="([a-z0-9]+)"/g)].map(m => m[1]);
   const loads = [...html.matchAll(/data-load="([a-z0-9]+)"/g)].map(m => m[1]);
-  assert.deepEqual(chips, ['lecture', 'decreasing', 'lognormal', 'cube', 'phase', 'many', 'relu', 'floor']);
-  assert.deepEqual(chips2, ['lecture2', 'singular', 'polar', 'fold']);
+  assert.deepEqual(chips, ['standard', 'decreasing', 'lognormal', 'cube', 'phase', 'many', 'relu', 'floor']);
+  assert.deepEqual(chips2, ['standard2', 'singular', 'polar', 'fold']);
   for (const c of [...chips, ...chips2]) assert.match(js, new RegExp(`\\b${c}: \\{`), `preset ${c} defined`);
   for (const l of loads) assert.match(js, new RegExp(`\\b${l}: \\[`), `load ${l} defined`);
   // the uniform phase preset needs ±π, which the number inputs allow exactly
@@ -49,8 +49,7 @@ test('worked-example numbers printed on the page agree with the engine', () => {
 
 test('page is labelled as original work with neutral sources and no private links', () => {
   assert.match(html, /original illustration/);
-  assert.match(html, /Lecture 10 \(October 5, 2026\), notes pp\. 1–11/);
-  assert.match(html, /Supplemental \(not stated in the lecture\)/);
+  assert.match(html, /Supplemental:/);
   assert.match(html, /P\(Y &lt; y\)/, 'CDF convention difference is disclosed');
   for (const text of [html, js]) {
     assert.doesNotMatch(text, /drive\.google|docs\.google|elms\.umd|umd\.instructure|canvas/i);

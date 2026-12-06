@@ -34,7 +34,7 @@ function readSeed(input) {
 // ------------------------------------------------------------------ one dimension
 const D1 = {law: 'normal', transform: 'square', mu: 0, sigma: 1, ua: -1, ub: 2, rate: 1, alpha: 2, beta: 0, probe: 0.3, count: '10000', seed: '10'};
 const PRESETS = {
-  lecture: {law: 'normal', mu: 0, sigma: 1, transform: 'square', probe: 0.3},
+  standard: {law: 'normal', mu: 0, sigma: 1, transform: 'square', probe: 0.3},
   decreasing: {law: 'normal', mu: 0, sigma: 1, transform: 'affine', alpha: -1.5, beta: 0.3, probe: 0.45},
   lognormal: {law: 'normal', mu: 0, sigma: 0.5, transform: 'exp', probe: 0.25},
   cube: {law: 'normal', mu: 0, sigma: 1, transform: 'cube', probe: 0.48},
@@ -43,7 +43,7 @@ const PRESETS = {
   relu: {law: 'normal', mu: 0.5, sigma: 0.7, transform: 'relu', probe: 0.3},
   floor: {law: 'exponential', rate: 0.6, transform: 'floor', probe: 0.3},
 };
-const LOADS = {ex1: ['lecture', null], ex2: [null, 'lecture2'], ex3: ['relu', null], ex4: [null, 'polar']};
+const LOADS = {ex1: ['standard', null], ex2: [null, 'standard2'], ex3: ['relu', null], ex4: [null, 'polar']};
 const sliderIds = ['mu', 'sigma', 'rate', 'alpha', 'beta', 'probe'];
 let sampleSeedOffset = 0;
 const cache1 = {key: null};
@@ -268,7 +268,7 @@ function drawCdf(m, ys, yr, at, c) {
 // ------------------------------------------------------------------ two dimensions
 const D2 = {law2: 'normal2', map2: 'linear', a11: 2, a12: 1, a21: 0.5, a22: 1, cellx: 0.4, celly: 0.2, cellw: 0.3};
 const PRESETS2 = {
-  lecture2: {law2: 'normal2', map2: 'linear', a11: 2, a12: 1, a21: 0.5, a22: 1, cellx: 0.4, celly: 0.2, cellw: 0.3},
+  standard2: {law2: 'normal2', map2: 'linear', a11: 2, a12: 1, a21: 0.5, a22: 1, cellx: 0.4, celly: 0.2, cellw: 0.3},
   singular: {law2: 'normal2', map2: 'linear', a11: 1, a12: 2, a21: 0.5, a22: 1, cellx: 0.4, celly: 0.2, cellw: 0.3},
   polar: {law2: 'normal2', map2: 'polar', cellx: 0.6, celly: 0.4, cellw: 0.3},
   fold: {law2: 'square2', map2: 'fold', cellx: 0.3, celly: -0.2, cellw: 0.3},
@@ -436,7 +436,7 @@ function setProbeTo(yValue) {
 }
 $('reset').addEventListener('click', () => { sampleSeedOffset = 0; probeOverride = null; setControls(D1); setPressed('data-preset', ''); stepIndex = 0; refresh1(); });
 $('resample').addEventListener('click', () => { sampleSeedOffset = (sampleSeedOffset + 1) >>> 0; refresh1(); });
-$('reset2').addEventListener('click', () => applyPreset2('lecture2'));
+$('reset2').addEventListener('click', () => applyPreset2('standard2'));
 $('step-prev').addEventListener('click', () => { stepIndex = Math.max(0, stepIndex - 1); renderSteps(); });
 $('step-next').addEventListener('click', () => { stepIndex += 1; renderSteps(); });
 $('practice-new').addEventListener('click', () => { practiceSeed += 1; newProblem(); });
@@ -448,6 +448,6 @@ $('practice-hint').addEventListener('click', () => {
 $('practice-show').addEventListener('click', showSolution);
 $('theme-toggle')?.addEventListener('click', () => requestAnimationFrame(() => { refresh1(); update2(); }));
 
-applyPreset('lecture');
-applyPreset2('lecture2');
+applyPreset('standard');
+applyPreset2('standard2');
 newProblem();
