@@ -72,7 +72,7 @@ async function record(visDir, slug, keyEngine) {
   Object.assign(globalThis, { document: doc, window: globalThis, getComputedStyle: () => ({ getPropertyValue: () => '' }), matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), requestAnimationFrame: () => 0 });
   await import(pathToFileURL(join(visDir, `${slug}.js`)));
   const E = await import(pathToFileURL(keyEngine)), $ = id => doc.getElementById(id);
-  const textId = html.includes('id="practice-matrix"') ? 'practice-matrix' : 'practice-text', ids = E.PRACTICE_FIELDS.map(f => f.id);
+  const textId = html.includes('id="practice-matrix"') ? 'practice-matrix' : html.includes('id="practice-table"') ? 'practice-table' : 'practice-text', ids = E.PRACTICE_FIELDS.map(f => f.id);
   const flatten = n => (n.children && n.children.length ? n.children.map(flatten).join('') : String(n.textContent ?? ''));
   const num = (k, f) => (/^-?[\d.]/.test(k) ? String(f(Number(k))) : k), rec = [];
   for (let s = 1; s <= SEEDS; s++) {

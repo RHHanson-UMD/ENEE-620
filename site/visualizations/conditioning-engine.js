@@ -468,3 +468,30 @@ export function practiceTable(seed) {
   } while (w.every(v => v === 0));
   return { weights: w, answers: analyzeTable(w) };
 }
+
+// ---- practice text, grading and form fields (the page and the mixed review share these)
+/** Verdicts for section 04 and the practice solution: [kind, headline, explanation] for each question. */
+export function verdictText(A) {
+  const ind = A.independent
+    ? ['ind', 'Independent.', 'P(X₁ = a, X₂ = b) = P(X₁ = a) P(X₂ = b) holds exactly for all four (a, b).']
+    : ['dep', 'Not independent.', `P(X₁ = ${A.indWitness.x1}, X₂ = ${A.indWitness.x2}) = ${A.indWitness.joint}, but P(X₁ = ${A.indWitness.x1}) P(X₂ = ${A.indWitness.x2}) = ${A.indWitness.marg1} · ${A.indWitness.marg2} = ${A.indWitness.product}.`];
+  const vac = A.vacuous.length ? ` P(Y = ${A.vacuous.join(', ')}) = 0, so that slice imposes no condition.` : '';
+  const ci = A.condIndependent
+    ? ['ind', 'Conditionally independent given Y.', `The factorization holds exactly in every slice Y = y with P(Y = y) > 0.${vac}`]
+    : ['dep', 'Not conditionally independent given Y.', `Given Y = ${A.ciWitness.y}: P(X₁ = ${A.ciWitness.x1}, X₂ = ${A.ciWitness.x2} | Y = ${A.ciWitness.y}) = ${A.ciWitness.joint}, but the product of the conditional marginals is ${A.ciWitness.marg1} · ${A.ciWitness.marg2} = ${A.ciWitness.product}.${vac}`];
+  return { ind, ci };
+}
+
+/** The review registry's name for this lesson's generator. */
+export const practiceProblem = practiceTable;
+const YES_NO = [['yes', 'Yes'], ['no', 'No']];
+export const PRACTICE_FIELDS = [
+  { id: 'ans-ind', label: 'Are X₁ and X₂ independent?', options: YES_NO },
+  { id: 'ans-ci', label: 'Conditionally independent given Y?', options: YES_NO },
+];
+/** The weights as the page lists them, n(x₁, x₂, y) in the order (0,0,0), (0,0,1), …, (1,1,1). */
+export const problemText = P => P.weights.map((v, i) => `n(${i >> 2}, ${(i >> 1) & 1}, ${i & 1}) = ${v}`).join('   ');
+export function solutionText(P) { const V = verdictText(P.answers); return [`${V.ind[1]} ${V.ind[2]}`, `${V.ci[1]} ${V.ci[2]}`]; }
+/** One boolean per PRACTICE_FIELDS entry: each select must match the exact verdict. */
+export function grade(answers, raw) { return [answers.independent, answers.condIndependent].map((t, i) => raw[i] === (t ? 'yes' : 'no')); }
+export const answerKey = P => [P.answers.independent ? 'yes' : 'no', P.answers.condIndependent ? 'yes' : 'no'];
