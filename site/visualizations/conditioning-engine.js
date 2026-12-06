@@ -402,97 +402,80 @@ export function sumComparison(sm, points = 241) {
   return { curve, gapConv, gapCond, estimate: est };
 }
 
-// ---------------------------------------------------------------- 2 × 2 × 2 tables (exact)
+// ---------------------------------------------------------------- practice: a posterior and a convolution
 
-/** Index of the cell (x1, x2, y) ∈ {0, 1}³ in a weight array. */
-export const cellIndex = (x1, x2, y) => 4 * x1 + 2 * x2 + y;
-export const TABLE_PRESETS = Object.freeze({
-  xor: [1, 0, 0, 1, 0, 1, 1, 0],      // X1, X2 i.i.d. fair bits, Y = X1 ⊕ X2
-  copy: [1, 0, 0, 0, 0, 0, 0, 1],     // X1 = X2 = Y = X, X a fair bit
-  uniform: [1, 1, 1, 1, 1, 1, 1, 1],  // all three independent fair bits
-});
-export const MAX_WEIGHT = 999;
+function lcg(seed) { let s = (seed >>> 0) || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+const pick = (r, xs) => xs[Math.floor(r() * xs.length)];
+/** Signal alphabets, Gaussian noise standard deviations, uniform-noise half-widths and uniform widths. The half-widths
+ *  are odd multiples of 0.25, so an observation on the 0.1 grid never lies exactly on the edge of a uniform window. */
+export const SIGNAL_SETS = Object.freeze([[-1, 1], [0, 1], [0, 2], [-1, 0, 1], [0, 1, 2]]);
+export const NOISE_SIGMAS = Object.freeze([0.5, 0.8, 1, 1.5]);
+export const NOISE_HALF_WIDTHS = Object.freeze([0.75, 1.25, 1.75]);
+export const UNIFORM_WIDTHS = Object.freeze([1, 2, 3, 4, 5]);
 
-const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
-/** Reduced fraction n/d as a string, from BigInts. */
-export function fraction(n, d) {
-  if (n === 0n) return '0';
-  const g = gcd(n, d), p = n / g, q = d / g;
-  return q === 1n ? String(p) : `${p}/${q}`;
+/** Density of the noise N at t: N(0, σ²), or uniform on [−c, c]. */
+export function noiseDensity(noise, t) {
+  if (noise.kind === 'gauss') return Math.exp(-t * t / (2 * noise.sigma * noise.sigma)) / (noise.sigma * Math.sqrt(2 * Math.PI));
+  return Math.abs(t) <= noise.c ? 1 / (2 * noise.c) : 0;
+}
+/** Density of U + V for independent U ~ U[0, a], V ~ U[0, b]: (1/(ab))·length of [max(0, z − a), min(b, z)]. */
+export function trapezoidDensity(a, b, z) { const len = Math.min(b, z) - Math.max(0, z - a); return len > 0 ? len / (a * b) : 0; }
+/** Posterior pmf of S given X = x for X = S + N: prior × likelihood, normalised by f_X(x). */
+export function signalPosterior(values, prior, noise, x) {
+  const lik = values.map(s => noiseDensity(noise, x - s)), joint = lik.map((l, i) => prior[i] * l), fx = joint.reduce((p, q) => p + q, 0);
+  if (!(fx > 0)) throw new RangeError('f_X(x) = 0: the observation is impossible.');
+  return { lik, joint, fx, post: joint.map(j => j / fx) };
 }
 
-/** Exact analysis of a pmf on {0, 1}³ given by nonnegative integer weights (P = weight/total).
- *  Independence of X1 and X2 is checked by factorization n(a,b)·W = n1(a)·n2(b);
- *  conditional independence given Y by n(a,b,y)·nY(y) = n1y(a,y)·n2y(b,y) for every y with P(Y = y) > 0.
- *  A failing equation is returned as a witness with both sides as reduced fractions. */
-export function analyzeTable(weights) {
-  if (!Array.isArray(weights) || weights.length !== 8 || weights.some(w => !Number.isInteger(w) || w < 0 || w > MAX_WEIGHT)) {
-    throw new RangeError(`Need eight integer weights from 0 to ${MAX_WEIGHT}.`);
-  }
-  const n = weights.map(BigInt), W = n.reduce((a, b) => a + b, 0n);
-  if (W === 0n) throw new RangeError('At least one weight must be positive.');
-  const B = [0, 1];
-  const n12 = (a, b) => n[cellIndex(a, b, 0)] + n[cellIndex(a, b, 1)];
-  const n1 = a => n12(a, 0) + n12(a, 1), n2 = b => n12(0, b) + n12(1, b);
-  const nY = y => B.reduce((s, a) => s + n[cellIndex(a, 0, y)] + n[cellIndex(a, 1, y)], 0n);
-  const n1y = (a, y) => n[cellIndex(a, 0, y)] + n[cellIndex(a, 1, y)], n2y = (b, y) => n[cellIndex(0, b, y)] + n[cellIndex(1, b, y)];
-  let indWitness = null;
-  for (const a of B) for (const b of B) if (!indWitness && n12(a, b) * W !== n1(a) * n2(b)) {
-    indWitness = { x1: a, x2: b, joint: fraction(n12(a, b), W), product: fraction(n1(a) * n2(b), W * W), marg1: fraction(n1(a), W), marg2: fraction(n2(b), W) };
-  }
-  let ciWitness = null; const vacuous = [];
-  for (const y of B) {
-    if (nY(y) === 0n) { vacuous.push(y); continue; }
-    for (const a of B) for (const b of B) if (!ciWitness && n[cellIndex(a, b, y)] * nY(y) !== n1y(a, y) * n2y(b, y)) {
-      ciWitness = { y, x1: a, x2: b, joint: fraction(n[cellIndex(a, b, y)], nY(y)), product: fraction(n1y(a, y) * n2y(b, y), nY(y) * nY(y)), marg1: fraction(n1y(a, y), nY(y)), marg2: fraction(n2y(b, y), nY(y)) };
-    }
-  }
-  return {
-    total: String(W),
-    p: n.map(v => fraction(v, W)),
-    pY: B.map(y => fraction(nY(y), W)),
-    independent: indWitness === null, indWitness,
-    condIndependent: ciWitness === null, ciWitness, vacuous,
-  };
+/** Practice: (a) the posterior of a discrete signal seen once through Gaussian or uniform noise, (b) the density of a
+ *  sum of two independent uniforms with different widths at a point on a rising edge, the flat top or a falling edge. */
+export function practiceProblem(seed) {
+  const r = lcg(seed * 2654435761);
+  const values = pick(r, SIGNAL_SETS), weights = values.map(() => 1 + Math.floor(r() * 4)), W = weights.reduce((p, q) => p + q, 0);
+  const noise = r() < 0.5 ? { kind: 'gauss', sigma: pick(r, NOISE_SIGMAS) } : { kind: 'uniform', c: pick(r, NOISE_HALF_WIDTHS) };
+  const kmax = noise.kind === 'gauss' ? 10 : Math.floor(noise.c * 10), k = Math.floor(r() * (2 * kmax + 1)) - kmax;
+  const x = Math.round((pick(r, values) + k / 10) * 10) / 10;
+  const K = values.length, iA = Math.floor(r() * K), iB = (iA + 1 + Math.floor(r() * (K - 1))) % K;
+  const prior = weights.map(w => w / W), B = signalPosterior(values, prior, noise, x);
+  const a = pick(r, UNIFORM_WIDTHS), b = pick(r, UNIFORM_WIDTHS.filter(w => w !== a)), m = Math.min(a, b), M = Math.max(a, b);
+  const region = pick(r, ['rise', 'flat', 'fall']), [lo, hi] = region === 'rise' ? [0, m] : region === 'flat' ? [m, M] : [M, a + b];
+  const grid = []; for (let t = lo + 0.25; t < hi - 1e-9; t += 0.25) grid.push(Math.round(t * 100) / 100);
+  const z = pick(r, grid);
+  return { values, weights, W, prior, noise, x, iA, iB, ...B, a, b, z, region, answers: { p1: B.post[iA], p2: B.post[iB], f: trapezoidDensity(a, b, z) } };
 }
 
-/** Seeded practice table: half the time a product form n = a_y·b(x1, y)·c(x2, y) (conditionally independent
- *  by construction), otherwise free weights 0..4. Answers always come from analyzeTable. */
-export function practiceTable(seed) {
-  const u = createUniform(seed >>> 0), k = m => Math.floor(u() * m);
-  let w;
-  do {
-    if (u() < 0.5) {
-      const ay = [1 + k(3), 1 + k(3)], b = [[1 + k(3), 1 + k(3)], [1 + k(3), 1 + k(3)]], c = [[1 + k(3), 1 + k(3)], [1 + k(3), 1 + k(3)]];
-      w = Array.from({ length: 8 }, (_, i) => { const x1 = i >> 2, x2 = (i >> 1) & 1, y = i & 1; return ay[y] * b[x1][y] * c[x2][y]; });
-    } else w = Array.from({ length: 8 }, () => k(5));
-  } while (w.every(v => v === 0));
-  return { weights: w, answers: analyzeTable(w) };
-}
+// ---------------------------------------------------------------- practice text, grading and form fields
 
-// ---- practice text, grading and form fields (the page and the mixed review share these)
-/** Verdicts for section 04 and the practice solution: [kind, headline, explanation] for each question. */
-export function verdictText(A) {
-  const ind = A.independent
-    ? ['ind', 'Independent.', 'P(X₁ = a, X₂ = b) = P(X₁ = a) P(X₂ = b) holds exactly for all four (a, b).']
-    : ['dep', 'Not independent.', `P(X₁ = ${A.indWitness.x1}, X₂ = ${A.indWitness.x2}) = ${A.indWitness.joint}, but P(X₁ = ${A.indWitness.x1}) P(X₂ = ${A.indWitness.x2}) = ${A.indWitness.marg1} · ${A.indWitness.marg2} = ${A.indWitness.product}.`];
-  const vac = A.vacuous.length ? ` P(Y = ${A.vacuous.join(', ')}) = 0, so that slice imposes no condition.` : '';
-  const ci = A.condIndependent
-    ? ['ind', 'Conditionally independent given Y.', `The factorization holds exactly in every slice Y = y with P(Y = y) > 0.${vac}`]
-    : ['dep', 'Not conditionally independent given Y.', `Given Y = ${A.ciWitness.y}: P(X₁ = ${A.ciWitness.x1}, X₂ = ${A.ciWitness.x2} | Y = ${A.ciWitness.y}) = ${A.ciWitness.joint}, but the product of the conditional marginals is ${A.ciWitness.marg1} · ${A.ciWitness.marg2} = ${A.ciWitness.product}.${vac}`];
-  return { ind, ci };
-}
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+/** Four decimals, or four significant digits in scientific form for a small positive likelihood. */
+const sig = v => (v === 0 ? '0' : v > 0 && v < 1e-3 ? minus(v.toExponential(3)).replace('e', ' × 10^') : fmt(v, 4));
+const num = v => minus(String(v));
+const noiseText = n => (n.kind === 'gauss' ? `Gaussian, N ~ N(0, σ²) with σ = ${num(n.sigma)}` : `uniform on [−${num(n.c)}, ${num(n.c)}]`);
+const likText = n => (n.kind === 'gauss' ? `f_N(t) = exp(−t²/(2σ²))/(σ√(2π)) with σ = ${num(n.sigma)}` : `f_N(t) = 1/(2·${num(n.c)}) = ${fmt(1 / (2 * n.c), 4)} for |t| ≤ ${num(n.c)}, and 0 otherwise`);
+const REGION_TEXT = { rise: 'on the rising edge, where f_Z(z) = z/(ab)', flat: 'on the flat top, where f_Z(z) = min(a, b)/(ab) = 1/max(a, b)', fall: 'on the falling edge, where f_Z(z) = (a + b − z)/(ab)' };
 
-/** The review registry's name for this lesson's generator. */
-export const practiceProblem = practiceTable;
-const YES_NO = [['yes', 'Yes'], ['no', 'No']];
+export function problemText(P) {
+  const pr = P.values.map((s, i) => `P(S = ${num(s)}) = ${P.weights[i]}/${P.W}`).join(', '), sA = num(P.values[P.iA]), sB = num(P.values[P.iB]), x = num(P.x);
+  return `(a) A signal S takes the values ${P.values.map(num).join(', ')} with ${pr}. It is observed once as X = S + N, where N is independent of S and ${noiseText(P.noise)}. Given the observation X = ${x}, find p₁ = P(S = ${sA} | X = ${x}) and p₂ = P(S = ${sB} | X = ${x}). (b) U ~ U[0, ${P.a}] and V ~ U[0, ${P.b}] are independent. Find the density of Z = U + V at z₀ = ${num(P.z)}.`;
+}
+export function solutionText(P) {
+  const x = num(P.x), terms = P.values.map((s, i) => `f_N(${x} − ${s < 0 ? `(${num(s)})` : num(s)}) = ${sig(P.lik[i])}`).join(', ');
+  const sum = P.values.map((s, i) => `${P.weights[i]}/${P.W}·${sig(P.lik[i])}`).join(' + ');
+  const pmf = P.values.map((s, i) => `P(S = ${num(s)} | X = ${x}) = ${fmt(P.post[i], 4)}`).join(', ');
+  const lo = Math.max(0, P.z - P.a), hi = Math.min(P.b, P.z), z = num(P.z);
+  return [
+    `(a) Likelihood. Given S = s, X = s + N with N independent of S, so f_X|S(x | s) = f_N(x − s), where ${likText(P.noise)}. At x = ${x}: ${terms}.`,
+    `Total probability: f_X(${x}) = Σ_s P(S = s)·f_X|S(${x} | s) = ${sum} = ${sig(P.fx)}.`,
+    `Bayes: P(S = s | X = ${x}) = P(S = s)·f_X|S(${x} | s)/f_X(${x}). The posterior pmf is ${pmf}; it sums to 1. So p₁ = ${fmt(P.answers.p1, 4)} and p₂ = ${fmt(P.answers.p2, 4)}.`,
+    `(b) Condition on V = v: given V = v, Z = U + v has density f_U(z − v) = 1/${P.a} for v ≤ z ≤ v + ${P.a}. Total probability gives f_Z(z) = ∫ f_U(z − v) f_V(v) dv = (1/(${P.a}·${P.b}))·length of {v ∈ [0, ${P.b}] : z − ${P.a} ≤ v ≤ z}. At z₀ = ${z} that set is [${num(lo)}, ${num(hi)}], of length ${num(Math.round((hi - lo) * 100) / 100)}, so f_Z(${z}) = ${num(Math.round((hi - lo) * 100) / 100)}/${P.a * P.b} = ${fmt(P.answers.f, 4)}. The density is a trapezoid, and z₀ lies ${REGION_TEXT[P.region]}.`,
+  ];
+}
+export function grade(answers, raw) { return ['p1', 'p2', 'f'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 export const PRACTICE_FIELDS = [
-  { id: 'ans-ind', label: 'Are X₁ and X₂ independent?', options: YES_NO },
-  { id: 'ans-ci', label: 'Conditionally independent given Y?', options: YES_NO },
+  { id: 'ans-p1', label: '(a) p₁' },
+  { id: 'ans-p2', label: '(a) p₂' },
+  { id: 'ans-f', label: '(b) f_Z(z₀)' },
 ];
-/** The weights as the page lists them, n(x₁, x₂, y) in the order (0,0,0), (0,0,1), …, (1,1,1). */
-export const problemText = P => P.weights.map((v, i) => `n(${i >> 2}, ${(i >> 1) & 1}, ${i & 1}) = ${v}`).join('   ');
-export function solutionText(P) { const V = verdictText(P.answers); return [`${V.ind[1]} ${V.ind[2]}`, `${V.ci[1]} ${V.ci[2]}`]; }
-/** One boolean per PRACTICE_FIELDS entry: each select must match the exact verdict. */
-export function grade(answers, raw) { return [answers.independent, answers.condIndependent].map((t, i) => raw[i] === (t ? 'yes' : 'no')); }
-export const answerKey = P => [P.answers.independent ? 'yes' : 'no', P.answers.condIndependent ? 'yes' : 'no'];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.p1), String(P.answers.p2), String(P.answers.f)]; }
