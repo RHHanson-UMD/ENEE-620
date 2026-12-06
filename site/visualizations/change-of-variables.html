@@ -36,6 +36,16 @@
           <li>Determinants and inverses of 2×2 matrices (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/determinants-inverses/">determinants and inverses</a>).</li>
           <li>Related lesson: <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation</a>.</li></ul></div>
       </div>
+      <p class="convention-note"><strong>CDF convention.</strong> This page uses F_Y(y) = P(Y &lt; y) = P_X(f⁻¹((−∞, y))), which is left-continuous; its right limit is F_Y(y+) = P(Y ≤ y), and the jump F_Y(y+) − F_Y(y) = P(Y = y). Some references write F_Y(y) = P(Y ≤ y). The two agree wherever Y has no point mass, so on this page they differ only at the atoms created by the ReLU and floor maps. The CDF plot and the practice show P(Y ≤ y) = F_Y(y+), which equals F_Y(y) for every law without atoms.</p>
+      <h3 class="mini-head">The development, in order</h3>
+      <ol class="tight">
+        <li><strong>Pull back to events.</strong> For Y̲ = f(X̲), P_Y(B) = P(Y̲ ∈ B) = P_X(f⁻¹(B)) for every Borel set B. This needs f⁻¹(B) to be a Borel set, that is, f Borel; then Y̲ is again a random vector. Continuous maps are Borel, and so are pointwise limits of Borel maps, which covers every map on this page.</li>
+        <li><strong>One dimension, through the CDF.</strong> If f is strictly increasing with differentiable inverse g, then F_Y(y) = P(f(X) &lt; y) = P(X &lt; g(y)) = ∫_{−∞}^{g(y)} f_X(x) dx, and Leibniz's rule gives f_Y(y) = f_X(g(y)) g′(y). If f is strictly decreasing, F_Y(y) = 1 − P(X ≤ g(y)), and differentiating gives −f_X(g(y)) g′(y); since g′ &lt; 0 there, both cases read f_X(g(y))|g′(y)|.</li>
+        <li><strong>n dimensions.</strong> f_Y(y̲) = f_X(g(y̲)) |det J_g(y̲)|, with g = f⁻¹ and (J_g)ᵢⱼ = ∂gᵢ/∂yⱼ. A sufficient condition: X̲ and Y̲ have the same dimension, f is one-to-one on an open set carrying all the probability of X̲, and f and g have continuous partial derivatives. The condition is sufficient only; when it fails (several branches, flat pieces, a singular map, a change of dimension) work through the CDF or P_X(f⁻¹(B)) directly, as the branch sum and the point masses below do.</li>
+        <li><strong>Expectations without the law of Y.</strong> The law of the unconscious statistician: E[h(X̲)] = ∫ h(x̲) f_X(x̲) dx̲ (a sum for discrete laws), whenever the integral of |h| is finite. For a vector, E[Y̲] is taken componentwise, each E[Yᵢ] from the marginal law of Yᵢ.</li>
+        <li><strong>Moments.</strong> E[X^k] is defined when E|X|^k &lt; ∞: a finite k-th moment means a finite k-th absolute moment, and then every lower moment is finite too. An odd moment can fail to exist even for a symmetric density, because the positive and negative parts may both be infinite.</li>
+      </ol>
+      <p class="fineprint"><strong>Notation.</strong> The letter f does two jobs here: f alone is the map, while f_X and f_Y are densities; the subscript tells them apart. Underlined letters such as X̲ are column vectors. Some references write the formula with the Jacobian of f, f_Y(y̲) = f_X(x̲)/|det J_f(x̲)| at x̲ = g(y̲); this page uses J_g.</p>
     </section>
 
     <section class="panel" aria-labelledby="exp-title" id="experiment">
@@ -80,7 +90,7 @@
       <div class="plots three">
         <figure><figcaption><strong>The map, with both spaces</strong><span>Curve: y = f(x). Bottom: density of X. Left: density of Y. The horizontal band is B; the vertical bands are its preimages, each carrying part of P(Y ∈ B).</span></figcaption><svg id="map-plot" viewBox="0 0 440 400" role="img" aria-labelledby="map-t map-d"><title id="map-t">Map from x to y with densities on both axes</title><desc id="map-d">Updated after each change.</desc></svg></figure>
         <figure><figcaption><strong>Density of Y: formula versus samples</strong><span>Bars: histogram of f(X) for the simulated X. Curve: exact density. Arrows: point masses (height not to scale; the label gives the probability).</span></figcaption><svg id="dens-plot" viewBox="0 0 440 400" role="img" aria-labelledby="dens-t dens-d"><title id="dens-t">Histogram and exact density of Y</title><desc id="dens-d">Updated after each change.</desc></svg></figure>
-        <figure><figcaption><strong>CDF of Y: P_X(f⁻¹((−∞, y]))</strong><span>Solid: exact CDF from preimages. Dashed: empirical CDF of the samples. Jumps are point masses.</span></figcaption><svg id="cdf-plot" viewBox="0 0 440 400" role="img" aria-labelledby="cdf-t cdf-d"><title id="cdf-t">Exact and empirical CDF of Y</title><desc id="cdf-d">Updated after each change.</desc></svg></figure>
+        <figure><figcaption><strong>P(Y ≤ y) = F_Y(y+) = P_X(f⁻¹((−∞, y]))</strong><span>Solid: exact value from preimages. Dashed: empirical CDF of the samples. Jumps are point masses.</span></figcaption><svg id="cdf-plot" viewBox="0 0 440 400" role="img" aria-labelledby="cdf-t cdf-d"><title id="cdf-t">Exact and empirical CDF of Y</title><desc id="cdf-d">Updated after each change.</desc></svg></figure>
       </div>
       <p class="fineprint">“Exact” values come from the law of X and the preimages of f, not from the samples; the density is never estimated from the samples except in the “sample estimate” box. They are closed forms evaluated in floating point: the normal CDF is computed numerically (error below 10⁻⁷), and density integrals use quadrature. Normal and exponential laws are evaluated on μ ± 12σ and [0, 40/λ]; the probability left out, including every inverse branch of sin X beyond that window, is below 3.6×10⁻³³ and 4.3×10⁻¹⁸ respectively.</p>
     </section>
@@ -155,7 +165,7 @@
     <section class="panel" aria-labelledby="mis-title">
       <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Reasonable-sounding mistakes</h2>
       <dl class="misconceptions">
-        <dt>“f_Y(y) = f_X(g(y)) g′(y).”</dt><dd>For a decreasing map g′ &lt; 0 and this “density” is negative. The absolute value comes from the two CDF cases (P(X ≤ g(y)) versus 1 − P(X ≤ g(y))).</dd>
+        <dt>“f_Y(y) = f_X(g(y)) g′(y).”</dt><dd>For a decreasing map g′ &lt; 0 and this “density” is negative. The absolute value comes from the two CDF cases (P(X &lt; g(y)) versus 1 − P(X ≤ g(y))).</dd>
         <dt>“Invert f and plug in.”</dt><dd>If f is not one-to-one there is no single inverse. Each branch contributes; forgetting one loses its probability, and the total falls below 1.</dd>
         <dt>“Every transformed variable has a density.”</dt><dd>Flat pieces create point masses (ReLU, floor), and a singular linear map squeezes the plane onto a line. Use the CDF or P_X(f⁻¹(B)) instead.</dd>
         <dt>“A density cannot be infinite.”</dt><dd>Y = X³ has f_Y(y) → ∞ at y = 0 because g′(y) = 1/(3y^(2/3)) blows up, yet the density still integrates to 1.</dd>
@@ -193,7 +203,7 @@
       <p><strong>Topics:</strong> the derived measure P_Y(B) = P_X(f⁻¹(B)) and the discrete case; the one-to-one Jacobian formula with g = f⁻¹, its one-dimensional proof by the CDF and Leibniz's rule for increasing and decreasing maps; the example X ~ N(0, 1), Y = X²; the linear Gaussian example Y = AX; and LOTUS.</p>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p><strong>Supplemental:</strong> the sum over inverse branches, point masses from flat pieces, the cube, sine, ReLU and floor maps, polar and fold maps, the uniform-square input, the sample-based checks and every graphic. The branch sum is checked against the CDF result for Y = X².</p>
-      <p><strong>Conventions:</strong> the course writes the CDF as P(Y &lt; y). For variables with a density this equals P(Y ≤ y). Where Y has point masses (ReLU, floor) the two differ at the jump; this page uses F_Y(y) = P(Y ≤ y). The result uses |det A|, so it holds for any nonsingular A, which is what the experiment allows.</p>
+      <p><strong>Conventions:</strong> the CDF convention is stated near the top of the page. The result uses |det A|, so it holds for any nonsingular A, which is what the experiment allows.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./joint-distributions.html" rel="prev">Joint CDFs, rectangles and marginals</a></span><span>Next: <a href="./tail-bounds.html" rel="next">How tight are the tail bounds? Markov, Chebyshev, Chernoff</a></span></nav><!-- /lesson-sequence -->
   </main>

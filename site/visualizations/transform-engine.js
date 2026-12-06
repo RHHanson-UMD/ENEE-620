@@ -364,7 +364,7 @@ export function derivationSteps(m, y, dy = 0.05) {
     {title: 'Conservation on a small interval', formula: `B = [${f4(y)}, ${f4(y + dy)}]:  P(Y ∈ B) = ${f4(c.pY)},  Σ P(X ∈ preimage) = ${f4(c.pX)}  (${c.preimages.length} preimage interval${c.preimages.length === 1 ? '' : 's'})`,
       detail: 'Each monotone piece of f maps one x-interval onto B; the probabilities of those intervals add up to P(Y ∈ B).'},
     {title: 'One monotone branch: the Jacobian factor', formula: 'f_Y(y) = f_X(g(y)) · |g′(y)|,   g = f⁻¹ on the branch',
-      detail: 'Differentiate F_Y(y) = P(X ≤ g(y)) (increasing f) or 1 − P(X ≤ g(y)) (decreasing f) with Leibniz’s rule; the absolute value covers both cases. In n dimensions |g′| becomes |det J_g|.'},
+      detail: 'Differentiate F_Y(y) = P(X < g(y)) (increasing f) or 1 − P(X ≤ g(y)) (decreasing f) with Leibniz’s rule; the absolute value covers both cases. In n dimensions |g′| becomes |det J_g|.'},
     {title: 'Several branches add', formula: br.length ? `f_Y(${f4(y)}) = ${br.slice(0, br.length > 4 ? 3 : 4).map(b => `f_X(${f4(b.x)})·${f4(b.dinv)}`).join(' + ')}${br.length > 4 ? ` + … (${br.length} branches in all)` : ''} = ${f4(densityY(m, y))}` : `No inverse branch reaches y = ${f4(y)}: f_Y(${f4(y)}) = 0`,
       detail: 'When f is not one-to-one, the preimage of a small interval is several small intervals. Their contributions add. (The CDF route for Y = X² gives the same result; this sum writes it per branch.)'},
     {title: 'Flat pieces make point masses', formula: at.length ? at.map(a => `P(Y = ${+a.y.toFixed(4)}) = ${f4(a.p)}`).slice(0, 4).join(',  ') + (at.length > 4 ? ', …' : '') : 'No flat pieces: Y has no point masses',

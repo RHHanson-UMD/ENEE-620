@@ -34,6 +34,9 @@ test('page states: the default point is below its marginal, the default rectangl
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
+  assert.doesNotMatch(html, /\bthe course\b|instructor|\bin class\b|lecture|\bslides\b|syllabus|course convention/i);
+  { const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? []; assert.equal(notes.length, 1, 'one CDF convention note');
+    assert.match(notes[0], /this page uses/i); assert.match(notes[0], /F\(a₁, …, aₙ\) = P\(X₁ &lt; a₁, …, Xₙ &lt; aₙ\)/); assert.match(notes[0], /left-continuous/); }
   assert.match(html, /F\(a₁, a₂\) = P\(X₁ &lt; a₁, X₂ &lt; a₂\), with strict inequalities, so F is left-continuous in each argument/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['change-of-variables', 'uncorrelated-dependent']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);

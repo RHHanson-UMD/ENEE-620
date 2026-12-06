@@ -18,6 +18,9 @@ test('every preset and load button maps to a defined preset', () => {
 });
 
 test('controls are labelled, page links home, and nothing points at private storage', () => {
+  assert.doesNotMatch(html, /\bthe course\b|instructor|\bin class\b|lecture|\bslides\b|syllabus|course convention/i);
+  { const notes = html.match(/<p class="convention-note">[\s\S]*?<\/p>/g) ?? []; assert.equal(notes.length, 1, 'one CDF convention note');
+    assert.match(notes[0], /this page uses/i); assert.match(notes[0], /F\(x\) = P\(X &lt; x\)/); assert.match(notes[0], /left-continuous/); }
   for (const [, id] of html.matchAll(/<(?:input|select)[^>]*id="([^"]+)"/g)) assert.match(html, new RegExp(`<label[^>]*for="${id}"`), id);
   assert.match(html, /href="\.\.\/index\.html"/);
   assert.match(html, /href="https:\/\/rhhanson-umd\.github\.io\/"/);

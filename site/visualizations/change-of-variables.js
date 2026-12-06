@@ -385,7 +385,7 @@ let practiceSeed = 1, problem = null, hintCount = 0;
 const HINTS = [
   'Below a², both x = √y and x = −√y lie in [−a, b]; above a², only x = √y does.',
   'Each branch has |dx/dy| = 1/(2√y), and f_X = 1/(a + b) on [−a, b].',
-  'For the CDF with y < a²: P(Y ≤ y) = P(−√y ≤ X ≤ √y) = 2√y/(a + b).',
+  'For P(Y ≤ y) with y < a²: P(Y ≤ y) = P(−√y ≤ X ≤ √y) = 2√y/(a + b).',
 ];
 function newProblem() {
   problem = practiceProblem(practiceSeed); hintCount = 0;
