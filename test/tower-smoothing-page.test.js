@@ -38,7 +38,8 @@ test('page states: stage values, display order and verdict inputs', () => {
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
-  assert.match(html, /it is F\(x\) = P\(X &lt; x\) \(left-continuous\)/);
+  assert.doesNotMatch(html, /convention-note|course convention|in the course/);
+  assert.match(html, /law of iterated conditioning/);
   assert.match(html, /<strong>analogy<\/strong>/);
   assert.match(html, /need not be equal/); assert.match(html, /E\[X \| Y = y\] = E\[X \| V = k\(y\)\]/);
   assert.match(html, /E\[l̃\(Z\)X \| Y\] = E\[l̃\(Z\)·E\[X \| Y, Z\] \| Y\]/);

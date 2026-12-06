@@ -76,3 +76,9 @@ test('the conditional-law characterization is stated with every Borel set B, not
   assert.match(html, /P\(A ∩ \{Y ∈ B\}\) = ∫_B P\(A \| Y = y\) f_Y\(y\) dy for every event A built from X and every Borel set B/);
   assert.doesNotMatch(html, /requirement P\(A\) = ∫ P\(A \| Y = y\)/);
 });
+
+test('the strict-inequality CDF convention is stated once, near the first CDF', () => {
+  assert.equal((html.match(/<p class="convention-note">/g) ?? []).length, 1);
+  assert.match(html, /this page uses F\(x\) = P\(X &lt; x\), which is left-continuous/);
+  assert.doesNotMatch(html, /P\(X ≤ x \|/);
+});

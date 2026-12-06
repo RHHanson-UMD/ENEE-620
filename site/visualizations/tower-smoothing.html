@@ -18,7 +18,7 @@
   <main class="container lesson" id="main">
     <p class="kicker">ENEE 620 / CONDITIONAL EXPECTATION</p>
     <h1>The tower property: projecting in two steps<span class="period">.</span></h1>
-    <p class="lead">If l(Y) is a function of Y, it carries less information than Y. Averaging X over what Y reveals and then over what l(Y) reveals is the same as averaging over l(Y) at once: E[E[X | Y] | l(Y)] = E[X | l(Y)]. In the other order, E[E[X | l(Y)] | Y] = E[X | l(Y)], because E[X | l(Y)] is already known once Y is. On a finite space both statements are visible: conditioning is averaging over blocks, and l(Y) has coarser blocks than Y.</p>
+    <p class="lead">The smoothing property, also called the law of iterated conditioning, is rule 7 in the numbering of <a class="inline-link" href="./conditional-expectation-identities.html">the working rules</a>. Let Y ∈ ℝᵐ and let l: ℝᵐ → ℝᵖ be Borel, so l(Y) carries no more information than Y. It has two parts, and both end at E[X | l(Y)], with probability 1. First Y, then l(Y): averaging X over what Y reveals and then over what l(Y) reveals is the same as averaging over l(Y) at once, E[E[X | Y] | l(Y)] = E[X | l(Y)]. First l(Y), then Y: E[E[X | l(Y)] | Y] = E[X | l(Y)], because E[X | l(Y)] is already known once Y is. On a finite space both statements are visible: conditioning is averaging over blocks, and l(Y) has coarser blocks than Y.</p>
     <p class="context">An <strong>original illustration</strong>. The spaces, maps, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
@@ -26,7 +26,8 @@
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
           <li>compute E[X | Y] on a finite space by averaging over the blocks of Y's partition;</li>
-          <li>state both orders of the tower property and say why each holds;</li>
+          <li>state both parts of the smoothing property (rule 7) and say why each holds;</li>
+          <li>read unbiasedness as the special case in which the coarser information is a constant;</li>
           <li>explain why the identity can fail when the second variable is not a function of Y;</li>
           <li>recognise that one-to-one relabellings of Y give the same conditional expectation;</li>
           <li>compute E[l̃(Z)X | Y] by conditioning on (Y, Z) first and pulling out l̃(Z).</li></ul></div>
@@ -35,12 +36,13 @@
           <li>Related lesson: <a class="inline-link" href="./conditional-expectation-identities.html">working rules for conditional expectation</a>.</li>
           <li>Projections and the orthogonality principle: see <a class="inline-link" href="./mmse-orthogonality.html">the orthogonality principle</a>, and the refresher on <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Ω is finite and every outcome has positive probability, so E[X | Y] is defined on every outcome. E[X | Y](ω) is the p-weighted average of X over the block {ω′ : Y(ω′) = Y(ω)}. Where a CDF appears in the course, it is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Ω is finite and every outcome has positive probability, so E[X | Y] is defined on every outcome. E[X | Y](ω) is the p-weighted average of X over the block {ω′ : Y(ω′) = Y(ω)}. Some references state only the special case E[E[X | Y]] = E[X], under the name law of iterated expectations; this page uses the general form with l(Y), of which that is the case of a constant l.</p>
     </section>
 
     <section class="panel" aria-labelledby="blocks-title" id="blocks">
       <span class="section-label">01 / BLOCKS</span><h2 id="blocks-title">Smoothing in both orders</h2>
       <p>Each bar is one outcome ω; its width is P(ω), so the bar areas on a block add up to the block's contribution to E[X]. Colours mark the blocks of Y. Brackets underneath mark the blocks of the second variable. Step through the stages: each conditioning step replaces the values on a block by their weighted average.</p>
+      <p class="fineprint"><strong>Proof sketch from the orthogonality principle.</strong> First part: for a bounded Borel g, g(l(Y)) is also a bounded Borel function of Y, so E[g(l(Y))·E[X | Y]] = E[g(l(Y))·X] = E[g(l(Y))·E[X | l(Y)]], and E[X | l(Y)] passes every test against functions of l(Y). Second part: E[X | l(Y)] is itself a Borel function of Y, so conditioning it on Y returns it unchanged (rule 6 with X ≡ 1). <strong>Special case:</strong> if l is constant, E[X | l(Y)] = E[X], and the first part becomes unbiasedness, E[E[X | Y]] = E[X] (rule 3).</p>
       <div class="controls">
         <label for="tspace" class="select-label">Finite space<select id="tspace"><option value="grid" selected>Two four-valued coordinates, 16 equally likely outcomes</option><option value="weighted">12 outcomes with unequal probabilities</option><option value="random">A random finite space (seeded)</option></select></label>
         <label for="tseed" class="select-label">Seed (random space)<input id="tseed" type="number" min="1" max="99999" step="1" value="1" inputmode="numeric"></label>
@@ -63,7 +65,7 @@
 
     <section class="panel" aria-labelledby="proj-title" id="projection">
       <span class="section-label">02 / AN ANALOGY</span><h2 id="proj-title">Plane, then line, in three dimensions</h2>
-      <p>Conditional expectation is an orthogonal projection in the space of finite-variance random variables, and information that is a function of Y gives a smaller subspace. This ordinary ℝ³ picture is an <strong>analogy</strong> for that geometry, not the space itself. Project x onto a plane and then onto a line inside the plane: the result is the direct projection onto the line. Tilt the line out of the plane and the subspaces are no longer nested, so the two-step answer changes.</p>
+      <p>Conditional expectation is an orthogonal projection in the space of finite-variance random variables, and information that is a function of Y gives a smaller subspace. This ordinary ℝ³ picture is an <strong>analogy</strong> for that geometry, not the space itself. Project x onto a plane (larger information) and then onto a line inside the plane (smaller information): the result is the direct projection onto the line, as in the first part. Project onto the line first and then onto the plane: the plane adds nothing, because the point is already in it, as in the second part. Tilt the line out of the plane and the subspaces are no longer nested, so the two-step answer changes.</p>
       <div class="controls">
         <label for="px">x₁ <output id="px-value" for="px">1.2</output><input id="px" type="range" min="-2" max="2" step="0.1" value="1.2"></label>
         <label for="py">x₂ <output id="py-value" for="py">0.8</output><input id="py" type="range" min="-2" max="2" step="0.1" value="0.8"></label>
@@ -82,7 +84,7 @@
 
     <section class="panel" aria-labelledby="eq-title" id="equivalent">
       <span class="section-label">03 / EQUIVALENT OBSERVATIONS</span><h2 id="eq-title">Different formulas, the same random variable</h2>
-      <p>If V = k(Y) with k one-to-one on the values Y takes, then Y and V determine each other and generate the same blocks, so E[X | Y] = E[X | V] as random variables. The deterministic functions a(y) = E[X | Y = y] and b(v) = E[X | V = v] need not be equal: they are defined on different sets and have different formulas. What holds is the computational form E[X | Y = y] = E[X | V = k(y)], that is, a = b ∘ k. A map that is not one-to-one merges blocks, and the equality of the random variables breaks. Uses the space chosen in section 01.</p>
+      <p><strong>Rule 8, equivalent observations.</strong> If Y and V are Borel functions of each other, then E[X | Y] = E[X | V] with probability 1. On a finite space: if V = k(Y) with k one-to-one on the values Y takes, then Y and V determine each other and generate the same blocks, so E[X | Y] = E[X | V] as random variables. The deterministic functions a(y) = E[X | Y = y] and b(v) = E[X | V = v] need not be equal: they are defined on different sets and have different formulas. What holds is the computational form E[X | Y = y] = E[X | V = k(y)], that is, a = b ∘ k. A map that is not one-to-one merges blocks, and the equality of the random variables breaks. Uses the space chosen in section 01.</p>
       <div class="controls">
         <label for="tmap" class="select-label">Map<select id="tmap"><option value="cube" selected>V = (Y − 2.5)³ (one-to-one)</option><option value="exp">V = 2^Y (one-to-one)</option><option value="square">V = (Y − 2.5)² (not one-to-one)</option></select></label>
       </div>
@@ -96,8 +98,8 @@
 
     <section class="panel" aria-labelledby="pull-title" id="pullout">
       <span class="section-label">04 / CONDITION FIRST, THEN PULL OUT</span><h2 id="pull-title">E[l̃(Z)X | Y] through (Y, Z)</h2>
-      <p>Add a third variable Z. To compute E[l̃(Z)X | Y], first condition on the larger information (Y, Z): there l̃(Z) is known and comes outside, so E[l̃(Z)X | Y, Z] = l̃(Z)·h(Y, Z) with h(y, z) = E[X | Y = y, Z = z]. Then condition down to Y by the tower property:</p>
-      <p class="tw-display">E[l̃(Z)X | Y] = E[l̃(Z)·E[X | Y, Z] | Y].</p>
+      <p>Add a third variable Z. Replacing Y by (Y, Z) and l(Y) by Y in rule 7 gives E[E[X | Y, Z] | Y] = E[X | Y]. Combined with rule 6 this gives rule (7a), which carries a function of Z through two conditioning steps. To compute E[l̃(Z)X | Y], first condition on the larger information (Y, Z): there l̃(Z) is known and comes outside, so E[l̃(Z)X | Y, Z] = l̃(Z)·h(Y, Z) with h(y, z) = E[X | Y = y, Z = z]. Then condition down to Y by the tower property:</p>
+      <p class="tw-display">(7a)  E[l̃(Z)X | Y] = E[l̃(Z)·E[X | Y, Z] | Y].</p>
       <p>With l̃ ≡ 1 this is the special case E[E[X | Y, Z] | Y] = E[X | Y]. The table checks both sides for every y, next to the shortcut E[l̃(Z) | Y]·E[X | Y], which is not valid in general. Uses the space chosen in section 01; Z is shown in each space's description.</p>
       <div class="controls">
         <label for="tl" class="select-label">Function l̃ of Z<select id="tl"><option value="z" selected>l̃(z) = z</option><option value="sq">l̃(z) = z² − 5</option><option value="ind">l̃(z) = 1 if z ≥ 3, else 0</option><option value="cos">l̃(z) = cos(πz/3)</option></select></label>
@@ -117,6 +119,7 @@
       <dl class="misconceptions">
         <dt>“Conditioning twice is the same as conditioning on both.”</dt><dd>The tower property needs nesting: one variable a function of the other. With W not a function of Y, E[E[X | Y] | W] and E[X | W] differ in general (switch section 01 to W).</dd>
         <dt>“The order matters.”</dt><dd>For nested information both orders give E[X | l(Y)]: the coarser conditioning wins.</dd>
+        <dt>“Equivalent observations give the same function of the observation.”</dt><dd>They give the same random variable, E[X | Y] = E[X | V] with probability 1, but the two deterministic maps y ↦ E[X | Y = y] and v ↦ E[X | V = v] generally differ (section 03).</dd>
         <dt>“Different formulas for E[X | Y = y] and E[X | V = v] mean different estimates.”</dt><dd>If Y and V determine each other, a(Y) = b(V) outcome by outcome. Only the labelling of the blocks changed.</dd>
         <dt>“Given Y, l̃(Z) and X can be averaged separately.”</dt><dd>E[l̃(Z) | Y]·E[X | Y] is a shortcut that needs l̃(Z) and X to be conditionally uncorrelated given Y. Conditioning on (Y, Z) first is always correct.</dd>
       </dl>

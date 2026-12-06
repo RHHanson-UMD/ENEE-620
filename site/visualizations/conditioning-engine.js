@@ -5,12 +5,13 @@
  *  Conventions
  *  - (X, Y) is a pair of real random variables. A "cell" around y is C_ε = [y − ε, y + ε] intersected with
  *    the support of Y; at a support boundary the cell is one-sided.
- *  - The strip law is P(X ≤ x | Y ∈ C_ε) = P(X ≤ x, Y ∈ C_ε)/P(Y ∈ C_ε), defined only when P(Y ∈ C_ε) > 0.
+ *  - The strip law is P(X < x | Y ∈ C_ε) = P(X < x, Y ∈ C_ε)/P(Y ∈ C_ε), defined only when P(Y ∈ C_ε) > 0.
  *  - The conditional law given {Y = y} is the limit ε ↓ 0 of the strip law. Where Y has a density with
  *    f_Y(y) > 0 and f_XY is continuous in y, the limit is F_X|Y(x|y) = ∫_{−∞}^x f_XY(u, y) du / f_Y(y).
  *    Where f_Y(y) = 0 the density ratio is undefined and conditionalCdf throws a RangeError.
  *  - At an atom of Y (P(Y = y) > 0) no limit is needed: the elementary ratio applies.
- *  - CDFs are right-continuous. Every law here is continuous in x, so F(x−) = F(x).
+ *  - CDFs use the strict form F(x) = P(X < x) (left-continuous). Every law here is continuous in x, so
+ *    P(X < x) = P(X ≤ x) and the formulas below may be read either way.
  *
  *  Exact, closed form or numerical (ROADMAP §3)
  *  - Triangle, x + y and two-point models: strip and limit CDFs are closed forms (polynomials, ratios).
@@ -212,7 +213,7 @@ export function cell(model, y, eps) {
   return { y, eps, a, b, oneSided: a > y - eps || b < y + eps, mass: law.mass, massEstimate: law.massEstimate, law };
 }
 
-/** Strip CDF P(X ≤ x | Y ∈ C_ε). Throws RangeError when P(Y ∈ C_ε) = 0. */
+/** Strip CDF P(X < x | Y ∈ C_ε). Throws RangeError when P(Y ∈ C_ε) = 0. */
 export function stripCdf(model, x, y, eps) {
   const C = cell(model, y, eps);
   if (!(C.mass > 0)) throw new RangeError('P(Y ∈ C_ε) = 0: the strip law is undefined.');
