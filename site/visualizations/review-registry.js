@@ -46,7 +46,7 @@ export const LESSONS = [
   { index: 9, slug: 'characteristic-functions', chapter: 'transforms', title: 'Characteristic functions: affine maps, sums and moments', engine: cf, note: "Give E[Y], Var Y and |φ_Y(v₀)|. Answers within 0.5% count." },
   { index: 10, slug: 'independent-random-vectors', chapter: 'independence', title: 'Independent random vectors: factor the law', engine: indvec, note: "Answers within 0.001 count." },
   { index: 11, slug: 'uncorrelated-dependent', chapter: 'independence', title: 'Uncorrelated is not independent', engine: dependence, note: "Answers within 0.005 are accepted; fractions such as 1/4 are fine." },
-  { index: 22, slug: 'conditioning-limits', chapter: 'conditioning', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Decide both questions exactly.", frame: t => `A pmf on {0, 1}³ is proportional to the weights below, written n(x₁, x₂, y). ${t}` },
+  { index: 22, slug: 'conditioning-limits', chapter: 'conditioning', title: 'Conditioning on a probability-zero event', engine: conditioning, note: "Answers within 0.001 count." },
   { index: 13, slug: 'conditional-independence', chapter: 'conditioning', title: 'Conditional independence: neither implies the other', engine: condind, note: "Answers within 0.001 count." },
   { index: 14, slug: 'conditional-expectation-operator', chapter: 'conditional-expectation', title: 'E[X | Y]: from a function of y to a random variable', engine: condexp, note: "Answers within 0.001 count." },
   { index: 12, slug: 'conditional-expectation-identities', chapter: 'conditional-expectation', title: 'Working rules for conditional expectation', engine: identities, note: "Answers within 0.001 count." },

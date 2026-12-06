@@ -1,10 +1,10 @@
 import {
   makeModel, admissible, stripComparison, rateTable, sample, stripSample, ksDistance, ksThreshold, KS_MIN_COUNT,
   reassembleDensity, reassembleCdf, posterior, makeSumModel, sampleSum, sumComparison,
-  analyzeTable, TABLE_PRESETS, practiceTable, cellIndex, MAX_WEIGHT, verdictText, problemText, solutionText, grade,
+  practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS,
 } from './conditioning-engine.js';
 
-export { problemText, solutionText, grade };
+export { practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS };
 
 const $ = id => document.getElementById(id);
 const DEFAULTS = { model: 'triangle', y: 0.5, eps: 0.1, rho: 0.6, count: 20000, seed: 44, x0: 0.4 };
@@ -24,7 +24,6 @@ const SUM_PRESETS = { exp: { skind: 'exp', lambda: 1 }, gaussdep: { skind: 'gaus
 export const Y_RANGES = { triangle: [-0.2, 1.2, 0.01], sum: [-0.2, 1.2, 0.01], gauss: [-3.5, 3.5, 0.05], atom: [-0.5, 1.5, 0.01] };
 export const X0_RANGES = { triangle: [0, 1, 0.01], sum: [0, 1, 0.01], gauss: [-3, 3, 0.05], atom: [0, 1, 0.01] };
 const RATE_EPS = [0.5, 0.32, 0.2, 0.125, 0.08, 0.05, 0.032, 0.02, 0.0125, 0.008, 0.005];
-const WEIGHT_IDS = Array.from({ length: 8 }, (_, i) => `w${i >> 2}${(i >> 1) & 1}${i & 1}`);
 
 const fmt = (n, d = 4) => (n == null || !Number.isFinite(n) ? '—' : (Math.abs(n) < 0.5 * 10 ** -d ? 0 : n).toFixed(d));
 const sci = n => (n == null || !Number.isFinite(n) ? '—' : n === 0 ? '0' : Math.abs(n) >= 1e-3 ? fmt(n, 4) : n.toExponential(1));
@@ -275,35 +274,20 @@ function drawConv(svg, sm, cmp, zs) {
   svg.append(g);
 }
 
-// ---------------------------------------------------------------- section 04 and practice
+// ---------------------------------------------------------------- practice
 
-function readWeights() {
-  let bad = false;
-  const w = WEIGHT_IDS.map(id => { const raw = $(id).value.trim(), v = Number(raw), ok = raw !== '' && Number.isInteger(v) && v >= 0 && v <= MAX_WEIGHT; $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad = true; return v; });
-  return bad ? null : w;
-}
-function updateTable() {
-  const w = readWeights(), set = (id, [cls, head, body]) => { $(`${id}-verdict`).className = `verdict ${cls}`; $(`${id}-verdict`).textContent = head; $(`${id}-detail`).textContent = body; };
-  if (!w) { $('table-status').textContent = `Each weight must be a whole number from 0 to ${MAX_WEIGHT}.`; return; }
-  if (w.every(v => v === 0)) { $('table-status').textContent = 'At least one weight must be positive.'; return; }
-  const A = analyzeTable(w), V = verdictText(A);
-  $('table-status').textContent = `Total weight ${A.total}; P(Y = 0) = ${A.pY[0]}, P(Y = 1) = ${A.pY[1]}.`;
-  set('ind', V.ind); set('ci', V.ci);
-  $('table-body').innerHTML = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => `<tr><th scope="row">(${a}, ${b})</th><td>${A.p[cellIndex(a, b, 0)]}</td><td>${A.p[cellIndex(a, b, 1)]}</td></tr>`).join('');
-}
-function loadWeights(w) { WEIGHT_IDS.forEach((id, i) => { $(id).value = w[i]; }); document.querySelectorAll('[data-table]').forEach(b => b.setAttribute('aria-pressed', 'false')); updateTable(); }
-
+const FIELD_IDS = PRACTICE_FIELDS.map(f => f.id);
 let problemSeed = 1, problem = null, hintsShown = 0;
 const HINTS = [
-  'Cross-multiply instead of dividing: X₁ ⫫ X₂ exactly when n(a, b)·W = n₁(a)·n₂(b) for all four (a, b), where W is the total weight and n(a, b) = n(a, b, 0) + n(a, b, 1).',
-  'For conditional independence, work in each slice Y = y with positive weight separately: n(a, b, y)·n_Y(y) = n₁(a, y)·n₂(b, y).',
-  'One failing equation is enough for "no". "Yes" needs all four equations, in every slice that has positive probability.',
+  '(a) The likelihood of each signal value s is the noise density at x − s. For uniform noise it is either 1/(2c) or 0.',
+  '(a) Multiply each prior by its likelihood; the sum of these products is f_X(x) by total probability. Divide each product by that sum.',
+  '(b) Condition on V = v: f_Z(z) = ∫ f_U(z − v) f_V(v) dv is 1/(ab) times the length of the set of v in [0, b] with z − a ≤ v ≤ z.',
 ];
 function showProblem() {
-  problem = practiceTable(problemSeed);
+  problem = practiceProblem(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-table').textContent = problemText(problem);
-  for (const id of ['ans-ind', 'ans-ci']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
+  $('practice-text').textContent = problemText(problem);
+  for (const id of FIELD_IDS) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; hintsShown = 0;
 }
 
@@ -332,17 +316,15 @@ function init() {
     document.querySelectorAll('[data-sum]').forEach(c => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); updateConv();
   }); });
 
-  WEIGHT_IDS.forEach(id => $(id).addEventListener('input', () => { document.querySelectorAll('[data-table]').forEach(b => b.setAttribute('aria-pressed', 'false')); updateTable(); }));
-  document.querySelectorAll('[data-table]').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { loadWeights(TABLE_PRESETS[b.dataset.table]); b.setAttribute('aria-pressed', 'true'); }); });
 
   showProblem();
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const ok = grade(problem.answers, ['ans-ind', 'ans-ci'].map(id => $(id).value));
-    ['ans-ind', 'ans-ci'].forEach((id, i) => $(id).setAttribute('aria-invalid', ok[i] ? 'false' : 'true'));
+    const ok = grade(problem.answers, FIELD_IDS.map(id => $(id).value));
+    FIELD_IDS.forEach((id, i) => $(id).setAttribute('aria-invalid', ok[i] ? 'false' : 'true'));
     const right = ok.filter(Boolean).length;
-    $('practice-feedback').textContent = right === 2 ? 'Both correct.' : `${right} of 2 correct.${hintsShown < HINTS.length ? ' Try a hint.' : ''}`;
+    $('practice-feedback').textContent = right === ok.length ? 'All correct.' : `${right} of ${ok.length} correct.${hintsShown < HINTS.length ? ' Try a hint.' : ''}`;
   });
   $('practice-hint').addEventListener('click', () => {
     if (hintsShown < HINTS.length) { const li = document.createElement('li'); li.textContent = HINTS[hintsShown++]; $('practice-hints').append(li); }
@@ -353,10 +335,9 @@ function init() {
     sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     sol.hidden = false;
   });
-  $('practice-load').addEventListener('click', () => { loadWeights(problem.weights); $('tables').scrollIntoView({ block: 'start' }); $('w000').focus({ preventScroll: true }); });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(() => { update(); updateConv(); }));
 
   setRange('y', Y_RANGES[DEFAULTS.model]); setRange('x0', X0_RANGES[DEFAULTS.model]);
-  update(); updateConv(); updateTable();
+  update(); updateConv();
 }
 if (typeof document !== 'undefined') init();

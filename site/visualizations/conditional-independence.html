@@ -32,9 +32,10 @@
           <li>state and check the grouping property for a mutually independent family.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Conditional probability and independence of events and random variables (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-independence/">conditional independence</a>).</li>
-          <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on probability-zero events</a>, whose last panel also touches this topic with different tables, and <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>.</li></ul></div>
+          <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on probability-zero events</a> and <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Definitions and conventions.</strong> Events A and B are conditionally independent given C, where P(C) &gt; 0, when P(A ∩ B | C) = P(A | C)P(B | C). Random variables X and Z are conditionally independent given Y, written X ⫫ Z | Y, when P(X = x, Z = z | Y = y) = P(X = x | Y = y)P(Z = z | Y = y) for every x, z and every y with P(Y = y) &gt; 0. X, Y and Z take values in {0, 1, 2}. A table is a set of nonnegative weights; probabilities are the weights divided by their total. Factorizations are tested to 10⁻¹² (rounding only). Following the course convention, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+      <p class="fineprint"><strong>Definitions and conventions.</strong> Events A and B are conditionally independent given C, where P(C) &gt; 0, when P(A ∩ B | C) = P(A | C)P(B | C); the requirement P(C) &gt; 0 is what makes the conditional probabilities defined. A comma inside a probability means intersection: P(A, B | C) is P(A ∩ B | C). Random variables X and Z are conditionally independent given Y, written X ⫫ Z | Y, when their conditional joint CDF factors, P(X &lt; x, Z &lt; z | Y = y) = P(X &lt; x | Y = y)P(Z &lt; z | Y = y) for all x, z and every y with positive mass P(Y = y) &gt; 0 or, for a Y with a density, positive density f_Y(y) &gt; 0. For the discrete variables here this is the same as the pmf factorization P(X = x, Z = z | Y = y) = P(X = x | Y = y)P(Z = z | Y = y) for every x, z and every y with P(Y = y) &gt; 0. X, Y and Z take values in {0, 1, 2}. A table is a set of nonnegative weights; probabilities are the weights divided by their total. Factorizations are tested to 10⁻¹² (rounding only).</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses F(x) = P(X &lt; x), which is left-continuous, and conditional CDFs in the same strict form P(X &lt; x | ·), as in the definition above.</p>
     </section>
 
     <section class="panel" aria-labelledby="table-title" id="table">
@@ -53,6 +54,7 @@
       </div>
       <p id="k-verdict" class="status-message" role="status" aria-live="polite"></p>
       <div class="plots one"><figure><figcaption><strong>Where the factorizations fail</strong><span>Left: p(x, z) − p(x)p(z). Then, for each y: p(x, z | y) − p(x | y)p(z | y). Mint positive, warm negative, blank zero.</span></figcaption><svg id="kheat" viewBox="0 0 880 260" role="img" aria-labelledby="kheat-t"><title id="kheat-t">Factorization gaps, unconditional and per slice</title></svg></figure></div>
+      <p><strong>Two directions, two separate questions.</strong> Independence does not imply conditional independence: the common-effect structure is independent, yet fails to factor given Y. Conditional independence does not imply independence: the common-cause and chain structures factor given Y, yet X and Z are dependent. Each direction needs its own check, and X ⫫ Z | Y alone never licenses the conclusion X ⫫ Z.</p>
       <p class="fineprint"><strong>Why each structure behaves as it does.</strong> Common effect: X and Z are drawn separately, so they are independent, but learning Y = y tells you about a combination of them, which couples them. Common cause and chain: Z depends on X only through Y, so once Y is fixed nothing links them; without Y, both carry information about Y and so about each other.</p>
     </section>
 
@@ -73,7 +75,7 @@
 
     <section class="panel" aria-labelledby="group-title" id="grouping">
       <span class="section-label">03 / GROUPING</span><h2 id="group-title">Disjoint groups of an independent family</h2>
-      <p>If W₁, W₂, W₃, W₄ are mutually independent, then any two disjoint groups are independent given a third disjoint group: for example (W₁, W₂) ⫫ W₃ | W₄. The statement is checked here by exact enumeration of all 81 outcomes, not proved. Groups that share a variable are not independent given W₄, since the shared variable links them.</p>
+      <p>If W₁, W₂, W₃, W₄ are mutually independent, then any two disjoint groups are independent given a third disjoint group: for example (W₁, W₂) ⫫ W₃ | W₄. The statement is checked here by exact enumeration of all 81 outcomes, not proved. Groups that share a variable are not independent given W₄, since the shared variable links them. Functions of disjoint groups inherit the property: for Borel maps φ and ψ, (W₁, W₂) ⫫ W₃ | W₄ gives φ(W₁, W₂) ⫫ ψ(W₃) | W₄, because each event built from φ(W₁, W₂) is an event built from (W₁, W₂).</p>
       <p class="fineprint">The family: P(W₁ = 0, 1, 2) = 0.15, 0.5, 0.35; P(W₂) = 0.45, 0.2, 0.35; P(W₃) = 0.3, 0.3, 0.4; P(W₄) = 0.55, 0.3, 0.15.</p>
       <div class="controls">
         <label for="kgroup" class="select-label">Groups<select id="kgroup"><option value="disjoint" selected>(W₁, W₂) and W₃ given W₄ (disjoint groups)</option><option value="disjoint2">W₁ and (W₂, W₃) given W₄ (disjoint groups)</option><option value="overlap">(W₁, W₂) and (W₂, W₃) given W₄ (they share W₂)</option></select></label>
@@ -90,6 +92,7 @@
         <dt>“One factoring triple of events shows conditional independence.”</dt><dd>The random-variable statement needs every (a, b, c) with P(Y = c) &gt; 0; section 02 counts them.</dd>
         <dt>“Any two groups of an independent family are independent given a third.”</dt><dd>Only disjoint groups. Groups that share a variable are linked through it.</dd>
       </dl>
+      <p class="fineprint"><strong>Supplementary: an information-theoretic test.</strong> For discrete variables, X ⫫ Z | Y holds exactly when the conditional mutual information I(X; Z | Y) = Σ p(x, y, z) log[p(x, z | y)/(p(x | y)p(z | y))], summed over cells with p(x, y, z) &gt; 0, equals 0. It is an equivalent test, not needed for the rest of this lesson.</p>
     </section>
 
     <section class="panel" id="practice" aria-labelledby="practice-title">
