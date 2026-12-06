@@ -1,0 +1,9 @@
+/* Characteristic-functions lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--cf0:#eef3fb;--cf1:#8be6d9;--cf2:#f2c18c;--cf3:#b6a5fa;--cf4:#f59ab5}
+[data-theme="light"]{--cf0:#1b2430;--cf1:#13695d;--cf2:#a05b16;--cf3:#6453a4;--cf4:#a8325e}
+.controls label[hidden]{display:none}
+.table-wrap{overflow-x:auto;margin:18px 0 0}
+.cf-table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;min-width:240px}
+.cf-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.cf-table th,.cf-table td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:right}
+#heat{aspect-ratio:1/1;max-width:400px}
