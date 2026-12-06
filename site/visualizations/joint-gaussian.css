@@ -1,0 +1,6 @@
+/* Gaussian-vectors lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--jg0:#eef3fb;--jg1:#8be6d9;--jg2:#f2c18c;--jg3:#b6a5fa}
+[data-theme="light"]{--jg0:#1b2430;--jg1:#13695d;--jg2:#a05b16;--jg3:#6453a4}
+.controls input:disabled{opacity:.45}
+.lesson-button:disabled{opacity:.45;cursor:not-allowed}
+#b-P,#b-cov,#a-R,#a-sample{overflow-wrap:anywhere;font-size:.9em}
