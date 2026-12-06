@@ -18,7 +18,7 @@
   <main class="container lesson" id="main">
     <p class="kicker">ENEE 620 / EVENTS</p>
     <h1>σ-fields, limits of events and sequential continuity<span class="period">.</span></h1>
-    <p class="lead">Events must form a σ-field: a class closed under complements and countable unions. That closure is what lets limits of events stay events. Limits of sets have a pointwise meaning: lim inf collects the outcomes that are eventually always in, and lim sup those that are in infinitely often. When the limit exists, probability is continuous along the sequence. The same continuity extends a probability from half-open intervals to points and closed intervals.</p>
+    <p class="lead">Events must form a σ-field: a class closed under complements and countable unions. That closure is what lets limits of events stay events. Limits of sets have a pointwise meaning: lim inf collects the outcomes that are eventually always in, and lim sup those that are in infinitely often. When the limit exists, the sequential continuity theorem says that probability passes to the limit. The same continuity extends a probability from half-open intervals to points and closed intervals.</p>
     <p class="context">An <strong>original illustration</strong>. The classes, sequences, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
@@ -28,13 +28,14 @@
           <li>check whether a class of subsets is a field or a σ-field, and generate the smallest σ-field containing it;</li>
           <li>describe a field that is not a σ-field;</li>
           <li>read lim inf and lim sup of a sequence of events pointwise;</li>
-          <li>use continuity of probability along monotone and convergent sequences;</li>
+          <li>state and prove the sequential continuity theorem for monotone and for convergent sequences;</li>
           <li>obtain P of a point and of a closed interval from half-open intervals.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Set operations, countable unions and intersections, and limits of real sequences (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/sigma-fields-measurability/">σ-fields and measurability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/borel-cantelli/">Borel–Cantelli lemmas and limits of events</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./probability-spaces.html">probability spaces</a>, <a class="inline-link" href="./real-sequences-cauchy.html">real sequences, lim sup and lim inf</a> and <a class="inline-link" href="./convergence-modes.html">modes of convergence</a>, where lim sup of events reappears.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Definitions.</strong> A field is a nonempty class of subsets of Ω closed under complement and finite union; a σ-field is also closed under countable union. For events A₁, A₂, …: lim inf Aₙ = ∪ₙ ∩_{k≥n} A_k and lim sup Aₙ = ∩ₙ ∪_{k≥n} A_k. Always lim inf ⊆ lim sup; when they are equal, the common set is lim Aₙ.</p>
+      <p class="fineprint"><strong>Definitions.</strong> A field 𝓕 on Ω is a class of subsets of Ω with (F1) 𝓕 is nonempty; (F2) A ∈ 𝓕 implies Aᶜ ∈ 𝓕; (F3) A, B ∈ 𝓕 implies A ∪ B ∈ 𝓕. A σ-field strengthens (F3) to (F3*): A₁, A₂, … ∈ 𝓕 implies ∪ₙ Aₙ ∈ 𝓕. On a finite Ω the two notions coincide. The events 𝒜 of a probability space (Ω, 𝒜, P) form a σ-field.</p>
+      <p class="fineprint"><strong>Limits of events.</strong> For events A₁, A₂, …, first form the tail sets ∩_{k≥n} A_k and ∪_{k≥n} A_k, with inner index k and outer index n. Then lim inf Aₙ = ∪ₙ ∩_{k≥n} A_k and lim sup Aₙ = ∩ₙ ∪_{k≥n} A_k, also written l̲i̲m̲ Aₙ and l̅i̅m̅ Aₙ. Always lim inf ⊆ lim sup; the sequence converges when they are equal, and the common set is lim Aₙ.</p>
     </section>
 
     <section class="panel" aria-labelledby="fields-title" id="fields">
@@ -80,7 +81,10 @@
 
     <section class="panel" aria-labelledby="cont-title" id="continuity">
       <span class="section-label">03 / SEQUENTIAL CONTINUITY</span><h2 id="cont-title">P(Aₙ) → P(lim Aₙ)</h2>
-      <p>Under the uniform law on [0, 1), P of an interval is its length. For an increasing or decreasing sequence, P(Aₙ) tends to P(lim Aₙ). A convergent sequence that is not monotone is squeezed between its envelopes Cₙ = ∩_{k≥n} A_k, which increase, and Bₙ = ∪_{k≥n} A_k, which decrease: Cₙ ⊆ Aₙ ⊆ Bₙ, and both envelopes tend to the limit.</p>
+      <p><strong>Sequential continuity theorem.</strong> (i) If A₁, A₂, … is increasing or decreasing, then P(Aₙ) → P(lim Aₙ). (ii) If A₁, A₂, … is any convergent sequence of events, then P(Aₙ) → P(lim Aₙ).</p>
+      <p class="fineprint"><strong>Proof sketch.</strong> (i) If Aₙ increases, write lim Aₙ = ∪ₙ Aₙ as the disjoint union A₁ ∪ (A₂ \ A₁) ∪ (A₃ \ A₂) ∪ …; by (P4) its probability is the limit of the partial sums, and the n-th partial sum is P(Aₙ) by (P3). If Aₙ decreases, apply this to the increasing complements Aₙᶜ. (ii) The envelopes Cₙ = ∩_{k≥n} A_k increase to lim inf Aₙ and Bₙ = ∪_{k≥n} A_k decrease to lim sup Aₙ, so by (i) P(Cₙ) and P(Bₙ) converge to P(lim inf Aₙ) and P(lim sup Aₙ). Both equal P(lim Aₙ) because the sequence converges. Since Cₙ ⊆ Aₙ ⊆ Bₙ, monotonicity gives P(Cₙ) ≤ P(Aₙ) ≤ P(Bₙ), and the sandwich proves that lim P(Aₙ) exists and equals P(lim Aₙ); its existence is a conclusion, not an assumption.</p>
+      <p class="fineprint"><strong>Why (P4) is the right axiom.</strong> Given finite additivity (P3), countable additivity (P4) holds exactly when sequential continuity does. One direction is (i). Conversely, for disjoint E₁, E₂, … the unions E₁ ∪ … ∪ Eₙ increase to ∪ᵢ Eᵢ, and continuity turns the finite sums into the countable one. Some references call this result continuity of probability and write ℱ for the σ-field of events; this page uses the name sequential continuity theorem, 𝓕 for a field and 𝒜 for the σ-field of events.</p>
+      <p>Under the uniform law on [0, 1), P of an interval is its length. For an increasing or decreasing sequence, P(Aₙ) tends to P(lim Aₙ). A convergent sequence that is not monotone is squeezed between its envelopes Cₙ, which increase, and Bₙ, which decrease: Cₙ ⊆ Aₙ ⊆ Bₙ, and both envelope probabilities tend to the limit.</p>
       <div class="controls">
         <label for="cseq" class="select-label">Sequence<select id="cseq"><option value="shrink">Shrinking (decreasing)</option><option value="grow">Growing (increasing)</option><option value="wobble" selected>Wobbling (convergent, not monotone)</option></select></label>
         <label for="cn">n <output id="cn-value" for="cn">5</output><input id="cn" type="range" min="1" max="60" step="1" value="5"></label>
@@ -95,7 +99,7 @@
 
     <section class="panel" aria-labelledby="ext-title" id="extension">
       <span class="section-label">04 / FROM INTERVALS TO POINTS</span><h2 id="ext-title">Half-open intervals, unions, limits</h2>
-      <p>Start with the class 𝒮 of half-open intervals [a, b) ⊆ [0, 1), with P([a, b)) = b − a. Finite disjoint unions of them form a field, and P extends by adding lengths. Limits then reach sets outside that field. A single point is {b} = ∩ₙ [b, b + 1/n), so P({b}) = limₙ 1/n = 0. A closed interval is [a, b] = ∩ₙ [a, b + 1/n), so P([a, b]) = b − a = P([a, b)).</p>
+      <p>Start with the class 𝒮 of half-open intervals [a, b) ⊆ [0, 1), with P([a, b)) = b − a; the intersection of two of them is again one of them or empty. Finite set operations on 𝒮 give ℬ(𝒮), the smallest field containing 𝒮: its sets are the finite disjoint unions of half-open intervals, and P extends to it by adding lengths, using only (P1)–(P3). Sequential limits then reach sets outside that field, and they generate 𝒜(𝒮), the smallest σ-field containing 𝒮, where (P4), through sequential continuity, fixes P. That this extension exists and is unique is a deep result, Carathéodory’s extension theorem, named here and not proved. In measure-theory language P is a measure with total mass 1; no measure theory is assumed on this page. A single point is {b} = ∩ₙ [b, b + 1/n), so P({b}) = limₙ 1/n = 0. A closed interval is [a, b] = ∩ₙ [a, b + 1/n), so P([a, b]) = b − a = P([a, b)).</p>
       <div class="controls">
         <label for="ea">a <output id="ea-value" for="ea">0.20</output><input id="ea" type="range" min="0" max="0.9" step="0.05" value="0.2"></label>
         <label for="eb">b <output id="eb-value" for="eb">0.60</output><input id="eb" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>

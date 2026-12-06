@@ -18,7 +18,7 @@
   <main class="container lesson" id="main">
     <p class="kicker">ENEE 620 / CONDITIONING</p>
     <h1>Conditioning, independence and Bayes' rule<span class="period">.</span></h1>
-    <p class="lead">Conditioning on an event A with P(A) &gt; 0 keeps the outcomes in A and rescales their probabilities, giving a new probability measure P(· | A). Events are independent when conditioning on one does not change the other, which is the product rule. Total probability and Bayes' rule run that bookkeeping forwards and backwards across a partition of causes.</p>
+    <p class="lead">Conditioning on an event A with P(A) &gt; 0 keeps the outcomes in A and rescales their probabilities, giving a new probability measure P(· | A). Independence is the product rule P(A ∩ B) = P(A)P(B), which needs no positivity; when P(A) &gt; 0 it says that conditioning on A does not change the probability of B. Total probability and Bayes' rule run that bookkeeping forwards and backwards across a partition of causes.</p>
     <p class="context">An <strong>original illustration</strong>. The spaces, events, scenarios, numbers, figures and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
@@ -33,12 +33,14 @@
           <li>Probability spaces and finite additivity (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/bayes-rule/">Bayes' rule</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./probability-spaces.html">probability spaces</a>, <a class="inline-link" href="./conditional-independence.html">conditional independence</a> and <a class="inline-link" href="./conditioning-limits.html">conditioning on a probability-zero event</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Definitions.</strong> For P(A) &gt; 0, P(B | A) = P(A ∩ B)/P(A). Events A and B are independent when P(A ∩ B) = P(A)P(B). Events A₁, …, Aₙ are mutually independent when the product rule holds for every subfamily of two or more of them, and pairwise independent when it holds for every pair.</p>
+      <p class="fineprint"><strong>Definitions.</strong> For P(A) &gt; 0, P(B | A) = P(A ∩ B)/P(A); the conditional probability is defined only when P(A) &gt; 0. Events A and B are independent, written A ⫫ B, when P(A ∩ B) = P(A)P(B). The product rule needs no positivity: an event of probability 0 is independent of every event. Events A₁, …, Aₙ are mutually independent when the product rule holds for every subfamily of two or more of them, and pairwise independent when it holds for every pair; pairwise independence is strictly weaker. An infinite family of events is independent when every finite subfamily is.</p>
+      <p class="fineprint"><strong>Notation.</strong> A comma inside P means intersection: P(A, B) = P(A ∩ B) and P(C | A, B) = P(C | A ∩ B). The symbol ⫫ is kept for independence and ⊥ for uncorrelated or orthogonal quantities. Some references write A ⊥ B for independent events; this page uses A ⫫ B. For any map f: Ω → S and any set M ⊆ S, the inverse image f⁻¹(M) = {ω : f(ω) ∈ M} is defined whether or not f has an inverse function; later lessons use it to turn statements about random variables into events.</p>
     </section>
 
     <section class="panel" aria-labelledby="cond-title" id="cond">
       <span class="section-label">01 / P(· | A) IS A PROBABILITY</span><h2 id="cond-title">Keep A, rescale, check the axioms</h2>
       <p>Ω has eight outcomes. Type nonnegative weights; the page divides by their total to get P, then conditions on the chosen event A. P(· | A) puts zero on outcomes outside A and multiplies the rest by 1/P(A). It is nonnegative, gives Ω probability 1, and is additive: the page checks additivity on all 3⁸ = 6561 pairs of disjoint events.</p>
+      <p class="fineprint"><strong>Why P(· | A) is a probability measure.</strong> (P1) P(B | A) = P(A ∩ B)/P(A) ≥ 0. (P2) P(Ω | A) = P(A)/P(A) = 1. (P3) and (P4) If B₁, B₂, … are disjoint, so are A ∩ B₁, A ∩ B₂, …, and their union is A ∩ (∪ᵢ Bᵢ); dividing the additivity of P by P(A) gives P(∪ᵢ Bᵢ | A) = Σᵢ P(Bᵢ | A).</p>
       <div class="controls">
         <label for="aev" class="select-label">Event A<select id="aev"><option value="low" selected>A = {ω₁, ω₂, ω₃, ω₄}</option><option value="spread">A = {ω₂, ω₅, ω₇}</option><option value="most">A = {ω₁, ω₃, ω₄, ω₅, ω₆, ω₈}</option></select></label>
       </div>
@@ -64,7 +66,7 @@
 
     <section class="panel" aria-labelledby="ind-title" id="independence">
       <span class="section-label">02 / INDEPENDENCE OF EVENTS</span><h2 id="ind-title">Pairwise is not mutual</h2>
-      <p>Mutual independence of n events needs all 2ⁿ − 1 − n product conditions, one for every subfamily of two or more events; pairwise independence gives only the n(n − 1)/2 conditions for pairs. From n = 3 on, mutual independence asks for more. For a family that is pairwise but not mutually independent, see <a class="inline-link" href="./independent-random-vectors.html#pairwise">independent random vectors §02</a>.</p>
+      <p>Mutual independence of n events needs all 2ⁿ − 1 − n product conditions, one for every subfamily of two or more events; pairwise independence gives only the n(n − 1)/2 conditions for pairs. From n = 3 on, mutual independence asks for more, and the number of checks grows exponentially in n. For a family that is pairwise but not mutually independent, see <a class="inline-link" href="./independent-random-vectors.html#pairwise">independent random vectors §02</a>.</p>
       <div class="controls">
         <label for="in">Number of events n <output id="in-value" for="in">3</output><input id="in" type="range" min="2" max="10" step="1" value="3"></label>
       </div>
@@ -91,7 +93,7 @@
 
     <section class="panel" aria-labelledby="bayes-title" id="bayes">
       <span class="section-label">03 / TOTAL PROBABILITY AND BAYES</span><h2 id="bayes-title">From causes to an effect, and back</h2>
-      <p>Causes B₁, B₂, B₃ partition Ω, with prior probabilities P(Bᵢ). An effect E has likelihood P(E | Bᵢ) under each cause. Total probability gives P(E) = Σ P(E | Bᵢ)P(Bᵢ), and Bayes' rule gives P(Bᵢ | E) = P(E | Bᵢ)P(Bᵢ)/P(E). In the square, column widths are the priors and the shaded heights are the likelihoods. The shaded areas are the joint probabilities, they add up to P(E), and the posterior is each shaded area's share of that total.</p>
+      <p>Causes B₁, B₂, B₃ partition Ω, with prior probabilities P(Bᵢ) &gt; 0. An effect E has likelihood P(E | Bᵢ) under each cause. Total probability gives P(E) = Σ P(E | Bᵢ)P(Bᵢ), and, when P(E) &gt; 0, Bayes' rule gives the posterior P(Bᵢ | E) = P(E | Bᵢ)P(Bᵢ)/P(E). In the square, column widths are the priors and the shaded heights are the likelihoods. The shaded areas are the joint probabilities, they add up to P(E), and the posterior is each shaded area's share of that total.</p>
       <div class="controls">
         <label for="bscen" class="select-label">Scenario<select id="bscen"><option value="sorter" selected>Sorting machine fed by three lines</option><option value="sensor">Sensor with three fault modes</option></select></label>
         <label for="bl1"><span id="bl1-name">P(E | B₁)</span> <output id="bl1-value" for="bl1">0.020</output><input id="bl1" type="range" min="0" max="1" step="0.005" value="0.02"></label>

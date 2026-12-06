@@ -2,7 +2,7 @@
  *  monotone limit, the split X = X⁺ − X⁻, and the pmf and pdf formulas. Original models.
  *  Pure functions, no DOM.
  *
- *  Conventions: F(x) = P(X < x), following the course convention; G(x) = P(X ≤ x) is used internally. On Ω = [0, 1) with uniform P,
+ *  Conventions: F(x) = P(X < x), the convention on this page; G(x) = P(X ≤ x) is used internally. On Ω = [0, 1) with uniform P,
  *  X(ω) = sup{x : F(x) ≤ ω} has the given law.
  *  X_n = k/2ⁿ on {k/2ⁿ ≤ X < (k+1)/2ⁿ} for k = 0, …, 4ⁿ − 1, and X_n = 2ⁿ on {X ≥ 2ⁿ}.
  */

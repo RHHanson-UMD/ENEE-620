@@ -11,7 +11,7 @@ export function pmfAtoms(kind, lambda = 2.5) {
   const out = []; for (let k = 0; k < 60; k++) { const p = Math.exp(-lambda) * lambda ** k / fact(k); out.push([k, p]); if (k > lambda && p < 1e-17) break; }
   return out;
 }
-export const PMFS = { poisson: { label: 'Poisson, mean λ', view: [-0.5, 10] }, four: { label: 'Four atoms at −1, 0.5, 2 and 3.5', view: [-2, 4.5] } };
+export const PMFS = { poisson: { label: 'Poisson(λ)', view: [-0.5, 10] }, four: { label: 'Four atoms at −1, 0.5, 2 and 3.5', view: [-2, 4.5] } };
 export const pmfF = (atoms, x) => atoms.reduce((s, [a, p]) => s + (a < x ? p : 0), 0);
 export const pmfFplus = (atoms, x) => atoms.reduce((s, [a, p]) => s + (a <= x ? p : 0), 0);
 

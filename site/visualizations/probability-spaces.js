@@ -32,7 +32,7 @@ function updateSpaces() {
   if (!S) { for (const id of ['s-PE', 's-p1', 's-p2', 's-p3']) $(id).textContent = '—'; $('s-status').textContent = 'Enter nonnegative weights with a positive total.'; }
   else if (!S.E) { $('s-PE').textContent = '—'; $('s-status').textContent = 'Type the event as sector numbers 1 to 5, separated by commas.'; }
   if (S) { $('s-p1').textContent = fmt(Math.min(...p), 4); $('s-p2').textContent = fmt(S.ax.P2, 6); $('s-p3').textContent = sci(S.ax.addGap); }
-  if (S && S.E) { $('s-PE').textContent = fmt(S.PE); $('s-status').textContent = S.E.length ? `P(${setName(S.E)}) = ${S.E.map(i => fmt(p[i], 3)).join(' + ')} = ${fmt(S.PE)}. All three axioms hold.` : 'P(∅) = 0, since the empty event contains no outcomes. All three axioms hold.'; }
+  if (S && S.E) { $('s-PE').textContent = fmt(S.PE); $('s-status').textContent = S.E.length ? `P(${setName(S.E)}) = ${S.E.map(i => fmt(p[i], 3)).join(' + ')} = ${fmt(S.PE)}. The axioms hold.` : 'P(∅) = 0, since the empty event contains no outcomes. The axioms hold.'; }
   const q = +$('cq').value, ev = $('cev').value; $('cq-value').textContent = fmt(q, 2); $('c-P').textContent = fmt(COUNT_EVENTS[ev].P(q)); $('c-max').textContent = fmt(pmfN(q, 1));
   const ue = $('uev').value; $('u-P').textContent = fmt(SQUARE_EVENTS[ue].P, 4);
   let svg = $('splot'); clear(svg); let g = el('g', { 'aria-hidden': 'true' });

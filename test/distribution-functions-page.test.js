@@ -33,7 +33,8 @@ test('page states: the default map is measurable; the indicator fails on the two
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
-  assert.match(html, /Following the course convention, F\(a\) = P\(X &lt; a\)\. This F is nondecreasing, tends to 0 and 1, and is <strong>left-continuous<\/strong>/);
+  assert.match(html, /This page uses F_X\(a\) = P\(X &lt; a\)[^<]*This F is nondecreasing, tends to 0 and 1, and is <strong>left-continuous<\/strong>/);
+  assert.equal((html.match(/<p class=\"convention-note\">/g) ?? []).length, 1);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['change-of-variables', 'expectation-simple-functions']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.doesNotMatch(html, /Property \d|transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|HW ?\d|recitation|\bexams?\b/i);
