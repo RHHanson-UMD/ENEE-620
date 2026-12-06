@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: test independence of random vectors by factoring the CDF, the pmf or pdf and the support; see pairwise independence without mutual independence; check that functions of independent vectors stay independent; and compare E[XY] with E[X]E[Y], including characteristic functions.">
+  <title>Independent random vectors: factor the law | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./independent-random-vectors.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./independent-random-vectors.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#factor">Factor</a><a href="#pairwise">Pairwise</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURE 13 / INDEPENDENCE</p>
+    <h1>Independent random vectors: factor the law<span class="period">.</span></h1>
+    <p class="lead">Random vectors X and Y are independent when their joint law is the product of the marginal laws. In practice you test a factorization: the joint CDF, or the joint pmf or pdf, must equal the product of the marginal ones everywhere. A support that is not a product set fails at once. This page runs those tests on laws whose marginals stay fixed while the dependence changes, separates pairwise from mutual independence, and checks two consequences: functions of independent vectors are independent, and the expectation of a product factors.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lecture 13. The laws, maps, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>test independence by factoring the joint CDF or the joint pmf or pdf;</li>
+          <li>use the support as a quick necessary check;</li>
+          <li>give a family that is pairwise independent but not mutually independent;</li>
+          <li>explain why functions of independent vectors are independent, and what goes wrong when the functions share an input;</li>
+          <li>use E[XY] = E[X]E[Y] and its characteristic-function form for independent factors.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Joint and marginal laws; expectation (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a>, <a class="inline-link" href="./characteristic-functions.html">characteristic functions</a> and <a class="inline-link" href="./conditional-independence.html">conditional independence</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x), which is left-continuous, and a joint CDF is F(x, y) = P(X &lt; x, Y &lt; y). Independence of X and Y means P(X ∈ B₁, Y ∈ B₂) = P(X ∈ B₁)P(Y ∈ B₂) for all Borel sets; it is equivalent to F(x, y) = F_X(x)F_Y(y) for all x, y, and, when a joint pmf or pdf exists, to its factoring (for a pdf, almost everywhere). Discrete checks are exact sums; continuous checks use a 41 × 41 grid and closed forms.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="factor-title" id="factor">
+      <span class="section-label">01 / FACTORIZATION TESTS</span><h2 id="factor-title">Three tests on laws with fixed marginals</h2>
+      <p>Each law is a mixture: weight 1 − λ on the product of the marginals and weight λ on a dependent law with the <strong>same</strong> marginals, so the marginals never change. The discrete pair has X ∈ {0, 1, 2} with P = 0.2, 0.5, 0.3 and Y ∈ {0, 1, 2, 3} with P = 0.1, 0.4, 0.3, 0.2. The continuous pair has X and Y uniform on [0, 1]; its dependent part is uniform on the two squares [0, 0.35]² and [0.35, 1]², whose marginals are also uniform but whose support is not a product set.</p>
+      <div class="controls">
+        <label for="vlaw" class="select-label">Pair<select id="vlaw"><option value="discrete" selected>Discrete pair, X on 3 values and Y on 4</option><option value="continuous">Continuous pair, uniform marginals on [0, 1]</option></select></label>
+        <label for="vlam">Weight on the dependent law, λ <output id="vlam-value" for="vlam">0.50</output><input id="vlam" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+      </div>
+      <div class="stats">
+        <div><span>max |F(x, y) − F_X(x)F_Y(y)|</span><strong id="f-cdf">—</strong></div>
+        <div><span>max |joint pmf or pdf − product|</span><strong id="f-pdf">—</strong></div>
+        <div><span>Support a product set?</span><strong id="f-support">—</strong></div>
+      </div>
+      <p id="f-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots">
+        <figure><figcaption><strong>The joint law</strong><span>Cell shade: the pmf (discrete) or the pdf on a grid (continuous).</span></figcaption><svg id="vjoint" viewBox="0 0 440 400" role="img" aria-labelledby="vjoint-t"><title id="vjoint-t">The joint law</title></svg></figure>
+        <figure><figcaption><strong>The product of the marginals</strong><span>What the joint law must equal for independence.</span></figcaption><svg id="vprod" viewBox="0 0 440 400" role="img" aria-labelledby="vprod-t"><title id="vprod-t">The product of the marginal laws</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="pair-title" id="pairwise">
+      <span class="section-label">02 / MUTUAL AND PAIRWISE</span><h2 id="pair-title">Every pair independent, the triple not</h2>
+      <p>Mutual independence of X, Y, Z asks the joint law of all three to factor; pairwise independence only asks it of each pair (Lecture 13, notes pp. 6–7). The original construction here uses three ternary variables: p(x, y, z) = p_X(x)p_Y(y)p_Z(z) + ε·a(x)b(y)c(z), where a, b, c each sum to zero. Summing out any one variable removes the ε term, so every pair is independent for every ε; the triple is mutually independent only at ε = 0.</p>
+      <p class="fineprint">p_X = (0.3, 0.4, 0.3), p_Y = (0.25, 0.35, 0.4), p_Z = (0.4, 0.3, 0.3); a = (1, 0, −1), b = (1, −1, 0), c = (0, 1, −1); |ε| ≤ 0.02 keeps every probability nonnegative.</p>
+      <div class="controls">
+        <label for="veps">Interaction ε <output id="veps-value" for="veps">0.020</output><input id="veps" type="range" min="-0.02" max="0.02" step="0.002" value="0.02"></label>
+      </div>
+      <div class="stats">
+        <div><span>Pairwise gaps (X, Y), (X, Z), (Y, Z)</span><strong id="p-pairs">—</strong></div>
+        <div><span>Mutual gap max |p − p_X p_Y p_Z|</span><strong id="p-mutual">—</strong></div>
+        <div><span>Smallest probability</span><strong id="p-min">—</strong></div>
+      </div>
+      <p id="p-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>p(x, y, z) − p_X(x)p_Y(y)p_Z(z), one block per z</strong><span>Rows x, columns y. Mint positive, warm negative. Every row and every column of each block sums to zero, and so does each cell summed across the three blocks.</span></figcaption><svg id="vtrip" viewBox="0 0 880 240" role="img" aria-labelledby="vtrip-t"><title id="vtrip-t">Deviation from mutual independence</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="fun-title" id="functions">
+      <span class="section-label">03 / FUNCTIONS OF INDEPENDENT VECTORS</span><h2 id="fun-title">g₁(U) and g₂(V) stay independent</h2>
+      <p>If U and V are independent random vectors and g₁, g₂ are Borel maps, then g₁(U) and g₂(V) are independent: the event {g₁(U) ∈ B} is an event about U alone. Here U = (W₁, W₂) and V = (W₃, W₄) with four independent ternary coordinates. The check enumerates all 81 outcomes and compares the joint pmf of (g₁(U), g₂(V)) with the product of its marginals. The contrast applies g₂ to (W₂, W₃) instead, which shares W₂ with U.</p>
+      <p class="fineprint">P(W₁ = 0, 1, 2) = 0.3, 0.45, 0.25; P(W₂) = 0.5, 0.2, 0.3; P(W₃) = 0.2, 0.3, 0.5; P(W₄) = 0.35, 0.35, 0.3.</p>
+      <div class="controls">
+        <label for="vg1" class="select-label">Map g₁ of U<select id="vg1"><option value="prod" selected>g₁(u) = u₁·u₂</option><option value="lin">g₁(u) = u₁ + 2u₂</option><option value="ind">g₁(u) = 1 if u₁ &gt; u₂, else 0</option></select></label>
+        <label for="vg2" class="select-label">Map g₂ of V<select id="vg2"><option value="sq" selected>g₂(v) = v₁² − v₂</option><option value="prod">g₂(v) = v₁·v₂</option><option value="ind">g₂(v) = 1 if v₁ + v₂ ≥ 3, else 0</option></select></label>
+        <label for="vshare" class="select-label">Input of g₂<select id="vshare"><option value="separate" selected>V = (W₃, W₄), disjoint from U</option><option value="shared">(W₂, W₃), sharing W₂ with U</option></select></label>
+      </div>
+      <div class="stats">
+        <div><span>max |p(s, t) − p(s)p(t)|</span><strong id="g-gap">—</strong></div>
+        <div><span>Values of g₁ / of g₂</span><strong id="g-values">—</strong></div>
+      </div>
+      <p id="g-verdict" class="status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="prod-title" id="product">
+      <span class="section-label">04 / EXPECTATION OF A PRODUCT</span><h2 id="prod-title">E[XY] = E[X]E[Y] for independent factors</h2>
+      <p>For independent X and Y with finite means, E[XY] = E[X]E[Y]; more generally E[g₁(X)g₂(Y)] = E[g₁(X)]E[g₂(Y)], including complex-valued g. With g₁(x) = e^{isx} and g₂(y) = e^{ity} this says the joint characteristic function factors: E[e^{i(sX + tY)}] = φ_X(s)φ_Y(t), the link to <a href="./characteristic-functions.html">characteristic functions</a>. Uses the pair and λ chosen in section 01; the characteristic function uses the discrete pair.</p>
+      <div class="controls">
+        <label for="vs">s <output id="vs-value" for="vs">0.70</output><input id="vs" type="range" min="-3" max="3" step="0.05" value="0.7"></label>
+        <label for="vt">t <output id="vt-value" for="vt">−1.30</output><input id="vt" type="range" min="-3" max="3" step="0.05" value="-1.3"></label>
+      </div>
+      <div class="stats">
+        <div><span>E[XY]</span><strong id="m-exy">—</strong></div>
+        <div><span>E[X]E[Y]</span><strong id="m-prod">—</strong></div>
+        <div><span>E[e^{i(sX + tY)}], discrete pair</span><strong id="m-cf">—</strong></div>
+        <div><span>φ_X(s)φ_Y(t)</span><strong id="m-cfprod">—</strong></div>
+      </div>
+      <p id="m-verdict" class="status-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“The right marginals make the pair independent.”</dt><dd>Every λ in section 01 has the same marginals; only λ = 0 is independent.</dd>
+        <dt>“A product support means independence.”</dt><dd>The support test is necessary, not sufficient: for 0 &lt; λ &lt; 1 the continuous support is the whole square, yet the pdf does not factor.</dd>
+        <dt>“Pairwise independent means independent.”</dt><dd>Section 02 keeps every pair independent while the triple is dependent.</dd>
+        <dt>“E[XY] = E[X]E[Y] proves independence.”</dt><dd>It only says X and Y are uncorrelated; see <a href="./uncorrelated-dependent.html">uncorrelated versus independent</a>. Independence makes E[g₁(X)g₂(Y)] factor for all g₁, g₂.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Factor an independent pair</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-point" class="select-label">P(X = 2, Y = 3)<input id="ans-point" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-cdf" class="select-label">F(2, 3) = P(X &lt; 2, Y &lt; 3)<input id="ans-cdf" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-exy" class="select-label">E[XY]<input id="ans-exy" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 13 (October 21, 2026), notes pp. 5–6:</strong> independence of random vectors; <strong>pp. 6–7:</strong> subfamilies, mutual and pairwise independence; <strong>p. 8:</strong> special cases; <strong>p. 9:</strong> functions of independent vectors; <strong>pp. 10–11:</strong> the expectation of a product.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The laws, the ternary construction, the maps, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

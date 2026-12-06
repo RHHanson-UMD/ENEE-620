@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: pmfs with staircase CDFs and pdfs with integral CDFs side by side, why a density is not a probability, mixtures of a continuous and a discrete law recovered from the CDF alone, and the Cantor law as a continuous CDF with no density.">
+  <title>pmfs, pdfs and mixtures | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./discrete-continuous-laws.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./discrete-continuous-laws.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#forms">Forms</a><a href="#mixtures">Mixtures</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 5 AND 8 / LAWS ON ℝ</p>
+    <h1>pmfs, pdfs and mixtures<span class="period">.</span></h1>
+    <p class="lead">A discrete law is described by a pmf, and its CDF is a staircase whose steps are the probabilities. An absolutely continuous law is described by a pdf, and its CDF is the integral of the pdf. A density value is not a probability; only f(x)·dx over a short interval approximates one. Many laws mix the two kinds, and the CDF alone is enough to separate them. One law, the Cantor law, is neither.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 5 and 8. The laws, families, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>move between a pmf and its staircase CDF, and between a pdf and its integral CDF;</li>
+          <li>explain why a pdf can exceed 1 and what f(x)·dx approximates;</li>
+          <li>write a mixed CDF as αF⁽¹⁾ + (1 − α)F⁽²⁾ and recover α and both parts from the CDF;</li>
+          <li>describe a continuous CDF that has no density.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Distribution functions and their jumps; integrals (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/integration-techniques/">integration techniques</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./distribution-functions.html">random variables and the left-continuous CDF</a>, <a class="inline-link" href="./expectation-simple-functions.html">building E[X] from staircases</a> and <a class="inline-link" href="./joint-distributions.html">joint CDFs, rectangles and marginals</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, F(x) = P(X &lt; x), left-continuous, with right limit F(x+) = P(X ≤ x). The jump at x is F(x+) − F(x) = P(X = x).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="forms-title" id="forms">
+      <span class="section-label">01 / THE TWO FORMS</span><h2 id="forms-title">Staircase and integral</h2>
+      <p>Left: a pmf p and its CDF, which is flat between atoms and jumps by p(xᵢ) at each atom, so F(xᵢ+) − F(xᵢ) = p(xᵢ). Right: a pdf f and its CDF F(x) = ∫_{−∞}^{x} f(t) dt, which has no jumps and whose slope is f wherever f is continuous. The probe x reads both.</p>
+      <div class="controls">
+        <label for="fpmf" class="select-label">pmf<select id="fpmf"><option value="poisson" selected>Poisson, mean λ</option><option value="four">Four atoms at −1, 0.5, 2 and 3.5</option></select></label>
+        <label for="flam">λ <output id="flam-value" for="flam">2.5</output><input id="flam" type="range" min="0.5" max="6" step="0.1" value="2.5"></label>
+        <label for="fpdf" class="select-label">pdf<select id="fpdf"><option value="gamma2" selected>f(x) = x e^{−x} for x &gt; 0</option><option value="tri">Triangle on [0, 3] with its peak at 1</option><option value="logistic">Logistic, f(x) = e^{−x}/(1 + e^{−x})²</option></select></label>
+        <label for="fx">Probe x <output id="fx-value" for="fx">2.00</output><input id="fx" type="range" min="-2" max="8" step="0.05" value="2"></label>
+      </div>
+      <div class="stats">
+        <div><span>pmf: F(x+) − F(x)</span><strong id="f-jump">—</strong></div>
+        <div><span>pmf: p(x)</span><strong id="f-p">—</strong></div>
+        <div><span>pdf: slope of F at x</span><strong id="f-slope">—</strong></div>
+        <div><span>pdf: f(x)</span><strong id="f-f">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>pmf and staircase CDF</strong><span>Stems: p (right scale doubled). Steps: F, with filled dots at F(xᵢ) and open dots at F(xᵢ+).</span></figcaption><svg id="fdisc" viewBox="0 0 440 400" role="img" aria-labelledby="fdisc-t"><title id="fdisc-t">A pmf and its staircase CDF</title></svg></figure>
+        <figure><figcaption><strong>pdf and integral CDF</strong><span>Shaded: f. Line: F. The dashed tangent at the probe has slope f(x).</span></figcaption><svg id="fcont" viewBox="0 0 440 400" role="img" aria-labelledby="fcont-t"><title id="fcont-t">A pdf and its integral CDF</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="dens-title" id="density">
+      <span class="section-label">02 / A DENSITY IS NOT A PROBABILITY</span><h2 id="dens-title">Peaks without bound, mass 1</h2>
+      <p>The family f_c(x) = (c + 1)x^c on [0, 1) has total mass 1 for every c ≥ 0, yet its value near x = 1 is close to c + 1, as large as you like. A pdf value is a rate: P(x ≤ X &lt; x + dx) ≈ f(x)·dx only for short intervals, and the ratio P/dx tends to f(x) as dx → 0 wherever f is continuous.</p>
+      <div class="controls">
+        <label for="dc">c <output id="dc-value" for="dc">12</output><input id="dc" type="range" min="0" max="30" step="1" value="12"></label>
+        <label for="dx">x <output id="dx-value" for="dx">0.90</output><input id="dx" type="range" min="0" max="0.99" step="0.01" value="0.9"></label>
+        <label for="ddx">dx = 10^s, s <output id="ddx-value" for="ddx">0.0316</output><input id="ddx" type="range" min="-4" max="-1" step="0.1" value="-1.5"></label>
+      </div>
+      <div class="stats">
+        <div><span>Peak, about c + 1</span><strong id="d-peak">—</strong></div>
+        <div><span>f(x)</span><strong id="d-f">—</strong></div>
+        <div><span>f(x)·dx</span><strong id="d-fdx">—</strong></div>
+        <div><span>P(x ≤ X &lt; x + dx)</span><strong id="d-P">—</strong></div>
+        <div><span>Relative gap</span><strong id="d-gap">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>The density f_c and the short interval</strong><span>The shaded strip is [x, x + dx); its area is the probability.</span></figcaption><svg id="dplot" viewBox="0 0 760 340" role="img" aria-labelledby="dplot-t"><title id="dplot-t">The spike density and a short interval</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mix-title" id="mixtures">
+      <span class="section-label">03 / MIXTURES</span><h2 id="mix-title">F = αF⁽¹⁾ + (1 − α)F⁽²⁾, and back</h2>
+      <p>Mix an absolutely continuous law F⁽¹⁾ with weight α and the four-atom discrete law F⁽²⁾ with weight 1 − α. The CDF alone gives the decomposition back. Scan a fine grid for steps too large for a bounded density, locate each jump by bisection, and read its size as F(x+) − F(x). The jumps add up to 1 − α, and subtracting them leaves α times the continuous CDF. The scan works because each continuous part offered here has a bounded density, so over one short grid cell it adds only a little probability, while every atom adds a fixed amount.</p>
+      <div class="controls">
+        <label for="malpha">α <output id="malpha-value" for="malpha">0.60</output><input id="malpha" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+        <label for="mpdf" class="select-label">Continuous part<select id="mpdf"><option value="gamma2" selected>f(x) = x e^{−x} for x &gt; 0</option><option value="tri">Triangle on [0, 3] with its peak at 1</option><option value="logistic">Logistic, f(x) = e^{−x}/(1 + e^{−x})²</option></select></label>
+      </div>
+      <div class="stats">
+        <div><span>Recovered α</span><strong id="m-alpha">—</strong></div>
+        <div><span>Recovered jumps (location: size)</span><strong id="m-jumps">—</strong></div>
+        <div><span>Largest error of the recovered continuous CDF</span><strong id="m-err">—</strong></div>
+      </div>
+      <p id="m-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots">
+        <figure><figcaption><strong>The mixed CDF</strong><span>Jumps at the atoms, smooth rise elsewhere.</span></figcaption><svg id="mmix" viewBox="0 0 440 380" role="img" aria-labelledby="mmix-t"><title id="mmix-t">The mixed distribution function</title></svg></figure>
+        <figure><figcaption><strong>The recovered parts</strong><span>α̂ times the continuous CDF (smooth) and the jump part (staircase); they add to the mixed CDF.</span></figcaption><svg id="mparts" viewBox="0 0 440 380" role="img" aria-labelledby="mparts-t"><title id="mparts-t">The recovered continuous and discrete parts</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel beyond" aria-labelledby="cantor-title" id="cantor">
+      <span class="section-label">04 / BEYOND THE LECTURE</span><h2 id="cantor-title">The Cantor law: continuous, no density</h2>
+      <p>Start with the uniform law on [0, 1]. At each level, remove the open middle third of every remaining interval and spread the mass uniformly over the 2ⁿ pieces that are left. The level-n CDF is continuous. The total length of the pieces is (2/3)ⁿ and the density on them is (3/2)ⁿ. The CDFs converge uniformly to the Cantor function, which is continuous, so the limit law has no atoms. Its mass sits on a set of length zero, so it has no density either. Every CDF splits into a discrete part, an absolutely continuous part and a singular-continuous part; this law is purely singular-continuous. Shown by iterating the construction, not proved here.</p>
+      <div class="controls">
+        <label for="cn">Level n <output id="cn-value" for="cn">3</output><input id="cn" type="range" min="0" max="10" step="1" value="3"></label>
+      </div>
+      <div class="stats">
+        <div><span>Pieces</span><strong id="k-pieces">—</strong></div>
+        <div><span>Total length (2/3)ⁿ</span><strong id="k-len">—</strong></div>
+        <div><span>Density on the pieces (3/2)ⁿ</span><strong id="k-height">—</strong></div>
+        <div><span>sup |Fₙ − F|</span><strong id="k-sup">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>The level-n CDF and the Cantor function</strong><span>Mint: level n. Warm, dashed: the limit. The bars at the bottom mark the pieces.</span></figcaption><svg id="kplot" viewBox="0 0 760 380" role="img" aria-labelledby="kplot-t"><title id="kplot-t">Cantor iterates converging to the Cantor function</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“A pdf value is a probability, so it is at most 1.”</dt><dd>Section 02: f_c reaches about c + 1. Only f(x)·dx over a short interval approximates a probability.</dd>
+        <dt>“For a continuous law, P(X = x) = f(x).”</dt><dd>P(X = x) = 0 for every x; f(x) is a rate.</dd>
+        <dt>“Every law is discrete or has a pdf.”</dt><dd>Mixtures are neither, and the Cantor law has neither atoms nor a pdf.</dd>
+        <dt>“A continuous CDF must have a density.”</dt><dd>The Cantor function is continuous, yet the law puts all its mass on a set of length zero.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Read a mixture</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-f1" class="select-label">F(1) = P(X &lt; 1)<input id="ans-f1" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-atom" class="select-label">P(X = 1.5)<input id="ans-atom" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-closed" class="select-label">P(0.5 ≤ X ≤ 1.5)<input id="ans-closed" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 5 (September 16, 2026), notes pp. 7–10:</strong> the discrete and absolutely continuous forms.</li>
+        <li><strong>Lecture 8 (September 28, 2026), notes pp. 5–6:</strong> the decomposition of a law.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The laws, the spike family, the mixtures, the recovery procedure, figures, misconceptions, the practice generator and all graphics are original. Section 04 is beyond the lecture.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: checking whether a class of sets is a field or σ-field, lim sup and lim inf of events as indicator strip charts, sequential continuity of probability with envelopes, and extending a probability from half-open intervals to points and closed intervals.">
+  <title>σ-fields, limits of events and sequential continuity | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./sigma-fields-event-limits.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./sigma-fields-event-limits.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#fields">Fields</a><a href="#limits">Limits</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 2–3 / EVENTS</p>
+    <h1>σ-fields, limits of events and sequential continuity<span class="period">.</span></h1>
+    <p class="lead">Events must form a σ-field: a class closed under complements and countable unions. That closure is what lets limits of events stay events. Limits of sets have a pointwise meaning: lim inf collects the outcomes that are eventually always in, and lim sup those that are in infinitely often. When the limit exists, probability is continuous along the sequence. The same continuity extends a probability from half-open intervals to points and closed intervals.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 2 and 3. The classes, sequences, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>check whether a class of subsets is a field or a σ-field, and generate the smallest σ-field containing it;</li>
+          <li>describe a field that is not a σ-field;</li>
+          <li>read lim inf and lim sup of a sequence of events pointwise;</li>
+          <li>use continuity of probability along monotone and convergent sequences;</li>
+          <li>obtain P of a point and of a closed interval from half-open intervals.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Set operations, countable unions and intersections, and limits of real sequences.</li>
+          <li>Related lessons: <a class="inline-link" href="./real-sequences-cauchy.html">real sequences, lim sup and lim inf</a> and <a class="inline-link" href="./convergence-modes.html">modes of convergence</a>, where lim sup of events reappears.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Definitions.</strong> A field is a nonempty class of subsets of Ω closed under complement and finite union; a σ-field is also closed under countable union. For events A₁, A₂, …: lim inf Aₙ = ∪ₙ ∩_{k≥n} A_k and lim sup Aₙ = ∩ₙ ∪_{k≥n} A_k. Always lim inf ⊆ lim sup; when they are equal, the common set is lim Aₙ.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="fields-title" id="fields">
+      <span class="section-label">01 / FIELD OR σ-FIELD?</span><h2 id="fields-title">Check a class, then close it</h2>
+      <p>Ω = {ω₁, …, ω₅}. Load a class or type one: sets separated by semicolons, outcomes by number, for example <code>∅; 1,2,3,4,5; 1,2; 3,4,5</code>. On a finite Ω there are only finitely many sets, so closure under finite unions already gives closure under countable ones. The generated σ-field is built from the atoms the class cuts Ω into.</p>
+      <div class="controls">
+        <label for="fclass" class="select-label">Load a class<select id="fclass"><option value="blocks" selected>{∅, Ω, {ω₁, ω₂}, {ω₃, ω₄, ω₅}}</option><option value="chain">{∅, {ω₁}, {ω₁, ω₂}, {ω₁, ω₂, ω₃}, Ω}</option><option value="singles">{∅, Ω, {ω₂}, {ω₅}}</option></select></label>
+        <label for="ftext" class="select-label wide">The class<input id="ftext" autocomplete="off" value="∅; 1,2,3,4,5; 1,2; 3,4,5"></label>
+        <div class="actions"><button id="fgen" type="button" class="lesson-button">Replace with the generated σ-field</button></div>
+      </div>
+      <div class="stats">
+        <div><span>Closed under complement</span><strong id="f-comp">—</strong></div>
+        <div><span>Closed under union</span><strong id="f-union">—</strong></div>
+        <div><span>Sets in the generated σ-field</span><strong id="f-size">—</strong></div>
+      </div>
+      <p id="f-verdict" class="status-message" role="status" aria-live="polite"></p>
+      <p id="f-missing" class="fineprint"></p>
+      <h3 class="mini-head">A field that is not a σ-field</h3>
+      <p>On Ω = {1, 2, 3, …}, take the class of sets that are finite or have a finite complement. Complements swap the two kinds, and a finite union of such sets is again finite or cofinite, so this is a field. Each single point {k²} belongs to it, but the countable union {1, 4, 9, 16, …} of all perfect squares does not: both the squares and the non-squares are infinite. The counts up to N grow without bound.</p>
+      <div class="controls">
+        <label for="fN">N, in powers of 10 <output id="fN-value" for="fN">100</output><input id="fN" type="range" min="1" max="8" step="1" value="2"></label>
+      </div>
+      <div class="stats">
+        <div><span>Squares up to N</span><strong id="f-sq">—</strong></div>
+        <div><span>Non-squares up to N</span><strong id="f-nsq">—</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="limits-title" id="limits">
+      <span class="section-label">02 / LIM SUP AND LIM INF</span><h2 id="limits-title">Eventually always, infinitely often</h2>
+      <p>Each row of the strip chart is one event Aₙ ⊆ [0, 1), and each column is one outcome ω; a cell is filled when ω ∈ Aₙ. Reading a column downwards gives the indicator sequence 1_{Aₙ}(ω). The bars underneath mark lim inf, where the column is eventually always filled, and lim sup, where it is filled infinitely often.</p>
+      <div class="controls">
+        <label for="lseq" class="select-label">Sequence<select id="lseq"><option value="shrink">Shrinking: A_n = [0.3, 0.3 + 0.5/n)</option><option value="grow">Growing: A_n = [0, 0.7 − 0.4/n)</option><option value="march" selected>Marching: A_n = [0.1 + 0.3/(n + 1), 0.6 + 0.3/(n + 1))</option><option value="wobble">Wobbling: A_n = [0.25 + 0.12(1 + sin n)/n, 0.75 + 0.12(1 + cos n)/n)</option><option value="rotate">Rotating: A_n = a window of length 0.3 starting at frac(n·0.382)</option></select></label>
+        <label for="lrows">Rows shown <output id="lrows-value" for="lrows">40</output><input id="lrows" type="range" min="10" max="80" step="5" value="40"></label>
+      </div>
+      <div class="stats">
+        <div><span>lim inf Aₙ</span><strong id="l-inf">—</strong></div>
+        <div><span>lim sup Aₙ</span><strong id="l-sup">—</strong></div>
+        <div><span>Limit</span><strong id="l-lim">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>Indicator strip chart</strong><span>Rows n = 1 down to the last row shown; columns ω across [0, 1). Bottom bars: lim inf (mint) and lim sup (warm), judged from the tail of the sequence.</span></figcaption><svg id="lplot" viewBox="0 0 760 460" role="img" aria-labelledby="lplot-t"><title id="lplot-t">Indicator strip chart with lim inf and lim sup</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="cont-title" id="continuity">
+      <span class="section-label">03 / SEQUENTIAL CONTINUITY</span><h2 id="cont-title">P(Aₙ) → P(lim Aₙ)</h2>
+      <p>Under the uniform law on [0, 1), P of an interval is its length. For an increasing or decreasing sequence, P(Aₙ) tends to P(lim Aₙ). A convergent sequence that is not monotone is squeezed between its envelopes Cₙ = ∩_{k≥n} A_k, which increase, and Bₙ = ∪_{k≥n} A_k, which decrease: Cₙ ⊆ Aₙ ⊆ Bₙ, and both envelopes tend to the limit.</p>
+      <div class="controls">
+        <label for="cseq" class="select-label">Sequence<select id="cseq"><option value="shrink">Shrinking (decreasing)</option><option value="grow">Growing (increasing)</option><option value="wobble" selected>Wobbling (convergent, not monotone)</option></select></label>
+        <label for="cn">n <output id="cn-value" for="cn">5</output><input id="cn" type="range" min="1" max="60" step="1" value="5"></label>
+      </div>
+      <div class="stats">
+        <div><span>P(Aₙ)</span><strong id="k-P">—</strong></div>
+        <div><span>P(lim Aₙ)</span><strong id="k-lim">—</strong></div>
+        <div><span>P(Cₙ) ≤ P(Aₙ) ≤ P(Bₙ)</span><strong id="k-env">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>P(Aₙ) against n</strong><span>Mint dots: P(Aₙ). Dashed: P(lim Aₙ). For the wobbling sequence, the envelope probabilities P(Cₙ) and P(Bₙ) are drawn as lines.</span></figcaption><svg id="kplot" viewBox="0 0 760 340" role="img" aria-labelledby="kplot-t"><title id="kplot-t">Probabilities along the sequence and their limit</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="ext-title" id="extension">
+      <span class="section-label">04 / FROM INTERVALS TO POINTS</span><h2 id="ext-title">Half-open intervals, unions, limits</h2>
+      <p>Start with the class 𝒮 of half-open intervals [a, b) ⊆ [0, 1), with P([a, b)) = b − a. Finite disjoint unions of them form a field, and P extends by adding lengths. Limits then reach sets outside that field. A single point is {b} = ∩ₙ [b, b + 1/n), so P({b}) = limₙ 1/n = 0. A closed interval is [a, b] = ∩ₙ [a, b + 1/n), so P([a, b]) = b − a = P([a, b)).</p>
+      <div class="controls">
+        <label for="ea">a <output id="ea-value" for="ea">0.20</output><input id="ea" type="range" min="0" max="0.9" step="0.05" value="0.2"></label>
+        <label for="eb">b <output id="eb-value" for="eb">0.60</output><input id="eb" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>
+        <label for="en">n <output id="en-value" for="en">4</output><input id="en" type="range" min="1" max="200" step="1" value="4"></label>
+      </div>
+      <div class="stats">
+        <div><span>P([b, b + 1/n))</span><strong id="e-point">—</strong></div>
+        <div><span>P([a, b + 1/n))</span><strong id="e-closed">—</strong></div>
+        <div><span>b − a</span><strong id="e-len">—</strong></div>
+      </div>
+      <p id="e-status" class="status-message" role="status" aria-live="polite"></p>
+      <div class="plots one"><figure><figcaption><strong>Shrinking half-open intervals</strong><span>Top: [a, b + 1/n) closing down on [a, b]. Bottom: [b, b + 1/n) closing down on {b}. Faint bars are earlier n.</span></figcaption><svg id="eplot" viewBox="0 0 760 220" role="img" aria-labelledby="eplot-t"><title id="eplot-t">Half-open intervals shrinking to a closed interval and a point</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“A field is automatically a σ-field.”</dt><dd>Only on a finite Ω. The finite-or-cofinite class is a field but misses the set of squares.</dd>
+        <dt>“lim sup Aₙ is the largest Aₙ.”</dt><dd>It is the set of outcomes that lie in infinitely many of the Aₙ, which need not be any one of them; compare the bars with the rows for the rotating window.</dd>
+        <dt>“Every sequence of events has a limit.”</dt><dd>Only when lim inf = lim sup; the rotating window has none.</dd>
+        <dt>“P({b}) = 0 means b cannot occur.”</dt><dd>It means the half-open intervals around b have probabilities tending to 0; the outcome b is still in Ω.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">A convergent sequence of intervals</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-p4" class="select-label">P(A₄)<input id="ans-p4" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-lim" class="select-label">P(lim Aₙ)<input id="ans-lim" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-union" class="select-label">P(∪_{k≥2} A_k)<input id="ans-union" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 2 (September 2, 2026), notes pp. 1–5:</strong> fields and σ-fields; <strong>pp. 8–10:</strong> extension of a probability.</li>
+        <li><strong>Lecture 3 (September 9, 2026), notes pp. 1–2:</strong> intervals; <strong>pp. 3–4:</strong> limits of sets; <strong>pp. 4–8:</strong> sequential continuity; <strong>pp. 9–10:</strong> closed intervals and points.</li>
+      </ul>
+      <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>The classes, the sequences, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>
