@@ -171,3 +171,28 @@ export function practiceProblem(seed) {
   const R = matR(r11, r12, r22);
   return { R, mu, al, be, answers: { mean: al[0] * mu[0] + al[1] * mu[1], variance: quad(al, R), cov: quad(al, R, be) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from joint-gaussian.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const vec = (v, d = 3) => `(${fmt(v[0], d)}, ${fmt(v[1], d)})`;
+const par = v => (v < 0 ? `(${minus(v)})` : String(v));
+const lin = (w, name) => { const t = [[w[0], `${name}₁`], [w[1], `${name}₂`]].filter(([c]) => c !== 0).map(([c, s], i) => `${i ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : ''}${Math.abs(c) === 1 ? '' : Math.abs(c)}${s}`); return t.join(''); };
+export const problemText = P => `X is a Gaussian vector with μ = ${vec(P.mu, 0)} and R = [[${minus(P.R[0][0])}, ${minus(P.R[0][1])}], [${minus(P.R[1][0])}, ${minus(P.R[1][1])}]]. Let Y₁ = ${lin(P.al, 'X')} and Y₂ = ${lin(P.be, 'X')}. Find E Y₁, var Y₁ and cov(Y₁, Y₂).`;
+export function solutionText(P) {
+  const { al, be, R } = P;
+  return [`E Y₁ = αᵀμ with α = ${vec(al, 0)}: ${fmt(P.answers.mean, 4)}.`,
+    `var Y₁ = αᵀRα = α₁²r11 + 2α₁α₂r12 + α₂²r22 = ${par(al[0] ** 2)}·${par(R[0][0])} + 2·${par(al[0] * al[1])}·${par(R[0][1])} + ${par(al[1] ** 2)}·${par(R[1][1])} = ${fmt(P.answers.variance, 4)}.`,
+    `cov(Y₁, Y₂) = αᵀRβ with β = ${vec(be, 0)}: ${fmt(P.answers.cov, 4)}. (Y₁, Y₂) = AX is a Gaussian vector, so Y₁ and Y₂ are independent exactly when this is 0; here they ${Math.abs(P.answers.cov) < 1e-12 ? 'are' : 'are not'}.`];
+}
+export function grade(answers, raw) { return ['mean', 'variance', 'cov'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-mean', label: 'E Y₁' },
+  { id: 'ans-var', label: 'var Y₁' },
+  { id: 'ans-cov', label: 'cov(Y₁, Y₂)' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.mean), String(P.answers.variance), String(P.answers.cov)]; }

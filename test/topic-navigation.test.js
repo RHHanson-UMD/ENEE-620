@@ -42,7 +42,7 @@ const OPEN_SOURCES = ['https://ocw.mit.edu/courses/', 'https://www.probabilityco
 test('chapter section never links to restricted course storage; external links are vetted open sources', () => {
   assert.doesNotMatch(section, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   for (const [, dest] of section.matchAll(/href="([^"]+)"/g)) {
-    assert.ok(dest.startsWith('./visualizations/') || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
+    assert.ok(dest.startsWith('./visualizations/') || /^\.\/review\.html\?chapter=lectures-[0-9-]+$/.test(dest) || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
   }
 });
 

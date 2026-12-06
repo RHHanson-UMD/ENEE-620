@@ -296,3 +296,42 @@ export function checkNumeric(expected, given) {
   if (/^-?\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(s)) { const [p, q] = s.split('/').map(Number); g = q === 0 ? NaN : p / q; }
   return Number.isFinite(g) && Math.abs(g - expected) <= 0.005;
 }
+
+// ---- practice text, solution and grading (moved from the page controller) ----
+
+const fmtPractice = (n, d = 4) => (n == null ? '—' : (Math.abs(n) < 0.5 * 10 ** -d ? 0 : n).toFixed(d));
+const num = v => +v.toFixed(4);
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-pa', label: 'P(X ∈ A)' },
+  { id: 'ans-pb', label: 'P(Y ∈ B)' },
+  { id: 'ans-pab', label: 'P(X ∈ A, Y ∈ B)' },
+  { id: 'ans-ind', label: 'Does this rectangle factor?', options: [['', 'Choose…'], ['yes', 'Yes'], ['no', 'No']] },
+];
+
+/** Plain-text prompt for practiceProblem(seed). */
+export function problemText(p) {
+  return `X ~ Uniform[−${p.w}, ${p.w}] and Y = X². Let A = [−${num(p.a)}, ${num(p.a)}] for X and B = [${num(p.b)}, ${p.w * p.w}] for Y. Find the three probabilities and decide whether this rectangle factors.`;
+}
+
+/** Worked solution, one plain-text step per entry. */
+export function solutionText(p) {
+  const A = p.answers, s = Math.sqrt(p.b);
+  return [`P(X ∈ A) = 2·${num(p.a)} / ${2 * p.w} = ${fmtPractice(A.pA)}.`,
+    `P(Y ∈ B) = P(|X| ≥ ${num(s)}) = 2·(${p.w} − ${num(s)}) / ${2 * p.w} = ${fmtPractice(A.pB)}.`,
+    A.pAB > 0 ? `P(A∩B) = P(${num(s)} ≤ |X| ≤ ${num(p.a)}) = 2·(${num(p.a)} − ${num(s)}) / ${2 * p.w} = ${fmtPractice(A.pAB)}.` : `P(A∩B) = 0 because |X| ≤ ${num(p.a)} forces Y ≤ ${num(p.a * p.a)} < ${num(p.b)}.`,
+    `Product P(A)P(B) = ${fmtPractice(A.pA * A.pB)} ${A.independent ? '=' : '≠'} ${fmtPractice(A.pAB)}, so the rectangle ${A.independent ? 'factors' : 'does not factor and X, Y are dependent'}. (Cov[X,Y] = E[X³] = 0 nevertheless.)`];
+}
+
+/** One boolean per PRACTICE_FIELDS entry: three probabilities through checkNumeric (0.005 absolute), then the yes/no select. */
+export function grade(answers, raw) {
+  return [checkNumeric(answers.pA, raw[0]), checkNumeric(answers.pB, raw[1]), checkNumeric(answers.pAB, raw[2]),
+    raw[3] === (answers.independent ? 'yes' : 'no')];
+}
+
+/** Fully correct raw entries, in PRACTICE_FIELDS order. */
+export function answerKey(p) {
+  const A = p.answers;
+  return [String(A.pA), String(A.pB), String(A.pAB), A.independent ? 'yes' : 'no'];
+}

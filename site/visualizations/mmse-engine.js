@@ -268,3 +268,37 @@ export function checkNumeric(expected, given) {
   if (/^-?\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(s)) { const [p, q] = s.split('/').map(Number); g = q === 0 ? NaN : p / q; }
   return Number.isFinite(g) && Math.abs(g - expected) <= 0.005;
 }
+
+// ---- practice text, solution and grading (moved from the page controller) ----
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-a', label: 'Slope a*' },
+  { id: 'ans-b', label: 'Intercept b*' },
+  { id: 'ans-l', label: 'Linear MMSE' },
+  { id: 'ans-eq', label: 'Does E[X | Y] = Ê follow?', options: [['', 'Choose…'], ['yes', 'Yes'], ['no', 'No']] },
+];
+
+/** Plain-text prompt for practiceProblem(seed). */
+export function problemText(p) {
+  return `Only these moments are known: E X = ${p.EX}, E Y = ${p.EY}, Var X = ${p.VarX}, Var Y = ${p.VarY}, Cov(X, Y) = ${p.Cov}. Find Ê[X | Y = y] = a*·y + b* and its mean-squared error, and decide whether E[X | Y] = Ê follows.`;
+}
+
+/** Worked solution, one plain-text step per entry. */
+export function solutionText(p) {
+  const A = p.answers;
+  return [`a* = Cov/Var Y = ${p.Cov}/${p.VarY} = ${A.a}.`, `b* = E X − a*·E Y = ${p.EX} − (${A.a})(${p.EY}) = ${A.b}.`,
+    `Linear MMSE = Var X − Cov²/Var Y = ${p.VarX} − ${p.Cov * p.Cov / p.VarY} = ${A.lmmse}.`,
+    'E[X | Y] = Ê does not follow: it holds if, for example, (X, Y) is jointly Gaussian, or more generally whenever E[X | Y] is affine, but second moments alone cannot tell.'];
+}
+
+/** One boolean per PRACTICE_FIELDS entry: three numbers through checkNumeric (0.005 absolute), then the yes/no select. */
+export function grade(answers, raw) {
+  return [checkNumeric(answers.a, raw[0]), checkNumeric(answers.b, raw[1]), checkNumeric(answers.lmmse, raw[2]), raw[3] === answers.equalFollows];
+}
+
+/** Fully correct raw entries, in PRACTICE_FIELDS order. */
+export function answerKey(p) {
+  const A = p.answers;
+  return [String(A.a), String(A.b), String(A.lmmse), A.equalFollows];
+}

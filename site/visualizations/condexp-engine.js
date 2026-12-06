@@ -95,3 +95,23 @@ export function practiceProblem(seed) {
   const h = row => row.reduce((a, c, j) => a + c * j, 0) / row.reduce((a, b) => a + b, 0);
   return { rows, answers: { h0: h(rows[0]), h1: h(rows[1]), p: (rows[1][1] + rows[1][2]) / rows[1].reduce((a, b) => a + b, 0) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `X takes values 0, 1, 2 and Y takes values 0, 1. The joint counts out of 12 are: for Y = 0, (${P.rows[0].join(', ')}); for Y = 1, (${P.rows[1].join(', ')}), listed for X = 0, 1, 2. Find h(0) = E[X | Y = 0], h(1) = E[X | Y = 1] and P(X ≥ 1 | Y = 1).`;
+export function solutionText(P) {
+  const s0 = P.rows[0].reduce((a, b) => a + b, 0), s1 = P.rows[1].reduce((a, b) => a + b, 0);
+  return [`P(Y = 0) = ${s0}/12, so h(0) = (0·${P.rows[0][0]} + 1·${P.rows[0][1]} + 2·${P.rows[0][2]})/${s0} = ${fmt(P.answers.h0, 4)}.`,
+    `P(Y = 1) = ${s1}/12, so h(1) = (0·${P.rows[1][0]} + 1·${P.rows[1][1]} + 2·${P.rows[1][2]})/${s1} = ${fmt(P.answers.h1, 4)}.`,
+    `P(X ≥ 1 | Y = 1) = (${P.rows[1][1]} + ${P.rows[1][2]})/${s1} = ${fmt(P.answers.p, 4)}. As a check, E[h(Y)] = (${s0}·h(0) + ${s1}·h(1))/12 = ${fmt((s0 * P.answers.h0 + s1 * P.answers.h1) / 12, 4)}, which is E[X].`];
+}
+export function grade(answers, raw) { return ['h0', 'h1', 'p'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-h0', label: 'h(0)' },
+  { id: 'ans-h1', label: 'h(1)' },
+  { id: 'ans-p', label: 'P(X ≥ 1 | Y = 1)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.h0), String(P.answers.h1), String(P.answers.p)]; }

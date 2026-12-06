@@ -1,5 +1,6 @@
 // Controller for the discrete-continuous-laws lesson. All mathematics lives in laws-engine.js.
-import { pmfAtoms, PMFS, pmfF, pmfFplus, PDFS, spike, smallInterval, mixture, decompose, cantorF, cantorLevel, practiceProblem } from './laws-engine.js';
+import { pmfAtoms, PMFS, pmfF, pmfFplus, PDFS, spike, smallInterval, mixture, decompose, cantorF, cantorLevel, practiceProblem, problemText, solutionText, grade } from './laws-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -116,15 +117,6 @@ function updateCantor() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => String(v);
-export const problemText = P => `X is a mixture: with probability α = ${num(P.alpha)} it is uniform on [0, 2], and otherwise it is 0.5 with probability ${num(P.s)} or 1.5 with probability ${num(1 - P.s)}. With F(x) = P(X < x), find F(1), P(X = 1.5) and P(0.5 ≤ X ≤ 1.5).`;
-export function solutionText(P) {
-  const d1 = (1 - P.alpha) * P.s, d2 = (1 - P.alpha) * (1 - P.s);
-  return [`The atoms carry (1 − α)·${num(P.s)} = ${fmt(d1, 4)} at 0.5 and (1 − α)·${num(1 - P.s)} = ${fmt(d2, 4)} at 1.5. F(1) = α·(1/2) + ${fmt(d1, 4)} = ${fmt(P.answers.F1, 4)}.`,
-    `P(X = 1.5) is the jump at 1.5: ${fmt(P.answers.atom, 4)}; the uniform part gives a single point probability 0.`,
-    `P(0.5 ≤ X ≤ 1.5) = F(1.5+) − F(0.5) = α·(1/2) + ${fmt(d1, 4)} + ${fmt(d2, 4)} = ${fmt(P.answers.closed, 4)}.`];
-}
-export function grade(answers, raw) { return ['F1', 'atom', 'closed'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

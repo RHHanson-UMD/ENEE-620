@@ -74,3 +74,24 @@ export function practiceProblem(seed) {
   const B = bayes(prior, like), notLike = like.map(l => 1 - l), N = bayes(prior, notLike);
   return { prior, like, answers: { total: B.total, post1: B.post[0], postNo3: N.post[2] } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => String(v);
+export const problemText = P => `A plant buys a part from three suppliers, with shares ${P.prior.map(num).join(', ')}. Their defect rates are ${P.like.map(num).join(', ')}. A part is chosen at random. Find P(defective), P(supplier 1 | defective) and P(supplier 3 | not defective).`;
+export function solutionText(P) {
+  const j = P.prior.map((p, i) => p * P.like[i]), n = P.prior.map((p, i) => p * (1 - P.like[i])), N = n.reduce((s, v) => s + v, 0);
+  return [`Total probability: P(defective) = ${P.prior.map((p, i) => `${num(p)}·${num(P.like[i])}`).join(' + ')} = ${fmt(P.answers.total, 4)}.`,
+    `Bayes: P(supplier 1 | defective) = ${fmt(j[0], 4)}/${fmt(P.answers.total, 4)} = ${fmt(P.answers.post1, 4)}.`,
+    `With the complementary likelihoods 1 − rate: P(not defective) = ${fmt(N, 4)}, so P(supplier 3 | not defective) = ${fmt(n[2], 4)}/${fmt(N, 4)} = ${fmt(P.answers.postNo3, 4)}.`];
+}
+export function grade(answers, raw) { return ['total', 'post1', 'postNo3'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-total', label: 'P(defective)' },
+  { id: 'ans-post1', label: 'P(supplier 1 | defective)' },
+  { id: 'ans-no3', label: 'P(supplier 3 | not defective)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.total), String(P.answers.post1), String(P.answers.postNo3)]; }

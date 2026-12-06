@@ -251,3 +251,39 @@ export function checkNumeric(expected,given) {
   const ok=Math.abs(g-expected)<=Math.max(0.01,0.005*Math.abs(expected));
   return {ok,message:ok?'Correct.':'Not yet. Try the hint.'};
 }
+
+// ---- practice text, solution and grading (moved from the page controller) ----
+
+const fmtPractice = (n, d = 3) => (Math.abs(n) < 0.5 * 10 ** -d ? 0 : n).toFixed(d);
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-l1', label: 'Largest eigenvalue λ₁' },
+  { id: 'ans-l2', label: 'Smallest eigenvalue λ₂' },
+  { id: 'ans-det', label: 'det R' },
+  { id: 'ans-rank', label: 'Rank r' },
+];
+
+/** Plain-text prompt for practiceProblem(seed): the matrix line the page shows. */
+export function problemText(pr) {
+  return `R = [[${pr.R[0][0]}, ${pr.R[0][1]}], [${pr.R[1][0]}, ${pr.R[1][1]}]]`;
+}
+
+/** Worked solution, one plain-text step per entry. */
+export function solutionText(pr) {
+  const [[a, b], [, c]] = pr.R, A = pr.answers, disc = (a + c) ** 2 - 4 * A.det;
+  return [`trace = ${a + c}, det = ${a}·${c} − ${b * b} = ${A.det}.`,
+    `λ = (${a + c} ± √${disc}) / 2, so λ₁ = ${fmtPractice(A.lambda1)} and λ₂ = ${fmtPractice(A.lambda2)}.`,
+    `Rank ${A.rank}: ${A.hasDensity ? 'R is positive definite, so a Gaussian vector with this covariance has a joint density.' : 'R is singular, so a Gaussian vector with this covariance has no joint density on ℝ².'}`];
+}
+
+/** One boolean per PRACTICE_FIELDS entry, each through checkNumeric (0.01 absolute or 0.5% relative). */
+export function grade(answers, raw) {
+  return [answers.lambda1, answers.lambda2, answers.det, answers.rank].map((exp, i) => checkNumeric(exp, raw[i]).ok);
+}
+
+/** Fully correct raw entries, in PRACTICE_FIELDS order. */
+export function answerKey(pr) {
+  const A = pr.answers;
+  return [A.lambda1, A.lambda2, A.det, A.rank].map(String);
+}

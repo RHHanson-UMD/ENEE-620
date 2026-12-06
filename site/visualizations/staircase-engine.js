@@ -118,3 +118,25 @@ export function practiceProblem(seed) {
   const atoms = xs.map((x, i) => ({ x, p: ps[i] })), e = n => atoms.reduce((s, t) => s + staircase(t.x, n) * t.p, 0);
   return { atoms, answers: { e1: e(1), e2: e(2), mean: atoms.reduce((s, t) => s + t.x * t.p, 0) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `X takes the values ${P.atoms.map(a => a.x).join(', ')} with probabilities ${P.atoms.map(a => a.p).join(', ')}.`;
+export function solutionText(P) {
+  const row = n => P.atoms.map(a => `${a.x} → ${staircase(a.x, n)}`).join(', ');
+  return [`n = 1 (grid 1/2, cap 2): ${row(1)}. E[X_1] = ${P.atoms.map(a => `${staircase(a.x, 1)}·${a.p}`).join(' + ')} = ${fmt(P.answers.e1)}.`,
+    `n = 2 (grid 1/4, cap 4): ${row(2)}. E[X_2] = ${fmt(P.answers.e2)}.`,
+    `E[X] = Σ x p(x) = ${P.atoms.map(a => `${a.x}·${a.p}`).join(' + ')} = ${fmt(P.answers.mean)}, and E[X_1] ≤ E[X_2] ≤ E[X].`];
+}
+export function grade(answers, raw) {
+  return ['e1', 'e2', 'mean'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
+}
+export const PRACTICE_FIELDS = [
+  { id: 'ans-e1', label: 'E[X_1]' },
+  { id: 'ans-e2', label: 'E[X_2]' },
+  { id: 'ans-mean', label: 'E[X]' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.e1), String(P.answers.e2), String(P.answers.mean)]; }

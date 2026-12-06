@@ -99,3 +99,24 @@ export function practiceProblem(seed) {
   const u = pick([1, 1.5]), v = pick([2.5, 3]), p = pick([0.1, 0.2, 0.25]), q = pick([0.15, 0.3]), w = 1 - p - q, G = x => w * Math.min(Math.max(x / 4, 0), 1);
   return { u, v, p, q, w, answers: { Fu: G(u), le: G(u) + p, between: G(v) - G(u) + q } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => (Number.isInteger(v) ? String(v) : String(v));
+export const problemText = P => `X has an atom at u = ${num(P.u)} with mass ${num(P.p)}, an atom at v = ${num(P.v)} with mass ${num(P.q)}, and its remaining mass ${fmt(P.w, 2)} spread uniformly over [0, 4]. With F(a) = P(X < a), find F(u), P(X ≤ u) and P(u < X ≤ v).`;
+export function solutionText(P) {
+  const Gu = P.answers.Fu, Gv = P.w * (P.v / 4);
+  return [`Below u there is only the uniform part: F(u) = ${fmt(P.w, 2)} · ${num(P.u)}/4 = ${fmt(Gu, 4)}.`,
+    `P(X ≤ u) = F(u+) adds the atom at u: ${fmt(Gu, 4)} + ${num(P.p)} = ${fmt(P.answers.le, 4)}.`,
+    `P(u < X ≤ v) = F(v+) − F(u+): the uniform mass between u and v, ${fmt(Gv - Gu, 4)}, plus the atom at v, ${num(P.q)}, gives ${fmt(P.answers.between, 4)}.`];
+}
+export function grade(answers, raw) { return ['Fu', 'le', 'between'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-fu', label: 'F(u) = P(X < u)' },
+  { id: 'ans-le', label: 'P(X ≤ u)' },
+  { id: 'ans-btw', label: 'P(u < X ≤ v)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.Fu), String(P.answers.le), String(P.answers.between)]; }

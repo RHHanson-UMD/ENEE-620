@@ -127,3 +127,23 @@ export function practiceProblem(seed) {
   const q = pick([0.25, 0.4, 0.6, 0.75]), m1 = pick([-2, -1, 1, 3, 4]), m2 = pick([0.5, 1.5, 2, 5]);
   return { q, m1, m2, answers: { lin: 3 * m1 - 2, take: 3 * m2, mean: (1 - q) * m1 + q * m2 } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => fmt(v, Number.isInteger(v) ? 0 : 2);
+export const problemText = P => `Y takes the values 1 and 2 with P(Y = 2) = ${num(P.q)}. E[X | Y = 1] = ${num(P.m1)} and E[X | Y = 2] = ${num(P.m2)}. Find E[3X − 2 | Y = 1], E[(Y + 1)X | Y = 2] and E[X].`;
+export function solutionText(P) {
+  return [`Linearity and constants: E[3X − 2 | Y = 1] = 3·E[X | Y = 1] − 2 = 3·(${num(P.m1)}) − 2 = ${fmt(P.answers.lin, 4)}.`,
+    `Taking out what is known: on {Y = 2} the factor Y + 1 equals 3, so E[(Y + 1)X | Y = 2] = 3·E[X | Y = 2] = 3·${num(P.m2)} = ${fmt(P.answers.take, 4)}.`,
+    `Unbiasedness: E[X] = E[E[X | Y]] = ${num(1 - P.q)}·(${num(P.m1)}) + ${num(P.q)}·${num(P.m2)} = ${fmt(P.answers.mean, 4)}.`];
+}
+export function grade(answers, raw) { return ['lin', 'take', 'mean'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-lin', label: 'E[3X − 2 | Y = 1]' },
+  { id: 'ans-take', label: 'E[(Y + 1)X | Y = 2]' },
+  { id: 'ans-mean', label: 'E[X]' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.lin), String(P.answers.take), String(P.answers.mean)]; }

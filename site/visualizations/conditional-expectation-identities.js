@@ -1,5 +1,6 @@
 // Controller for the conditional-expectation-identities lesson. All mathematics lives in identities-engine.js.
-import { LAWS, E, closedForm, TESTS, opTest, TAKE_OUT, identities, mse, mmse, competitors, totalVariance, practiceProblem } from './identities-engine.js';
+import { LAWS, E, closedForm, TESTS, opTest, TAKE_OUT, identities, mse, mmse, competitors, totalVariance, practiceProblem, problemText, solutionText, grade } from './identities-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -91,14 +92,6 @@ function updateTv() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => fmt(v, Number.isInteger(v) ? 0 : 2);
-export const problemText = P => `Y takes the values 1 and 2 with P(Y = 2) = ${num(P.q)}. E[X | Y = 1] = ${num(P.m1)} and E[X | Y = 2] = ${num(P.m2)}. Find E[3X − 2 | Y = 1], E[(Y + 1)X | Y = 2] and E[X].`;
-export function solutionText(P) {
-  return [`Linearity and constants: E[3X − 2 | Y = 1] = 3·E[X | Y = 1] − 2 = 3·(${num(P.m1)}) − 2 = ${fmt(P.answers.lin, 4)}.`,
-    `Taking out what is known: on {Y = 2} the factor Y + 1 equals 3, so E[(Y + 1)X | Y = 2] = 3·E[X | Y = 2] = 3·${num(P.m2)} = ${fmt(P.answers.take, 4)}.`,
-    `Unbiasedness: E[X] = E[E[X | Y]] = ${num(1 - P.q)}·(${num(P.m1)}) + ${num(P.q)}·${num(P.m2)} = ${fmt(P.answers.mean, 4)}.`];
-}
-export function grade(answers, raw) { return ['lin', 'take', 'mean'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);
