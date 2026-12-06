@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULTS, SELECTS, recipeState, hAt, condProbState, versionState, vectorState, problemText, solutionText, grade, fmt } from '../site/visualizations/conditional-expectation-operator.js';
+import { DEFAULTS, SELECTS, T_RANGE, recipeState, hAt, condProbState, versionState, vectorState, problemText, solutionText, grade, fmt } from '../site/visualizations/conditional-expectation-operator.js';
 import { MODELS, VERSIONS, practiceProblem } from '../site/visualizations/condexp-engine.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
@@ -22,6 +22,12 @@ test('defaults, selects and options match the controller and engine', () => {
   assert.deepEqual(models.map(o => o[1]), Object.keys(MODELS)); for (const [, k, label] of models) assert.equal(label, MODELS[k].label, k);
   const vers = [...html.match(/<select id="vver">[\s\S]*?<\/select>/)[0].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)</g)];
   assert.deepEqual(vers.map(o => o[1]), Object.keys(VERSIONS)); for (const [, k, label] of vers) assert.equal(label.replace('&gt;', '>'), VERSIONS[k], k);
+});
+
+test('the section-02 threshold range resets per joint law and keeps the curve informative', () => {
+  assert.deepEqual(Object.keys(T_RANGE), Object.keys(MODELS));
+  const T = T_RANGE.table; assert.match(html, new RegExp(`id="pt" type="range" min="${T.min}" max="${T.max}" step="${T.step}" value="${T.start}"`));
+  for (const key of Object.keys(MODELS)) { const P = condProbState(key, T_RANGE[key].start, recipeState(key, 620).xs); assert.ok(P.hi - P.lo > 0.1 && P.avg > 0.05 && P.avg < 0.95, key); }
 });
 
 test('page states: the recipe, conditional probability, versions and the vector case agree with the engine', () => {

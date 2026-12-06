@@ -6,6 +6,9 @@ const NS = 'http://www.w3.org/2000/svg';
 export const DEFAULTS = { cy: 1, pt: 1, vy: 0.4 };
 export const SELECTS = { cmodel: 'table', vver: 'null' };
 export const N_SAMPLES = 4000, N_OMEGA = 24;
+/** Threshold range, step and starting value for section 02, per joint law, so the curve is informative for each law. */
+export const T_RANGE = { table: { min: -0.5, max: 3.5, step: 0.1, start: 1 }, plane: { min: 0, max: 1, step: 0.05, start: 0.5 }, wave: { min: -2, max: 2, step: 0.1, start: 0.5 } };
+let lastKey = null;
 
 const minus = s => String(s).replace(/-/g, '−');
 export const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
@@ -53,6 +56,7 @@ function hCurve(F, M, color) {
 function updateRecipe() {
   const key = $('cmodel').value, M = MODELS[key], seed = seedOf();
   const [a, b] = M.yRange; $('cy').min = String(a); $('cy').max = String(b); if (+$('cy').value < a || +$('cy').value > b) $('cy').value = String((a + b) / 2);
+  if (key !== lastKey) { const T = T_RANGE[key]; Object.assign($('pt'), { min: String(T.min), max: String(T.max), step: String(T.step) }); $('pt').value = String(T.start); lastKey = key; }
   const y = +$('cy').value; $('cy-value').textContent = fmt(y, 2);
   if (seed == null) { $('c-error').textContent = 'The seed must be a whole number from 0 to 4294967295.'; return; }
   $('c-error').textContent = '';
@@ -79,7 +83,7 @@ export function condProbState(key, t, xs) {
   return { avg, emp, ys, vals, lo: Math.min(...vals), hi: Math.max(...vals) };
 }
 function updateCondProb() {
-  const key = $('cmodel').value, M = MODELS[key], t = +$('pt').value; $('pt-value').textContent = fmt(t, 1);
+  const key = $('cmodel').value, M = MODELS[key], t = +$('pt').value; $('pt-value').textContent = fmt(t, 2);
   if (!cache.xs.length) return;
   const S = condProbState(key, t, cache.xs);
   $('p-avg').textContent = fmt(S.avg, 4); $('p-emp').textContent = fmt(S.emp, 4); $('p-range').textContent = `${fmt(S.lo, 3)} to ${fmt(S.hi, 3)}`;
