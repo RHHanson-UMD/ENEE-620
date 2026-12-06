@@ -36,9 +36,9 @@ test('each citation is the lesson’s own: its lecture and pages appear in that 
     const cites = [...E.body.matchAll(/<span class="ref-cite">([^<]+)<\/span>/g)].map(m => decode(m[1]));
     assert.ok(cites.length >= 1, E.id);
     for (const c of cites) {
-      const m = c.match(/^(Lecture \d+ \([A-Z][a-z]+ \d+, 2026\)), notes (pp?\. \d+(?:–\d+)?)$/); assert.ok(m, `${E.id}: ${c}`);
+      const m = c.match(/^(Lecture \d+ \([A-Z][a-z]+ \d+, 2026\)), notes ((?:pp?\. \d+(?:–\d+)?)(?: and pp?\. \d+(?:–\d+)?)*)$/); assert.ok(m, `${E.id}: ${c}`);
       const seg = sourceSegment(page, m[1]); assert.ok(seg != null, `${E.id}: ${m[1]} is not cited by ${E.slug}`);
-      assert.ok(new RegExp(`(^|[^0-9–])${m[2].replace('.', '\\.')}(?![0-9])`).test(seg), `${E.id}: ${m[2]} not in ${E.slug}'s ${m[1]} citation`);
+      for (const pages of m[2].split(' and ')) assert.ok(new RegExp(`(^|[^0-9–])${pages.replace('.', '\\.')}(?![0-9])`).test(seg), `${E.id}: ${pages} not in ${E.slug}'s ${m[1]} citation`);
     }
   }
 });
@@ -57,4 +57,23 @@ test('conventions, print styles and links', () => {
   assert.match(print, /a\[data-short\]::after\{content:" \[" attr\(data-short\) "\]"\}/); assert.match(print, /@page\{size:letter/);
   assert.match(index, /<a class="text-link" href="\.\/reference\.html">Reference sheet &rarr;<\/a>/);
   assert.doesNotMatch(html, /\bexams?\b|likely|predict|homework|recitation|transcript|\bnotes say\b|\bbut the notes\b/i);
+});
+
+test('mastery checklist: one “I can” line per entry, stored on this device under one key', async () => {
+  const { STORAGE_KEY, parseTicks, serializeTicks } = await import('../site/visualizations/reference.js');
+  const js = read('visualizations/reference.js');
+  assert.equal(STORAGE_KEY, 'enee620-mastery-v1');
+  for (const E of entries) {
+    const id = E.id.replace(/^ref-/, '');
+    assert.match(E.body, new RegExp(`<label class="ref-can" for="can-${id}"><input type="checkbox" id="can-${id}" data-mastery="${id}"> I can [^<]+\\.</label>`), E.id);
+  }
+  assert.equal((html.match(/data-mastery="/g) ?? []).length, entries.length);
+  assert.match(html, /saved only in this browser on this device, under the key <code>enee620-mastery-v1<\/code>; nothing is sent anywhere/);
+  assert.match(html, /<button id="mastery-clear" type="button"[^>]*>Clear<\/button>/);
+  assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|sessionStorage/);
+  assert.deepEqual([...parseTicks(serializeTicks(new Set(['b-2', 'a-1'])))], ['a-1', 'b-2']);
+  for (const bad of [null, '', 'x', '{"a":1}', '[1,2]', '42']) assert.equal(parseTicks(bad).size, 0, String(bad));
+  const print = css.match(/@media print\{[\s\S]*\}\s*$/)[0];
+  assert.match(print, /\.ref-mastery\{display:none!important\}|,\.ref-mastery\{display:none!important\}/);
+  assert.match(print, /\.ref-can input\{appearance:none;-webkit-appearance:none;[^}]*border:1px solid #000/); assert.match(print, /\.ref-can\{display:inline/);
 });

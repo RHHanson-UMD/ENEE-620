@@ -12,7 +12,7 @@
   <a href="#main" class="skip-link">Skip to reference</a>
   <header class="site-header"><div class="container nav-row">
     <a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
-    <nav class="site-nav" aria-label="Primary"><a href="./index.html">Course home</a><a href="./review.html">Review</a><a href="#conventions">Conventions</a></nav>
+    <nav class="site-nav" aria-label="Primary"><a href="./index.html">Course home</a><a href="./review.html">Review</a><a href="#conventions">Conventions</a><a href="#mastery">Checklist</a></nav>
     <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
   </div></header>
   <main class="container lesson ref" id="main">
@@ -28,47 +28,62 @@
         <li><strong>Conditional expectation:</strong> E[X | Y] is a random variable, h(Y), where h(y) = E[X | Y = y].</li>
       </ul>
     </section>
+    <section class="ref-mastery" id="mastery" aria-labelledby="mastery-title">
+      <h2 id="mastery-title">Mastery checklist</h2>
+      <p>Each entry has an “I can …” line. Tick the ones you are confident about. Your ticks are saved only in this browser on this device, under the key <code>enee620-mastery-v1</code>; nothing is sent anywhere. <strong>Clear</strong> removes them.</p>
+      <div class="ref-mastery-row"><span id="mastery-count" role="status" aria-live="polite">0 of 0 ticked</span><button id="mastery-clear" type="button" class="lesson-button secondary">Clear</button></div>
+    </section>
     <nav class="ref-toc" aria-label="Chapters"><ul><li><a href="#ref-lectures-21-23">Lectures 21–23: Convergence of random sequences</a></li><li><a href="#ref-lectures-19-20">Lectures 19–20: Gaussian random vectors and estimation</a></li><li><a href="#ref-lectures-17-18">Lectures 17–18: Conditional expectation and estimation</a></li><li><a href="#ref-lectures-15-16">Lectures 15–16: Conditional laws and independence</a></li><li><a href="#ref-lectures-13-14">Lectures 13–14: Independence and distribution transforms</a></li><li><a href="#ref-lectures-9-12">Lectures 9–12: Random vectors, moments and transformations</a></li><li><a href="#ref-lectures-5-8">Lectures 5–8: Random variables and expectation</a></li><li><a href="#ref-lectures-1-4">Lectures 1–4: Probability foundations</a></li></ul></nav>
     <section class="ref-chapter" id="ref-lectures-21-23" aria-labelledby="ref-lectures-21-23-title">
       <h2 id="ref-lectures-21-23-title">Lectures 21–23: Convergence of random sequences</h2>
         <article class="ref-entry" id="ref-convergence-modes-1" data-lesson="convergence-modes">
           <p class="ref-statement"><strong>The four modes.</strong> Xₙ → X almost surely if P(Xₙ → X) = 1; in probability if P(|Xₙ − X| &gt; ε) → 0 for every ε &gt; 0; in ν-th mean (ν &gt; 0) if E|Xₙ − X|^ν → 0; in distribution if Fₙ(x) → F(x) at every continuity point x of the limit CDF F.</p>
+          <label class="ref-can" for="can-convergence-modes-1"><input type="checkbox" id="can-convergence-modes-1" data-mastery="convergence-modes-1"> I can state the four modes of convergence.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 22 (November 30, 2026), notes pp. 2–12</span> · <a class="ref-lesson" href="./visualizations/convergence-modes.html" data-short="convergence-modes">Modes of convergence: the map and its counterexamples</a></p>
         </article>
         <article class="ref-entry" id="ref-convergence-modes-2" data-lesson="convergence-modes">
           <p class="ref-statement"><strong>Implications.</strong> a.s. ⇒ in probability, ν-th mean ⇒ in probability, and in probability ⇒ in distribution. The other directions fail in general, and a.s. and ν-th mean do not imply each other.</p>
+          <label class="ref-can" for="can-convergence-modes-2"><input type="checkbox" id="can-convergence-modes-2" data-mastery="convergence-modes-2"> I can say which implications between the modes hold and which fail.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 22 (November 30, 2026), notes pp. 2–12</span>; <span class="ref-cite">Lecture 23 (December 2, 2026), notes pp. 1–11</span> · <a class="ref-lesson" href="./visualizations/convergence-modes.html" data-short="convergence-modes">Modes of convergence: the map and its counterexamples</a></p>
         </article>
         <article class="ref-entry" id="ref-convergence-modes-3" data-lesson="convergence-modes">
           <p class="ref-statement"><strong>Borel–Cantelli lemmas.</strong> If Σ P(Aₙ) &lt; ∞, then P(Aₙ infinitely often) = 0. If the Aₙ are independent and Σ P(Aₙ) = ∞, then P(Aₙ infinitely often) = 1; the second lemma needs independence.</p>
+          <label class="ref-can" for="can-convergence-modes-3"><input type="checkbox" id="can-convergence-modes-3" data-mastery="convergence-modes-3"> I can apply both Borel–Cantelli lemmas and say why the second needs independence.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 23 (December 2, 2026), notes pp. 1–11</span> · <a class="ref-lesson" href="./visualizations/convergence-modes.html" data-short="convergence-modes">Modes of convergence: the map and its counterexamples</a></p>
         </article>
         <article class="ref-entry" id="ref-jensen-inequality-1" data-lesson="jensen-inequality">
           <p class="ref-statement"><strong>Convexity.</strong> g is convex if g(λx + (1 − λ)y) ≤ λg(x) + (1 − λ)g(y) for all x, y and λ ∈ [0, 1]: every chord lies on or above the graph. Values +∞ are allowed. g is concave if −g is convex.</p>
+          <label class="ref-can" for="can-jensen-inequality-1"><input type="checkbox" id="can-jensen-inequality-1" data-mastery="jensen-inequality-1"> I can check convexity with the chord inequality.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 23 (December 2, 2026), notes pp. 13–15</span> · <a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/convexity/" data-short="math/convexity">Math Concepts: convexity</a></p>
         </article>
         <article class="ref-entry" id="ref-jensen-inequality-2" data-lesson="jensen-inequality">
           <p class="ref-statement"><strong>Jensen&#x27;s inequality.</strong> If g is convex and E|X| &lt; ∞, then g(EX) ≤ E g(X); the proof uses a supporting line at EX. For concave g the inequality reverses. The gap E g(X) − g(EX) vanishes if g is affine or X is almost surely constant.</p>
+          <label class="ref-can" for="can-jensen-inequality-2"><input type="checkbox" id="can-jensen-inequality-2" data-mastery="jensen-inequality-2"> I can apply Jensen&#x27;s inequality and say when its gap vanishes.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 23 (December 2, 2026), notes pp. 13–15</span> · <a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-jensen-inequality-3" data-lesson="jensen-inequality">
           <p class="ref-statement"><strong>Consequences.</strong> E X² ≥ (EX)², (E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1, and the AM–GM inequality all follow from Jensen.</p>
+          <label class="ref-can" for="can-jensen-inequality-3"><input type="checkbox" id="can-jensen-inequality-3" data-mastery="jensen-inequality-3"> I can derive E X² ≥ (EX)² and AM–GM from Jensen&#x27;s inequality.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 23 (December 2, 2026), notes pp. 13–15</span> · <a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/convexity/" data-short="math/convexity">Math Concepts: convexity</a></p>
         </article>
         <article class="ref-entry" id="ref-real-sequences-cauchy-1" data-lesson="real-sequences-cauchy">
           <p class="ref-statement"><strong>Convergence of a real sequence.</strong> xₙ → x if for every ε &gt; 0 there is N(ε) with |xₙ − x| &lt; ε for all n ≥ N(ε). Bounded monotone sequences converge.</p>
+          <label class="ref-can" for="can-real-sequences-cauchy-1"><input type="checkbox" id="can-real-sequences-cauchy-1" data-mastery="real-sequences-cauchy-1"> I can find N(ε) for a convergent real sequence.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 21 (November 23, 2026), notes pp. 9–11</span> · <a class="ref-lesson" href="./visualizations/real-sequences-cauchy.html" data-short="real-sequences-cauchy">Real sequences, lim sup, lim inf and Cauchy criteria</a></p>
         </article>
         <article class="ref-entry" id="ref-real-sequences-cauchy-2" data-lesson="real-sequences-cauchy">
           <p class="ref-statement"><strong>lim sup and lim inf.</strong> lim sup xₙ = limₙ sup_{k≥n} x_k and lim inf xₙ = limₙ inf_{k≥n} x_k, with values in [−∞, ∞]. xₙ converges exactly when they are equal and finite. For sets, the indicator of lim sup Aₙ is lim sup of the indicators, and likewise for lim inf.</p>
+          <label class="ref-can" for="can-real-sequences-cauchy-2"><input type="checkbox" id="can-real-sequences-cauchy-2" data-mastery="real-sequences-cauchy-2"> I can compute lim sup and lim inf as limits of tail sup and inf.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 22 (November 30, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/real-sequences-cauchy.html" data-short="real-sequences-cauchy">Real sequences, lim sup, lim inf and Cauchy criteria</a></p>
         </article>
         <article class="ref-entry" id="ref-real-sequences-cauchy-3" data-lesson="real-sequences-cauchy">
           <p class="ref-statement"><strong>Cauchy criterion.</strong> A real sequence converges if and only if sup_{k≥1} |x_{n+k} − xₙ| → 0 as n → ∞.</p>
+          <label class="ref-can" for="can-real-sequences-cauchy-3"><input type="checkbox" id="can-real-sequences-cauchy-3" data-mastery="real-sequences-cauchy-3"> I can apply the Cauchy criterion to a real sequence.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 21 (November 23, 2026), notes p. 10</span> · <a class="ref-lesson" href="./visualizations/real-sequences-cauchy.html" data-short="real-sequences-cauchy">Real sequences, lim sup, lim inf and Cauchy criteria</a></p>
         </article>
         <article class="ref-entry" id="ref-real-sequences-cauchy-4" data-lesson="real-sequences-cauchy">
           <p class="ref-statement"><strong>Criteria for each mode.</strong> Almost surely: Xₙ(ω) is Cauchy for almost every ω. In probability: sup_{k≥1} P(|X_{n+k} − Xₙ| &gt; ε) → 0 for every ε &gt; 0. In ν-th mean (ν &gt; 0): sup_{k≥1} E|X_{n+k} − Xₙ|^ν → 0.</p>
+          <label class="ref-can" for="can-real-sequences-cauchy-4"><input type="checkbox" id="can-real-sequences-cauchy-4" data-mastery="real-sequences-cauchy-4"> I can state a Cauchy-type criterion for each mode of convergence.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 22 (November 30, 2026), notes p. 6</span> · <a class="ref-lesson" href="./visualizations/real-sequences-cauchy.html" data-short="real-sequences-cauchy">Real sequences, lim sup, lim inf and Cauchy criteria</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
     </section>
@@ -76,30 +91,37 @@
       <h2 id="ref-lectures-19-20-title">Lectures 19–20: Gaussian random vectors and estimation</h2>
         <article class="ref-entry" id="ref-joint-gaussian-1" data-lesson="joint-gaussian">
           <p class="ref-statement"><strong>Definition.</strong> X ∈ ℝⁿ is a Gaussian vector if every linear combination aᵀX is a scalar Gaussian, where a constant counts as N(m, 0).</p>
+          <label class="ref-can" for="can-joint-gaussian-1"><input type="checkbox" id="can-joint-gaussian-1" data-mastery="joint-gaussian-1"> I can state the projection definition of a Gaussian vector.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 19 (November 10, 2026), notes p. 2</span> · <a class="ref-lesson" href="./visualizations/joint-gaussian.html" data-short="joint-gaussian">Gaussian vectors: every projection is Gaussian</a></p>
         </article>
         <article class="ref-entry" id="ref-joint-gaussian-2" data-lesson="joint-gaussian">
           <p class="ref-statement"><strong>Characteristic function.</strong> A Gaussian vector is determined by its mean μ and covariance R, which is positive semidefinite: φ_X(u) = exp(iuᵀμ − uᵀRu/2).</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 19 (November 10, 2026), notes pp. 3–4</span>; <span class="ref-cite">Lecture 19 (November 10, 2026), notes pp. 4–5</span> · <a class="ref-lesson" href="./visualizations/joint-gaussian.html" data-short="joint-gaussian">Gaussian vectors: every projection is Gaussian</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
+          <label class="ref-can" for="can-joint-gaussian-2"><input type="checkbox" id="can-joint-gaussian-2" data-mastery="joint-gaussian-2"> I can write the characteristic function of a Gaussian vector from μ and R.</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 19 (November 10, 2026), notes pp. 3–4 and pp. 4–5</span> · <a class="ref-lesson" href="./visualizations/joint-gaussian.html" data-short="joint-gaussian">Gaussian vectors: every projection is Gaussian</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
         </article>
         <article class="ref-entry" id="ref-joint-gaussian-3" data-lesson="joint-gaussian">
           <p class="ref-statement"><strong>Affine maps and independence.</strong> AX + b is Gaussian with mean Aμ + b and covariance ARAᵀ. Components of a Gaussian vector that are uncorrelated are independent; this needs the joint Gaussian assumption.</p>
+          <label class="ref-can" for="can-joint-gaussian-3"><input type="checkbox" id="can-joint-gaussian-3" data-mastery="joint-gaussian-3"> I can find the law of AX + b for a Gaussian vector X.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 19 (November 10, 2026), notes pp. 6–8</span> · <a class="ref-lesson" href="./visualizations/joint-gaussian.html" data-short="joint-gaussian">Gaussian vectors: every projection is Gaussian</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/multivariate-gaussian/" data-short="math/multivariate-gaussian">Math Concepts: the multivariate Gaussian</a></p>
         </article>
         <article class="ref-entry" id="ref-joint-gaussian-4" data-lesson="joint-gaussian">
           <p class="ref-statement"><strong>Density.</strong> If R is positive definite, f(x) = exp(−(x − μ)ᵀR⁻¹(x − μ)/2) / ((2π)^{n/2} √det R). If R is singular there is no density, and X lies in the affine set μ + range(R).</p>
+          <label class="ref-can" for="can-joint-gaussian-4"><input type="checkbox" id="can-joint-gaussian-4" data-mastery="joint-gaussian-4"> I can write the Gaussian density when R is positive definite and say where X lives when R is singular.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026), notes pp. 6–10</span> · <a class="ref-lesson" href="./visualizations/joint-gaussian.html" data-short="joint-gaussian">Gaussian vectors: every projection is Gaussian</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/determinants-inverses/" data-short="math/determinants-inverses">Math Concepts: determinants and inverses</a></p>
         </article>
         <article class="ref-entry" id="ref-gaussian-conditioning-1" data-lesson="gaussian-conditioning">
           <p class="ref-statement"><strong>Scalar Gaussian conditioning.</strong> For jointly Gaussian X and Y, E[X | Y = y] = μX + ρ(σX/σY)(y − μY), which is affine in y, and the conditional variance σX²(1 − ρ²) is also the minimum mean-square error.</p>
+          <label class="ref-can" for="can-gaussian-conditioning-1"><input type="checkbox" id="can-gaussian-conditioning-1" data-mastery="gaussian-conditioning-1"> I can compute E[X | Y = y] and the conditional variance for jointly Gaussian X and Y.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/gaussian-conditioning.html" data-short="gaussian-conditioning">Gaussian conditional estimation</a></p>
         </article>
         <article class="ref-entry" id="ref-covariance-eigenbasis-1" data-lesson="covariance-eigenbasis">
           <p class="ref-statement"><strong>Eigenbasis.</strong> R = QΛQᵀ with orthonormal eigenvectors: the eigenvectors are the axes of the probability ellipses, and the eigenvalues are the variances along them.</p>
+          <label class="ref-can" for="can-covariance-eigenbasis-1"><input type="checkbox" id="can-covariance-eigenbasis-1" data-mastery="covariance-eigenbasis-1"> I can diagonalize a covariance matrix and read the axes of its probability ellipses.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026), notes pp. 4–10</span> · <a class="ref-lesson" href="./visualizations/covariance-eigenbasis.html" data-short="covariance-eigenbasis">Covariance eigenbasis and singular Gaussians</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/" data-short="math/eigenvalues-eigenvectors">Math Concepts: eigenvalues and eigenvectors</a></p>
         </article>
         <article class="ref-entry" id="ref-covariance-eigenbasis-2" data-lesson="covariance-eigenbasis">
           <p class="ref-statement"><strong>Independent representation.</strong> R = P·diag(I_r, 0)·Pᵀ with P nonsingular and r = rank R. Then Z = P⁻¹(X − μ) has independent components, and X has a joint density exactly when r = n.</p>
+          <label class="ref-can" for="can-covariance-eigenbasis-2"><input type="checkbox" id="can-covariance-eigenbasis-2" data-mastery="covariance-eigenbasis-2"> I can decide from rank R whether a Gaussian vector has a joint density.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 20 (November 16, 2026), notes pp. 4–10</span> · <a class="ref-lesson" href="./visualizations/covariance-eigenbasis.html" data-short="covariance-eigenbasis">Covariance eigenbasis and singular Gaussians</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
         </article>
     </section>
@@ -107,38 +129,47 @@
       <h2 id="ref-lectures-17-18-title">Lectures 17–18: Conditional expectation and estimation</h2>
         <article class="ref-entry" id="ref-conditional-expectation-operator-1" data-lesson="conditional-expectation-operator">
           <p class="ref-statement"><strong>E[X | Y] as a random variable.</strong> With h(y) = E[X | Y = y], the conditional expectation is the random variable E[X | Y] = h(Y), and E[h(Y)] = E[X].</p>
+          <label class="ref-can" for="can-conditional-expectation-operator-1"><input type="checkbox" id="can-conditional-expectation-operator-1" data-mastery="conditional-expectation-operator-1"> I can compute h(y) = E[X | Y = y] and form the random variable h(Y).</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 3–5</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-operator.html" data-short="conditional-expectation-operator">E[X | Y]: from a function of y to a random variable</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-expectation-operator-2" data-lesson="conditional-expectation-operator">
           <p class="ref-statement"><strong>Essential uniqueness.</strong> Two versions of h that differ only on a set of y with probability 0 under Y give the same E[X | Y] with probability 1.</p>
+          <label class="ref-can" for="can-conditional-expectation-operator-2"><input type="checkbox" id="can-conditional-expectation-operator-2" data-mastery="conditional-expectation-operator-2"> I can explain why versions of h that differ on a null set give the same E[X | Y].</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 1–3</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-operator.html" data-short="conditional-expectation-operator">E[X | Y]: from a function of y to a random variable</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-expectation-operator-3" data-lesson="conditional-expectation-operator">
           <p class="ref-statement"><strong>Conditional probability.</strong> P(A | Y) = E[1_A | Y], a random variable.</p>
+          <label class="ref-can" for="can-conditional-expectation-operator-3"><input type="checkbox" id="can-conditional-expectation-operator-3" data-mastery="conditional-expectation-operator-3"> I can read P(A | Y) as E[1_A | Y].</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 4–5</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-operator.html" data-short="conditional-expectation-operator">E[X | Y]: from a function of y to a random variable</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
         </article>
         <article class="ref-entry" id="ref-tower-smoothing-1" data-lesson="tower-smoothing">
           <p class="ref-statement"><strong>Smoothing.</strong> If W is a function of V, then E[E[X | V] | W] = E[X | W] and E[E[X | W] | V] = E[X | W]; in particular E[E[X | Y, Z] | Y] = E[X | Y]. The identity can fail when the coarser variable is not a function of the finer one.</p>
+          <label class="ref-can" for="can-tower-smoothing-1"><input type="checkbox" id="can-tower-smoothing-1" data-mastery="tower-smoothing-1"> I can apply both orders of the tower property.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 2–3</span> · <a class="ref-lesson" href="./visualizations/tower-smoothing.html" data-short="tower-smoothing">The tower property: projecting in two steps</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-tower-smoothing-2" data-lesson="tower-smoothing">
           <p class="ref-statement"><strong>Conditioning first, then pulling out.</strong> E[l(Z)X | Y] = E[l(Z) E[X | Y, Z] | Y].</p>
+          <label class="ref-can" for="can-tower-smoothing-2"><input type="checkbox" id="can-tower-smoothing-2" data-mastery="tower-smoothing-2"> I can condition on (Y, Z) first and then pull out a known factor.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 3–4</span> · <a class="ref-lesson" href="./visualizations/tower-smoothing.html" data-short="tower-smoothing">The tower property: projecting in two steps</a></p>
         </article>
         <article class="ref-entry" id="ref-tower-smoothing-3" data-lesson="tower-smoothing">
           <p class="ref-statement"><strong>Equivalent observations.</strong> One-to-one relabellings of Y give the same conditional expectation: E[X | f(Y)] = E[X | Y] when f is one-to-one.</p>
+          <label class="ref-can" for="can-tower-smoothing-3"><input type="checkbox" id="can-tower-smoothing-3" data-mastery="tower-smoothing-3"> I can recognize when two observations give the same conditional expectation.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 4–5</span> · <a class="ref-lesson" href="./visualizations/tower-smoothing.html" data-short="tower-smoothing">The tower property: projecting in two steps</a></p>
         </article>
         <article class="ref-entry" id="ref-mmse-orthogonality-1" data-lesson="mmse-orthogonality">
           <p class="ref-statement"><strong>Orthogonality principle.</strong> E[X | Y] is the function g(Y), unique with probability 1, with E[(X − g(Y)) l(Y)] = 0 for every square-integrable l(Y).</p>
+          <label class="ref-can" for="can-mmse-orthogonality-1"><input type="checkbox" id="can-mmse-orthogonality-1" data-mastery="mmse-orthogonality-1"> I can use the orthogonality principle to check a candidate for E[X | Y].</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 1–10</span> · <a class="ref-lesson" href="./visualizations/mmse-orthogonality.html" data-short="mmse-orthogonality">MMSE estimation and the orthogonality principle</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-mmse-orthogonality-2" data-lesson="mmse-orthogonality">
           <p class="ref-statement"><strong>MMSE property.</strong> E[X | Y] minimizes E(X − g(Y))² over all square-integrable functions g(Y).</p>
+          <label class="ref-can" for="can-mmse-orthogonality-2"><input type="checkbox" id="can-mmse-orthogonality-2" data-mastery="mmse-orthogonality-2"> I can explain why E[X | Y] has the smallest mean-square error.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 1–10</span> · <a class="ref-lesson" href="./visualizations/mmse-orthogonality.html" data-short="mmse-orthogonality">MMSE estimation and the orthogonality principle</a></p>
         </article>
         <article class="ref-entry" id="ref-mmse-orthogonality-3" data-lesson="mmse-orthogonality">
           <p class="ref-statement"><strong>Linear MMSE.</strong> Over affine estimators aY + b with Var Y &gt; 0, the best is Ê[X | Y] = a*Y + b* with a* = Cov(X, Y)/Var Y and b* = E X − a* E Y. Its mean-square error is Var X − Cov(X, Y)²/Var Y.</p>
+          <label class="ref-can" for="can-mmse-orthogonality-3"><input type="checkbox" id="can-mmse-orthogonality-3" data-mastery="mmse-orthogonality-3"> I can compute the linear MMSE coefficients and their mean-square error.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 18 (November 9, 2026), notes pp. 1–8</span> · <a class="ref-lesson" href="./visualizations/mmse-orthogonality.html" data-short="mmse-orthogonality">MMSE estimation and the orthogonality principle</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
         </article>
     </section>
@@ -146,42 +177,52 @@
       <h2 id="ref-lectures-15-16-title">Lectures 15–16: Conditional laws and independence</h2>
         <article class="ref-entry" id="ref-conditioning-limits-1" data-lesson="conditioning-limits">
           <p class="ref-statement"><strong>Conditioning on a point.</strong> When P(Y = y) = 0, conditioning on {Y = y} is defined as a limit over shrinking cells around y. Where f_Y(y) &gt; 0, the conditional density is f_{X|Y}(x | y) = f_XY(x, y)/f_Y(y).</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 2–6</span>; <span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 7–8</span> · <a class="ref-lesson" href="./visualizations/conditioning-limits.html" data-short="conditioning-limits">Conditioning on a probability-zero event</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
+          <label class="ref-can" for="can-conditioning-limits-1"><input type="checkbox" id="can-conditioning-limits-1" data-mastery="conditioning-limits-1"> I can define conditioning on a probability-zero event as a limit, and use f_XY/f_Y where f_Y &gt; 0.</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 2–6 and pp. 7–8</span> · <a class="ref-lesson" href="./visualizations/conditioning-limits.html" data-short="conditioning-limits">Conditioning on a probability-zero event</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
         </article>
         <article class="ref-entry" id="ref-conditioning-limits-2" data-lesson="conditioning-limits">
           <p class="ref-statement"><strong>Total probability and Bayes.</strong> f_X(x) = ∫ f_{X|Y}(x | y) f_Y(y) dy, and f_{Y|X}(y | x) = f_{X|Y}(x | y) f_Y(y)/f_X(x) where f_X(x) &gt; 0.</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 8–9</span>; <span class="ref-cite">Lecture 15 (October 28, 2026), notes p. 10</span> · <a class="ref-lesson" href="./visualizations/conditioning-limits.html" data-short="conditioning-limits">Conditioning on a probability-zero event</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/bayes-rule/" data-short="math/bayes-rule">Math Concepts: Bayes&#x27; rule</a></p>
+          <label class="ref-can" for="can-conditioning-limits-2"><input type="checkbox" id="can-conditioning-limits-2" data-mastery="conditioning-limits-2"> I can apply total probability and Bayes in density form.</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 8–9 and p. 10</span> · <a class="ref-lesson" href="./visualizations/conditioning-limits.html" data-short="conditioning-limits">Conditioning on a probability-zero event</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/bayes-rule/" data-short="math/bayes-rule">Math Concepts: Bayes&#x27; rule</a></p>
         </article>
         <article class="ref-entry" id="ref-conditioning-limits-3" data-lesson="conditioning-limits">
           <p class="ref-statement"><strong>Density of a sum.</strong> Conditioning on Y gives the density of X + Y; for independent X and Y it is the convolution f_X * f_Y.</p>
+          <label class="ref-can" for="can-conditioning-limits-3"><input type="checkbox" id="can-conditioning-limits-3" data-mastery="conditioning-limits-3"> I can find the density of a sum by conditioning.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 15 (October 28, 2026), notes pp. 11–12</span> · <a class="ref-lesson" href="./visualizations/conditioning-limits.html" data-short="conditioning-limits">Conditioning on a probability-zero event</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-expectation-identities-1" data-lesson="conditional-expectation-identities">
           <p class="ref-statement"><strong>Linearity and unbiasedness.</strong> E[aX + bZ + c | Y] = aE[X | Y] + bE[Z | Y] + c, and E[E[X | Y]] = E[X].</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-1"><input type="checkbox" id="can-conditional-expectation-identities-1" data-mastery="conditional-expectation-identities-1"> I can apply linearity and unbiasedness of conditional expectation.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 3–5</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-expectation-identities-2" data-lesson="conditional-expectation-identities">
           <p class="ref-statement"><strong>Best constant and best function.</strong> E[X] is the constant with the smallest mean-square error, and E[X | Y] has the smallest mean-square error among functions of Y.</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-2"><input type="checkbox" id="can-conditional-expectation-identities-2" data-mastery="conditional-expectation-identities-2"> I can say why E[X] is the best constant estimator.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 5–7</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-expectation-identities-3" data-lesson="conditional-expectation-identities">
           <p class="ref-statement"><strong>Independence.</strong> If X is independent of Y, then E[X | Y] = E[X].</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-3"><input type="checkbox" id="can-conditional-expectation-identities-3" data-mastery="conditional-expectation-identities-3"> I can use independence to simplify E[X | Y].</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 8–9</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-expectation-identities-4" data-lesson="conditional-expectation-identities">
           <p class="ref-statement"><strong>Taking out what is known.</strong> E[g(Y)X | Y] = g(Y)E[X | Y].</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-4"><input type="checkbox" id="can-conditional-expectation-identities-4" data-mastery="conditional-expectation-identities-4"> I can take out what is known in E[g(Y)X | Y].</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 17 (November 4, 2026), notes pp. 9–10</span> · <a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-independence-1" data-lesson="conditional-independence">
           <p class="ref-statement"><strong>Events.</strong> A and B are conditionally independent given C, with P(C) &gt; 0, if P(A ∩ B | C) = P(A | C)P(B | C).</p>
+          <label class="ref-can" for="can-conditional-independence-1"><input type="checkbox" id="can-conditional-independence-1" data-mastery="conditional-independence-1"> I can check conditional independence of two events given a third.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 5–6</span> · <a class="ref-lesson" href="./visualizations/conditional-independence.html" data-short="conditional-independence">Conditional independence: neither implies the other</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-independence-2" data-lesson="conditional-independence">
           <p class="ref-statement"><strong>Random variables.</strong> X and Z are conditionally independent given Y if their joint conditional law given Y = y factors for every y. Independence does not imply conditional independence, and conditional independence does not imply independence.</p>
+          <label class="ref-can" for="can-conditional-independence-2"><input type="checkbox" id="can-conditional-independence-2" data-mastery="conditional-independence-2"> I can check conditional independence of random variables by factorization.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/conditional-independence.html" data-short="conditional-independence">Conditional independence: neither implies the other</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-independence-3" data-lesson="conditional-independence">
           <p class="ref-statement"><strong>Grouping.</strong> For a mutually independent family, functions of disjoint subfamilies are independent.</p>
+          <label class="ref-can" for="can-conditional-independence-3"><input type="checkbox" id="can-conditional-independence-3" data-mastery="conditional-independence-3"> I can apply the grouping property of a mutually independent family.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 16 (November 2, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/conditional-independence.html" data-short="conditional-independence">Conditional independence: neither implies the other</a></p>
         </article>
     </section>
@@ -189,34 +230,42 @@
       <h2 id="ref-lectures-13-14-title">Lectures 13–14: Independence and distribution transforms</h2>
         <article class="ref-entry" id="ref-characteristic-functions-1" data-lesson="characteristic-functions">
           <p class="ref-statement"><strong>Basic properties.</strong> φ_X(u) = E[e^{iuX}] exists for every random variable, with φ_X(0) = 1 and |φ_X(u)| ≤ 1. The moment generating function ψ_X(s) = E[e^{sX}] may be finite only for some s.</p>
+          <label class="ref-can" for="can-characteristic-functions-1"><input type="checkbox" id="can-characteristic-functions-1" data-mastery="characteristic-functions-1"> I can state the basic properties of a characteristic function.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 12 (October 19, 2026), notes pp. 5–9</span> · <a class="ref-lesson" href="./visualizations/characteristic-functions.html" data-short="characteristic-functions">Characteristic functions: affine maps, sums and moments</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/fourier-transform/" data-short="math/fourier-transform">Math Concepts: the Fourier transform</a></p>
         </article>
         <article class="ref-entry" id="ref-characteristic-functions-2" data-lesson="characteristic-functions">
           <p class="ref-statement"><strong>Moments.</strong> If E|X| &lt; ∞ then φ_X′(0) = iE[X]; if E[X²] &lt; ∞ then φ_X″(0) = −E[X²].</p>
+          <label class="ref-can" for="can-characteristic-functions-2"><input type="checkbox" id="can-characteristic-functions-2" data-mastery="characteristic-functions-2"> I can read the first two moments from derivatives of φ at 0.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 12 (October 19, 2026), notes pp. 5–9</span> · <a class="ref-lesson" href="./visualizations/characteristic-functions.html" data-short="characteristic-functions">Characteristic functions: affine maps, sums and moments</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/moment-generating-functions/" data-short="math/moment-generating-functions">Math Concepts: moment generating functions</a></p>
         </article>
         <article class="ref-entry" id="ref-characteristic-functions-3" data-lesson="characteristic-functions">
           <p class="ref-statement"><strong>Affine maps and sums.</strong> For Y = AX + b, φ_Y(v) = e^{ivᵀb} φ_X(Aᵀv). For independent X and Y, φ_{X+Y} = φ_X φ_Y.</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 13 (October 21, 2026), notes pp. 1–4</span>; <span class="ref-cite">Lecture 13 (October 21, 2026), notes pp. 10–11</span> · <a class="ref-lesson" href="./visualizations/characteristic-functions.html" data-short="characteristic-functions">Characteristic functions: affine maps, sums and moments</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
+          <label class="ref-can" for="can-characteristic-functions-3"><input type="checkbox" id="can-characteristic-functions-3" data-mastery="characteristic-functions-3"> I can find the characteristic function of an affine map or of a sum of independent variables.</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 13 (October 21, 2026), notes pp. 1–4 and pp. 10–11</span> · <a class="ref-lesson" href="./visualizations/characteristic-functions.html" data-short="characteristic-functions">Characteristic functions: affine maps, sums and moments</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-independent-random-vectors-1" data-lesson="independent-random-vectors">
           <p class="ref-statement"><strong>Factorization.</strong> X and Y are independent exactly when the joint CDF factors, F(x, y) = F_X(x)F_Y(y); equivalently the joint pmf or pdf factors.</p>
+          <label class="ref-can" for="can-independent-random-vectors-1"><input type="checkbox" id="can-independent-random-vectors-1" data-mastery="independent-random-vectors-1"> I can test independence by factoring a joint CDF, pmf or pdf.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 13 (October 21, 2026), notes pp. 5–6</span> · <a class="ref-lesson" href="./visualizations/independent-random-vectors.html" data-short="independent-random-vectors">Independent random vectors: factor the law</a></p>
         </article>
         <article class="ref-entry" id="ref-independent-random-vectors-2" data-lesson="independent-random-vectors">
           <p class="ref-statement"><strong>Mutual and pairwise.</strong> Mutual independence implies pairwise independence, but not conversely.</p>
+          <label class="ref-can" for="can-independent-random-vectors-2"><input type="checkbox" id="can-independent-random-vectors-2" data-mastery="independent-random-vectors-2"> I can tell pairwise from mutual independence.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 13 (October 21, 2026), notes pp. 6–7</span> · <a class="ref-lesson" href="./visualizations/independent-random-vectors.html" data-short="independent-random-vectors">Independent random vectors: factor the law</a></p>
         </article>
         <article class="ref-entry" id="ref-independent-random-vectors-3" data-lesson="independent-random-vectors">
           <p class="ref-statement"><strong>Functions and products.</strong> Functions g(X) and h(Y) of independent vectors are independent. For independent integrable X and Y, E[XY] = E[X]E[Y].</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 13 (October 21, 2026), notes p. 9</span>; <span class="ref-cite">Lecture 13 (October 21, 2026), notes pp. 10–11</span> · <a class="ref-lesson" href="./visualizations/independent-random-vectors.html" data-short="independent-random-vectors">Independent random vectors: factor the law</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
+          <label class="ref-can" for="can-independent-random-vectors-3"><input type="checkbox" id="can-independent-random-vectors-3" data-mastery="independent-random-vectors-3"> I can use independence of functions and E[XY] = E[X]E[Y].</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 13 (October 21, 2026), notes p. 9 and pp. 10–11</span> · <a class="ref-lesson" href="./visualizations/independent-random-vectors.html" data-short="independent-random-vectors">Independent random vectors: factor the law</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-uncorrelated-dependent-1" data-lesson="uncorrelated-dependent">
           <p class="ref-statement"><strong>Independent implies uncorrelated.</strong> If X and Y are independent with finite variances, then Cov[X, Y] = 0. The converse fails in general; for jointly Gaussian X and Y it holds.</p>
+          <label class="ref-can" for="can-uncorrelated-dependent-1"><input type="checkbox" id="can-uncorrelated-dependent-1" data-mastery="uncorrelated-dependent-1"> I can explain why independence implies zero covariance, and when the converse holds.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 14 (October 26, 2026), notes pp. 1–6</span> · <a class="ref-lesson" href="./visualizations/uncorrelated-dependent.html" data-short="uncorrelated-dependent">Uncorrelated is not independent</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
         </article>
         <article class="ref-entry" id="ref-uncorrelated-dependent-2" data-lesson="uncorrelated-dependent">
           <p class="ref-statement"><strong>Proving dependence.</strong> One pair of sets A, B with P(X ∈ A, Y ∈ B) ≠ P(X ∈ A)P(Y ∈ B) shows that X and Y are dependent.</p>
+          <label class="ref-can" for="can-uncorrelated-dependent-2"><input type="checkbox" id="can-uncorrelated-dependent-2" data-mastery="uncorrelated-dependent-2"> I can prove dependence with one pair of sets.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 14 (October 26, 2026), notes pp. 1–6</span> · <a class="ref-lesson" href="./visualizations/uncorrelated-dependent.html" data-short="uncorrelated-dependent">Uncorrelated is not independent</a></p>
         </article>
     </section>
@@ -224,34 +273,42 @@
       <h2 id="ref-lectures-9-12-title">Lectures 9–12: Random vectors, moments and transformations</h2>
         <article class="ref-entry" id="ref-joint-distributions-1" data-lesson="joint-distributions">
           <p class="ref-statement"><strong>Joint CDF and marginals.</strong> F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂). Each marginal CDF is a limit: F_{X₁}(a₁) = lim_{a₂→∞} F(a₁, a₂).</p>
+          <label class="ref-can" for="can-joint-distributions-1"><input type="checkbox" id="can-joint-distributions-1" data-mastery="joint-distributions-1"> I can read marginal CDFs as limits of a joint CDF.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 8 (September 28, 2026), notes pp. 2–4</span> · <a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a></p>
         </article>
         <article class="ref-entry" id="ref-joint-distributions-2" data-lesson="joint-distributions">
           <p class="ref-statement"><strong>Rectangles.</strong> P(a₁ ≤ X₁ &lt; b₁, a₂ ≤ X₂ &lt; b₂) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂).</p>
+          <label class="ref-can" for="can-joint-distributions-2"><input type="checkbox" id="can-joint-distributions-2" data-mastery="joint-distributions-2"> I can compute a rectangle probability from four corner values of F.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 9 (September 30, 2026), notes pp. 2–4</span> · <a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a></p>
         </article>
         <article class="ref-entry" id="ref-joint-distributions-3" data-lesson="joint-distributions">
           <p class="ref-statement"><strong>Laws without a joint density.</strong> A law carried by a curve has no joint pdf, although its marginals may have densities.</p>
+          <label class="ref-can" for="can-joint-distributions-3"><input type="checkbox" id="can-joint-distributions-3" data-mastery="joint-distributions-3"> I can explain why a law on a curve has no joint pdf.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 8 (September 28, 2026), notes pp. 6–7</span> · <a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/integration-techniques/" data-short="math/integration-techniques">Math Concepts: integration techniques</a></p>
         </article>
         <article class="ref-entry" id="ref-change-of-variables-1" data-lesson="change-of-variables">
           <p class="ref-statement"><strong>Derived law.</strong> For Y = f(X), P_Y(B) = P_X(f⁻¹(B)).</p>
+          <label class="ref-can" for="can-change-of-variables-1"><input type="checkbox" id="can-change-of-variables-1" data-mastery="change-of-variables-1"> I can find the law of Y = f(X) from preimages.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 9 (September 30, 2026), notes pp. 10–11</span> · <a class="ref-lesson" href="./visualizations/change-of-variables.html" data-short="change-of-variables">Change of variables and Jacobians</a></p>
         </article>
         <article class="ref-entry" id="ref-change-of-variables-2" data-lesson="change-of-variables">
           <p class="ref-statement"><strong>Jacobian formula.</strong> For a one-to-one smooth f with inverse g, f_Y(y) = f_X(g(y)) |det J_g(y)|. If f is not one-to-one, sum this over the inverse branches.</p>
+          <label class="ref-can" for="can-change-of-variables-2"><input type="checkbox" id="can-change-of-variables-2" data-mastery="change-of-variables-2"> I can apply the Jacobian formula, summing over inverse branches when needed.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 10 (October 5, 2026), notes pp. 1–11</span> · <a class="ref-lesson" href="./visualizations/change-of-variables.html" data-short="change-of-variables">Change of variables and Jacobians</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/determinants-inverses/" data-short="math/determinants-inverses">Math Concepts: determinants and inverses</a></p>
         </article>
         <article class="ref-entry" id="ref-tail-bounds-1" data-lesson="tail-bounds">
           <p class="ref-statement"><strong>Markov.</strong> If g ≥ 0 everywhere, g is nondecreasing on [t, ∞) and g(t) &gt; 0, then P(X ≥ t) ≤ E g(X)/g(t). Applied to |X| with g(x) = x, it gives Markov’s inequality P(|X| ≥ t) ≤ E|X|/t for t &gt; 0.</p>
+          <label class="ref-can" for="can-tail-bounds-1"><input type="checkbox" id="can-tail-bounds-1" data-mastery="tail-bounds-1"> I can apply the generalized Markov bound and choose g.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 11 (October 14, 2026), notes pp. 7–12</span> · <a class="ref-lesson" href="./visualizations/tail-bounds.html" data-short="tail-bounds">How tight are the tail bounds? Markov, Chebyshev, Chernoff</a></p>
         </article>
         <article class="ref-entry" id="ref-tail-bounds-2" data-lesson="tail-bounds">
           <p class="ref-statement"><strong>Chebyshev and moment bounds.</strong> For t &gt; m = E X, P(X ≥ t) ≤ E|X − m|^q/(t − m)^q for any q &gt; 0; q = 2 gives Chebyshev’s bound σ²/(t − m)².</p>
+          <label class="ref-can" for="can-tail-bounds-2"><input type="checkbox" id="can-tail-bounds-2" data-mastery="tail-bounds-2"> I can apply the q-th moment and Chebyshev bounds.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 11 (October 14, 2026), notes pp. 7–12</span>; <span class="ref-cite">Lecture 12 (October 19, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/tail-bounds.html" data-short="tail-bounds">How tight are the tail bounds? Markov, Chebyshev, Chernoff</a></p>
         </article>
         <article class="ref-entry" id="ref-tail-bounds-3" data-lesson="tail-bounds">
           <p class="ref-statement"><strong>Chernoff.</strong> P(X ≥ t) ≤ inf_{s&gt;0} ψ_X(s)e^{−st}, where ψ_X(s) = E[e^{sX}]; the bound is unavailable when ψ_X is infinite for every s &gt; 0.</p>
+          <label class="ref-can" for="can-tail-bounds-3"><input type="checkbox" id="can-tail-bounds-3" data-mastery="tail-bounds-3"> I can optimize the Chernoff bound over s.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 12 (October 19, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/tail-bounds.html" data-short="tail-bounds">How tight are the tail bounds? Markov, Chebyshev, Chernoff</a></p>
         </article>
     </section>
@@ -259,34 +316,42 @@
       <h2 id="ref-lectures-5-8-title">Lectures 5–8: Random variables and expectation</h2>
         <article class="ref-entry" id="ref-distribution-functions-1" data-lesson="distribution-functions">
           <p class="ref-statement"><strong>Random variable.</strong> X: Ω → ℝ is a random variable when {X &lt; a} is an event for every real a.</p>
+          <label class="ref-can" for="can-distribution-functions-1"><input type="checkbox" id="can-distribution-functions-1" data-mastery="distribution-functions-1"> I can state when a map is a random variable: {X &lt; a} is an event for every a.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes p. 1</span> · <a class="ref-lesson" href="./visualizations/distribution-functions.html" data-short="distribution-functions">Random variables and the left-continuous CDF</a></p>
         </article>
         <article class="ref-entry" id="ref-distribution-functions-2" data-lesson="distribution-functions">
           <p class="ref-statement"><strong>Distribution function.</strong> F(a) = P(X &lt; a) is nondecreasing and left-continuous, tends to 0 at −∞ and to 1 at +∞, and has at most countably many jumps. The jump at a is P(X = a) = F(a+) − F(a).</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes p. 3</span>; <span class="ref-cite">Lecture 5 (September 16, 2026), notes pp. 4–6</span> · <a class="ref-lesson" href="./visualizations/distribution-functions.html" data-short="distribution-functions">Random variables and the left-continuous CDF</a></p>
+          <label class="ref-can" for="can-distribution-functions-2"><input type="checkbox" id="can-distribution-functions-2" data-mastery="distribution-functions-2"> I can list the properties of a left-continuous CDF.</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes p. 3 and pp. 4–6</span> · <a class="ref-lesson" href="./visualizations/distribution-functions.html" data-short="distribution-functions">Random variables and the left-continuous CDF</a></p>
         </article>
         <article class="ref-entry" id="ref-distribution-functions-3" data-lesson="distribution-functions">
           <p class="ref-statement"><strong>Interval probabilities.</strong> P(X ≤ a) = F(a+), P(a ≤ X &lt; b) = F(b) − F(a), P(a &lt; X ≤ b) = F(b+) − F(a+), P(a ≤ X ≤ b) = F(b+) − F(a) and P(a &lt; X &lt; b) = F(b) − F(a+).</p>
+          <label class="ref-can" for="can-distribution-functions-3"><input type="checkbox" id="can-distribution-functions-3" data-mastery="distribution-functions-3"> I can compute P(a ≤ X &lt; b) and the other interval probabilities from a left-continuous CDF.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 8 (September 28, 2026), notes pp. 9–11</span> · <a class="ref-lesson" href="./visualizations/distribution-functions.html" data-short="distribution-functions">Random variables and the left-continuous CDF</a></p>
         </article>
         <article class="ref-entry" id="ref-discrete-continuous-laws-1" data-lesson="discrete-continuous-laws">
           <p class="ref-statement"><strong>pmf and pdf.</strong> A discrete law has F(x) = Σ_{xᵢ&lt;x} p(xᵢ); an absolutely continuous one has F(x) = ∫_{−∞}^{x} f(t) dt. A pdf may exceed 1: f(x)·dx approximates the probability of a short interval at x.</p>
+          <label class="ref-can" for="can-discrete-continuous-laws-1"><input type="checkbox" id="can-discrete-continuous-laws-1" data-mastery="discrete-continuous-laws-1"> I can move between a pmf or pdf and its CDF.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 5 (September 16, 2026), notes pp. 7–10</span> · <a class="ref-lesson" href="./visualizations/discrete-continuous-laws.html" data-short="discrete-continuous-laws">pmfs, pdfs and mixtures</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/integration-techniques/" data-short="math/integration-techniques">Math Concepts: integration techniques</a></p>
         </article>
         <article class="ref-entry" id="ref-discrete-continuous-laws-2" data-lesson="discrete-continuous-laws">
           <p class="ref-statement"><strong>Decomposition.</strong> Every CDF is a mixture of a discrete part, an absolutely continuous part and a singular continuous part. A continuous CDF need not have a density.</p>
+          <label class="ref-can" for="can-discrete-continuous-laws-2"><input type="checkbox" id="can-discrete-continuous-laws-2" data-mastery="discrete-continuous-laws-2"> I can split a CDF into its discrete and continuous parts.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 8 (September 28, 2026), notes pp. 5–6</span> · <a class="ref-lesson" href="./visualizations/discrete-continuous-laws.html" data-short="discrete-continuous-laws">pmfs, pdfs and mixtures</a></p>
         </article>
         <article class="ref-entry" id="ref-expectation-simple-functions-1" data-lesson="expectation-simple-functions">
           <p class="ref-statement"><strong>Simple random variables.</strong> For X = Σ xᵢ 1_{Aᵢ}, E[X] = Σ xᵢ P(Aᵢ); this expectation is linear and monotone.</p>
+          <label class="ref-can" for="can-expectation-simple-functions-1"><input type="checkbox" id="can-expectation-simple-functions-1" data-mastery="expectation-simple-functions-1"> I can compute the expectation of a simple random variable.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 6 (September 21, 2026), notes pp. 5–8</span> · <a class="ref-lesson" href="./visualizations/expectation-simple-functions.html" data-short="expectation-simple-functions">Building E[X] from staircases</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
         <article class="ref-entry" id="ref-expectation-simple-functions-2" data-lesson="expectation-simple-functions">
           <p class="ref-statement"><strong>Non-negative X.</strong> The dyadic staircases Xₙ increase to X, E[Xₙ] never decreases, and E[X] = limₙ E[Xₙ], which may be +∞.</p>
+          <label class="ref-can" for="can-expectation-simple-functions-2"><input type="checkbox" id="can-expectation-simple-functions-2" data-mastery="expectation-simple-functions-2"> I can build E[X] of a non-negative X as a limit of staircases.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 6 (September 21, 2026), notes pp. 8–12</span>; <span class="ref-cite">Lecture 7 (September 23, 2026), notes pp. 1–4</span> · <a class="ref-lesson" href="./visualizations/expectation-simple-functions.html" data-short="expectation-simple-functions">Building E[X] from staircases</a></p>
         </article>
         <article class="ref-entry" id="ref-expectation-simple-functions-3" data-lesson="expectation-simple-functions">
           <p class="ref-statement"><strong>Signed X.</strong> With X = X⁺ − X⁻, E[X] = E[X⁺] − E[X⁻], defined unless both are +∞. For a pmf or a pdf this limit is Σ x p(x) or ∫ x f(x) dx.</p>
+          <label class="ref-can" for="can-expectation-simple-functions-3"><input type="checkbox" id="can-expectation-simple-functions-3" data-mastery="expectation-simple-functions-3"> I can define E[X] for a signed X through X⁺ and X⁻.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 6 (September 21, 2026), notes pp. 8–12</span>; <span class="ref-cite">Lecture 7 (September 23, 2026), notes pp. 4–6</span> · <a class="ref-lesson" href="./visualizations/expectation-simple-functions.html" data-short="expectation-simple-functions">Building E[X] from staircases</a></p>
         </article>
     </section>
@@ -294,42 +359,52 @@
       <h2 id="ref-lectures-1-4-title">Lectures 1–4: Probability foundations</h2>
         <article class="ref-entry" id="ref-probability-spaces-1" data-lesson="probability-spaces">
           <p class="ref-statement"><strong>Probability space and axioms.</strong> A probability space (Ω, ℱ, P) has outcomes Ω, events ℱ and a probability P on ℱ with (P1) P(E) ≥ 0, (P2) P(Ω) = 1 and (P3) P(∪ Eᵢ) = Σ P(Eᵢ) for pairwise disjoint events.</p>
+          <label class="ref-can" for="can-probability-spaces-1"><input type="checkbox" id="can-probability-spaces-1" data-mastery="probability-spaces-1"> I can describe Ω, ℱ and P and state the axioms.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 1 (August 31, 2026), notes pp. 2–3</span>; <span class="ref-cite">Lecture 2 (September 2, 2026), notes pp. 6–8</span> · <a class="ref-lesson" href="./visualizations/probability-spaces.html" data-short="probability-spaces">Probability spaces: outcomes, events and the axioms</a></p>
         </article>
         <article class="ref-entry" id="ref-probability-spaces-2" data-lesson="probability-spaces">
           <p class="ref-statement"><strong>Point masses.</strong> On a finite or countable Ω, P(E) = Σ_{ω∈E} P({ω}). On an uncountable Ω at most countably many outcomes have positive probability, so P is given on events.</p>
-          <p class="ref-meta"><span class="ref-cite">Lecture 1 (August 31, 2026), notes pp. 4–7</span>; <span class="ref-cite">Lecture 1 (August 31, 2026), notes pp. 7–9</span> · <a class="ref-lesson" href="./visualizations/probability-spaces.html" data-short="probability-spaces">Probability spaces: outcomes, events and the axioms</a></p>
+          <label class="ref-can" for="can-probability-spaces-2"><input type="checkbox" id="can-probability-spaces-2" data-mastery="probability-spaces-2"> I can compute probabilities from point masses, and explain why only countably many points can carry positive mass.</label>
+          <p class="ref-meta"><span class="ref-cite">Lecture 1 (August 31, 2026), notes pp. 4–7 and pp. 7–9</span> · <a class="ref-lesson" href="./visualizations/probability-spaces.html" data-short="probability-spaces">Probability spaces: outcomes, events and the axioms</a></p>
         </article>
         <article class="ref-entry" id="ref-probability-spaces-3" data-lesson="probability-spaces">
           <p class="ref-statement"><strong>Consequences of the axioms.</strong> P(Aᶜ) = 1 − P(A); A ⊆ B implies P(A) ≤ P(B); P(A ∪ B) = P(A) + P(B) − P(A ∩ B); and P(∪ Aᵢ) ≤ Σ P(Aᵢ).</p>
+          <label class="ref-can" for="can-probability-spaces-3"><input type="checkbox" id="can-probability-spaces-3" data-mastery="probability-spaces-3"> I can use complements, monotonicity, inclusion–exclusion and the union bound.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 2 (September 2, 2026), notes pp. 6–8</span> · <a class="ref-lesson" href="./visualizations/probability-spaces.html" data-short="probability-spaces">Probability spaces: outcomes, events and the axioms</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
         </article>
         <article class="ref-entry" id="ref-sigma-fields-event-limits-1" data-lesson="sigma-fields-event-limits">
           <p class="ref-statement"><strong>Fields and σ-fields.</strong> A field is a nonempty class of subsets of Ω closed under complement and finite union; a σ-field is also closed under countable union. On a finite Ω the two notions agree.</p>
+          <label class="ref-can" for="can-sigma-fields-event-limits-1"><input type="checkbox" id="can-sigma-fields-event-limits-1" data-mastery="sigma-fields-event-limits-1"> I can decide whether a class of sets is a field or a σ-field.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 2 (September 2, 2026), notes pp. 1–5</span> · <a class="ref-lesson" href="./visualizations/sigma-fields-event-limits.html" data-short="sigma-fields-event-limits">σ-fields, limits of events and sequential continuity</a></p>
         </article>
         <article class="ref-entry" id="ref-sigma-fields-event-limits-2" data-lesson="sigma-fields-event-limits">
           <p class="ref-statement"><strong>Limits of events.</strong> lim inf Aₙ = ∪ₙ ∩_{k≥n} A_k (eventually always in) and lim sup Aₙ = ∩ₙ ∪_{k≥n} A_k (in infinitely many). Always lim inf ⊆ lim sup; when they are equal, the common set is lim Aₙ.</p>
+          <label class="ref-can" for="can-sigma-fields-event-limits-2"><input type="checkbox" id="can-sigma-fields-event-limits-2" data-mastery="sigma-fields-event-limits-2"> I can read lim inf and lim sup of events pointwise.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 3 (September 9, 2026), notes pp. 3–4</span> · <a class="ref-lesson" href="./visualizations/sigma-fields-event-limits.html" data-short="sigma-fields-event-limits">σ-fields, limits of events and sequential continuity</a></p>
         </article>
         <article class="ref-entry" id="ref-sigma-fields-event-limits-3" data-lesson="sigma-fields-event-limits">
           <p class="ref-statement"><strong>Sequential continuity.</strong> If Aₙ increases or decreases to A, or more generally lim Aₙ = A, then P(Aₙ) → P(A).</p>
+          <label class="ref-can" for="can-sigma-fields-event-limits-3"><input type="checkbox" id="can-sigma-fields-event-limits-3" data-mastery="sigma-fields-event-limits-3"> I can use continuity of probability along a convergent sequence of events.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 3 (September 9, 2026), notes pp. 4–8</span> · <a class="ref-lesson" href="./visualizations/sigma-fields-event-limits.html" data-short="sigma-fields-event-limits">σ-fields, limits of events and sequential continuity</a></p>
         </article>
         <article class="ref-entry" id="ref-sigma-fields-event-limits-4" data-lesson="sigma-fields-event-limits">
           <p class="ref-statement"><strong>Points and closed intervals.</strong> Starting from half-open intervals, {b} = ∩ₙ [b, b + 1/n) and [a, b] = ∩ₙ [a, b + 1/n), so continuity gives P of points and closed intervals.</p>
+          <label class="ref-can" for="can-sigma-fields-event-limits-4"><input type="checkbox" id="can-sigma-fields-event-limits-4" data-mastery="sigma-fields-event-limits-4"> I can obtain probabilities of points and closed intervals from half-open intervals.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 3 (September 9, 2026), notes pp. 9–10</span> · <a class="ref-lesson" href="./visualizations/sigma-fields-event-limits.html" data-short="sigma-fields-event-limits">σ-fields, limits of events and sequential continuity</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-probability-bayes-1" data-lesson="conditional-probability-bayes">
           <p class="ref-statement"><strong>Conditional probability.</strong> For P(B) &gt; 0, P(A | B) = P(A ∩ B)/P(B), and P(· | B) is a probability.</p>
+          <label class="ref-can" for="can-conditional-probability-bayes-1"><input type="checkbox" id="can-conditional-probability-bayes-1" data-mastery="conditional-probability-bayes-1"> I can compute a conditional probability and check it is a probability.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 1–2</span> · <a class="ref-lesson" href="./visualizations/conditional-probability-bayes.html" data-short="conditional-probability-bayes">Conditioning, independence and Bayes&#x27; rule</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-probability-bayes-2" data-lesson="conditional-probability-bayes">
           <p class="ref-statement"><strong>Independence.</strong> A and B are independent if P(A ∩ B) = P(A)P(B); independence passes to complements. Mutual independence of three events needs the three pair conditions and the triple condition.</p>
+          <label class="ref-can" for="can-conditional-probability-bayes-2"><input type="checkbox" id="can-conditional-probability-bayes-2" data-mastery="conditional-probability-bayes-2"> I can test independence of two or three events.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 2–5</span> · <a class="ref-lesson" href="./visualizations/conditional-probability-bayes.html" data-short="conditional-probability-bayes">Conditioning, independence and Bayes&#x27; rule</a></p>
         </article>
         <article class="ref-entry" id="ref-conditional-probability-bayes-3" data-lesson="conditional-probability-bayes">
           <p class="ref-statement"><strong>Total probability and Bayes.</strong> For a partition B₁, …, Bₙ with P(Bᵢ) &gt; 0, P(A) = Σ P(A | Bᵢ)P(Bᵢ) and P(B_j | A) = P(A | B_j)P(B_j)/P(A).</p>
+          <label class="ref-can" for="can-conditional-probability-bayes-3"><input type="checkbox" id="can-conditional-probability-bayes-3" data-mastery="conditional-probability-bayes-3"> I can apply total probability and Bayes over a partition.</label>
           <p class="ref-meta"><span class="ref-cite">Lecture 4 (September 14, 2026), notes pp. 7–8</span> · <a class="ref-lesson" href="./visualizations/conditional-probability-bayes.html" data-short="conditional-probability-bayes">Conditioning, independence and Bayes&#x27; rule</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/bayes-rule/" data-short="math/bayes-rule">Math Concepts: Bayes&#x27; rule</a></p>
         </article>
     </section>
