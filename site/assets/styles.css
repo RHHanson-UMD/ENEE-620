@@ -93,6 +93,7 @@
 .chapter-group[open] .chapter-chevron{transform:rotate(180deg)}
 .chapter-lessons{display:grid;gap:12px;border-top:1px solid var(--line);padding:18px}
 .chapter-guidance{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 2px}
+.chapter-review{color:var(--mint);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .lesson-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:18px}
 .lesson-copy{min-width:0}
 .lesson-kicker{display:block;font:700 10px/1.5 'Space Grotesk',sans-serif;letter-spacing:.1em;color:var(--mint)}

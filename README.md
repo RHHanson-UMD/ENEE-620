@@ -30,6 +30,10 @@ publishes `site/` on pushes to `main`.
 
 The course roadmap is illustrative, not an instructor syllabus. The homepage follows the ENEE 641-style expandable chapter/lesson catalog using verified lecture ranges rather than assumed textbook chapter numbers. Each chapter contains original learning-topic cards; only published lessons have working launch links. Planned material and unfinished source audits are labeled rather than presented as completed teaching.
 
+## Review
+
+- [Mixed review: practice across every chapter](site/review.html) draws a problem at random from the practice generator of each published lesson in the chosen chapters, checks answers, shows the worked solution and links back to the lesson. Problem codes (`?seed=`) make a session reproducible; `?chapter=` preselects one chapter. The session tally lives in memory only. Registry: `site/visualizations/review-registry.js`. Each lesson engine exports `problemText`, `solutionText`, `grade`, `PRACTICE_FIELDS` and `answerKey` for it.
+
 ## Reference
 
 - [Reference sheet: definitions, conventions and key results](site/reference.html) restates, one line each, the definitions and results the published lessons state, chapter by chapter, with each lesson’s own lecture citation and a link to the lesson. A conventions box sits at the top, and a print stylesheet fits it on a few Letter pages.

@@ -1,5 +1,5 @@
 // Controller for the joint-distributions lesson. All mathematics lives in joint-engine.js.
-import { LAWS, ATOMS, PMF, PAIRS, g, h, rectangle, regionExact, staircase, band, curveYpdf, lcg, practiceProblem } from './joint-engine.js';
+import { LAWS, ATOMS, PMF, PAIRS, g, h, rectangle, regionExact, staircase, band, curveYpdf, lcg, practiceProblem, problemText, solutionText, grade } from './joint-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -171,15 +171,7 @@ function updateCurve() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => fmt(v, v * 100 === Math.round(v * 100) ? 2 : 4);
-export const problemText = P => `(X, Y) has pdf f(x, y) = (3/2)(x² + y²) on the unit square, so F(a, b) = (a³b + ab³)/2 for a, b in [0, 1]. Let a₁ = ${num(P.a1)}, b₁ = ${num(P.b1)}, a₂ = ${num(P.a2)}, b₂ = ${num(P.b2)}. Find P(a₁ ≤ X < b₁, a₂ ≤ Y < b₂), F_X(b₁) and P(X ≥ a₁, Y < b₂).`;
-export function solutionText(P) {
-  const v = P.vals;
-  return [`Corners: F(b₁, b₂) = ${fmt(v.bb, 6)}, F(a₁, b₂) = ${fmt(v.ab, 6)}, F(b₁, a₂) = ${fmt(v.ba, 6)}, F(a₁, a₂) = ${fmt(v.aa, 6)}, so the rectangle has probability ${fmt(v.bb, 6)} − ${fmt(v.ab, 6)} − ${fmt(v.ba, 6)} + ${fmt(v.aa, 6)} = ${fmt(P.answers.rect, 4)}.`,
-    `Send the second argument past the support: F_X(b₁) = F(b₁, 1) = (b₁³ + b₁)/2 = ${fmt(P.answers.marginal, 4)}.`,
-    `P(X ≥ a₁, Y < b₂) = F(1, b₂) − F(a₁, b₂) = ${fmt(P.answers.strip + v.ab, 6)} − ${fmt(v.ab, 6)} = ${fmt(P.answers.strip, 4)}.`];
-}
-export function grade(answers, raw) { return ['rect', 'marginal', 'strip'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

@@ -107,3 +107,24 @@ export function practiceProblem(seed) {
   const EX = pX[1] + 2 * pX[2], EY = pY[0] * 1 + pY[1] * 3;
   return { pX, pY, answers: { point: pX[2] * pY[1], cdf: (pX[0] + pX[1]) * pY[0], EXY: EX * EY } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => fmt(v, Number.isInteger(v) ? 0 : 2);
+export const problemText = P => `X and Y are independent. P(X = 0, 1, 2) = ${P.pX.map(num).join(', ')} and P(Y = 1) = ${num(P.pY[0])}, P(Y = 3) = ${num(P.pY[1])}. With F(x, y) = P(X < x, Y < y), find P(X = 2, Y = 3), F(2, 3) and E[XY].`;
+export function solutionText(P) {
+  const EX = P.pX[1] + 2 * P.pX[2], EY = P.pY[0] + 3 * P.pY[1];
+  return [`The pmf factors: P(X = 2, Y = 3) = ${num(P.pX[2])}·${num(P.pY[1])} = ${fmt(P.answers.point, 4)}.`,
+    `The CDF factors, with strict inequalities: F(2, 3) = P(X < 2)·P(Y < 3) = (${num(P.pX[0])} + ${num(P.pX[1])})·${num(P.pY[0])} = ${fmt(P.answers.cdf, 4)}.`,
+    `E[X] = ${fmt(EX, 4)} and E[Y] = ${fmt(EY, 4)}, so E[XY] = E[X]E[Y] = ${fmt(P.answers.EXY, 4)}.`];
+}
+export function grade(answers, raw) { return ['point', 'cdf', 'EXY'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-point', label: 'P(X = 2, Y = 3)' },
+  { id: 'ans-cdf', label: 'F(2, 3) = P(X < 2, Y < 3)' },
+  { id: 'ans-exy', label: 'E[XY]' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.point), String(P.answers.cdf), String(P.answers.EXY)]; }

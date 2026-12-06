@@ -1,5 +1,6 @@
 // Controller for the conditional-expectation-operator lesson. All mathematics lives in condexp-engine.js.
-import { TABLE, MODELS, samples, expectY, binned, changedSet, version, vectorSamples, vectorMean, practiceProblem } from './condexp-engine.js';
+import { TABLE, MODELS, samples, expectY, binned, changedSet, version, vectorSamples, vectorMean, practiceProblem, problemText, solutionText, grade } from './condexp-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -124,14 +125,6 @@ function updateVector() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `X takes values 0, 1, 2 and Y takes values 0, 1. The joint counts out of 12 are: for Y = 0, (${P.rows[0].join(', ')}); for Y = 1, (${P.rows[1].join(', ')}), listed for X = 0, 1, 2. Find h(0) = E[X | Y = 0], h(1) = E[X | Y = 1] and P(X ≥ 1 | Y = 1).`;
-export function solutionText(P) {
-  const s0 = P.rows[0].reduce((a, b) => a + b, 0), s1 = P.rows[1].reduce((a, b) => a + b, 0);
-  return [`P(Y = 0) = ${s0}/12, so h(0) = (0·${P.rows[0][0]} + 1·${P.rows[0][1]} + 2·${P.rows[0][2]})/${s0} = ${fmt(P.answers.h0, 4)}.`,
-    `P(Y = 1) = ${s1}/12, so h(1) = (0·${P.rows[1][0]} + 1·${P.rows[1][1]} + 2·${P.rows[1][2]})/${s1} = ${fmt(P.answers.h1, 4)}.`,
-    `P(X ≥ 1 | Y = 1) = (${P.rows[1][1]} + ${P.rows[1][2]})/${s1} = ${fmt(P.answers.p, 4)}. As a check, E[h(Y)] = (${s0}·h(0) + ${s1}·h(1))/12 = ${fmt((s0 * P.answers.h0 + s1 * P.answers.h1) / 12, 4)}, which is E[X].`];
-}
-export function grade(answers, raw) { return ['h0', 'h1', 'p'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

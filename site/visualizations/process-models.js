@@ -1,5 +1,5 @@
 // Controller for the random-sequences lesson. All mathematics lives in process-engine.js.
-import { T_MAX, Phi, process, family, fdd, fddCurve, STEPS, walkCovExact, walkSamples, sampleCov, ALWAYS, always, practiceProblem } from './process-engine.js';
+import { T_MAX, Phi, process, family, fdd, fddCurve, STEPS, walkCovExact, walkSamples, sampleCov, ALWAYS, always, practiceProblem, problemText, solutionText, grade } from './process-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -127,15 +127,7 @@ function updateAlways() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A random walk X_n = Z₁ + … + Z_n has independent steps with variance ${P.v}. Give Cov(X_${P.i}, X_${P.j}) and var(X_${P.n}). Separately, Y₁, Y₂, … are independent with P(Y_t ≥ 0) = ${P.q} each; give P(Y₁ ≥ 0, …, Y_${P.N} ≥ 0).`;
-export function solutionText(P) {
-  return [`Cov(X_i, X_j) = var(Z)·min(i, j) = ${P.v}·${Math.min(P.i, P.j)} = ${fmt(P.answers.cov, 4)}.`,
-    `var(X_n) = var(Z)·n = ${P.v}·${P.n} = ${fmt(P.answers.varn, 4)}.`,
-    `By independence the probability is a product: ${P.q}^${P.N} = ${fmt(P.answers.allpos, 4)}.`];
-}
-export function grade(answers, raw) {
-  return ['cov', 'varn', 'allpos'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
-}
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

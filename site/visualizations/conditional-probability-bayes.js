@@ -1,5 +1,6 @@
 // Controller for the conditional-probability-bayes lesson. All mathematics lives in bayes-engine.js.
-import { OUTCOMES, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, sequential, practiceProblem } from './bayes-engine.js';
+import { OUTCOMES, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, sequential, practiceProblem, problemText, solutionText, grade } from './bayes-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -100,15 +101,6 @@ function updateBayes() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => String(v);
-export const problemText = P => `A plant buys a part from three suppliers, with shares ${P.prior.map(num).join(', ')}. Their defect rates are ${P.like.map(num).join(', ')}. A part is chosen at random. Find P(defective), P(supplier 1 | defective) and P(supplier 3 | not defective).`;
-export function solutionText(P) {
-  const j = P.prior.map((p, i) => p * P.like[i]), n = P.prior.map((p, i) => p * (1 - P.like[i])), N = n.reduce((s, v) => s + v, 0);
-  return [`Total probability: P(defective) = ${P.prior.map((p, i) => `${num(p)}·${num(P.like[i])}`).join(' + ')} = ${fmt(P.answers.total, 4)}.`,
-    `Bayes: P(supplier 1 | defective) = ${fmt(j[0], 4)}/${fmt(P.answers.total, 4)} = ${fmt(P.answers.post1, 4)}.`,
-    `With the complementary likelihoods 1 − rate: P(not defective) = ${fmt(N, 4)}, so P(supplier 3 | not defective) = ${fmt(n[2], 4)}/${fmt(N, 4)} = ${fmt(P.answers.postNo3, 4)}.`];
-}
-export function grade(answers, raw) { return ['total', 'post1', 'postNo3'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);
