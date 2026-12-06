@@ -15,13 +15,13 @@ Last reviewed: 2026-12-03.
 Lessons published from `site/` (https://rhhanson-umd.github.io/ENEE-620/); check `main` and the
 latest #23 checkpoint for their current state:
 
-| Lectures | Lesson | Engine |
+| Topic area | Lesson | Engine |
 | --- | --- | --- |
-| 21–23 | Modes of convergence | `convergence-engine.js` |
-| 19–20 | Conditional Gaussian estimation | `gaussian-engine.js` |
-| 19–20 | Covariance eigenbasis and singular Gaussians | `covariance-engine.js` |
-| 13–14 | Uncorrelated versus independent | `dependence-engine.js` |
-| 9–10 | Change of variables and Jacobians | `transform-engine.js` |
+| Limits and convergence | Modes of convergence | `convergence-engine.js` |
+| Random vectors, conditioning and estimation | Conditional Gaussian estimation | `gaussian-engine.js` |
+| Random vectors, conditioning and estimation | Covariance eigenbasis and singular Gaussians | `covariance-engine.js` |
+| Random vectors, conditioning and estimation | Uncorrelated versus independent | `dependence-engine.js` |
+| Random variables and expectation | Change of variables and Jacobians | `transform-engine.js` |
 
 Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
@@ -30,16 +30,16 @@ Suspected source discrepancies are kept in the owner’s private notes and never
 Each item needs its own issue, acceptance criteria and PR, within the limit of three substantial
 unmerged PRs. Instructor coverage must be confirmed from the exact source before it is cited.
 
-1. **P2, Lectures 17–18: orthogonality principle and MMSE projection.** Gaussian contour /
+1. **P2, orthogonality principle and MMSE projection.** Gaussian contour /
    projection explorer: E[X | Y] as an orthogonal projection, residual ⟂ observations, linear
    versus nonlinear estimators. Reuse `gaussian-engine.js`.
-2. **P2, Lectures 15–16: conditional distributions and identities.** Discrete and continuous
+2. **P2, conditional distributions and identities.** Discrete and continuous
    conditioning, conditioning on events of probability zero (as limits), conditional
    independence counterexamples.
-3. **P2, Lectures 13–14: characteristic functions.** Linear transforms, sums of independent
+3. **P2, characteristic functions.** Linear transforms, sums of independent
    variables, moment extraction, uniqueness, and a dependence counterexample with a factoring
    characteristic function only on a subset.
-4. **P2, Lectures 9–12: moments and bounds.** Markov, Chebyshev, Cauchy–Schwarz and
+4. **P2, moments and bounds.** Markov, Chebyshev, Cauchy–Schwarz and
    correlation limits, with tightness cases.
 5. **P1, consolidation (after review).** Three engines carry their own A&S 7.1.26 erf
    (`covariance-engine.js`, `dependence-engine.js`, `transform-engine.js`) and four lessons
@@ -49,7 +49,7 @@ unmerged PRs. Instructor coverage must be confirmed from the exact source before
 6. **P1, infrastructure:** browser smoke and accessibility tests (#10), searchable lesson and
    concept navigation (#12), original practice (#11), source-verified index (#8).
 7. **Future (coverage unverified):** random processes, stationarity, PSD and filtering. These
-   stay under "Future roadmap" on the course page until a dated lecture source is verified.
+   appear on the course page as “Coming” subtopics until their lessons are built.
 
 ## 3. Mathematical acceptance criteria for ENEE 620 lessons
 
@@ -59,7 +59,7 @@ applicable item holds and has a test.
 **Probability models**
 - State the probability space or the law of every random variable, its support and its parameter domain; reject invalid parameters with a `RangeError`.
 - Conserve probability: density integral plus point masses equals 1, with the tolerance justified by the quadrature or truncation bound. Report any truncated window and its omitted mass, as `transform-engine.js` does with `omittedProbability`.
-- CDF convention: new lessons write F(x) = P(X < x), as the lectures do, which makes F left-continuous. Where an atom makes this differ from P(X ≤ x), add a short note giving both values. Lessons published before this change use the right-continuous P(X ≤ x) and keep it. Under either convention, state the convention on the page and test both one-sided values at every atom.
+- CDF convention: new lessons write F(x) = P(X < x), the course convention, which makes F left-continuous. Where an atom makes this differ from P(X ≤ x), add a short note giving both values. Lessons published before this change use the right-continuous P(X ≤ x) and keep it. Under either convention, state the convention on the page and test both one-sided values at every atom.
 
 **Exact expressions, closed forms and numerical evaluation**
 
@@ -89,7 +89,7 @@ Rules:
 - Test engines against analytical cases, hand-computed examples, brute force or Monte Carlo, and at least one counterexample or degenerate case. A test must not repeat the implementation's own algorithm.
 
 **Course sources**
-- Cite instructor coverage by neutral lecture and page identifiers. Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
+- Pages carry no dates and no lecture or lesson numbers; cite the textbook section where a page already names one, plus an open source. Suspected source discrepancies are kept in the owner’s private notes and never published; lessons state the correct result without commenting on the source.
 
 ## 4. Checkpoint and recovery
 

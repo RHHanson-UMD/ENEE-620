@@ -12,4 +12,4 @@ Run `node scripts/validate-course-index.js` and `node --test`. The validator che
 
 For each new lecture/discussion, inspect the exact source privately and update #2, #3 and #4 as appropriate. Do not commit private Drive IDs/URLs, source PDFs, scans, transcript excerpts, exam/homework solutions, secrets or copied figures.
 
-**Next:** Lecture 12 visual audit; earlier discussion audit resumes at Discussion 08. Follow the current `AGENTS.md` and the live issue backlog.
+Follow the current `AGENTS.md` and the live issue backlog.
