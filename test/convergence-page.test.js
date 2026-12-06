@@ -66,7 +66,7 @@ test('the CDF convention, sources and scope are stated', () => {
   
   assert.match(html, /Hajek/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer">MIT OpenCourseWare 6\.436J/, 'one linked open source');
-  assert.match(html, /uniform integrability, which is beyond this course/);
+  assert.match(html, /uniform integrability, which is beyond the scope of this page/);
   assert.match(html, /Beyond the core material/);
   assert.doesNotMatch(html, /homework|HW ?\d|discussion \d|problem set|solution manual|\bexam\b/i);
 });
