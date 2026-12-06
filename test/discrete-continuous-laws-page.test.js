@@ -31,8 +31,9 @@ test('page states: the probe matches f = F′, the default mixture is recovered,
   const C = cantorState(DEFAULTS.cn); assert.ok(C.sup <= 2 ** -DEFAULTS.cn);
 });
 
-test('conventions, sources, the Beyond-the-lecture label and scope are stated neutrally', () => {
-  assert.match(html, /Following the course convention, F\(x\) = P\(X &lt; x\), left-continuous, with right limit F\(x\+\) = P\(X ≤ x\)/);
+test('conventions, sources, the Beyond-the-core-material label and scope are stated neutrally', () => {
+  assert.match(html, /<p class=\"convention-note\">[^\n]*This page uses F\(x\) = P\(X &lt; x\), left-continuous, with right limit F\(x\+\) = P\(X ≤ x\)/);
+  assert.equal((html.match(/<p class=\"convention-note\">/g) ?? []).length, 1);
   assert.match(html, /<span class="section-label">04 \/ BEYOND THE CORE MATERIAL<\/span>/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const page of ['distribution-functions', 'expectation-simple-functions', 'joint-distributions']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);

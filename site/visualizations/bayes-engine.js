@@ -45,18 +45,13 @@ export function complementGaps(t) {
 // ---------------------------------------------------------------- 03 total probability and Bayes
 
 export const SCENARIOS = {
-  sorter: { label: 'Sorting machine fed by three lines', causes: ['Line 1', 'Line 2', 'Line 3'], prior: [0.5, 0.3, 0.2], like: [0.02, 0.05, 0.11], effect: 'flagged as faulty',
-    second: { like: [0.30, 0.65, 0.40], effect: 'underweight' } },
-  sensor: { label: 'Sensor with three fault modes', causes: ['Drift', 'Stuck output', 'Loose cable'], prior: [0.55, 0.15, 0.3], like: [0.15, 0.95, 0.4], effect: 'reading out of range',
-    second: { like: [0.6, 0.05, 0.7], effect: 'error clears on restart' } },
+  sorter: { label: 'Sorting machine fed by three lines', causes: ['Line 1', 'Line 2', 'Line 3'], prior: [0.5, 0.3, 0.2], like: [0.02, 0.05, 0.11], effect: 'flagged as faulty' },
+  sensor: { label: 'Sensor with three fault modes', causes: ['Drift', 'Stuck output', 'Loose cable'], prior: [0.55, 0.15, 0.3], like: [0.15, 0.95, 0.4], effect: 'reading out of range' },
 };
 export function bayes(prior, like) {
   const joint = prior.map((p, i) => p * like[i]), total = joint.reduce((s, v) => s + v, 0);
   return { joint, total, post: total > 0 ? joint.map(v => v / total) : null };
 }
-/** Two observations whose results are independent given the cause: update after the first, then use that posterior as
- *  the prior for the second. Equals one update with the product likelihood. */
-export function sequential(prior, like1, like2) { const s1 = bayes(prior, like1); const s2 = s1.post ? bayes(s1.post, like2) : null; return { first: s1, second: s2, joint: bayes(prior, like1.map((l, i) => l * like2[i])) }; }
 /** Simulated population: n units drawn with the prior, each flagged with its cause's likelihood. */
 export function simulate(prior, like, n, seed) {
   const r = lcg(seed), counts = prior.map(() => 0), flagged = prior.map(() => 0);

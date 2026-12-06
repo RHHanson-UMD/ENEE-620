@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OUTCOMES, WEIGHTS, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, sequential, simulate, lcg, practiceProblem } from '../site/visualizations/bayes-engine.js';
+import { OUTCOMES, WEIGHTS, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, simulate, lcg, practiceProblem } from '../site/visualizations/bayes-engine.js';
 
 const close = (a, b, tol, msg = '') => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} vs ${b} (tol ${tol})`);
 
@@ -33,12 +33,11 @@ test('independence passes to complements on random independent pairs, and all fo
   assert.equal(pairLaw(0.5, 0.5, 0.3), null);
 });
 
-test('Bayes: the posterior sums to 1, matches a simulated population (seed 2026, n = 200000, within 0.01), and sequential updating equals one joint update', () => {
+test('Bayes: the posterior sums to 1, matches a simulated population (seed 2026, n = 200000, within 0.01)', () => {
   for (const S of Object.values(SCENARIOS)) {
     close(S.prior.reduce((s, p) => s + p, 0), 1, 1e-15);
     const B = bayes(S.prior, S.like); close(B.post.reduce((s, p) => s + p, 0), 1, 1e-15); close(B.total, S.prior.reduce((s, p, i) => s + p * S.like[i], 0), 1e-15);
     const M = simulate(S.prior, S.like, 200000, 2026); close(M.total, B.total, 0.01); M.post.forEach((p, i) => close(p, B.post[i], 0.01, S.label));
-    const Q = sequential(S.prior, S.like, S.second.like); Q.second.post.forEach((p, i) => close(p, Q.joint.post[i], 1e-14));
   }
   assert.equal(bayes([0.5, 0.5], [0, 0]).post, null);
 });

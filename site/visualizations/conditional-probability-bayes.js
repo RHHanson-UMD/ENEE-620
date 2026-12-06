@@ -1,5 +1,5 @@
 // Controller for the conditional-probability-bayes lesson. All mathematics lives in bayes-engine.js.
-import { OUTCOMES, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, sequential, practiceProblem, problemText, solutionText, grade } from './bayes-engine.js';
+import { OUTCOMES, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, practiceProblem, problemText, solutionText, grade } from './bayes-engine.js';
 export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
@@ -72,16 +72,15 @@ function updateInd() {
 // ---------------------------------------------------------------- 03 Bayes
 
 const LIKE = ['bl1', 'bl2', 'bl3'];
-export function bayesState(scen, like) { const S = SCENARIOS[scen]; return { S, B: bayes(S.prior, like), Q: sequential(S.prior, like, S.second.like) }; }
+export function bayesState(scen, like) { const S = SCENARIOS[scen]; return { S, B: bayes(S.prior, like) }; }
 const list = v => (v ? v.map(x => fmt(x, 3)).join(', ') : '—');
 function loadScenario() { const S = SCENARIOS[$('bscen').value]; S.like.forEach((l, i) => { $(LIKE[i]).value = String(l); }); updateBayes(); }
 function updateBayes() {
-  const scen = $('bscen').value, like = LIKE.map(id => +$(id).value), { S, B, Q } = bayesState(scen, like), c = K(), cols = [c.a, c.b, c.c];
+  const scen = $('bscen').value, like = LIKE.map(id => +$(id).value), { S, B } = bayesState(scen, like), c = K(), cols = [c.a, c.b, c.c];
   LIKE.forEach((id, i) => { $(`${id}-value`).textContent = fmt(like[i], 3); $(`${id}-name`).textContent = `P(${S.effect} | ${S.causes[i]})`; });
   $('b-total').textContent = fmt(B.total, 4); $('b-prior').textContent = list(S.prior); $('b-post').textContent = list(B.post);
   if (!B.post) $('b-status').textContent = 'P(E) = 0: the effect cannot occur, so there is nothing to condition on.';
   else { const k = B.post.indexOf(Math.max(...B.post)); $('b-status').textContent = `Given "${S.effect}", the most likely cause is ${S.causes[k]} (${fmt(B.post[k], 3)}), against a prior of ${fmt(S.prior[k], 3)}.`; }
-  $('s-effect').textContent = S.second.effect; $('s-one').textContent = list(Q.first.post); $('s-two').textContent = list(Q.second?.post); $('s-joint').textContent = list(Q.joint.post);
   let svg = $('barea'); clear(svg); let g = el('g', { 'aria-hidden': 'true' }); const l = 40, t = 14, W = 360, H = 300; let x = l;
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
   S.prior.forEach((p, i) => {
