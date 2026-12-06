@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: build E[X] from dyadic staircases of simple random variables, watch the monotone limit, split a signed X into positive and negative parts, and recover the pmf and pdf formulas.">
+  <title>Building E[X] from staircases | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./expectation-simple-functions.css">
+  <script src="../assets/course.js" defer></script><script type="module" src="./expectation-simple-functions.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#staircase">Staircase</a><a href="#signed">Signed X</a><a href="#practice">Practice</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / LECTURES 6–7 / EXPECTATION</p>
+    <h1>Building E[X] from staircases<span class="period">.</span></h1>
+    <p class="lead">For a simple random variable, one with finitely many values, the expectation is a finite sum: each value times its probability. Every other expectation is built from those sums. Approximate a non-negative X from below by staircases that take finitely many values, take the limit of their expectations, then handle a signed X by splitting it into its positive and negative parts. This page draws each step.</p>
+    <p class="context">An <strong>original illustration</strong> of results presented in Lectures 6–7. The laws, parameters, figures, examples and practice are independently authored; this is not a reproduction of instructor notes or an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>write the dyadic staircase X_n of a non-negative X and compute E[X_n] from the CDF alone;</li>
+          <li>explain why E[X_n] never decreases, and define E[X] as its limit, which may be +∞;</li>
+          <li>define E[X] for a signed X through X⁺ and X⁻, and say when it is undefined;</li>
+          <li>see the pmf sum Σ x p(x) and the density integral ∫ x f(x) dx as that same limit.</li></ul></div>
+        <div><h3 class="mini-head">You should already know</h3><ul class="tight">
+          <li>Expectation as a probability-weighted average (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
+          <li>CDFs, quantile maps and how a uniform ω produces any law: <a class="inline-link" href="./change-of-variables.html">Change of variables and Jacobians</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> As in the lectures, a CDF is F(x) = P(X &lt; x). The sample space is Ω = [0, 1) with the uniform probability, and X(ω) = sup{x : F(x) ≤ ω}, which has CDF F. The staircase is X_n = k/2ⁿ on {k/2ⁿ ≤ X &lt; (k+1)/2ⁿ} for k = 0, 1, …, 4ⁿ − 1, and X_n = 2ⁿ on {X ≥ 2ⁿ}. X⁺ = max(X, 0) and X⁻ = max(−X, 0), so X = X⁺ − X⁻.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="stair-title" id="staircase">
+      <span class="section-label">01 / THE STAIRCASE</span><h2 id="stair-title">A simple random variable under X</h2>
+      <p>X_n rounds X down to the grid of spacing 1/2ⁿ and caps it at 2ⁿ, so it takes at most 4ⁿ + 1 = 2²ⁿ + 1 values and X_n ≤ X. Its expectation is a finite sum that needs only F, because the event {k/2ⁿ ≤ X &lt; (k+1)/2ⁿ} has probability F((k+1)/2ⁿ) − F(k/2ⁿ):</p>
+      <p class="formula">E[X_n] = Σ_k (k/2ⁿ)[F((k+1)/2ⁿ) − F(k/2ⁿ)] + 2ⁿ[1 − F(2ⁿ)].</p>
+      <p>On Ω = [0, 1), E[X_n] is the shaded area under the staircase.</p>
+      <div class="controls">
+        <label for="law" class="select-label">Law<select id="law"><option value="mixed" selected>Atom at 0.5 (probability 0.25) plus uniform on [1, 3]</option><option value="weibull">Weibull, shape 1.5, scale 2</option><option value="uniform">Uniform on [0.5, 2.5]</option><option value="discrete">Three values: 0.4, 1.3, 2.75</option><option value="heavy">Pareto tail, index 0.8 (infinite mean)</option></select></label>
+        <label for="n">Level n <output id="n-value" for="n">2</output><input id="n" type="range" min="0" max="8" step="1" value="2"></label>
+      </div>
+      <div class="stats">
+        <div><span>E[X_n], from F alone</span><strong id="en">—</strong></div>
+        <div><span>Exact E[X]</span><strong id="ex">—</strong></div>
+        <div><span>Gap E[X] − E[X_n]</span><strong id="gap">—</strong></div>
+        <div><span>Distinct values of X_n (at most 2²ⁿ + 1)</span><strong id="nvals">—</strong></div>
+      </div>
+      <p class="status-message" id="stair-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>X(ω) and the staircase X_n(ω) on Ω = [0, 1)</strong><span>Thin curve: X(ω). Shaded: the area under X_n, which is E[X_n]. Values above the top of the plot are clipped.</span></figcaption><svg id="stair" viewBox="0 0 880 360" role="img" aria-labelledby="stair-t"><title id="stair-t">Quantile function and dyadic staircase</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="limit-title" id="limit">
+      <span class="section-label">02 / THE MONOTONE LIMIT</span><h2 id="limit-title">E[X_n] climbs to E[X]</h2>
+      <p>Refining the grid from 1/2ⁿ to 1/2ⁿ⁺¹ and raising the cap from 2ⁿ to 2ⁿ⁺¹ can only move each step up, so X_n ≤ X_{n+1} ≤ X and E[X_n] never decreases. A nondecreasing sequence always has a limit, possibly +∞, and that limit is the definition of E[X] for X ≥ 0. Choose the Pareto preset to see a limit that exists and is infinite.</p>
+      <div class="plots one">
+        <figure><figcaption><strong>E[X_n] against n, for the law chosen in section 01</strong><span>Dots: E[X_n]. Dashed: E[X] when it is finite. The ring marks the current n.</span></figcaption><svg id="limplot" viewBox="0 0 880 320" role="img" aria-labelledby="limplot-t"><title id="limplot-t">Expectation of the staircase against the level</title></svg></figure>
+      </div>
+      <div class="table-wrap"><table class="es-table"><caption>E[X_n] for n = 0 to 9</caption><thead><tr><th scope="col">n</th><th scope="col">E[X_n]</th><th scope="col">Increase from n − 1</th></tr></thead><tbody id="lim-rows"></tbody></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="signed-title" id="signed">
+      <span class="section-label">03 / SIGNED X</span><h2 id="signed-title">E[X] = E[X⁺] − E[X⁻], when it makes sense</h2>
+      <p>A signed X is the difference of two non-negative variables, X⁺ and X⁻, each with its own staircase and its own limit. E[X] = E[X⁺] − E[X⁻] whenever at least one of the two is finite. If both are +∞, the difference ∞ − ∞ has no value, and E[X] is undefined.</p>
+      <div class="controls">
+        <label for="slaw" class="select-label">Law<select id="slaw"><option value="finite" selected>Uniform on [−1, 2]</option><option value="minusInfinite">Uniform on [0, 1] or minus a Pareto(0.8) tail, half and half</option><option value="undefined">± a Pareto(0.9) tail, + with probability 0.6</option></select></label>
+        <label for="sn">Level n <output id="sn-value" for="sn">3</output><input id="sn" type="range" min="0" max="8" step="1" value="3"></label>
+      </div>
+      <div class="stats">
+        <div><span>E[X⁺_n], E[X⁻_n]</span><strong id="spm">—</strong></div>
+        <div><span>E[X⁺], E[X⁻]</span><strong id="slim">—</strong></div>
+        <div><span>E[X]</span><strong id="sex">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>X(ω) with both staircases</strong><span>Thin: X(ω). Shaded above 0: X⁺_n. Shaded below 0: −X⁻_n.</span></figcaption><svg id="splot" viewBox="0 0 440 380" role="img" aria-labelledby="splot-t"><title id="splot-t">Signed quantile function with positive and negative staircases</title></svg></figure>
+        <figure><figcaption><strong>E[X⁺_n] and E[X⁻_n] against n</strong><span>Solid: E[X⁺_n]. Dashed: E[X⁻_n].</span></figcaption><svg id="scurve" viewBox="0 0 440 380" role="img" aria-labelledby="scurve-t"><title id="scurve-t">Expectations of the positive and negative staircases against the level</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="formula-title" id="formulas">
+      <span class="section-label">04 / DISCRETE AND CONTINUOUS</span><h2 id="formula-title">The familiar formulas are the same limit</h2>
+      <p>For a law with atoms, the limit of E[X_n] is Σ x p(x) over the atoms. For a law with a density f, it is ∫ x f(x) dx. A mixed law uses both. The readouts use the law chosen in section 01 and compare those formulas with E[X_9].</p>
+      <div class="stats">
+        <div><span>Σ x p(x) over the atoms</span><strong id="f-atoms">—</strong></div>
+        <div><span>∫ x f(x) dx over the density part</span><strong id="f-dens">—</strong></div>
+        <div><span>Sum of the two</span><strong id="f-total">—</strong></div>
+        <div><span>E[X_9] from the staircase</span><strong id="f-stair">—</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“E[X] = +∞ means E[X] does not exist.”</dt><dd>For X ≥ 0 the limit always exists; +∞ is a legitimate value. The Pareto preset has one.</dd>
+        <dt>“Any signed X has an expectation.”</dt><dd>Only if E[X⁺] or E[X⁻] is finite. With both infinite, as in the last signed preset, E[X] is undefined, not 0.</dd>
+        <dt>“If E[X⁻] = ∞, E[X] is undefined.”</dt><dd>Not if E[X⁺] is finite: then E[X] = −∞. Try the middle signed preset.</dd>
+        <dt>“The staircase needs the density.”</dt><dd>E[X_n] uses only F at the grid points, so the same construction works for discrete, continuous and mixed laws.</dd>
+        <dt>“The cap at 2ⁿ throws away the tail.”</dt><dd>The cap rises with n, so every value of X is eventually below it. For a heavy tail the capped part 2ⁿ[1 − F(2ⁿ)] keeps growing, and that growth is why E[X_n] → ∞.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Two staircases by hand</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Give E[X_1], E[X_2] and E[X]. Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-e1" class="select-label">E[X_1]<input id="ans-e1" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-e2" class="select-label">E[X_2]<input id="ans-e2" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-mean" class="select-label">E[X]<input id="ans-mean" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Course grounding:</strong> ENEE 620 Fall 2026 lecture notes.</p>
+      <ul>
+        <li><strong>Lecture 6 (September 21, 2026), notes pp. 5–8:</strong> simple random variables and the properties of their expectation; <strong>pp. 8–12:</strong> X⁺ and X⁻, and the dyadic construction.</li>
+        <li><strong>Lecture 7 (September 23, 2026), notes pp. 1–4:</strong> existence of the limit, and expectation for a general X; <strong>pp. 4–6:</strong> recovering the pmf and pdf formulas.</li>
+      </ul>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), the lectures on expectation and the abstract integral; <a class="inline-link" href="https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf" rel="noopener noreferrer">R. Durrett, <em>Probability: Theory and Examples</em></a>, section 1.4 (free from the author).</p>
+      <p>The laws, parameters, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

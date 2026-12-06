@@ -1,0 +1,8 @@
+/* Expectation-from-staircases lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--es0:#eef3fb;--es1:#8be6d9;--es2:#f2c18c;--es3:#b6a5fa}
+[data-theme="light"]{--es0:#1b2430;--es1:#13695d;--es2:#a05b16;--es3:#6453a4}
+.formula{font-family:ui-monospace,monospace;overflow-x:auto;white-space:nowrap;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.table-wrap{overflow-x:auto;margin:18px 0 0}
+.es-table{border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;min-width:320px}
+.es-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.es-table th,.es-table td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:right}
