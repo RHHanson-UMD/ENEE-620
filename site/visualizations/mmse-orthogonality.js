@@ -1,5 +1,5 @@
 import {
-  makeModel, analyze, conditionalMean, sample, sampleMoment, TEST_FUNCTIONS, derivationSteps, practiceProblem, checkNumeric,
+  makeModel, analyze, conditionalMean, sample, sampleMoment, TEST_FUNCTIONS, derivationSteps, practiceProblem, problemText, solutionText, grade,
 } from './mmse-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -238,7 +238,7 @@ let problemSeed = 1, hintsShown = 0, problem = null;
 function showProblem() {
   const p = practiceProblem(problemSeed);
   $('practice-id').textContent = `#${problemSeed}`;
-  $('practice-text').textContent = `Only these moments are known: E X = ${p.EX}, E Y = ${p.EY}, Var X = ${p.VarX}, Var Y = ${p.VarY}, Cov(X, Y) = ${p.Cov}. Find Ê[X | Y = y] = a*·y + b* and its mean-squared error, and decide whether E[X | Y] = Ê follows.`;
+  $('practice-text').textContent = problemText(p);
   for (const id of ['ans-a', 'ans-b', 'ans-l', 'ans-eq']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; hintsShown = 0;
   return p;
@@ -251,13 +251,6 @@ function hintsFor(p) {
     'Second moments fix the best line, not the conditional mean: many joint laws share these five numbers.',
   ];
 }
-function solutionFor(p) {
-  const A = p.answers;
-  return [`a* = Cov/Var Y = ${p.Cov}/${p.VarY} = ${A.a}.`, `b* = E X − a*·E Y = ${p.EX} − (${A.a})(${p.EY}) = ${A.b}.`,
-    `Linear MMSE = Var X − Cov²/Var Y = ${p.VarX} − ${p.Cov * p.Cov / p.VarY} = ${A.lmmse}.`,
-    'E[X | Y] = Ê does not follow: it holds if, for example, (X, Y) is jointly Gaussian, or more generally whenever E[X | Y] is affine, but second moments alone cannot tell.'];
-}
-
 function init() {
   for (const k of PARAMS) sliders[k].addEventListener('input', update);
   for (const k of ['ua', 'ub']) sliders[k].addEventListener('input', () => { snapped = false; update(); });
@@ -277,11 +270,8 @@ function init() {
   $('practice-new').addEventListener('click', () => { problemSeed = (problemSeed + 1) % 4294967296; problem = showProblem(); });
   $('practice-form').addEventListener('submit', e => {
     e.preventDefault();
-    const A = problem.answers;
-    const checks = [['ans-a', A.a], ['ans-b', A.b], ['ans-l', A.lmmse]].map(([id, exp]) => { const ok = checkNumeric(exp, $(id).value); $(id).setAttribute('aria-invalid', ok ? 'false' : 'true'); return ok; });
-    const eqOk = $('ans-eq').value === A.equalFollows;
-    $('ans-eq').setAttribute('aria-invalid', eqOk ? 'false' : 'true');
-    checks.push(eqOk);
+    const ids = ['ans-a', 'ans-b', 'ans-l', 'ans-eq'], checks = grade(problem.answers, ids.map(id => $(id).value));
+    ids.forEach((id, i) => $(id).setAttribute('aria-invalid', checks[i] ? 'false' : 'true'));
     const right = checks.filter(Boolean).length, wrong = ['a*', 'b*', 'linear MMSE', 'E[X | Y] = Ê'].filter((_, i) => !checks[i]);
     $('practice-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Check: ${wrong.join(', ')}${hintsShown < 4 ? '. Try a hint' : ''}.`;
   });
@@ -292,7 +282,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => {
     const sol = $('practice-solution');
-    sol.replaceChildren(...solutionFor(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
     sol.hidden = false;
   });
   update();

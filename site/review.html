@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Mixed review for ENEE 620: practice problems drawn at random from every published lesson, with answer checking, worked solutions and links back to each lesson.">
+  <title>Mixed review: practice across every chapter | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/styles.css"><link rel="stylesheet" href="./visualizations/gaussian-conditioning.css"><link rel="stylesheet" href="./visualizations/lesson-common.css"><link rel="stylesheet" href="./visualizations/review.css">
+  <script src="./assets/course.js" defer></script><script type="module" src="./visualizations/review.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to review</a>
+  <header class="site-header"><div class="container nav-row">
+    <a class="brand" href="./index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
+    <nav class="site-nav" aria-label="Primary"><a href="./index.html">Course home</a><a href="#chapters">Chapters</a><a href="#problem">Problem</a><a href="#tally">Tally</a></nav>
+    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
+  </div></header>
+  <main class="container lesson" id="main">
+    <p class="kicker">ENEE 620 / REVIEW</p>
+    <h1>Mixed review: practice across every chapter<span class="period">.</span></h1>
+    <p class="lead">Each problem is drawn at random from the practice generator of a published lesson in the chapters you select. Check your answers, open the worked solution, and follow the link back to the lesson whenever a problem needs more than practice.</p>
+
+    <section class="panel" aria-labelledby="chapters-title" id="chapters">
+      <span class="section-label">01 / CHAPTERS</span><h2 id="chapters-title">Choose what to practice</h2>
+      <fieldset class="chapter-checks"><legend>Draw problems from</legend>
+          <label class="chapter-check" for="ch-lectures-21-23"><input type="checkbox" id="ch-lectures-21-23" checked> Lectures 21–23: Convergence of random sequences</label>
+          <label class="chapter-check" for="ch-lectures-19-20"><input type="checkbox" id="ch-lectures-19-20" checked> Lectures 19–20: Gaussian random vectors and estimation</label>
+          <label class="chapter-check" for="ch-lectures-17-18"><input type="checkbox" id="ch-lectures-17-18" checked> Lectures 17–18: Conditional expectation and estimation</label>
+          <label class="chapter-check" for="ch-lectures-15-16"><input type="checkbox" id="ch-lectures-15-16" checked> Lectures 15–16: Conditional laws and independence</label>
+          <label class="chapter-check" for="ch-lectures-13-14"><input type="checkbox" id="ch-lectures-13-14" checked> Lectures 13–14: Independence and distribution transforms</label>
+          <label class="chapter-check" for="ch-lectures-9-12"><input type="checkbox" id="ch-lectures-9-12" checked> Lectures 9–12: Random vectors, moments and transformations</label>
+          <label class="chapter-check" for="ch-lectures-5-8"><input type="checkbox" id="ch-lectures-5-8" checked> Lectures 5–8: Random variables and expectation</label>
+          <label class="chapter-check" for="ch-lectures-1-4"><input type="checkbox" id="ch-lectures-1-4" checked> Lectures 1–4: Probability foundations</label>
+      </fieldset>
+      <div class="actions"><button id="rv-all" type="button" class="lesson-button secondary">Select all</button><button id="rv-none" type="button" class="lesson-button secondary">Clear all</button></div>
+    </section>
+
+    <section class="panel" aria-labelledby="problem-title" id="problem">
+      <div class="panel-heading"><div><span class="section-label">02 / PROBLEM</span><h2 id="problem-title"><span id="rv-title">—</span></h2><p class="fineprint" id="rv-chapter">—</p></div>
+        <div class="actions"><button id="rv-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p id="rv-status" class="status-message" role="status" aria-live="polite"></p>
+      <p id="rv-prompt">—</p>
+      <p id="rv-note" class="fineprint">—</p>
+      <form id="rv-form" class="practice-grid" novalidate>
+        <div id="rv-fields" class="rv-fields"></div>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="rv-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      
+      <p id="rv-feedback" class="status-message" role="status"></p>
+      <div id="rv-solution" class="solution" hidden></div>
+      <p><a id="rv-learn" class="inline-link" href="./index.html">Learn this lesson</a></p>
+      <p class="fineprint">Problem code <a id="rv-code-link" class="inline-link" href="?seed=0"><span id="rv-code">—</span></a>. Open this page with the same code to return to this problem and the session that follows it.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="tally-title" id="tally">
+      <span class="section-label">03 / THIS SESSION</span><h2 id="tally-title">Tally by chapter</h2>
+      <p>A problem counts as attempted when you first check it, and as correct once every answer is right. The tally lives only in this page: it is not saved on your device or sent anywhere, and reloading clears it.</p>
+      <div class="table-wrap"><table class="rv-table"><thead><tr><th scope="col">Chapter</th><th scope="col">Attempted</th><th scope="col">Correct</th></tr></thead><tbody id="tally-body"></tbody></table></div>
+    </section>
+  </main>
+  <footer><div class="container footer-row">Independent student-created learning resource; not an official UMD course website.</div></footer>
+</body>
+</html>

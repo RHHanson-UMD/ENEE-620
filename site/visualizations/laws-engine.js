@@ -81,3 +81,24 @@ export function practiceProblem(seed) {
   const d1 = (1 - alpha) * s, d2 = (1 - alpha) * (1 - s);
   return { alpha, s, answers: { F1: alpha * 0.5 + d1, atom: d2, closed: alpha * 0.5 + d1 + d2 } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => String(v);
+export const problemText = P => `X is a mixture: with probability α = ${num(P.alpha)} it is uniform on [0, 2], and otherwise it is 0.5 with probability ${num(P.s)} or 1.5 with probability ${num(1 - P.s)}. With F(x) = P(X < x), find F(1), P(X = 1.5) and P(0.5 ≤ X ≤ 1.5).`;
+export function solutionText(P) {
+  const d1 = (1 - P.alpha) * P.s, d2 = (1 - P.alpha) * (1 - P.s);
+  return [`The atoms carry (1 − α)·${num(P.s)} = ${fmt(d1, 4)} at 0.5 and (1 − α)·${num(1 - P.s)} = ${fmt(d2, 4)} at 1.5. F(1) = α·(1/2) + ${fmt(d1, 4)} = ${fmt(P.answers.F1, 4)}.`,
+    `P(X = 1.5) is the jump at 1.5: ${fmt(P.answers.atom, 4)}; the uniform part gives a single point probability 0.`,
+    `P(0.5 ≤ X ≤ 1.5) = F(1.5+) − F(0.5) = α·(1/2) + ${fmt(d1, 4)} + ${fmt(d2, 4)} = ${fmt(P.answers.closed, 4)}.`];
+}
+export function grade(answers, raw) { return ['F1', 'atom', 'closed'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-f1', label: 'F(1) = P(X < 1)' },
+  { id: 'ans-atom', label: 'P(X = 1.5)' },
+  { id: 'ans-closed', label: 'P(0.5 ≤ X ≤ 1.5)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.F1), String(P.answers.atom), String(P.answers.closed)]; }

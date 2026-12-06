@@ -1,5 +1,6 @@
 // Controller for the distribution-functions lesson. All mathematics lives in cdf-engine.js.
-import { OMEGA, FIELDS, MAPS, measurability, lawOf, LAWS, F, Fplus, INTERVALS, intervalExact, bigJumps, practiceProblem } from './cdf-engine.js';
+import { OMEGA, FIELDS, MAPS, measurability, lawOf, LAWS, F, Fplus, INTERVALS, intervalExact, bigJumps, practiceProblem, problemText, solutionText, grade } from './cdf-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -116,15 +117,6 @@ function updateJumps() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => (Number.isInteger(v) ? String(v) : String(v));
-export const problemText = P => `X has an atom at u = ${num(P.u)} with mass ${num(P.p)}, an atom at v = ${num(P.v)} with mass ${num(P.q)}, and its remaining mass ${fmt(P.w, 2)} spread uniformly over [0, 4]. With F(a) = P(X < a), find F(u), P(X ≤ u) and P(u < X ≤ v).`;
-export function solutionText(P) {
-  const Gu = P.answers.Fu, Gv = P.w * (P.v / 4);
-  return [`Below u there is only the uniform part: F(u) = ${fmt(P.w, 2)} · ${num(P.u)}/4 = ${fmt(Gu, 4)}.`,
-    `P(X ≤ u) = F(u+) adds the atom at u: ${fmt(Gu, 4)} + ${num(P.p)} = ${fmt(P.answers.le, 4)}.`,
-    `P(u < X ≤ v) = F(v+) − F(u+): the uniform mass between u and v, ${fmt(Gv - Gu, 4)}, plus the atom at v, ${num(P.q)}, gives ${fmt(P.answers.between, 4)}.`];
-}
-export function grade(answers, raw) { return ['Fu', 'le', 'between'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

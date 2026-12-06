@@ -1,5 +1,5 @@
 // Controller for the tower-smoothing lesson. All mathematics lives in tower-engine.js.
-import { SPACES, space, tower, MAPS, equivalent, LFUNS, pullOut, projections, practiceProblem } from './tower-engine.js';
+import { SPACES, space, tower, MAPS, equivalent, LFUNS, pullOut, projections, practiceProblem, problemText, solutionText, grade } from './tower-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -110,15 +110,7 @@ function updatePullOut() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const list = a => a.join(', ');
-export const problemText = P => `Eight equally likely outcomes ω₁, …, ω₈ have X = ${list(P.X)} and Y = ${list(P.Y)}. Let l(Y) = 0 if Y ≤ 2 and l(Y) = 1 if Y = 3. Find E[X | Y = 1], E[X | Y = 2] and E[X | l(Y) = 0].`;
-export function solutionText(P) {
-  const on = ys => P.X.filter((_, k) => ys.includes(P.Y[k])), n1 = on([1]).length, n2 = on([2]).length;
-  return [`Y = 1 on ${n1} outcome${n1 > 1 ? 's' : ''} with X = ${list(on([1]))}, so E[X | Y = 1] = ${fmt(P.answers.a1, 4)}. Y = 2 on ${n2} outcome${n2 > 1 ? 's' : ''} with X = ${list(on([2]))}, so E[X | Y = 2] = ${fmt(P.answers.a2, 4)}.`,
-    `l(Y) = 0 on the ${n1 + n2} outcomes with Y ≤ 2, so E[X | l(Y) = 0] = (${on([1, 2]).join(' + ')})/${n1 + n2} = ${fmt(P.answers.c, 4)}.`,
-    `Tower check: averaging E[X | Y] over the same block gives (${n1}·${fmt(P.answers.a1, 4)} + ${n2}·${fmt(P.answers.a2, 4)})/${n1 + n2} = ${fmt((n1 * P.answers.a1 + n2 * P.answers.a2) / (n1 + n2), 4)}, the same value.`];
-}
-export function grade(answers, raw) { return ['a1', 'a2', 'c'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

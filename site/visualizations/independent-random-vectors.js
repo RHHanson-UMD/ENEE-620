@@ -1,5 +1,6 @@
 // Controller for the independent-random-vectors lesson. All mathematics lives in indvec-engine.js.
-import { DISC, discTable, contPdf, factorTests, triple, G1, G2, functionsCheck, productMoments, charCheck, practiceProblem } from './indvec-engine.js';
+import { DISC, discTable, contPdf, factorTests, triple, G1, G2, functionsCheck, productMoments, charCheck, practiceProblem, problemText, solutionText, grade } from './indvec-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -91,15 +92,6 @@ function updateProduct() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => fmt(v, Number.isInteger(v) ? 0 : 2);
-export const problemText = P => `X and Y are independent. P(X = 0, 1, 2) = ${P.pX.map(num).join(', ')} and P(Y = 1) = ${num(P.pY[0])}, P(Y = 3) = ${num(P.pY[1])}. With F(x, y) = P(X < x, Y < y), find P(X = 2, Y = 3), F(2, 3) and E[XY].`;
-export function solutionText(P) {
-  const EX = P.pX[1] + 2 * P.pX[2], EY = P.pY[0] + 3 * P.pY[1];
-  return [`The pmf factors: P(X = 2, Y = 3) = ${num(P.pX[2])}·${num(P.pY[1])} = ${fmt(P.answers.point, 4)}.`,
-    `The CDF factors, with strict inequalities: F(2, 3) = P(X < 2)·P(Y < 3) = (${num(P.pX[0])} + ${num(P.pX[1])})·${num(P.pY[0])} = ${fmt(P.answers.cdf, 4)}.`,
-    `E[X] = ${fmt(EX, 4)} and E[Y] = ${fmt(EY, 4)}, so E[XY] = E[X]E[Y] = ${fmt(P.answers.EXY, 4)}.`];
-}
-export function grade(answers, raw) { return ['point', 'cdf', 'EXY'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

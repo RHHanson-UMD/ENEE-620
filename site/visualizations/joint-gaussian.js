@@ -1,5 +1,5 @@
 // Controller for the Gaussian-vectors lesson. All mathematics lives in gaussvec-engine.js.
-import { matR, det, factor, PRESETS, PROJ_GAUSS, sampleGaussian, sampleStats, offSubspace, density, factorGap, cf, cfL1, scalarCdf, sampleFlip, flipCorr, C_STAR, flipProjection, gaussProjection, normalDistance, project, ks, alpha, flipDependence, affine, applyAffine, transpose, quad, practiceProblem } from './gaussvec-engine.js';
+import { matR, det, factor, PRESETS, PROJ_GAUSS, sampleGaussian, sampleStats, offSubspace, density, factorGap, cf, cfL1, scalarCdf, sampleFlip, flipCorr, C_STAR, flipProjection, gaussProjection, normalDistance, project, ks, alpha, flipDependence, affine, applyAffine, transpose, quad, practiceProblem, problemText, solutionText, grade } from './gaussvec-engine.js';
 import { createNormal } from './prng.js';
 
 const $ = id => document.getElementById(id);
@@ -155,16 +155,7 @@ function setA(M) { [['a11', M[0][0]], ['a12', M[0][1]], ['a21', M[1][0]], ['a22'
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const par = v => (v < 0 ? `(${minus(v)})` : String(v));
-const lin = (w, name) => { const t = [[w[0], `${name}₁`], [w[1], `${name}₂`]].filter(([c]) => c !== 0).map(([c, s], i) => `${i ? (c < 0 ? ' − ' : ' + ') : c < 0 ? '−' : ''}${Math.abs(c) === 1 ? '' : Math.abs(c)}${s}`); return t.join(''); };
-export const problemText = P => `X is a Gaussian vector with μ = ${vec(P.mu, 0)} and R = [[${minus(P.R[0][0])}, ${minus(P.R[0][1])}], [${minus(P.R[1][0])}, ${minus(P.R[1][1])}]]. Let Y₁ = ${lin(P.al, 'X')} and Y₂ = ${lin(P.be, 'X')}. Find E Y₁, var Y₁ and cov(Y₁, Y₂).`;
-export function solutionText(P) {
-  const { al, be, R } = P;
-  return [`E Y₁ = αᵀμ with α = ${vec(al, 0)}: ${fmt(P.answers.mean, 4)}.`,
-    `var Y₁ = αᵀRα = α₁²r11 + 2α₁α₂r12 + α₂²r22 = ${par(al[0] ** 2)}·${par(R[0][0])} + 2·${par(al[0] * al[1])}·${par(R[0][1])} + ${par(al[1] ** 2)}·${par(R[1][1])} = ${fmt(P.answers.variance, 4)}.`,
-    `cov(Y₁, Y₂) = αᵀRβ with β = ${vec(be, 0)}: ${fmt(P.answers.cov, 4)}. (Y₁, Y₂) = AX is a Gaussian vector, so Y₁ and Y₂ are independent exactly when this is 0; here they ${Math.abs(P.answers.cov) < 1e-12 ? 'are' : 'are not'}.`];
-}
-export function grade(answers, raw) { return ['mean', 'variance', 'cov'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

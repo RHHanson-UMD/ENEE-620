@@ -122,3 +122,26 @@ export function practiceProblem(seed) {
   const L = LAWS.quad, F = L.F, vals = { bb: F(b1, b2), ab: F(a1, b2), ba: F(b1, a2), aa: F(a1, a2) };
   return { a1, b1, a2, b2, vals, answers: { rect: vals.bb - vals.ab - vals.ba + vals.aa, marginal: L.FX(b1), strip: L.FY(b2) - vals.ab } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from joint-distributions.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => fmt(v, v * 100 === Math.round(v * 100) ? 2 : 4);
+export const problemText = P => `(X, Y) has pdf f(x, y) = (3/2)(x² + y²) on the unit square, so F(a, b) = (a³b + ab³)/2 for a, b in [0, 1]. Let a₁ = ${num(P.a1)}, b₁ = ${num(P.b1)}, a₂ = ${num(P.a2)}, b₂ = ${num(P.b2)}. Find P(a₁ ≤ X < b₁, a₂ ≤ Y < b₂), F_X(b₁) and P(X ≥ a₁, Y < b₂).`;
+export function solutionText(P) {
+  const v = P.vals;
+  return [`Corners: F(b₁, b₂) = ${fmt(v.bb, 6)}, F(a₁, b₂) = ${fmt(v.ab, 6)}, F(b₁, a₂) = ${fmt(v.ba, 6)}, F(a₁, a₂) = ${fmt(v.aa, 6)}, so the rectangle has probability ${fmt(v.bb, 6)} − ${fmt(v.ab, 6)} − ${fmt(v.ba, 6)} + ${fmt(v.aa, 6)} = ${fmt(P.answers.rect, 4)}.`,
+    `Send the second argument past the support: F_X(b₁) = F(b₁, 1) = (b₁³ + b₁)/2 = ${fmt(P.answers.marginal, 4)}.`,
+    `P(X ≥ a₁, Y < b₂) = F(1, b₂) − F(a₁, b₂) = ${fmt(P.answers.strip + v.ab, 6)} − ${fmt(v.ab, 6)} = ${fmt(P.answers.strip, 4)}.`];
+}
+export function grade(answers, raw) { return ['rect', 'marginal', 'strip'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-rect', label: 'P(rectangle)' },
+  { id: 'ans-marg', label: 'F_X(b₁)' },
+  { id: 'ans-strip', label: 'P(X ≥ a₁, Y < b₂)' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.rect), String(P.answers.marginal), String(P.answers.strip)]; }

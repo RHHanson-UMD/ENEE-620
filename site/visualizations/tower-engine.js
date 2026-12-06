@@ -106,3 +106,26 @@ export function practiceProblem(seed) {
   const mean = ys => { const v = X.filter((_, k) => ys.includes(Y[k])); return v.reduce((a, b) => a + b, 0) / v.length; };
   return { X, Y, answers: { a1: mean([1]), a2: mean([2]), c: mean([1, 2]) } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from tower-smoothing.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const list = a => a.join(', ');
+export const problemText = P => `Eight equally likely outcomes ω₁, …, ω₈ have X = ${list(P.X)} and Y = ${list(P.Y)}. Let l(Y) = 0 if Y ≤ 2 and l(Y) = 1 if Y = 3. Find E[X | Y = 1], E[X | Y = 2] and E[X | l(Y) = 0].`;
+export function solutionText(P) {
+  const on = ys => P.X.filter((_, k) => ys.includes(P.Y[k])), n1 = on([1]).length, n2 = on([2]).length;
+  return [`Y = 1 on ${n1} outcome${n1 > 1 ? 's' : ''} with X = ${list(on([1]))}, so E[X | Y = 1] = ${fmt(P.answers.a1, 4)}. Y = 2 on ${n2} outcome${n2 > 1 ? 's' : ''} with X = ${list(on([2]))}, so E[X | Y = 2] = ${fmt(P.answers.a2, 4)}.`,
+    `l(Y) = 0 on the ${n1 + n2} outcomes with Y ≤ 2, so E[X | l(Y) = 0] = (${on([1, 2]).join(' + ')})/${n1 + n2} = ${fmt(P.answers.c, 4)}.`,
+    `Tower check: averaging E[X | Y] over the same block gives (${n1}·${fmt(P.answers.a1, 4)} + ${n2}·${fmt(P.answers.a2, 4)})/${n1 + n2} = ${fmt((n1 * P.answers.a1 + n2 * P.answers.a2) / (n1 + n2), 4)}, the same value.`];
+}
+export function grade(answers, raw) { return ['a1', 'a2', 'c'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-a1', label: 'E[X | Y = 1]' },
+  { id: 'ans-a2', label: 'E[X | Y = 2]' },
+  { id: 'ans-c', label: 'E[X | l(Y) = 0]' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.a1), String(P.answers.a2), String(P.answers.c)]; }

@@ -86,3 +86,24 @@ export function practiceProblem(seed) {
   const sum = f => f(0) + f(1) + f(2), pxz = sum(y => p[y] * a[y] * b[y]), px = sum(y => p[y] * a[y]), pz = sum(y => p[y] * b[y]);
   return { p, a, b, answers: { joint: pxz, product: px * pz, given: a[2] * b[2] } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and form fields
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+const num = v => fmt(v, Number.isInteger(v) ? 0 : 2);
+export const problemText = P => `Y takes the values 0, 1, 2 with probabilities ${P.p.map(num).join(', ')}. Given Y = y, X and Z are drawn separately, with P(X = 1 | Y = y) = ${P.a.map(num).join(', ')} and P(Z = 1 | Y = y) = ${P.b.map(num).join(', ')} for y = 0, 1, 2. Find P(X = 1, Z = 1), P(X = 1)P(Z = 1) and P(X = 1, Z = 1 | Y = 2).`;
+export function solutionText(P) {
+  const px = P.p.reduce((t, v, y) => t + v * P.a[y], 0), pz = P.p.reduce((t, v, y) => t + v * P.b[y], 0);
+  return [`Total probability over Y, using the factorization inside each slice: P(X = 1, Z = 1) = ${P.p.map((v, y) => `${num(v)}·${num(P.a[y])}·${num(P.b[y])}`).join(' + ')} = ${fmt(P.answers.joint, 4)}.`,
+    `P(X = 1) = ${fmt(px, 4)} and P(Z = 1) = ${fmt(pz, 4)}, so the product is ${fmt(P.answers.product, 4)}, which differs from the joint probability: X and Z are dependent.`,
+    `Given Y = 2 they factor: P(X = 1, Z = 1 | Y = 2) = ${num(P.a[2])}·${num(P.b[2])} = ${fmt(P.answers.given, 4)}.`];
+}
+export function grade(answers, raw) { return ['joint', 'product', 'given'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export const PRACTICE_FIELDS = [
+  { id: 'ans-joint', label: 'P(X = 1, Z = 1)' },
+  { id: 'ans-product', label: 'P(X = 1)P(Z = 1)' },
+  { id: 'ans-given', label: 'P(X = 1, Z = 1 | Y = 2)' },
+];
+/** Raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.joint), String(P.answers.product), String(P.answers.given)]; }

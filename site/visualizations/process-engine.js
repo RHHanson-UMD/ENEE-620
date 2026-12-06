@@ -101,3 +101,26 @@ export function practiceProblem(seed) {
   const r = createUniform(seed >>> 0), v = pick(r, [0.5, 1, 2, 3, 4]), i = pick(r, [2, 3, 4, 5]), j = i + pick(r, [1, 2, 3, 6]), n = pick(r, [5, 8, 10, 12]), q = pick(r, [0.6, 0.75, 0.8, 0.9]), N = pick(r, [3, 4, 5, 6]);
   return { v, i, j, n, q, N, answers: { cov: v * Math.min(i, j), varn: v * n, allpos: q ** N } };
 }
+
+// ---------------------------------------------------------------- practice text, grading and answer fields
+// (moved from process-models.js so other pages can import them without the DOM controller)
+
+const minus = s => String(s).replace(/-/g, '−');
+const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+export const problemText = P => `A random walk X_n = Z₁ + … + Z_n has independent steps with variance ${P.v}. Give Cov(X_${P.i}, X_${P.j}) and var(X_${P.n}). Separately, Y₁, Y₂, … are independent with P(Y_t ≥ 0) = ${P.q} each; give P(Y₁ ≥ 0, …, Y_${P.N} ≥ 0).`;
+export function solutionText(P) {
+  return [`Cov(X_i, X_j) = var(Z)·min(i, j) = ${P.v}·${Math.min(P.i, P.j)} = ${fmt(P.answers.cov, 4)}.`,
+    `var(X_n) = var(Z)·n = ${P.v}·${P.n} = ${fmt(P.answers.varn, 4)}.`,
+    `By independence the probability is a product: ${P.q}^${P.N} = ${fmt(P.answers.allpos, 4)}.`];
+}
+export function grade(answers, raw) {
+  return ['cov', 'varn', 'allpos'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
+}
+/** One entry per answer control of the lesson practice form, in the order grade() reads raw. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-cov', label: 'Cov(X_i, X_j)' },
+  { id: 'ans-var', label: 'var(X_n)' },
+  { id: 'ans-all', label: 'P(Y₁, …, Y_N ≥ 0)' },
+];
+/** The raw strings, in PRACTICE_FIELDS order, that grade() accepts as fully correct. */
+export function answerKey(P) { return [String(P.answers.cov), String(P.answers.varn), String(P.answers.allpos)]; }

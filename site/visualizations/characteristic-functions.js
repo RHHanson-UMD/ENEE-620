@@ -1,8 +1,9 @@
 // Controller for the characteristic-functions lesson. All mathematics lives in cf-engine.js.
 import {
   cabs, law, LAWS, lognormal, gaussianMgf, derivativeMoments, affineCf, draws, empiricalCf, pair, sliceCf, sliceMoments,
-  invertDensity, histogram, sumCheck, practiceProblem,
+  invertDensity, histogram, sumCheck, practiceProblem, problemText, solutionText, grade,
 } from './cf-engine.js';
+export { problemText, solutionText, grade };
 import { createUniform } from './prng.js';
 
 const $ = id => document.getElementById(id);
@@ -182,24 +183,12 @@ function updateMgf(L) {
 
 // ---------------------------------------------------------------- practice
 
-const LAW_TEXT = { exponential: p => `X is exponential with rate λ = ${p.lambda}`, laplace: p => `X is Laplace with mean 0 and scale β = ${p.beta}, density e^{−|x|/β}/(2β)`, uniform: () => 'X is uniform on [−1, 1]', binomial: p => `X is the sum of ${p.n} independent Bernoulli(${p.p}) variables` };
-export const problemText = P => `${LAW_TEXT[P.kind](P.params)}, and Y = ${minus(P.a)}X ${P.b < 0 ? '−' : '+'} ${Math.abs(P.b)}. Take v₀ = ${P.v0}.`;
-export function solutionText(P) {
-  const L = law(P.kind, P.params), m1 = L.moment(1), v = L.moment(2) - m1 * m1, av = P.a * P.v0;
-  const cfText = { exponential: `|φ_X(w)| = 1/√(1 + (w/λ)²)`, laplace: 'φ_X(w) = 1/(1 + β²w²)', uniform: 'φ_X(w) = sin w / w', binomial: '|φ_X(w)| = |1 − p + p e^{iw}|ⁿ' }[P.kind];
-  return [`E[X] = ${fmt(m1, 4)} and Var X = ${fmt(v, 4)}, so E[Y] = aE[X] + b = ${fmt(P.answers.mean, 4)} and Var Y = a²Var X = ${fmt(P.answers.variance, 4)}.`,
-    `|φ_Y(v₀)| = |e^{ibv₀}φ_X(av₀)| = |φ_X(${fmt(av, 2)})|: the shift only contributes a phase.`,
-    `With ${cfText}, this is ${fmt(P.answers.modulus, 4)}.`];
-}
 let practice = null, practiceN = 1;
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);
   for (const id of ['ans-mean', 'ans-var', 'ans-mod']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-solution').hidden = true;
-}
-export function grade(answers, raw) {
-  return ['mean', 'variance', 'modulus'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 0.005 * Math.max(Math.abs(answers[k]), 0.01); });
 }
 
 // ---------------------------------------------------------------- wiring

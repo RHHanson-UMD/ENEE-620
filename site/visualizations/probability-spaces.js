@@ -1,5 +1,5 @@
 // Controller for the probability-spaces lesson. All mathematics lives in space-engine.js.
-import { SECTORS, parseEvent, probOf, axiomsFinite, normalize, pmfN, COUNT_EVENTS, inCountEvent, partialSum, SQUARE_EVENTS, atomMass, heavyPoints, properties, practiceProblem } from './space-engine.js';
+import { SECTORS, parseEvent, probOf, axiomsFinite, normalize, pmfN, COUNT_EVENTS, inCountEvent, partialSum, SQUARE_EVENTS, atomMass, heavyPoints, properties, practiceProblem, problemText, solutionText, grade } from './space-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -101,14 +101,7 @@ function updateSigma() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-export const problemText = P => `A spinner has five sectors with probabilities ${P.p.map(String).join(', ')} (sectors 1 to 5). Let A = ${setName(P.A)} and B = ${setName(P.B)}. Find P(A ∪ B), P(Aᶜ ∩ B) and P(A ∩ B).`;
-export function solutionText(P) {
-  const AB = P.A.filter(i => P.B.includes(i)), PA = probOf(P.p, P.A), PB = probOf(P.p, P.B);
-  return [`P(A) = ${fmt(PA, 4)}, P(B) = ${fmt(PB, 4)} and A ∩ B = ${setName(AB)}, so P(A ∪ B) = ${fmt(PA, 4)} + ${fmt(PB, 4)} − ${fmt(P.answers.inter, 4)} = ${fmt(P.answers.union, 4)}.`,
-    `B splits into the disjoint pieces A ∩ B and Aᶜ ∩ B, so P(Aᶜ ∩ B) = P(B) − P(A ∩ B) = ${fmt(P.answers.AcB, 4)}.`,
-    `P(A ∩ B) adds the masses of ${setName(AB)}: ${fmt(P.answers.inter, 4)}.`];
-}
-export function grade(answers, raw) { return ['union', 'AcB', 'inter'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

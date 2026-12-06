@@ -1,5 +1,5 @@
 // Controller for the real-sequences and Cauchy-criteria lesson. All mathematics lives in sequences-engine.js.
-import { HORIZON, SEQUENCES, values, envelopes, epsN, setEnd, inSet, setFraction, inLimsup, inLiminf, indicatorLimits, CAUCHY, cauchyValues, cauchySup, cauchyN, tailSum, qmGap, qmSup, qmPaths, practiceProblem } from './sequences-engine.js';
+import { HORIZON, SEQUENCES, values, envelopes, epsN, setEnd, inSet, setFraction, inLimsup, inLiminf, indicatorLimits, CAUCHY, cauchyValues, cauchySup, cauchyN, tailSum, qmGap, qmSup, qmPaths, practiceProblem, problemText, solutionText, grade } from './sequences-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -129,17 +129,7 @@ function updateQm() {
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => minus(String(v)), less = v => (v < 0 ? `+ ${-v}` : `− ${v}`);
-export const problemText = P => `(a) xₙ = ${num(P.c)} + (−1)ⁿ·${P.b}/√n converges to ${num(P.c)}; find the smallest N with |xₙ ${less(P.c)}| < ε = ${P.epsText} for all n ≥ N. (b) For yₙ = ${P.c2} + ${P.a}·(−1)ⁿ + ${P.d}/n, give lim sup yₙ and lim inf yₙ. (c) Xₙ = Σ_{t≤n} t^{−${P.p}} Z_t with independent zero-mean Z_t of variance ${P.v}; give E|X_${P.n + P.k} − X_${P.n}|².`;
-export function solutionText(P) {
-  const b2 = P.b * P.b;
-  return [`(a) |xₙ ${less(P.c)}| = ${P.b}/√n < ${P.epsText} exactly when n > ${b2}/(${P.epsText})² = ${fmt(b2 / P.eps ** 2, 2)}, so N = ${P.answers.N}.`,
-    `(b) Even terms are ${P.c2} + ${P.a} + ${P.d}/n, decreasing to ${fmt(P.answers.limsup, 2)}; odd terms are ${P.c2} − ${P.a} + ${P.d}/n, decreasing to ${fmt(P.answers.liminf, 2)}. So lim sup = ${fmt(P.answers.limsup, 2)} and lim inf = ${fmt(P.answers.liminf, 2)}.`,
-    `(c) The terms are independent with mean 0, so E|X_${P.n + P.k} − X_${P.n}|² = ${P.v}·Σ_{t=${P.n + 1}}^{${P.n + P.k}} t^{−${2 * P.p}} = ${fmt(P.answers.gap, 4)}.`];
-}
-export function grade(answers, raw) {
-  return ['N', 'limsup', 'liminf', 'gap'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; });
-}
+export { problemText, solutionText, grade };
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

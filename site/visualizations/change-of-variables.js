@@ -1,7 +1,7 @@
 // Controller for change-of-variables.html. All probability calculations live in transform-engine.js.
 import {model1, cdfY, branchesAt, densityY, atoms, rangeY, densityIntegral, sample1, ksDistance, conservation,
   makeLaw2, makeTransform2, densityY2, cellImage, cellProbability, sample2, mappedGrid,
-  derivationSteps, practiceProblem, checkNumeric} from './transform-engine.js';
+  derivationSteps, practiceProblem, problemText, solutionText, grade} from './transform-engine.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -389,31 +389,22 @@ const HINTS = [
 ];
 function newProblem() {
   problem = practiceProblem(practiceSeed); hintCount = 0;
-  const {a, b, yIn, yOut, yC} = problem;
   $('practice-id').textContent = `#${practiceSeed}`;
-  $('practice-text').textContent = `X is uniform on [−${a}, ${b}] and Y = X². Find the number of inverse branches and f_Y at y = ${+yIn.toFixed(4)}, then f_Y at y = ${+yOut.toFixed(4)}, then P(Y ≤ ${+yC.toFixed(4)}).`;
+  $('practice-text').textContent = problemText(problem);
   for (const id of ['ans-nb', 'ans-in', 'ans-out', 'ans-cdf']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; $('practice-solution').replaceChildren();
 }
 function checkPractice(e) {
   e.preventDefault();
-  const A = problem.answers;
-  const results = [['ans-nb', checkNumeric(A.branchesIn, $('ans-nb').value, 1e-9)], ['ans-in', checkNumeric(A.densityIn, $('ans-in').value)],
-    ['ans-out', checkNumeric(A.densityOut, $('ans-out').value)], ['ans-cdf', checkNumeric(A.cdf, $('ans-cdf').value)]];
+  const ids = ['ans-nb', 'ans-in', 'ans-out', 'ans-cdf'], ok = grade(problem.answers, ids.map(id => $(id).value));
+  const results = ids.map((id, i) => [id, ok[i]]);
   for (const [id, ok] of results) $(id).setAttribute('aria-invalid', ok ? 'false' : 'true');
   const right = results.filter(r => r[1]).length;
   $('practice-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Fields marked invalid need another look.`;
 }
 function showSolution() {
-  const {a, b, yIn, yOut, yC, answers: A} = problem, L = a + b, sol = $('practice-solution');
-  const lines = [
-    `f_X = 1/${L} on [−${a}, ${b}]. Y ranges over [0, ${b * b}].`,
-    `y = ${+yIn.toFixed(4)} < a² = ${a * a}: both branches ±√y lie in [−${a}, ${b}], so 2 branches and f_Y = 2 · (1/${L}) · 1/(2√y) = 1/(${L}√y) = ${fmt(A.densityIn)}.`,
-    `y = ${+yOut.toFixed(4)} is between a² = ${a * a} and b² = ${b * b}: only x = √y is in the support, so f_Y = (1/${L}) · 1/(2√y) = ${fmt(A.densityOut)}.`,
-    `P(Y ≤ ${+yC.toFixed(4)}) = P(−√y ≤ X ≤ √y) = 2√y/${L} = ${fmt(A.cdf)}.`,
-    `Cross-check with the engine: ${fmt(A.engine.densityIn)}, ${fmt(A.engine.densityOut)}, ${fmt(A.engine.cdf)}.`,
-  ];
-  sol.replaceChildren(...lines.map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
+  const sol = $('practice-solution');
+  sol.replaceChildren(...solutionText(problem).map(t => { const p = document.createElement('p'); p.textContent = t; return p; }));
   sol.hidden = false;
 }
 

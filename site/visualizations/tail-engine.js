@@ -247,3 +247,49 @@ export function practiceProblem(seed) {
   const B = bounds(kind, P, t, { q: 2 });
   return { kind, P, t, answers: { markov: B.markov, chebyshev: B.chebyshev, chernoff: B.chernoffStar.bound } };
 }
+
+// ---- practice text, solution and grading (moved from the page controller) ----
+
+const minus = s => String(s).replace(/-/g, '−');
+/** Probabilities over many decades: fixed digits near 1, scientific notation when small (as on the page). */
+function prob(v) {
+  if (v == null || Number.isNaN(v)) return '—';
+  if (v === Infinity) return '∞';
+  if (v === 0) return '0';
+  return v >= 1e-3 ? minus(v.toPrecision(4)).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : minus(v.toExponential(2)).replace('e', ' × 10^');
+}
+const fix = (v, d = 3) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
+
+/** Answer controls of the practice form, in grading order. */
+export const PRACTICE_FIELDS = [
+  { id: 'ans-markov', label: 'Markov' },
+  { id: 'ans-cheb', label: 'Chebyshev' },
+  { id: 'ans-chern', label: 'Chernoff' },
+];
+
+export function problemText(p) {
+  const law = { poisson: `X ~ Poisson(λ = ${p.P.lambda})`, gamma: p.P.k === 1 ? `X ~ exponential with mean θ = ${p.P.theta}` : `X ~ Gamma(k = ${p.P.k}, θ = ${p.P.theta})`, binom: `X ~ Binomial(n = ${p.P.n}, p = ${p.P.p})` }[p.kind];
+  return `${law}, and t = ${p.t}.`;
+}
+export function solutionText(p) {
+  const m = mean(p.kind, p.P), v = variance(p.kind, p.P), C = chernoffClosed(p.kind, p.P, p.t);
+  const mgf = { poisson: 'ψ_X(s) = exp(λ(e^s − 1)), so s* = ln(t/λ)', gamma: 'ψ_X(s) = (1 − θs)^(−k) for s < 1/θ, so s* = 1/θ − k/t', binom: 'ψ_X(s) = (1 − p + pe^s)^n, so s* = ln(t(1 − p)/((n − t)p))' }[p.kind];
+  return [`m = E[X] = ${fix(m, 4)} and σ² = ${fix(v, 4)}.`,
+    `Markov: m/t = ${fix(m, 4)}/${p.t} = ${prob(p.answers.markov)}.`,
+    `Chebyshev: σ²/(t − m)² = ${fix(v, 4)}/${fix(p.t - m, 4)}² = ${prob(p.answers.chebyshev)}.`,
+    `Chernoff: ${mgf} = ${fix(C.s, 4)}, and ψ_X(s*)e^(−s*t) = ${prob(p.answers.chernoff)}. The exact tail is ${prob(tail(p.kind, p.P, p.t).ge)}.`];
+}
+
+/** One boolean per PRACTICE_FIELDS entry: within 1% relative; accepts "−" and "a × 10^b" forms. */
+export function grade(answers, raw) {
+  return [answers.markov, answers.chebyshev, answers.chernoff].map((want, i) => {
+    const r = String(raw[i] ?? '').trim().replace('−', '-').replace(/\s*[x×]\s*10\^?/i, 'e'), v = Number(r);
+    return r !== '' && Number.isFinite(v) && Math.abs(v - want) <= 0.01 * Math.abs(want);
+  });
+}
+
+/** Fully correct raw entries, in PRACTICE_FIELDS order. */
+export function answerKey(p) {
+  const A = p.answers;
+  return [A.markov, A.chebyshev, A.chernoff].map(String);
+}

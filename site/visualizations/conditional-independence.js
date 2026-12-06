@@ -1,5 +1,6 @@
 // Controller for the conditional-independence lesson. All mathematics lives in condind-engine.js.
-import { V, PRESETS, analyse, status, events, groupGap, GROUPINGS, validWeights, TOL, practiceProblem } from './condind-engine.js';
+import { V, PRESETS, analyse, status, events, groupGap, GROUPINGS, validWeights, TOL, practiceProblem, problemText, solutionText, grade } from './condind-engine.js';
+export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -88,15 +89,6 @@ function updateGroup() { const k = $('kgroup').value, gap = groupGap(GROUPINGS[k
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
-const num = v => fmt(v, Number.isInteger(v) ? 0 : 2);
-export const problemText = P => `Y takes the values 0, 1, 2 with probabilities ${P.p.map(num).join(', ')}. Given Y = y, X and Z are drawn separately, with P(X = 1 | Y = y) = ${P.a.map(num).join(', ')} and P(Z = 1 | Y = y) = ${P.b.map(num).join(', ')} for y = 0, 1, 2. Find P(X = 1, Z = 1), P(X = 1)P(Z = 1) and P(X = 1, Z = 1 | Y = 2).`;
-export function solutionText(P) {
-  const px = P.p.reduce((t, v, y) => t + v * P.a[y], 0), pz = P.p.reduce((t, v, y) => t + v * P.b[y], 0);
-  return [`Total probability over Y, using the factorization inside each slice: P(X = 1, Z = 1) = ${P.p.map((v, y) => `${num(v)}·${num(P.a[y])}·${num(P.b[y])}`).join(' + ')} = ${fmt(P.answers.joint, 4)}.`,
-    `P(X = 1) = ${fmt(px, 4)} and P(Z = 1) = ${fmt(pz, 4)}, so the product is ${fmt(P.answers.product, 4)}, which differs from the joint probability: X and Z are dependent.`,
-    `Given Y = 2 they factor: P(X = 1, Z = 1 | Y = 2) = ${num(P.a[2])}·${num(P.b[2])} = ${fmt(P.answers.given, 4)}.`];
-}
-export function grade(answers, raw) { return ['joint', 'product', 'given'].map((k, i) => { const s = String(raw[i]).trim().replace(/−/g, '-'), v = Number(s); return s !== '' && Number.isFinite(v) && Math.abs(v - answers[k]) <= 1e-3; }); }
 function showPractice() {
   practice = practiceProblem(practiceN);
   $('practice-id').textContent = `#${practiceN}`; $('practice-text').textContent = problemText(practice);

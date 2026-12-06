@@ -30,6 +30,10 @@ publishes `site/` on pushes to `main`.
 
 The course roadmap is illustrative, not an instructor syllabus. The homepage follows the ENEE 641-style expandable chapter/lesson catalog using verified lecture ranges rather than assumed textbook chapter numbers. Each chapter contains original learning-topic cards; only published lessons have working launch links. Planned material and unfinished source audits are labeled rather than presented as completed teaching.
 
+## Review
+
+- [Mixed review: practice across every chapter](site/review.html) draws a problem at random from the practice generator of each published lesson in the chosen chapters, checks answers, shows the worked solution and links back to the lesson. Problem codes (`?seed=`) make a session reproducible; `?chapter=` preselects one chapter. The session tally lives in memory only. Registry: `site/visualizations/review-registry.js`. Each lesson engine exports `problemText`, `solutionText`, `grade`, `PRACTICE_FIELDS` and `answerKey` for it.
+
 ## Interactive lessons (newest course material first)
 
 - [How tight are the tail bounds? Markov, Chebyshev, Chernoff](site/visualizations/tail-bounds.html) — original interactive illustration of ENEE 620 Fall 2026 Lectures 11–12: Markov, second-moment, q-th moment, generalized Markov and Chernoff bounds against exact tails for six laws, the indicator picture, Chebyshev against Chernoff for sample means, and a seeded practice generator.
