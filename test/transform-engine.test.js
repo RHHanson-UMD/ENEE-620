@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
   LAW_KINDS, TRANSFORM_KINDS, makeLaw, makeTransform, model1, cdfY, densityY, branchesAt, atoms, rangeY, densityIntegral,
   sample1, ksDistance, conservation, makeLaw2, makeTransform2, densityY2, numericDetJf, cellImage, cellProbability, sample2,
-  mappedGrid, derivationSteps, practiceProblem, checkNumeric,
+  mappedGrid, derivationSteps, practiceProblem, checkNumeric, problemText, solutionText, grade, answerKey, PRACTICE_FIELDS,
 } from '../site/visualizations/transform-engine.js';
+import { createUniform } from '../site/visualizations/prng.js';
 
 const close = (a, b, tol, msg = '') => assert.ok(Math.abs(a - b) <= tol, `${msg} expected ${b}, got ${a} (tol ${tol})`);
 const LAWS = [{kind: 'normal', mu: 0, sigma: 1}, {kind: 'normal', mu: 0.5, sigma: 0.7}, {kind: 'uniform', a: -1, b: 2}, {kind: 'exponential', rate: 1.5}];
@@ -156,19 +157,55 @@ test('derivation steps carry live numbers', () => {
   assert.match(derivationSteps(model1({kind: 'normal'}, {kind: 'relu'}), 1)[4].formula, /P\(Y = 0\) = 0\.5000/);
 });
 
-test('practice answers: hand formulas agree with the engine', () => {
+test('practice: parameters stay strictly inside the two-branch range and the problem is deterministic', () => {
   assert.deepEqual(practiceProblem(5), practiceProblem(5));
-  for (let s = 0; s < 40; s++) {
-    const p = practiceProblem(s), A = p.answers;
-    close(A.densityIn, A.engine.densityIn, 1e-12); close(A.densityOut, A.engine.densityOut, 1e-12); close(A.cdf, A.engine.cdf, 1e-12);
+  const seen = new Set();
+  for (let s = 0; s < 300; s++) {
+    const p = practiceProblem(s);
+    assert.ok([2, 3, 4].includes(p.L), `seed ${s}`);
+    assert.ok(p.y0 > 0 && p.y0 < p.L ** 2 / 4, `seed ${s}: y0 = ${p.y0}`);
+    assert.ok(0 < p.xMinus && p.xMinus < p.L / 2 && p.L / 2 < p.xPlus && p.xPlus < p.L, `seed ${s}`);
+    close(p.xMinus * (p.L - p.xMinus), p.y0, 1e-12); close(p.xPlus * (p.L - p.xPlus), p.y0, 1e-12);
+    seen.add(`${p.L}/${p.y0}`);
   }
-  assert.equal(checkNumeric(0.25, '1/4'), true); assert.equal(checkNumeric(0.25, '0.3'), false);
+  assert.ok(seen.size >= 8, `${seen.size} distinct problems`);
 });
 
-test('practice problems always have both a two-branch and a one-branch region', () => {
-  for (let s = 0; s < 200; s++) {
-    const p = practiceProblem(s);
-    assert.ok(p.b > p.a && p.yIn > 0 && p.yIn < p.a ** 2 && p.yOut > p.a ** 2 && p.yOut < p.b ** 2 && p.yC < p.a ** 2, `seed ${s}`);
-    assert.ok(p.answers.engine.densityOut > 0);
+// Independent route: roots of x(L − x) = y by bisection, F_X by Simpson's rule on the density 2x/L².
+function numericCdf(L, y) {
+  const g = x => x * (L - x) - y;
+  const bisect = (lo, hi) => { for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (Math.sign(g(m)) === Math.sign(g(lo))) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const simpson = (a, b, n = 2000) => { const h = (b - a) / n, f = x => 2 * x / (L * L); let s = f(a) + f(b); for (let i = 1; i < n; i++) s += f(a + i * h) * (i % 2 ? 4 : 2); return s * h / 3; };
+  const lo = bisect(0, L / 2), hi = bisect(L / 2, L);
+  return simpson(0, lo) + simpson(hi, L);
+}
+
+test('practice answers agree with bisection plus Simpson, a numerical derivative and Monte Carlo', () => {
+  for (let s = 0; s < 60; s++) {
+    const p = practiceProblem(s), {L, y0} = p, A = p.answers;
+    close(A.cdf, numericCdf(L, y0), 1e-10, `cdf seed ${s}`);
+    const h = 1e-5 * L * L;
+    close(A.density, (numericCdf(L, y0 + h) - numericCdf(L, y0 - h)) / (2 * h), 1e-4 * A.density, `density seed ${s}`);
   }
+  // Monte Carlo with a fixed seed: X = L√U has density 2x/L² on [0, L].
+  const p = practiceProblem(7), u = createUniform(20251), n = 200000;
+  let below = 0, near = 0; const w = 0.002 * p.L * p.L;
+  for (let i = 0; i < n; i++) { const x = p.L * Math.sqrt(u()), y = x * (p.L - x); if (y <= p.y0) below++; if (Math.abs(y - p.y0) < w) near++; }
+  close(below / n, p.answers.cdf, 0.006, 'Monte Carlo P(Y ≤ y0)');
+  close(near / (n * 2 * w), p.answers.density, 0.06 * p.answers.density, 'Monte Carlo f_Y(y0)');
+});
+
+test('practice text, solution and grading agree with the answer key', () => {
+  for (let s = 0; s < 40; s++) {
+    const p = practiceProblem(s), sol = solutionText(p);
+    assert.match(problemText(p), /^X has density f_X\(x\) = 2x\/\d+ on \[0, \d\], and Y = X\(\d − X\)\./);
+    assert.equal(sol.length, 3);
+    assert.ok(sol[1].includes(`= ${p.answers.cdf.toFixed(4)}.`), sol[1]);
+    assert.ok(sol[2].endsWith(`= ${p.answers.density.toFixed(4)}.`), sol[2]);
+    assert.deepEqual(grade(p.answers, answerKey(p)), [true, true]);
+    assert.deepEqual(grade(p.answers, [p.answers.cdf.toFixed(4), p.answers.density.toFixed(4)]), [true, true]);
+    assert.deepEqual(grade(p.answers, ['', String(p.answers.density * 1.02)]), [false, false]);
+  }
+  assert.deepEqual(PRACTICE_FIELDS.map(f => f.id), ['ans-cdf', 'ans-dens']);
+  assert.equal(checkNumeric(0.25, '1/4'), true); assert.equal(checkNumeric(0.25, '0.3'), false);
 });

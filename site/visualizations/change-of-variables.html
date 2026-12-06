@@ -174,14 +174,12 @@
     </section>
 
     <section class="panel" id="practice" aria-labelledby="practice-title">
-      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">A square of a uniform variable</h2></div>
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">A map with two branches</h2></div>
         <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
       <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.5% are accepted; fractions are fine.</p>
       <form id="practice-form" class="practice-grid" novalidate>
-        <label for="ans-nb">Branches at the first y<input id="ans-nb" inputmode="numeric" autocomplete="off"></label>
-        <label for="ans-in">f_Y at the first y<input id="ans-in" inputmode="decimal" autocomplete="off"></label>
-        <label for="ans-out">f_Y at the second y<input id="ans-out" inputmode="decimal" autocomplete="off"></label>
-        <label for="ans-cdf">P(Y ≤ third y)<input id="ans-cdf" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-cdf">(a) P(Y ≤ y₀)<input id="ans-cdf" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-dens">(b) f_Y(y₀)<input id="ans-dens" inputmode="decimal" autocomplete="off"></label>
         <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-hint" class="lesson-button secondary">Hint</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
       </form>
       <p id="practice-feedback" class="status-message" role="status"></p>

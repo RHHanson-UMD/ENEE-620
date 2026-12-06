@@ -383,24 +383,24 @@ function renderSteps() {
 // ------------------------------------------------------------------ practice
 let practiceSeed = 1, problem = null, hintCount = 0;
 const HINTS = [
-  'Below a², both x = √y and x = −√y lie in [−a, b]; above a², only x = √y does.',
-  'Each branch has |dx/dy| = 1/(2√y), and f_X = 1/(a + b) on [−a, b].',
-  'For P(Y ≤ y) with y < a²: P(Y ≤ y) = P(−√y ≤ X ≤ √y) = 2√y/(a + b).',
+  'x(L − x) = y has two roots in [0, L] when 0 < y < L²/4: x± = (L ± √(L² − 4y))/2.',
+  'Y ≤ y₀ exactly when X ≤ x₋ or X ≥ x₊, and F_X(x) = x²/L² on [0, L].',
+  'Each branch contributes f_X(xᵢ)/|L − 2xᵢ|, and |L − 2x±| = √(L² − 4y₀).',
 ];
 function newProblem() {
   problem = practiceProblem(practiceSeed); hintCount = 0;
   $('practice-id').textContent = `#${practiceSeed}`;
   $('practice-text').textContent = problemText(problem);
-  for (const id of ['ans-nb', 'ans-in', 'ans-out', 'ans-cdf']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
+  for (const id of ['ans-cdf', 'ans-dens']) { $(id).value = ''; $(id).removeAttribute('aria-invalid'); }
   $('practice-feedback').textContent = ''; $('practice-hints').replaceChildren(); $('practice-solution').hidden = true; $('practice-solution').replaceChildren();
 }
 function checkPractice(e) {
   e.preventDefault();
-  const ids = ['ans-nb', 'ans-in', 'ans-out', 'ans-cdf'], ok = grade(problem.answers, ids.map(id => $(id).value));
+  const ids = ['ans-cdf', 'ans-dens'], ok = grade(problem.answers, ids.map(id => $(id).value));
   const results = ids.map((id, i) => [id, ok[i]]);
   for (const [id, ok] of results) $(id).setAttribute('aria-invalid', ok ? 'false' : 'true');
   const right = results.filter(r => r[1]).length;
-  $('practice-feedback').textContent = right === 4 ? 'All four correct.' : `${right} of 4 correct. Fields marked invalid need another look.`;
+  $('practice-feedback').textContent = right === 2 ? 'Both correct.' : `${right} of 2 correct. Fields marked invalid need another look.`;
 }
 function showSolution() {
   const sol = $('practice-solution');
