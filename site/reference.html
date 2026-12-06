@@ -33,7 +33,7 @@
       <p>Each entry has an “I can …” line. Tick the ones you are confident about. Your ticks are saved only in this browser on this device, under the key <code>enee620-mastery-v1</code>; nothing is sent anywhere. <strong>Clear</strong> removes them.</p>
       <div class="ref-mastery-row"><span id="mastery-count" role="status" aria-live="polite">0 of 0 ticked</span><button id="mastery-clear" type="button" class="lesson-button secondary">Clear</button></div>
     </section>
-    <nav class="ref-toc" aria-label="Topics"><ul><li><a href="#ref-area-probability-foundations">01 Probability foundations</a><ul><li><a href="#ref-probability-spaces">Probability spaces</a></li><li><a href="#ref-conditioning-events">Conditioning and independence of events</a></li></ul></li><li><a href="#ref-area-random-variables-expectation">02 Random variables and expectation</a><ul><li><a href="#ref-distributions">Distributions</a></li><li><a href="#ref-expectation-inequalities">Expectation and inequalities</a></li><li><a href="#ref-transforms">Transforms</a></li></ul></li><li><a href="#ref-area-random-vectors-estimation">03 Random vectors, conditioning and estimation</a><ul><li><a href="#ref-joint-laws">Joint laws and independence</a></li><li><a href="#ref-conditioning">Conditioning</a></li><li><a href="#ref-conditional-expectation">Conditional expectation and estimation</a></li><li><a href="#ref-gaussian-vectors">Gaussian random vectors</a></li></ul></li><li><a href="#ref-area-limits-convergence">04 Limits and convergence</a><ul><li><a href="#ref-real-sequences">Real sequences</a></li><li><a href="#ref-convergence-modes">Modes of convergence</a></li></ul></li></ul></nav>
+    <nav class="ref-toc" aria-label="Topics"><ul><li><a href="#ref-area-probability-foundations">01 Probability foundations</a><ul><li><a href="#ref-probability-spaces">Probability spaces</a></li><li><a href="#ref-conditioning-events">Conditioning and independence of events</a></li></ul></li><li><a href="#ref-area-random-variables-expectation">02 Random variables, expectation and joint laws</a><ul><li><a href="#ref-distributions">Distributions</a></li><li><a href="#ref-expectation">Expectation</a></li><li><a href="#ref-joint-laws">Joint laws</a></li><li><a href="#ref-transformations">Transformations</a></li><li><a href="#ref-moment-bounds">Moment bounds</a></li><li><a href="#ref-transforms">Transforms</a></li><li><a href="#ref-independence">Independence and correlation</a></li></ul></li><li><a href="#ref-area-conditioning-estimation">03 Conditioning and estimation</a><ul><li><a href="#ref-conditioning">Conditioning</a></li><li><a href="#ref-conditional-expectation">Conditional expectation</a></li><li><a href="#ref-estimation">Estimation</a></li></ul></li><li><a href="#ref-area-gaussian-random-vectors">04 Gaussian random vectors</a><ul><li><a href="#ref-gaussian-vectors">Jointly Gaussian vectors</a></li><li><a href="#ref-covariance-structure">Covariance structure</a></li></ul></li><li><a href="#ref-area-random-processes">05 Random processes and limits</a><ul><li><a href="#ref-real-sequences">Real sequences</a></li><li><a href="#ref-convergence-modes">Modes of convergence</a></li><li><a href="#ref-convexity-jensen">Convexity and Jensen’s inequality</a></li></ul></li></ul></nav>
     <span class="anchor-alias" id="ref-lectures-1-4" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-probability-foundations">01 Probability foundations</h2>
     <section class="ref-chapter" id="ref-probability-spaces" aria-labelledby="ref-probability-spaces-title">
       <h3 id="ref-probability-spaces-title">Probability spaces</h3>
@@ -91,7 +91,7 @@
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-probability-bayes.html" data-short="conditional-probability-bayes">Conditioning, independence and Bayes&#x27; rule</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/bayes-rule/" data-short="math/bayes-rule">Math Concepts: Bayes&#x27; rule</a></p>
         </article>
     </section>
-    <span class="anchor-alias" id="ref-lectures-5-8" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-13-14" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-random-variables-expectation">02 Random variables and expectation</h2>
+    <span class="anchor-alias" id="ref-lectures-5-8" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-9-12" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-13-14" aria-hidden="true"></span><span class="anchor-alias" id="ref-random-vectors-estimation" aria-hidden="true"></span><span class="anchor-alias" id="ref-expectation-inequalities" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-random-variables-expectation">02 Random variables, expectation and joint laws</h2>
     <section class="ref-chapter" id="ref-distributions" aria-labelledby="ref-distributions-title">
       <h3 id="ref-distributions-title">Distributions</h3>
         <article class="ref-entry" id="ref-distribution-functions-1" data-lesson="distribution-functions">
@@ -119,19 +119,9 @@
           <label class="ref-can" for="can-discrete-continuous-laws-2"><input type="checkbox" id="can-discrete-continuous-laws-2" data-mastery="discrete-continuous-laws-2"> I can split a CDF into its discrete and continuous parts.</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/discrete-continuous-laws.html" data-short="discrete-continuous-laws">pmfs, pdfs and mixtures</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
         </article>
-        <article class="ref-entry" id="ref-change-of-variables-1" data-lesson="change-of-variables">
-          <p class="ref-statement"><strong>Derived law.</strong> For Y = f(X), P_Y(B) = P_X(f⁻¹(B)).</p>
-          <label class="ref-can" for="can-change-of-variables-1"><input type="checkbox" id="can-change-of-variables-1" data-mastery="change-of-variables-1"> I can find the law of Y = f(X) from preimages.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/change-of-variables.html" data-short="change-of-variables">Change of variables and Jacobians</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
-        </article>
-        <article class="ref-entry" id="ref-change-of-variables-2" data-lesson="change-of-variables">
-          <p class="ref-statement"><strong>Jacobian formula.</strong> For a one-to-one smooth f with inverse g, f_Y(y) = f_X(g(y)) |det J_g(y)|. If f is not one-to-one, sum this over the inverse branches.</p>
-          <label class="ref-can" for="can-change-of-variables-2"><input type="checkbox" id="can-change-of-variables-2" data-mastery="change-of-variables-2"> I can apply the Jacobian formula, summing over inverse branches when needed.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/change-of-variables.html" data-short="change-of-variables">Change of variables and Jacobians</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/determinants-inverses/" data-short="math/determinants-inverses">Math Concepts: determinants and inverses</a></p>
-        </article>
     </section>
-    <section class="ref-chapter" id="ref-expectation-inequalities" aria-labelledby="ref-expectation-inequalities-title">
-      <h3 id="ref-expectation-inequalities-title">Expectation and inequalities</h3>
+    <section class="ref-chapter" id="ref-expectation" aria-labelledby="ref-expectation-title">
+      <h3 id="ref-expectation-title">Expectation</h3>
         <article class="ref-entry" id="ref-expectation-simple-functions-1" data-lesson="expectation-simple-functions">
           <p class="ref-statement"><strong>Simple random variables.</strong> For X = Σ xᵢ 1_{Aᵢ}, E[X] = Σ xᵢ P(Aᵢ); this expectation is linear and monotone.</p>
           <label class="ref-can" for="can-expectation-simple-functions-1"><input type="checkbox" id="can-expectation-simple-functions-1" data-mastery="expectation-simple-functions-1"> I can compute the expectation of a simple random variable.</label>
@@ -147,21 +137,40 @@
           <label class="ref-can" for="can-expectation-simple-functions-3"><input type="checkbox" id="can-expectation-simple-functions-3" data-mastery="expectation-simple-functions-3"> I can define E[X] for a signed X through X⁺ and X⁻.</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/expectation-simple-functions.html" data-short="expectation-simple-functions">Building E[X] from staircases</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
         </article>
-        <article class="ref-entry" id="ref-jensen-inequality-1" data-lesson="jensen-inequality">
-          <p class="ref-statement"><strong>Convexity.</strong> g is convex if g(λx + (1 − λ)y) ≤ λg(x) + (1 − λ)g(y) for all x, y and λ ∈ [0, 1]: every chord lies on or above the graph. Values +∞ are allowed. g is concave if −g is convex.</p>
-          <label class="ref-can" for="can-jensen-inequality-1"><input type="checkbox" id="can-jensen-inequality-1" data-mastery="jensen-inequality-1"> I can check convexity with the chord inequality.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/convexity/" data-short="math/convexity">Math Concepts: convexity</a></p>
+    </section>
+    <section class="ref-chapter" id="ref-joint-laws" aria-labelledby="ref-joint-laws-title">
+      <h3 id="ref-joint-laws-title">Joint laws</h3>
+        <article class="ref-entry" id="ref-joint-distributions-1" data-lesson="joint-distributions">
+          <p class="ref-statement"><strong>Joint CDF and marginals.</strong> F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂). Each marginal CDF is a limit: F_{X₁}(a₁) = lim_{a₂→∞} F(a₁, a₂).</p>
+          <label class="ref-can" for="can-joint-distributions-1"><input type="checkbox" id="can-joint-distributions-1" data-mastery="joint-distributions-1"> I can read marginal CDFs as limits of a joint CDF.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a></p>
         </article>
-        <article class="ref-entry" id="ref-jensen-inequality-2" data-lesson="jensen-inequality">
-          <p class="ref-statement"><strong>Jensen&#x27;s inequality.</strong> If g is convex and E|X| &lt; ∞, then g(EX) ≤ E g(X); the proof uses a supporting line at EX. For concave g the inequality reverses. The gap E g(X) − g(EX) vanishes if g is affine or X is almost surely constant.</p>
-          <label class="ref-can" for="can-jensen-inequality-2"><input type="checkbox" id="can-jensen-inequality-2" data-mastery="jensen-inequality-2"> I can apply Jensen&#x27;s inequality and say when its gap vanishes.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
+        <article class="ref-entry" id="ref-joint-distributions-2" data-lesson="joint-distributions">
+          <p class="ref-statement"><strong>Rectangles.</strong> P(a₁ ≤ X₁ &lt; b₁, a₂ ≤ X₂ &lt; b₂) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂).</p>
+          <label class="ref-can" for="can-joint-distributions-2"><input type="checkbox" id="can-joint-distributions-2" data-mastery="joint-distributions-2"> I can compute a rectangle probability from four corner values of F.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a></p>
         </article>
-        <article class="ref-entry" id="ref-jensen-inequality-3" data-lesson="jensen-inequality">
-          <p class="ref-statement"><strong>Consequences.</strong> E X² ≥ (EX)², (E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1, and the AM–GM inequality all follow from Jensen.</p>
-          <label class="ref-can" for="can-jensen-inequality-3"><input type="checkbox" id="can-jensen-inequality-3" data-mastery="jensen-inequality-3"> I can derive E X² ≥ (EX)² and AM–GM from Jensen&#x27;s inequality.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/convexity/" data-short="math/convexity">Math Concepts: convexity</a></p>
+        <article class="ref-entry" id="ref-joint-distributions-3" data-lesson="joint-distributions">
+          <p class="ref-statement"><strong>Laws without a joint density.</strong> A law carried by a curve has no joint pdf, although its marginals may have densities.</p>
+          <label class="ref-can" for="can-joint-distributions-3"><input type="checkbox" id="can-joint-distributions-3" data-mastery="joint-distributions-3"> I can explain why a law on a curve has no joint pdf.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/integration-techniques/" data-short="math/integration-techniques">Math Concepts: integration techniques</a></p>
         </article>
+    </section>
+    <section class="ref-chapter" id="ref-transformations" aria-labelledby="ref-transformations-title">
+      <h3 id="ref-transformations-title">Transformations</h3>
+        <article class="ref-entry" id="ref-change-of-variables-1" data-lesson="change-of-variables">
+          <p class="ref-statement"><strong>Derived law.</strong> For Y = f(X), P_Y(B) = P_X(f⁻¹(B)).</p>
+          <label class="ref-can" for="can-change-of-variables-1"><input type="checkbox" id="can-change-of-variables-1" data-mastery="change-of-variables-1"> I can find the law of Y = f(X) from preimages.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/change-of-variables.html" data-short="change-of-variables">Change of variables and Jacobians</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
+        </article>
+        <article class="ref-entry" id="ref-change-of-variables-2" data-lesson="change-of-variables">
+          <p class="ref-statement"><strong>Jacobian formula.</strong> For a one-to-one smooth f with inverse g, f_Y(y) = f_X(g(y)) |det J_g(y)|. If f is not one-to-one, sum this over the inverse branches.</p>
+          <label class="ref-can" for="can-change-of-variables-2"><input type="checkbox" id="can-change-of-variables-2" data-mastery="change-of-variables-2"> I can apply the Jacobian formula, summing over inverse branches when needed.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/change-of-variables.html" data-short="change-of-variables">Change of variables and Jacobians</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/determinants-inverses/" data-short="math/determinants-inverses">Math Concepts: determinants and inverses</a></p>
+        </article>
+    </section>
+    <section class="ref-chapter" id="ref-moment-bounds" aria-labelledby="ref-moment-bounds-title">
+      <h3 id="ref-moment-bounds-title">Moment bounds</h3>
         <article class="ref-entry" id="ref-tail-bounds-1" data-lesson="tail-bounds">
           <p class="ref-statement"><strong>Markov.</strong> If g ≥ 0 everywhere, g is nondecreasing on [t, ∞) and g(t) &gt; 0, then P(X ≥ t) ≤ E g(X)/g(t). Applied to |X| with g(x) = x, it gives Markov’s inequality P(|X| ≥ t) ≤ E|X|/t for t &gt; 0.</p>
           <label class="ref-can" for="can-tail-bounds-1"><input type="checkbox" id="can-tail-bounds-1" data-mastery="tail-bounds-1"> I can apply the generalized Markov bound and choose g.</label>
@@ -196,24 +205,8 @@
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/characteristic-functions.html" data-short="characteristic-functions">Characteristic functions: affine maps, sums and moments</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
         </article>
     </section>
-    <span class="anchor-alias" id="ref-lectures-9-12" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-15-16" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-17-18" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-19-20" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-random-vectors-estimation">03 Random vectors, conditioning and estimation</h2>
-    <section class="ref-chapter" id="ref-joint-laws" aria-labelledby="ref-joint-laws-title">
-      <h3 id="ref-joint-laws-title">Joint laws and independence</h3>
-        <article class="ref-entry" id="ref-joint-distributions-1" data-lesson="joint-distributions">
-          <p class="ref-statement"><strong>Joint CDF and marginals.</strong> F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂). Each marginal CDF is a limit: F_{X₁}(a₁) = lim_{a₂→∞} F(a₁, a₂).</p>
-          <label class="ref-can" for="can-joint-distributions-1"><input type="checkbox" id="can-joint-distributions-1" data-mastery="joint-distributions-1"> I can read marginal CDFs as limits of a joint CDF.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a></p>
-        </article>
-        <article class="ref-entry" id="ref-joint-distributions-2" data-lesson="joint-distributions">
-          <p class="ref-statement"><strong>Rectangles.</strong> P(a₁ ≤ X₁ &lt; b₁, a₂ ≤ X₂ &lt; b₂) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂).</p>
-          <label class="ref-can" for="can-joint-distributions-2"><input type="checkbox" id="can-joint-distributions-2" data-mastery="joint-distributions-2"> I can compute a rectangle probability from four corner values of F.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a></p>
-        </article>
-        <article class="ref-entry" id="ref-joint-distributions-3" data-lesson="joint-distributions">
-          <p class="ref-statement"><strong>Laws without a joint density.</strong> A law carried by a curve has no joint pdf, although its marginals may have densities.</p>
-          <label class="ref-can" for="can-joint-distributions-3"><input type="checkbox" id="can-joint-distributions-3" data-mastery="joint-distributions-3"> I can explain why a law on a curve has no joint pdf.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/joint-distributions.html" data-short="joint-distributions">Joint CDFs, rectangles and marginals</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/integration-techniques/" data-short="math/integration-techniques">Math Concepts: integration techniques</a></p>
-        </article>
+    <section class="ref-chapter" id="ref-independence" aria-labelledby="ref-independence-title">
+      <h3 id="ref-independence-title">Independence and correlation</h3>
         <article class="ref-entry" id="ref-independent-random-vectors-1" data-lesson="independent-random-vectors">
           <p class="ref-statement"><strong>Factorization.</strong> X and Y are independent exactly when the joint CDF factors, F(x, y) = F_X(x)F_Y(y); equivalently the joint pmf or pdf factors.</p>
           <label class="ref-can" for="can-independent-random-vectors-1"><input type="checkbox" id="can-independent-random-vectors-1" data-mastery="independent-random-vectors-1"> I can test independence by factoring a joint CDF, pmf or pdf.</label>
@@ -239,17 +232,8 @@
           <label class="ref-can" for="can-uncorrelated-dependent-2"><input type="checkbox" id="can-uncorrelated-dependent-2" data-mastery="uncorrelated-dependent-2"> I can prove dependence with one pair of sets.</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/uncorrelated-dependent.html" data-short="uncorrelated-dependent">Uncorrelated is not independent</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a></p>
         </article>
-        <article class="ref-entry" id="ref-covariance-eigenbasis-1" data-lesson="covariance-eigenbasis">
-          <p class="ref-statement"><strong>Eigenbasis.</strong> R = QΛQᵀ with orthonormal eigenvectors: the eigenvectors are the axes of the probability ellipses, and the eigenvalues are the variances along them.</p>
-          <label class="ref-can" for="can-covariance-eigenbasis-1"><input type="checkbox" id="can-covariance-eigenbasis-1" data-mastery="covariance-eigenbasis-1"> I can diagonalize a covariance matrix and read the axes of its probability ellipses.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/covariance-eigenbasis.html" data-short="covariance-eigenbasis">Covariance eigenbasis and singular Gaussians</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/" data-short="math/eigenvalues-eigenvectors">Math Concepts: eigenvalues and eigenvectors</a></p>
-        </article>
-        <article class="ref-entry" id="ref-covariance-eigenbasis-2" data-lesson="covariance-eigenbasis">
-          <p class="ref-statement"><strong>Independent representation.</strong> R = P·diag(I_r, 0)·Pᵀ with P nonsingular and r = rank R. Then Z = P⁻¹(X − μ) has independent components, and X has a joint density exactly when r = n.</p>
-          <label class="ref-can" for="can-covariance-eigenbasis-2"><input type="checkbox" id="can-covariance-eigenbasis-2" data-mastery="covariance-eigenbasis-2"> I can decide from rank R whether a Gaussian vector has a joint density.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/covariance-eigenbasis.html" data-short="covariance-eigenbasis">Covariance eigenbasis and singular Gaussians</a> · <a class="ref-source" href="https://www.probabilitycourse.com/" rel="noopener noreferrer">H. Pishro-Nik, Introduction to Probability, Statistics and Random Processes</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
-        </article>
     </section>
+    <span class="anchor-alias" id="ref-lectures-15-16" aria-hidden="true"></span><span class="anchor-alias" id="ref-lectures-17-18" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-conditioning-estimation">03 Conditioning and estimation</h2>
     <section class="ref-chapter" id="ref-conditioning" aria-labelledby="ref-conditioning-title">
       <h3 id="ref-conditioning-title">Conditioning</h3>
         <article class="ref-entry" id="ref-conditioning-limits-1" data-lesson="conditioning-limits">
@@ -282,29 +266,9 @@
           <label class="ref-can" for="can-conditional-independence-3"><input type="checkbox" id="can-conditional-independence-3" data-mastery="conditional-independence-3"> I can apply the grouping property of a mutually independent family.</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-independence.html" data-short="conditional-independence">Conditional independence: neither implies the other</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
         </article>
-        <article class="ref-entry" id="ref-conditional-expectation-identities-1" data-lesson="conditional-expectation-identities">
-          <p class="ref-statement"><strong>Linearity and unbiasedness.</strong> E[aX + bZ + c | Y] = aE[X | Y] + bE[Z | Y] + c, and E[E[X | Y]] = E[X].</p>
-          <label class="ref-can" for="can-conditional-expectation-identities-1"><input type="checkbox" id="can-conditional-expectation-identities-1" data-mastery="conditional-expectation-identities-1"> I can apply linearity and unbiasedness of conditional expectation.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
-        </article>
-        <article class="ref-entry" id="ref-conditional-expectation-identities-2" data-lesson="conditional-expectation-identities">
-          <p class="ref-statement"><strong>Best constant and best function.</strong> E[X] is the constant with the smallest mean-square error, and E[X | Y] has the smallest mean-square error among functions of Y.</p>
-          <label class="ref-can" for="can-conditional-expectation-identities-2"><input type="checkbox" id="can-conditional-expectation-identities-2" data-mastery="conditional-expectation-identities-2"> I can say why E[X] is the best constant estimator.</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
-        </article>
-        <article class="ref-entry" id="ref-conditional-expectation-identities-3" data-lesson="conditional-expectation-identities">
-          <p class="ref-statement"><strong>Independence.</strong> If X is independent of Y, then E[X | Y] = E[X].</p>
-          <label class="ref-can" for="can-conditional-expectation-identities-3"><input type="checkbox" id="can-conditional-expectation-identities-3" data-mastery="conditional-expectation-identities-3"> I can use independence to simplify E[X | Y].</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
-        </article>
-        <article class="ref-entry" id="ref-conditional-expectation-identities-4" data-lesson="conditional-expectation-identities">
-          <p class="ref-statement"><strong>Taking out what is known.</strong> E[g(Y)X | Y] = g(Y)E[X | Y].</p>
-          <label class="ref-can" for="can-conditional-expectation-identities-4"><input type="checkbox" id="can-conditional-expectation-identities-4" data-mastery="conditional-expectation-identities-4"> I can take out what is known in E[g(Y)X | Y].</label>
-          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/" rel="noopener noreferrer">MIT OCW 6.041SC, Probabilistic Systems Analysis and Applied Probability</a></p>
-        </article>
     </section>
     <section class="ref-chapter" id="ref-conditional-expectation" aria-labelledby="ref-conditional-expectation-title">
-      <h3 id="ref-conditional-expectation-title">Conditional expectation and estimation</h3>
+      <h3 id="ref-conditional-expectation-title">Conditional expectation</h3>
         <article class="ref-entry" id="ref-conditional-expectation-operator-1" data-lesson="conditional-expectation-operator">
           <p class="ref-statement"><strong>E[X | Y] as a random variable.</strong> With h(y) = E[X | Y = y], the conditional expectation is the random variable E[X | Y] = h(Y), and E[h(Y)] = E[X].</p>
           <label class="ref-can" for="can-conditional-expectation-operator-1"><input type="checkbox" id="can-conditional-expectation-operator-1" data-mastery="conditional-expectation-operator-1"> I can compute h(y) = E[X | Y = y] and form the random variable h(Y).</label>
@@ -319,6 +283,26 @@
           <p class="ref-statement"><strong>Conditional probability.</strong> P(A | Y) = E[1_A | Y], a random variable.</p>
           <label class="ref-can" for="can-conditional-expectation-operator-3"><input type="checkbox" id="can-conditional-expectation-operator-3" data-mastery="conditional-expectation-operator-3"> I can read P(A | Y) as E[1_A | Y].</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-operator.html" data-short="conditional-expectation-operator">E[X | Y]: from a function of y to a random variable</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/conditional-probability/" data-short="math/conditional-probability">Math Concepts: conditional probability</a></p>
+        </article>
+        <article class="ref-entry" id="ref-conditional-expectation-identities-1" data-lesson="conditional-expectation-identities">
+          <p class="ref-statement"><strong>Linearity and unbiasedness.</strong> E[aX + bZ + c | Y] = aE[X | Y] + bE[Z | Y] + c, and E[E[X | Y]] = E[X].</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-1"><input type="checkbox" id="can-conditional-expectation-identities-1" data-mastery="conditional-expectation-identities-1"> I can apply linearity and unbiasedness of conditional expectation.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
+        </article>
+        <article class="ref-entry" id="ref-conditional-expectation-identities-2" data-lesson="conditional-expectation-identities">
+          <p class="ref-statement"><strong>Best constant and best function.</strong> E[X] is the constant with the smallest mean-square error, and E[X | Y] has the smallest mean-square error among functions of Y.</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-2"><input type="checkbox" id="can-conditional-expectation-identities-2" data-mastery="conditional-expectation-identities-2"> I can say why E[X] is the best constant estimator.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a></p>
+        </article>
+        <article class="ref-entry" id="ref-conditional-expectation-identities-3" data-lesson="conditional-expectation-identities">
+          <p class="ref-statement"><strong>Independence.</strong> If X is independent of Y, then E[X | Y] = E[X].</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-3"><input type="checkbox" id="can-conditional-expectation-identities-3" data-mastery="conditional-expectation-identities-3"> I can use independence to simplify E[X | Y].</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a></p>
+        </article>
+        <article class="ref-entry" id="ref-conditional-expectation-identities-4" data-lesson="conditional-expectation-identities">
+          <p class="ref-statement"><strong>Taking out what is known.</strong> E[g(Y)X | Y] = g(Y)E[X | Y].</p>
+          <label class="ref-can" for="can-conditional-expectation-identities-4"><input type="checkbox" id="can-conditional-expectation-identities-4" data-mastery="conditional-expectation-identities-4"> I can take out what is known in E[g(Y)X | Y].</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/conditional-expectation-identities.html" data-short="conditional-expectation-identities">Working rules for conditional expectation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a></p>
         </article>
         <article class="ref-entry" id="ref-tower-smoothing-1" data-lesson="tower-smoothing">
           <p class="ref-statement"><strong>Smoothing.</strong> If W is a function of V, then E[E[X | V] | W] = E[X | W] and E[E[X | W] | V] = E[X | W]; in particular E[E[X | Y, Z] | Y] = E[X | Y]. The identity can fail when the coarser variable is not a function of the finer one.</p>
@@ -335,6 +319,9 @@
           <label class="ref-can" for="can-tower-smoothing-3"><input type="checkbox" id="can-tower-smoothing-3" data-mastery="tower-smoothing-3"> I can recognize when two observations give the same conditional expectation.</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/tower-smoothing.html" data-short="tower-smoothing">The tower property: projecting in two steps</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a></p>
         </article>
+    </section>
+    <section class="ref-chapter" id="ref-estimation" aria-labelledby="ref-estimation-title">
+      <h3 id="ref-estimation-title">Estimation</h3>
         <article class="ref-entry" id="ref-mmse-orthogonality-1" data-lesson="mmse-orthogonality">
           <p class="ref-statement"><strong>Orthogonality principle.</strong> E[X | Y] is the function g(Y), unique with probability 1, with E[(X − g(Y)) l(Y)] = 0 for every square-integrable l(Y).</p>
           <label class="ref-can" for="can-mmse-orthogonality-1"><input type="checkbox" id="can-mmse-orthogonality-1" data-mastery="mmse-orthogonality-1"> I can use the orthogonality principle to check a candidate for E[X | Y].</label>
@@ -351,8 +338,9 @@
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/mmse-orthogonality.html" data-short="mmse-orthogonality">MMSE estimation and the orthogonality principle</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
         </article>
     </section>
+    <span class="anchor-alias" id="ref-lectures-19-20" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-gaussian-random-vectors">04 Gaussian random vectors</h2>
     <section class="ref-chapter" id="ref-gaussian-vectors" aria-labelledby="ref-gaussian-vectors-title">
-      <h3 id="ref-gaussian-vectors-title">Gaussian random vectors</h3>
+      <h3 id="ref-gaussian-vectors-title">Jointly Gaussian vectors</h3>
         <article class="ref-entry" id="ref-joint-gaussian-1" data-lesson="joint-gaussian">
           <p class="ref-statement"><strong>Definition.</strong> X ∈ ℝⁿ is a Gaussian vector if every linear combination aᵀX is a scalar Gaussian, where a constant counts as N(m, 0).</p>
           <label class="ref-can" for="can-joint-gaussian-1"><input type="checkbox" id="can-joint-gaussian-1" data-mastery="joint-gaussian-1"> I can state the projection definition of a Gaussian vector.</label>
@@ -379,7 +367,20 @@
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/gaussian-conditioning.html" data-short="gaussian-conditioning">Gaussian conditional estimation</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a></p>
         </article>
     </section>
-    <span class="anchor-alias" id="ref-lectures-21-23" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-limits-convergence">04 Limits and convergence</h2>
+    <section class="ref-chapter" id="ref-covariance-structure" aria-labelledby="ref-covariance-structure-title">
+      <h3 id="ref-covariance-structure-title">Covariance structure</h3>
+        <article class="ref-entry" id="ref-covariance-eigenbasis-1" data-lesson="covariance-eigenbasis">
+          <p class="ref-statement"><strong>Eigenbasis.</strong> R = QΛQᵀ with orthonormal eigenvectors: the eigenvectors are the axes of the probability ellipses, and the eigenvalues are the variances along them.</p>
+          <label class="ref-can" for="can-covariance-eigenbasis-1"><input type="checkbox" id="can-covariance-eigenbasis-1" data-mastery="covariance-eigenbasis-1"> I can diagonalize a covariance matrix and read the axes of its probability ellipses.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/covariance-eigenbasis.html" data-short="covariance-eigenbasis">Covariance eigenbasis and singular Gaussians</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/" data-short="math/eigenvalues-eigenvectors">Math Concepts: eigenvalues and eigenvectors</a></p>
+        </article>
+        <article class="ref-entry" id="ref-covariance-eigenbasis-2" data-lesson="covariance-eigenbasis">
+          <p class="ref-statement"><strong>Independent representation.</strong> R = P·diag(I_r, 0)·Pᵀ with P nonsingular and r = rank R. Then Z = P⁻¹(X − μ) has independent components, and X has a joint density exactly when r = n.</p>
+          <label class="ref-can" for="can-covariance-eigenbasis-2"><input type="checkbox" id="can-covariance-eigenbasis-2" data-mastery="covariance-eigenbasis-2"> I can decide from rank R whether a Gaussian vector has a joint density.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/covariance-eigenbasis.html" data-short="covariance-eigenbasis">Covariance eigenbasis and singular Gaussians</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OCW 6.432, Stochastic Processes, Detection, and Estimation</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/covariance/" data-short="math/covariance">Math Concepts: covariance</a></p>
+        </article>
+    </section>
+    <span class="anchor-alias" id="ref-lectures-21-23" aria-hidden="true"></span><span class="anchor-alias" id="ref-future-roadmap" aria-hidden="true"></span><span class="anchor-alias" id="ref-limits-convergence" aria-hidden="true"></span><h2 class="ref-area" id="ref-area-random-processes">05 Random processes and limits</h2>
     <section class="ref-chapter" id="ref-real-sequences" aria-labelledby="ref-real-sequences-title">
       <h3 id="ref-real-sequences-title">Real sequences</h3>
         <article class="ref-entry" id="ref-real-sequences-cauchy-1" data-lesson="real-sequences-cauchy">
@@ -419,6 +420,24 @@
           <p class="ref-statement"><strong>Borel–Cantelli lemmas.</strong> If Σ P(Aₙ) &lt; ∞, then P(Aₙ infinitely often) = 0. If the Aₙ are independent and Σ P(Aₙ) = ∞, then P(Aₙ infinitely often) = 1; the second lemma needs independence.</p>
           <label class="ref-can" for="can-convergence-modes-3"><input type="checkbox" id="can-convergence-modes-3" data-mastery="convergence-modes-3"> I can apply both Borel–Cantelli lemmas and say why the second needs independence.</label>
           <p class="ref-meta"><a class="ref-lesson" href="./visualizations/convergence-modes.html" data-short="convergence-modes">Modes of convergence: the map and its counterexamples</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a></p>
+        </article>
+    </section>
+    <section class="ref-chapter" id="ref-convexity-jensen" aria-labelledby="ref-convexity-jensen-title">
+      <h3 id="ref-convexity-jensen-title">Convexity and Jensen’s inequality</h3>
+        <article class="ref-entry" id="ref-jensen-inequality-1" data-lesson="jensen-inequality">
+          <p class="ref-statement"><strong>Convexity.</strong> g is convex if g(λx + (1 − λ)y) ≤ λg(x) + (1 − λ)g(y) for all x, y and λ ∈ [0, 1]: every chord lies on or above the graph. Values +∞ are allowed. g is concave if −g is convex.</p>
+          <label class="ref-can" for="can-jensen-inequality-1"><input type="checkbox" id="can-jensen-inequality-1" data-mastery="jensen-inequality-1"> I can check convexity with the chord inequality.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/convexity/" data-short="math/convexity">Math Concepts: convexity</a></p>
+        </article>
+        <article class="ref-entry" id="ref-jensen-inequality-2" data-lesson="jensen-inequality">
+          <p class="ref-statement"><strong>Jensen&#x27;s inequality.</strong> If g is convex and E|X| &lt; ∞, then g(EX) ≤ E g(X); the proof uses a supporting line at EX. For concave g the inequality reverses. The gap E g(X) − g(EX) vanishes if g is affine or X is almost surely constant.</p>
+          <label class="ref-can" for="can-jensen-inequality-2"><input type="checkbox" id="can-jensen-inequality-2" data-mastery="jensen-inequality-2"> I can apply Jensen&#x27;s inequality and say when its gap vanishes.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/expectation/" data-short="math/expectation">Math Concepts: expectation</a></p>
+        </article>
+        <article class="ref-entry" id="ref-jensen-inequality-3" data-lesson="jensen-inequality">
+          <p class="ref-statement"><strong>Consequences.</strong> E X² ≥ (EX)², (E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1, and the AM–GM inequality all follow from Jensen.</p>
+          <label class="ref-can" for="can-jensen-inequality-3"><input type="checkbox" id="can-jensen-inequality-3" data-mastery="jensen-inequality-3"> I can derive E X² ≥ (EX)² and AM–GM from Jensen&#x27;s inequality.</label>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/jensen-inequality.html" data-short="jensen-inequality">Jensen&#x27;s inequality: the chord, the tangent and the gap</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a> · <a class="ref-math" href="https://rhhanson-umd.github.io/math/convexity/" data-short="math/convexity">Math Concepts: convexity</a></p>
         </article>
     </section>
   </main>
