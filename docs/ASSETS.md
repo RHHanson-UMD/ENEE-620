@@ -2,9 +2,9 @@
 
 Every image published from `site/` has an entry here. These rules follow the Learning Lab figure provenance standard (`docs/standards/FIGURE-PROVENANCE.md` in the portal repository) and the cover-art rule in `AGENTS.md`: provenance, publication rights and the accuracy of any displayed mathematics must be reviewed before an image is published.
 
-Interactive figures computed by this site's own code are covered by the lesson tests and do not need an entry.
+Interactive figures computed by this site's own code are covered by the lesson tests and do not need an entry here. Every published figure, this cover included, also has a machine-checked provenance record in `content/figures.json`.
 
-## `site/assets/ENEE 620 Cover.png`
+## `site/assets/enee-620-cover.png`
 
 | Field | Record |
 | --- | --- |
