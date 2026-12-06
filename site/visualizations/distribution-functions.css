@@ -1,0 +1,8 @@
+/* Distribution-functions lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--df0:#eef3fb;--df1:#8be6d9;--df2:#f2c18c;--df3:#111821}
+[data-theme="light"]{--df0:#1b2430;--df1:#13695d;--df2:#a05b16;--df3:#ffffff}
+.omega-values{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.5rem;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.8rem 0}
+.omega-values legend{padding:0 .3rem;font-weight:700}
+.omega-values label{display:flex;flex-direction:column;font-size:.85rem;gap:.2rem}
+.omega-values input{width:100%;min-width:0}
+@media (max-width:650px){.omega-values{grid-template-columns:repeat(4,minmax(0,1fr))}}
