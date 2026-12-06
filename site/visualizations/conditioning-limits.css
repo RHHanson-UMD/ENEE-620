@@ -1,19 +1,12 @@
 /* Extras for the conditioning lesson; base styles: gaussian-conditioning.css, then lesson-common.css. */
-.stats.eight{grid-template-columns:repeat(4,minmax(0,1fr))}.stats strong .tag{display:inline-block;margin-left:6px;font:700 .62rem/1 system-ui,sans-serif;letter-spacing:.08em;color:var(--faint);vertical-align:middle}
+.stats.eight{grid-template-columns:repeat(4,minmax(0,1fr))}
 .plots svg{aspect-ratio:11/10}
 .practice-grid input[aria-invalid="true"],.practice-grid select[aria-invalid="true"]{border-color:var(--warm);border-width:2px}.practice-grid input[aria-invalid="false"],.practice-grid select[aria-invalid="false"]{border-color:var(--mint);border-width:2px}
 .controls label[hidden]{display:none}
 /* Lesson-specific */
 .stats strong.small{font-size:1rem;overflow-wrap:anywhere}
 .plots.three{grid-template-columns:repeat(3,minmax(0,1fr))}.plots.one{grid-template-columns:1fr}.plots.one svg{aspect-ratio:22/10}
-.weights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.weights label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.86rem;font-variant-numeric:tabular-nums}
-.weights input{min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}.weights input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-.weights input[aria-invalid="true"],.select-label input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}
-.ortho-wrap{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:11px}
-.ortho{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.86rem}.ortho caption{text-align:left;padding:12px 14px 4px;color:var(--muted);font-size:.8rem}
-.ortho th,.ortho td{padding:9px 12px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}.ortho th[scope=row],.ortho thead th:first-child{text-align:left}.ortho thead th{color:var(--muted);font-size:.76rem;font-weight:700}
-.residuals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.residuals>div{padding:14px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}.residuals h3{margin:0 0 6px;font-size:.92rem}.residuals p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.6}
-.verdict{font-weight:700}.verdict.dep{color:var(--warm)}.verdict.ind{color:var(--mint)}.verdict.und{color:var(--faint)}
-#practice-table{font-size:.86rem}
+.select-label input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}
+.verdict{font-weight:700}
 @media(max-width:1100px){.plots.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:920px){.plots.three{grid-template-columns:1fr}.weights{grid-template-columns:repeat(2,minmax(0,1fr))}.residuals{grid-template-columns:1fr}.plots.one svg{aspect-ratio:11/10}}
+@media(max-width:920px){.plots.three{grid-template-columns:1fr}.plots.one svg{aspect-ratio:11/10}}
