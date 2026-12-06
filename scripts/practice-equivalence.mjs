@@ -21,7 +21,8 @@ async function main(base) {
   const lessons = [...LESSONS.map(L => ({ slug: L.slug, engine: engineFile(L) })), { slug: 'process-models', engine: 'process-engine' }];
   const dir = mkdtempSync(join(tmpdir(), 'practice-eq-'));
   try {
-    execFileSync('sh', ['-c', `git -C "${repo}" archive "${base}" site | tar -x -C "${dir}"`]);
+    execFileSync('git', ['-C', repo, 'archive', '-o', join(dir, 'base.tar'), base, 'site']);
+    execFileSync('tar', ['-xf', 'base.tar'], { cwd: dir });
     let failed = 0;
     for (const L of lessons) {
       const key = join(repo, `site/visualizations/${L.engine}.js`);
