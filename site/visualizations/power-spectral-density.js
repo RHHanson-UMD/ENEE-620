@@ -15,20 +15,35 @@ const col = i => css(`--sd${i}`) || ['#e8eef7', '#8be6d9', '#f2c18c', '#b6a5fa']
 const ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333';
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+const fs = () => (narrow() ? 1.1 : 1);
+/** Draw in on-screen pixels: when a figure renders narrower than its design width, the viewBox takes the rendered
+ *  width (and a proportionate height), so 11–12 unit labels stay 11–12 px on small screens instead of shrinking. */
+function fit(svg, W, H) {
+  const w = Math.round(typeof svg.getBoundingClientRect === 'function' ? svg.getBoundingClientRect().width : 0);
+  return w > 0 && w < W ? [w, Math.round(Math.max(240, Math.min(H, w * 0.85)))] : [W, H];
+}
+/** Keep every k-th tick (always keeping 0 when present) so neighbouring labels are at least `gap` px apart. */
+function thin(list, px, gap) {
+  if (list.length < 3) return list;
+  const pos = list.map(t => px(Array.isArray(t) ? t[0] : t)), step = Math.min(...pos.slice(1).map((p, i) => p - pos[i]));
+  const k = Math.max(1, Math.ceil(gap / step)); if (k === 1) return list;
+  const z = Math.max(0, list.findIndex(t => (Array.isArray(t) ? t[0] : t) === 0));
+  return list.filter((_, i) => (i - z) % k === 0);
+}
 function el(name, attrs = {}, text) { const e = document.createElementNS(SVGNS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
 const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 10 ? 1 : 0);
 /** Axes; ticks are numbers or [value, label] pairs. */
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 52 }) {
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 52 }) {
   clear(svg);
-  const r = 14, t = 14, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const [W, H] = fit(svg, W0, H0); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = 14, t = 14, b = 48, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   const yz = py(Math.min(y1, Math.max(y0, 0))), xz = px(Math.min(x1, Math.max(x0, 0)));
   g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: xz, x2: xz, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const tk = v => (Array.isArray(v) ? v : [v, lab(v)]);
-  for (const [v, s] of (xticks ?? [x0, x1]).map(tk)) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, s));
-  for (const [v, s] of (yticks ?? [y0, y1]).map(tk)) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s));
+  for (const [v, s] of thin(xticks ?? [x0, x1], px, 44).map(tk)) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, s));
+  for (const [v, s] of thin((yticks ?? [y0, y1]).slice().reverse(), py, 22).reverse().map(tk)) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   svg.append(g); return { g, px, py, x0, x1, y0, y1 };
 }
@@ -42,7 +57,7 @@ function arrows(F, lines, color) {
     const x = F.px(L.f), y0 = F.py(0), y1 = F.py(L.w);
     F.g.append(el('line', { x1: x, x2: x, y1: y0, y2: y1 + 6, stroke: color, 'stroke-width': 2.5 }));
     F.g.append(el('path', { d: `M${x - 6},${y1 + 8}L${x},${y1}L${x + 6},${y1 + 8}Z`, fill: color }));
-    F.g.append(el('text', { x: x + 8, y: y1 + 12, 'font-size': 11 * fs(), fill: color }, fmt(L.w, 2)));
+    F.g.append(el('text', { x: L.f < 0 ? x - 8 : x + 8, y: y1 + 12, 'text-anchor': L.f < 0 ? 'end' : 'start', 'font-size': 11 * fs(), fill: color }, fmt(L.w, 2)));
   }
 }
 
@@ -162,6 +177,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  let pending = false, lastW = window.innerWidth;
+  window.addEventListener('resize', () => { if (pending || window.innerWidth === lastW) return; pending = true; requestAnimationFrame(() => { pending = false; lastW = window.innerWidth; redrawAll(); }); });
   redrawAll();
 }
 if (typeof document !== 'undefined') init();
