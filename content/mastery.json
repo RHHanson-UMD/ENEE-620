@@ -369,6 +369,21 @@
       "lesson": "limit-theorems",
       "id": "limit-theorems-4",
       "text": "I can explain why the Cauchy law and infinite-variance laws break these theorems."
+    },
+    {
+      "lesson": "markov-chains",
+      "id": "markov-chains-1",
+      "text": "I can state the Markov property and compute n-step probabilities with Chapman–Kolmogorov."
+    },
+    {
+      "lesson": "markov-chains",
+      "id": "markov-chains-2",
+      "text": "I can find the communicating classes of a finite chain, say which are closed, and compute their periods."
+    },
+    {
+      "lesson": "markov-chains",
+      "id": "markov-chains-3",
+      "text": "I can solve πP = π and say when the stationary law is unique and when π_n converges to it."
     }
   ]
 }

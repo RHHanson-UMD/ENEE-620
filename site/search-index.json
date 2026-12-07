@@ -159,6 +159,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Sample means, an ε-band and Chebyshev's bound One path at a time What a finite simulation can show Same hypothesis, different conclusions The standardized sum against Φ The Cauchy law and infinite variance Standard Cauchy Pareto, index 1.5 Misconceptions Bound, approximate, size Source and scope ENEE 620 / LIMIT "
     },
     {
+      "title": "Markov chains: transitions, n-step laws and long-run behaviour",
+      "url": "visualizations/markov-chains.html",
+      "area": "Random processes and limits",
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start The Markov property and the transition matrix Edit a chain and watch π_n evolve Who can reach whom Stationary laws and convergence Without aperiodicity Without irreducibility Time averages along a sample path Misconceptions n-step and stationary probabilities Source and scope ENEE 620 / RANDOM PROCESSES"
+    },
+    {
       "title": "Study guide",
       "url": "study-guide.html",
       "area": "Study tools",

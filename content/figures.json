@@ -1201,6 +1201,56 @@
         "date": "2026-12-06",
         "by": "Claude Code inventory; owner confirmation pending"
       }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-diagram",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-lawplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-tvplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-pathplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-occplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
     }
   ]
 }

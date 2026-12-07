@@ -4,6 +4,10 @@
     {
       "page": "visualizations/limit-theorems.html",
       "basis": "syllabus-open-sources"
+    },
+    {
+      "page": "visualizations/markov-chains.html",
+      "basis": "syllabus-open-sources"
     }
   ]
 }
