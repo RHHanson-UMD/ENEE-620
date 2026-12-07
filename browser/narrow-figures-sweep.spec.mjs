@@ -91,17 +91,25 @@ for(const file of PAGES){
  });
 }
 
-// TEMPORARY report (removed before review): the smallest label per page at 375 and 1280 px, across all states.
+// TEMPORARY report (removed before review): per page, the smallest label at 375 and 1280 px across all states, the
+// figures' geometry and the distinct problems, printed as workflow annotations.
 test('REPORT narrow-figure minimums',async({page})=>{
  test.setTimeout(1_200_000);
  const lines=[];
+ const squeeze=(problems,file)=>{const seen=new Map();for(const p of problems){const m=p.replace(file+' ','').match(/^\[(.*?)\] (.*)$/);const k=m?m[2]:p;if(!seen.has(k))seen.set(k,m?m[1]:'');}
+  return [...seen].map(([k,st])=>st==='default'?k:`${k} {${st.slice(0,30)}}`);};
  for(const file of PAGES){
-  await page.setViewportSize({width:375,height:800});
-  const n=await sweep(page,file);
   await page.setViewportSize({width:1280,height:800});
   const d=await sweep(page,file);
-  lines.push(`${file} | 375 min ${n.min.toFixed(1)} ov ${n.overlaps} of ${n.overflow} st ${n.states} | 1280 min ${d.min.toFixed(1)} ov ${d.overlaps} | ${n.geom.join('; ')}`);
-  for(const p of n.problems.slice(0,12))lines.push('  '+p.replace(file+' ',''));
+  await page.setViewportSize({width:375,height:800});
+  const n=await sweep(page,file);
+  lines.push(`${file.replace('visualizations/','')} | 375 min ${n.min.toFixed(1)} ov ${n.overlaps} of ${n.overflow} st ${n.states} | 1280 min ${d.min.toFixed(1)} ov ${d.overlaps} | ${n.geom.join('; ')}`);
+  const sq=squeeze(n.problems,file);
+  for(const p of sq.slice(0,25))lines.push('  '+p);
+  if(sq.length>25)lines.push(`  … ${sq.length-25} more`);
+  for(const p of squeeze(d.problems,file).filter(p=>/overlap/.test(p)).slice(0,6))lines.push('  1280 '+p);
  }
- expect(lines.join('\n'),'REPORT').toBe('');
+ const esc=s=>s.replace(/%/g,'%25').replace(/\r/g,'').replace(/\n/g,'%0A');
+ const chunks=[];let cur='';for(const l of lines){if((cur+l).length>3400){chunks.push(cur);cur='';}cur+=l.slice(0,300)+'\n';}if(cur)chunks.push(cur);
+ chunks.slice(0,20).forEach((c,i)=>console.log(`::${i<10?'warning':'notice'} title=REPORT ${i+1}/${chunks.length}::${esc(c)}`));
 });
