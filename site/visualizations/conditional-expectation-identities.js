@@ -1,5 +1,6 @@
 // Controller for the conditional-expectation-identities lesson. All mathematics lives in identities-engine.js.
 import { LAWS, E, closedForm, TESTS, opTest, TAKE_OUT, identities, mse, mmse, competitors, totalVariance, practiceProblem, problemText, solutionText, grade } from './identities-engine.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
@@ -23,13 +24,18 @@ const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 50 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+/** Drop ticks closer than gap pixels to one already kept, keeping the first (the 0 tick) and then in order. */
+const spread = (ticks, py, gap) => ticks.reduce((kept, v) => (kept.every(u => Math.abs(py(u) - py(v)) >= gap) ? [...kept, v] : kept), []);
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 50 }) {
+  // On narrow screens the figure is drawn at its on-screen width (fitSize), so 11-unit labels are 11 px; the x-axis
+  // title then sits below the tick row and the y ticks are thinned to 14 px apart.
+  clear(svg); const [W, H] = fitSize(svg, W0, H0), n = W !== W0; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const f = n ? 1 : fs(), r = n ? 22 : 12, t = 12, b = n ? 48 : 34, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 2)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, 2)));
-  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
+  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + (n ? 20 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * f, fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 2)));
+  const ys = yticks ?? [y0, y1];
+  for (const v of n ? spread(ys, py, 14) : ys) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: c.ink }, fmt(v, 2)));
+  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * f, fill: c.ink }, xlabel));
   svg.append(g); return { g, px, py, c };
 }
 /** "g = 1: 0 · g = Y: 1.1e−16 · …" with a pass mark when every value is within tol. */
@@ -82,10 +88,12 @@ function updateMmse() {
 function updateTv() {
   const T = totalVariance(lawKey), c = K();
   $('tv-var').textContent = fmt(T.varX1, 5); $('tv-within').textContent = fmt(T.within, 5); $('tv-between').textContent = fmt(T.between, 5); $('tv-err').textContent = sci(T.err);
-  const svg = $('tvbar'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), W = 860, x0 = 10, w1 = (W * T.within) / T.varX1, w2 = (W * T.between) / T.varX1;
+  // On narrow screens the bar is drawn at its on-screen width and the two labels are stacked, left-aligned, at 12 px.
+  const svg = $('tvbar'); clear(svg); const [SW, SH] = fitSize(svg, 880, 90), n = SW !== 880; svg.setAttribute('viewBox', n ? `0 0 ${SW} 106` : `0 0 ${SW} ${SH}`);
+  const g = el('g', { 'aria-hidden': 'true' }), W = n ? SW - 20 : 860, x0 = 10, w1 = (W * T.within) / T.varX1, w2 = (W * T.between) / T.varX1;
   g.append(el('rect', { x: x0, y: 14, width: w1, height: 36, fill: c.a, opacity: 0.8 })); g.append(el('rect', { x: x0 + w1, y: 14, width: w2, height: 36, fill: c.b, opacity: 0.8 }));
-  g.append(el('text', { x: x0 + 6, y: 72, 'font-size': 12 * fs(), fill: c.ink }, `within: E[var(X₁ | Y)] = ${fmt(T.within, 3)}`));
-  g.append(el('text', { x: x0 + W, y: 72, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, `between: var(E[X₁ | Y]) = ${fmt(T.between, 3)}`));
+  g.append(el('text', { x: n ? x0 : x0 + 6, y: 72, 'font-size': 12 * (n ? 1 : fs()), fill: c.ink }, `within: E[var(X₁ | Y)] = ${fmt(T.within, 3)}`));
+  g.append(el('text', n ? { x: x0, y: 94, 'font-size': 12, fill: c.ink } : { x: x0 + W, y: 72, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, `between: var(E[X₁ | Y]) = ${fmt(T.between, 3)}`));
   svg.append(g);
 }
 
@@ -113,7 +121,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(updateRules));
-  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', updateRules);
+  onWidthChange(['mplot-eps', 'mplot-c', 'tvbar'].map($), updateRules);
   updateRules();
 }
 if (typeof document !== 'undefined') init();

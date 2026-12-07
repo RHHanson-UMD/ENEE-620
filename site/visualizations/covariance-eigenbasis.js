@@ -3,6 +3,7 @@ import {
   sampleRepresentation, sampleCovariance, empiricalCoverage, derivationSteps,
   practiceProblem, problemText, solutionText, grade,
 } from './covariance-engine.js';
+import { fitSize, isNarrow, thinTicks, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const DEFAULTS = { sigma1: 2, sigma2: 1, rho: 0.6, k: 2, mu1: 0, mu2: 0, count: 400, seed: 620 };
@@ -35,22 +36,34 @@ function readSeed() {
 function drawPlane(svg, { cx, cy, span, labels, samples, curve, arrows, rank }) {
   const keep = [...svg.querySelectorAll('title,desc')];
   svg.replaceChildren(...keep);
-  const S = 440, m = 46, W = S - 2 * m;
+  // Narrow screens: draw at the on-screen width (one unit = one pixel), thin the tick labels and put the vertical
+  // axis title above the plot, clear of the tick column. Wider screens keep the 440-unit design unchanged.
+  const nar = isNarrow(), [S] = fitSize(svg, 440, 440, { minH: 0 });
+  svg.setAttribute('viewBox', `0 0 ${S} ${S}`);
+  const m = nar ? 48 : 46, W = S - 2 * m;
   const px = x => m + (x - (cx - span)) / (2 * span) * W;
   const py = y => m + ((cy + span) - y) / (2 * span) * W;
   const ink = css('--muted') || '#aab', line = css('--line') || '#444', mint = css('--mint') || '#8be6d9', warm = css('--warm') || '#f2c18c', violet = css('--violet') || '#b6a5fa';
   const tick = niceStep(span);
   const g = el('g', { 'aria-hidden': 'true' });
-  for (let v = Math.ceil((cx - span) / tick) * tick; v <= cx + span + 1e-9; v += tick) {
+  const xs = [], ys = [];
+  for (let v = Math.ceil((cx - span) / tick) * tick; v <= cx + span + 1e-9; v += tick) xs.push(v);
+  for (let v = Math.ceil((cy - span) / tick) * tick; v <= cy + span + 1e-9; v += tick) ys.push(v);
+  const wide = list => Math.max(...list.map(v => String(+v.toFixed(2)).length)) * 7 + 8;
+  const near = (list, c) => list.reduce((a, b) => (Math.abs(b - c) < Math.abs(a - c) ? b : a), list[0]);
+  const centreOf = (list, c) => (list.some(v => Math.abs(v) < 1e-9) ? 0 : near(list, c));
+  const xl = nar ? thinTicks(xs, px, wide(xs), centreOf(xs, cx)) : xs, yl = nar ? thinTicks(ys, py, 16, centreOf(ys, cy)) : ys;
+  for (const v of xs) {
     g.append(el('line', { x1: px(v), y1: m, x2: px(v), y2: S - m, stroke: line, 'stroke-width': Math.abs(v) < 1e-9 ? 1.6 : 0.8 }));
-    g.append(el('text', { x: px(v), y: S - m + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, +v.toFixed(2)));
+    if (xl.includes(v)) g.append(el('text', { x: px(v), y: S - m + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, +v.toFixed(2)));
   }
-  for (let v = Math.ceil((cy - span) / tick) * tick; v <= cy + span + 1e-9; v += tick) {
+  for (const v of ys) {
     g.append(el('line', { x1: m, y1: py(v), x2: S - m, y2: py(v), stroke: line, 'stroke-width': Math.abs(v) < 1e-9 ? 1.6 : 0.8 }));
-    g.append(el('text', { x: m - 6, y: py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, +v.toFixed(2)));
+    if (yl.includes(v)) g.append(el('text', { x: m - 6, y: py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, +v.toFixed(2)));
   }
   g.append(el('text', { x: S / 2, y: S - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, labels[0]));
-  g.append(el('text', { x: 14, y: S / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${S / 2})` }, labels[1]));
+  if (nar) g.append(el('text', { x: m + 4, y: m - 10, 'text-anchor': 'start', fill: ink, 'font-size': 13 }, labels[1]));
+  else g.append(el('text', { x: 14, y: S / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${S / 2})` }, labels[1]));
   const clip = `clip-${svg.id}`;
   const defs = el('defs');
   const cp = el('clipPath', { id: clip }); cp.append(el('rect', { x: m, y: m, width: W, height: W })); defs.append(cp);
@@ -207,5 +220,6 @@ function init() {
     sol.hidden = false;
   });
   update();
+  onWidthChange([$('x-plot'), $('z-plot')], update);
 }
 init();

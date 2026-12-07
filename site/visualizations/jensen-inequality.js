@@ -1,5 +1,6 @@
 // Controller for the Jensen's-inequality lesson. All mathematics lives in jensen-engine.js.
 import { gPreset, law, jensen, chord, consequences, PRACTICE_G, practiceProblem, problemText, solutionText, grade } from './jensen-engine.js';
+import { fitSize, thinTicks, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -16,7 +17,10 @@ const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 52 }) {
+function frame(svg, W, H, opts) {
+  const [w, h] = fitSize(svg, W, H, { minH: 260 });
+  if (w !== W) return frameNarrow(svg, w, h, opts);
+  const { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 52 } = opts;
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const r = 12, t = 12, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   const yz = py(Math.min(y1, Math.max(y0, 0)));
@@ -25,6 +29,20 @@ function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 52 
   for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
   for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
+  svg.append(g); return { g, px, py, x0, x1, y0, y1 };
+}
+/** Narrow screens: drawn at on-screen width with 11 px ticks, thinned so labels keep apart (0 kept), the x ticks
+ *  below the lowest y tick and the axis title under the tick row. */
+function frameNarrow(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks }) {
+  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const l = 40, r = 10, t = 12, b = 40, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const yz = py(Math.min(y1, Math.max(y0, 0)));
+  g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
+  const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 10 ? 1 : 0), xs = xticks ?? [x0, x1], ys = yticks ?? [y0, y1];
+  const wide = Math.max(...xs.map(v => lab(v).length));
+  for (const v of thinTicks(xs, px, wide * 6.5 + 10)) g.append(el('text', { x: px(v), y: H - b + 18, 'text-anchor': 'middle', 'font-size': 11, fill: ink() }, lab(v)));
+  for (const v of thinTicks(ys, py, 18)) g.append(el('text', { x: l - 8, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink() }, lab(v)));
+  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12, fill: ink() }, xlabel));
   svg.append(g); return { g, px, py, x0, x1, y0, y1 };
 }
 /** The graph of f over [x0, x1], split where f is infinite and clipped to [y0, y1]. */
@@ -159,6 +177,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange([$('chordplot'), $('jplot')], redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

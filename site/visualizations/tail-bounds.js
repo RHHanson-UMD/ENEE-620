@@ -4,6 +4,7 @@ import {
   klBernoulli, sampleMeanBounds, PRESETS, presetKind, practiceProblem, LAW_LABEL, problemText, solutionText, grade,
 } from './tail-engine.js';
 
+import { NARROW, fitSize, onWidthChange } from './narrow-fit.js';
 export { problemText, solutionText };
 
 const $ = id => document.getElementById(id);
@@ -21,18 +22,20 @@ export function prob(v) {
 }
 const fix = (v, d = 3) => (v == null || !Number.isFinite(v) ? '—' : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.4 : 1);
+/** On narrow screens (narrow-fit.js) each figure is drawn at its on-screen width, so labels keep their 11–12 px size
+ *  and the font scale is 1 everywhere. */
+const fs = () => 1;
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const col = i => css(`--tb${i}`) || ['#e8eef7', '#8be6d9', '#f2c18c', '#b6a5fa', '#f59ab5', '#9cc9ff', '#d7e37c'][i];
 const ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333';
 
 /** Plot on a log-y axis. series: [{ xs, ys, color, dash }]. Values ≤ 0 or non-finite are gaps; values above top are clipped. */
-function logPlot(svg, series, { W, H, xLabel, yFloor, top = 1, marks = [], vline = null }) {
+function logPlot(svg, series, { W: W0, H: H0, xLabel, yFloor, top = 1, marks = [], vline = null }) {
+  const [W, H] = fitSize(svg, W0, H0);
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const l = 62 * Math.min(fs(), 1.2), r = 12, t0 = 14, b0 = 40, xs = series.flatMap(s => s.xs), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const l = 62 * Math.min(fs(), 1.2), r = W < W0 ? 18 : 12, t0 = 14, b0 = 40, xs = series.flatMap(s => s.xs), x0 = Math.min(...xs), x1 = Math.max(...xs);
   const lo = Math.log10(yFloor), hi = Math.log10(top), px = x => l + (x - x0) / (x1 - x0 || 1) * (W - l - r), py = y => t0 + (hi - Math.log10(y)) / (hi - lo) * (H - t0 - b0);
   const g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b0, y2: H - b0, stroke: line() }), el('line', { x1: l, x2: l, y1: t0, y2: H - b0, stroke: line() }));
@@ -49,7 +52,7 @@ function logPlot(svg, series, { W, H, xLabel, yFloor, top = 1, marks = [], vline
   for (const m of marks) if (m.y > 0 && Number.isFinite(m.y) && m.y >= yFloor) g.append(el('circle', { cx: px(m.x), cy: py(Math.min(m.y, top)), r: 6 * Math.min(fs(), 1.2), fill: m.hollow ? 'none' : m.color, stroke: m.color, 'stroke-width': 2 }));
   svg.append(g);
 }
-function message(svg, W, H, text) { clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.append(el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', 'font-size': 15 * fs(), fill: ink() }, text)); }
+function message(svg, W0, H0, text) { const [W, H] = fitSize(svg, W0, H0); clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.append(el('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', 'font-size': 15 * fs(), fill: ink() }, text)); }
 
 // ---------------------------------------------------------------- section 1
 
@@ -125,7 +128,7 @@ function updateBounds() {
 
 function updateIndicator() {
   const k = Number($('ik').value), eps = Number($('ie').value); $('ik-value').textContent = fix(k, 2); $('ie-value').textContent = fix(eps, 1);
-  const ys = Array.from({ length: 601 }, (_, i) => -3 + i / 100), pts = indicatorPicture(k, eps, ys), svg = $('ind'), W = narrow() ? 520 : 880, H = 320;
+  const ys = Array.from({ length: 601 }, (_, i) => -3 + i / 100), pts = indicatorPicture(k, eps, ys), svg = $('ind'), [W, H] = fitSize(svg, narrow() ? 520 : 880, 320);
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const l = 50, r = 12, t0 = 14, b0 = 34, top = Math.min(Math.max(eps ** k * 2.2, 1.5), 3 ** k), px = y => l + (y + 3) / 6 * (W - l - r), py = v => t0 + (1 - Math.min(v, top) / top) * (H - t0 - b0);
   const g = el('g', { 'aria-hidden': 'true' });
@@ -185,7 +188,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
-  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['tails', 'chern', 'ind', 'meanplot'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

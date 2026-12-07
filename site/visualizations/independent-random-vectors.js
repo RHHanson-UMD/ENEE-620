@@ -1,6 +1,7 @@
 // Controller for the independent-random-vectors lesson. All mathematics lives in indvec-engine.js.
 import { DISC, discTable, contPdf, factorTests, triple, G1, G2, functionsCheck, productMoments, charCheck, practiceProblem, problemText, solutionText, grade } from './indvec-engine.js';
 export { problemText, solutionText, grade };
+import { fitSize, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -21,15 +22,15 @@ function el(name, attrs = {}, text) { const e = document.createElementNS(NS, nam
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 
 /** Shaded grid of M (rows by columns) in a box; top is the value for full shade; labels on the axes; optional numbers. */
-function grid(g, M, { x0, y0, w, h, top, numbers, rowLabels, colLabels, signed = false, c }) {
+function grid(g, M, { x0, y0, w, h, top, numbers, rowLabels, colLabels, signed = false, c, f = fs() }) {
   const R = M.length, C = M[0].length, cw = w / C, ch = h / R;
   M.forEach((row, i) => row.forEach((v, j) => {
     const zero = Math.abs(v) <= TOL;
     g.append(el('rect', { x: x0 + j * cw + (numbers ? 1 : 0), y: y0 + i * ch + (numbers ? 1 : 0), width: cw - (numbers ? 2 : 0), height: ch - (numbers ? 2 : 0), fill: zero ? 'none' : signed && v < 0 ? c.b : c.a, 'fill-opacity': zero ? 0 : Math.min(1, 0.08 + 0.92 * Math.abs(v) / top), stroke: numbers ? c.line : 'none' }));
-    if (numbers) g.append(el('text', { x: x0 + (j + 0.5) * cw, y: y0 + (i + 0.5) * ch + 4, 'text-anchor': 'middle', 'font-size': Math.min(12, cw / 4.2) * fs(), fill: c.fg }, zero ? '0' : fmt(v, 3)));
+    if (numbers) g.append(el('text', { x: x0 + (j + 0.5) * cw, y: y0 + (i + 0.5) * ch + 4, 'text-anchor': 'middle', 'font-size': Math.min(12, cw / 4.2) * f, fill: c.fg }, zero ? '0' : fmt(v, 3)));
   }));
-  rowLabels?.forEach((t, i) => g.append(el('text', { x: x0 - 6, y: y0 + (i + 0.5) * ch + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, t)));
-  colLabels?.forEach((t, j) => g.append(el('text', { x: x0 + (j + 0.5) * cw, y: y0 + h + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, t)));
+  rowLabels?.forEach((t, i) => g.append(el('text', { x: x0 - 6, y: y0 + (i + 0.5) * ch + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: c.ink }, t)));
+  colLabels?.forEach((t, j) => g.append(el('text', { x: x0 + (j + 0.5) * cw, y: y0 + h + 16 * f, 'text-anchor': 'middle', 'font-size': 11 * f, fill: c.ink }, t)));
 }
 
 // ---------------------------------------------------------------- 01 factorization
@@ -49,9 +50,21 @@ function updateFactor() {
   $('f-verdict').textContent = ind ? 'Every test passes: X and Y are independent.' : T.productSupport ? 'The support is a product set, but the CDF and the pmf or pdf do not factor: dependent.' : 'The support is not a product set, so X and Y are dependent; the other tests fail too.';
   const I = lawImages(law, lambda), top = Math.max(...I.joint.flat(), ...I.prod.flat());
   for (const [id, M, title] of [['vjoint', I.joint, 'joint'], ['vprod', I.prod, 'product']]) {
-    const svg = $(id); clear(svg); const g = el('g', { 'aria-hidden': 'true' });
-    grid(g, M, { x0: 60, y0: 20, w: 350, h: 330, top, numbers: I.numbers, rowLabels: I.rows, colLabels: I.cols, c });
-    g.append(el('text', { x: 235, y: 392, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, law === 'discrete' ? 'columns: y · rows: x' : 'x from 0 to 1 →, y from 0 (bottom) to 1 (top)'));
+    const svg = $(id); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), [w] = fitSize(svg, 440, 400);
+    if (w === 440) {
+      svg.setAttribute('viewBox', '0 0 440 400');
+      grid(g, M, { x0: 60, y0: 20, w: 350, h: 330, top, numbers: I.numbers, rowLabels: I.rows, colLabels: I.cols, c });
+      g.append(el('text', { x: 235, y: 392, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, law === 'discrete' ? 'columns: y · rows: x' : 'x from 0 to 1 →, y from 0 (bottom) to 1 (top)'));
+    } else {
+      // Narrow screens: drawn at on-screen width; the caption sits below the column labels, on two lines when long.
+      const x0 = 26, gw = w - x0 - 8, gh = Math.round(gw * 330 / 350), H = 10 + gh + (law === 'discrete' ? 46 : 42);
+      svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
+      grid(g, M, { x0, y0: 10, w: gw, h: gh, top, numbers: I.numbers, rowLabels: I.rows, colLabels: I.cols, c, f: 1 });
+      const cx = x0 + gw / 2, note = el('text', { x: cx, y: H - 6, 'text-anchor': 'middle', 'font-size': 12, fill: c.ink });
+      if (law === 'discrete') note.textContent = 'columns: y · rows: x';
+      else { note.setAttribute('y', H - 22); note.append(el('tspan', { x: cx }, 'x from 0 to 1 →, '), el('tspan', { x: cx, dy: 16 }, 'y from 0 (bottom) to 1 (top)')); }
+      g.append(note);
+    }
     svg.append(g); void title;
   }
   updateProduct();
@@ -67,7 +80,16 @@ function updatePairs() {
   $('p-verdict').textContent = T.mutual <= TOL ? 'ε = 0: mutually independent.' : 'Every pair is independent, but the three are not mutually independent.';
   const svg = $('vtrip'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), R = [0, 1, 2];
   const dev = R.map(z => R.map(x => R.map(y => T.p[x][y][z] - T.margins[0][x] * T.margins[1][y] * T.margins[2][z]))), top = Math.max(0.02, ...dev.flat(2).map(Math.abs));
-  dev.forEach((M, z) => { const x0 = 40 + z * 285; g.append(el('text', { x: x0 + 105, y: 18, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, `z = ${z}`)); grid(g, M, { x0, y0: 28, w: 210, h: 180, top, numbers: true, rowLabels: R.map(String), colLabels: R.map(String), signed: true, c }); });
+  const [w] = fitSize(svg, 880, 240);
+  if (w === 880) {
+    svg.setAttribute('viewBox', '0 0 880 240');
+    dev.forEach((M, z) => { const x0 = 40 + z * 285; g.append(el('text', { x: x0 + 105, y: 18, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, `z = ${z}`)); grid(g, M, { x0, y0: 28, w: 210, h: 180, top, numbers: true, rowLabels: R.map(String), colLabels: R.map(String), signed: true, c }); });
+  } else {
+    // Narrow screens: drawn at on-screen width with the three blocks stacked, one per z.
+    const x0 = 26, bw = w - x0 - 8, bh = 90, step = 140;
+    svg.setAttribute('viewBox', `0 0 ${w} ${3 * step}`);
+    dev.forEach((M, z) => { const top0 = z * step; g.append(el('text', { x: x0 + bw / 2, y: top0 + 16, 'text-anchor': 'middle', 'font-size': 12, fill: c.ink }, `z = ${z}`)); grid(g, M, { x0, y0: top0 + 26, w: bw, h: bh, top, numbers: true, rowLabels: R.map(String), colLabels: R.map(String), signed: true, c, f: 1 }); });
+  }
   svg.append(g);
 }
 
@@ -116,6 +138,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['vjoint', 'vprod', 'vtrip'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

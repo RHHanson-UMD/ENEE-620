@@ -1,4 +1,5 @@
 import {gaussianModel,sampleGaussian,sampleCorrelation} from './gaussian-engine.js';
+import {fitSize,onWidthChange} from './narrow-fit.js';
 
 const $=id=>document.getElementById(id);
 const defaults={rho:0.7,observed:1,sigmaX:1,sigmaY:1};
@@ -11,7 +12,9 @@ function drawPlot(svg,points,kind,model){
   svg.replaceChildren();
   const title=element('title',{},kind==='joint'?'Simulated Gaussian joint samples and conditional mean':'Simulated estimation error versus observation');
   svg.append(title);
-  const W=520,H=320,l=58,r=18,t=20,b=48,plotW=W-l-r,plotH=H-t-b;
+  // Narrow screens: drawn at on-screen width with 11-12 px text and the vertical-axis title set horizontally above the plot.
+  const [W,H]=fitSize(svg,520,320,{minH:260}),narrow=W!==520;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const l=narrow?44:58,r=narrow?10:18,t=narrow?26:20,b=48,plotW=W-l-r,plotH=H-t-b,tf=narrow?11:12;
   const ySpan=Math.max(4*model.sigmaY,Math.abs(model.y)+0.8);
   const xSpan=kind==='joint'?4*model.sigmaX:Math.max(1.5,4*model.conditionalSD);
   const px=y=>l+(y+ySpan)/(2*ySpan)*plotW;
@@ -29,12 +32,13 @@ function drawPlot(svg,points,kind,model){
   svg.append(element('line',{x1:l,y1:t,x2:l,y2:H-b,stroke:ink,'stroke-width':1.2}));
   for(let i=-2;i<=2;i++){
     const v=(i/2)*ySpan, x=px(v);
-    svg.append(element('text',{x,y:H-b+19,'text-anchor':'middle',fill:ink,'font-size':12},v.toFixed(1)));
+    svg.append(element('text',{x,y:H-b+19,'text-anchor':'middle',fill:ink,'font-size':tf},v.toFixed(1)));
     const value=(i/2)*xSpan;
-    svg.append(element('text',{x:l-9,y:py(value)+4,'text-anchor':'end',fill:ink,'font-size':12},value.toFixed(1)));
+    svg.append(element('text',{x:l-9,y:py(value)+4,'text-anchor':'end',fill:ink,'font-size':tf},value.toFixed(1)));
   }
-  svg.append(element('text',{x:l+plotW/2,y:H-6,'text-anchor':'middle',fill:ink,'font-size':13},'Observation Y'));
-  svg.append(element('text',{x:16,y:H/2,'text-anchor':'middle',fill:ink,'font-size':13,transform:`rotate(-90 16 ${H/2})`},kind==='joint'?'X':'Error e'));
+  svg.append(element('text',{x:l+plotW/2,y:H-6,'text-anchor':'middle',fill:ink,'font-size':narrow?12:13},'Observation Y'));
+  if(narrow)svg.append(element('text',{x:l,y:14,'text-anchor':'start',fill:ink,'font-size':12},kind==='joint'?'X':'Error e'));
+  else svg.append(element('text',{x:16,y:H/2,'text-anchor':'middle',fill:ink,'font-size':13,transform:`rotate(-90 16 ${H/2})`},kind==='joint'?'X':'Error e'));
   const group=element('g',{'aria-hidden':'true'});
   for(const p of points){const val=kind==='joint'?p.x:p.error;group.append(element('circle',{cx:px(p.y),cy:py(val),r:2.6,fill:kind==='joint'?mint:warm,opacity:.67}));}
   svg.append(group);
@@ -62,4 +66,5 @@ for(const input of Object.values(controls))input.addEventListener('input',update
 $('resample').addEventListener('click',()=>{seed=(seed+1)>>>0;update();});
 $('reset').addEventListener('click',()=>{controls.rho.value=defaults.rho;controls.observed.value=defaults.observed;controls.sigmaX.value=defaults.sigmaX;controls.sigmaY.value=defaults.sigmaY;seed=620;update();});
 $('theme-toggle').addEventListener('click',()=>requestAnimationFrame(update));
+onWidthChange([$('joint-plot'),$('error-plot')],update);
 update();

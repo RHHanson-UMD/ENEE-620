@@ -1,5 +1,6 @@
 // Controller for the conditional-independence lesson. All mathematics lives in condind-engine.js.
 import { V, PRESETS, analyse, status, events, groupGap, GROUPINGS, validWeights, TOL, practiceProblem, problemText, solutionText, grade } from './condind-engine.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
@@ -52,14 +53,18 @@ export function loadPreset(key) { W = PRESETS[key].w(); return W; }
 export function tableState(w) { if (!validWeights(w)) throw new RangeError('Weights must be nonnegative numbers.'); const A = analyse(w); return { A, S: status(A) }; }
 function heat(svg, A) {
   clear(svg); const c = K(), g = el('g', { 'aria-hidden': 'true' }), mats = [['X, Z', A.uncond], ...V.map(y => [`given Y = ${y}`, A.slices[y]])];
-  const top = Math.max(1e-9, A.indepGap, A.ciGap), pw = 200, cs = 52;
+  // Narrow screens: the four 3 × 3 tables in a 2 × 2 grid drawn at the on-screen width, so 11 px values stay 11 px.
+  const [Wd] = fitSize(svg, 880, 260), wide = Wd >= 880, gap = 15;
+  const cs = wide ? 52 : Math.floor((Wd - 12 - gap) / 6), pw = wide ? 200 : 3 * cs, rowH = 3 * cs + 46;
+  svg.setAttribute('viewBox', wide ? '0 0 880 260' : `0 0 ${Wd} ${2 * rowH + 8}`);
+  const top = Math.max(1e-9, A.indepGap, A.ciGap);
   mats.forEach(([title, M], k) => {
-    const x0 = 22 + k * (pw + 15), y0 = 40;
-    g.append(el('text', { x: x0 + (3 * cs) / 2, y: 22, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, title));
+    const x0 = wide ? 22 + k * (pw + 15) : 6 + (k % 2) * (pw + gap), y0 = wide ? 40 : 40 + Math.floor(k / 2) * rowH, ty = wide ? 22 : y0 - 18;
+    g.append(el('text', { x: x0 + (3 * cs) / 2, y: ty, 'text-anchor': 'middle', 'font-size': wide ? 12 * fs() : 12, fill: c.ink }, title));
     for (const x of V) for (const z of V) {
       const v = M ? M[x][z] : 0, small = Math.abs(v) <= TOL;
       g.append(el('rect', { x: x0 + z * cs + 1, y: y0 + x * cs + 1, width: cs - 2, height: cs - 2, rx: 3, fill: small ? 'none' : v > 0 ? c.a : c.b, 'fill-opacity': small ? 0 : 0.15 + 0.85 * Math.min(1, Math.abs(v) / top), stroke: c.line }));
-      g.append(el('text', { x: x0 + (z + 0.5) * cs, y: y0 + (x + 0.5) * cs + 4, 'text-anchor': 'middle', 'font-size': 10 * fs(), fill: c.fg }, M ? (small ? '0' : fmt(v, 3)) : '—'));
+      g.append(el('text', { x: x0 + (z + 0.5) * cs, y: y0 + (x + 0.5) * cs + 4, 'text-anchor': 'middle', 'font-size': wide ? 10 * fs() : 11, fill: c.fg }, M ? (small ? '0' : fmt(v, 3)) : '—'));
     }
   });
   svg.append(g);
@@ -113,6 +118,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(updateTable));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', updateTable);
+  onWidthChange([$('kheat')], updateTable);
   load(); updateGroup();
 }
 if (typeof document !== 'undefined') init();

@@ -1,4 +1,5 @@
 // Controller for the tower-smoothing lesson. All mathematics lives in tower-engine.js.
+import { fitSize, onWidthChange } from './narrow-fit.js';
 import { SPACES, space, tower, MAPS, equivalent, LFUNS, pullOut, projections, practiceProblem, problemText, solutionText, grade } from './tower-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -11,9 +12,11 @@ export const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number
 export const sci = v => (v === 0 ? '0' : Math.abs(v) < 1e-3 ? minus(v.toExponential(1)) : fmt(v, 4));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const K = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', a: css('--tw1') || '#8be6d9', b: css('--tw2') || '#f2c18c', fg: css('--tw0') || '#eef3fb', c: css('--tw3') || '#b6a5fa' });
-const NARROW = '(max-width: 650px)';
-const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+/** On narrow screens (narrow-fit.js) each figure is drawn at its on-screen width, so labels keep their 11–12 px size
+ *  and the font scale is 1 everywhere. */
+const fs = () => 1;
+/** The on-screen width when a figure is drawn narrower than its 880-unit design (narrow screens only), else null. */
+const narrowWidth = svg => { const [w] = fitSize(svg, 880, 1); return w < 880 ? w : null; };
 const hue = (k, n) => `hsl(${Math.round(170 + (300 * k) / Math.max(1, n))} 62% 62%)`;
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
@@ -39,7 +42,8 @@ function updateBlocks() {
   $('t-stage').textContent = B.label; $('t-second').textContent = T.nested ? S.coarseText : S.otherText;
   $('t-errYZ').textContent = sci(T.errYZ); $('t-errZY').textContent = sci(T.errZY); $('t-EX').textContent = fmt(T.EX, 4);
   $('t-verdict').textContent = T.nested ? `Nested: both orders end at E[X | ${B.name}].` : `Not nested: W is not a function of Y, and E[E[X | Y] | W] differs from E[X | W] by up to ${fmt(T.errYZ, 4)}.`;
-  const svg = $('tomega'); clear(svg); const W = 880, H = 360, l = 50, r = 12, top = 16, base = 290, g = el('g', { 'aria-hidden': 'true' });
+  const svg = $('tomega'); clear(svg); const nw = narrowWidth(svg), W = nw ?? 880, H = 360, l = 50, r = 12, top = 16, base = 290, g = el('g', { 'aria-hidden': 'true' });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const lo = Math.min(0, ...S.X), hi = Math.max(0, ...S.X), py = v => top + ((hi - v) / (hi - lo || 1)) * (base - 40 - top);
   const xs = []; let acc = 0; for (const k of B.idx) { xs.push([k, acc]); acc += S.p[k]; }
   const px = t => l + t * (W - l - r), ys = [...new Set(S.Y)].sort((a, b) => a - b);
@@ -47,12 +51,14 @@ function updateBlocks() {
   for (const v of [lo, hi]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, 1)));
   for (const [k, t] of xs) { const v = B.vals[k], x = px(t), w = px(t + S.p[k]) - x; g.append(el('rect', { x: x + 1, y: Math.min(py(v), py(0)), width: Math.max(1, w - 2), height: Math.max(1, Math.abs(py(v) - py(0))), fill: hue(ys.indexOf(S.Y[k]), ys.length), opacity: 0.85 })); }
   g.append(el('line', { x1: l, x2: W - r, y1: py(T.EX), y2: py(T.EX), stroke: c.fg, 'stroke-dasharray': '6 5' }));
-  let start = 0; for (let i = 1; i <= xs.length; i++) if (i === xs.length || T.Z[xs[i][0]] !== T.Z[xs[start][0]]) {
+  // Narrow screens: a bracket label that would run into the previous one drops to a second row.
+  let start = 0, prevRight = -Infinity, row = 0; for (let i = 1; i <= xs.length; i++) if (i === xs.length || T.Z[xs[i][0]] !== T.Z[xs[start][0]]) {
     const x1 = px(xs[start][1]) + 2, x2 = px(i === xs.length ? 1 : xs[i][1]) - 2, yb = base - 22;
     g.append(el('path', { d: `M${x1},${yb - 6}V${yb}H${x2}V${yb - 6}`, fill: 'none', stroke: c.fg, 'stroke-width': 1.6 }));
-    g.append(el('text', { x: (x1 + x2) / 2, y: yb + 15 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, `${B.name} = ${T.Z[xs[start][0]]}`)); start = i;
+    if (nw) { const half = 3.4 * `${B.name} = ${T.Z[xs[start][0]]}`.length; row = row === 0 && (x1 + x2) / 2 - half < prevRight + 4 ? 1 : 0; if (row === 0) prevRight = (x1 + x2) / 2 + half; }
+    g.append(el('text', { x: (x1 + x2) / 2, y: yb + 15 * fs() + 14 * row, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, `${B.name} = ${T.Z[xs[start][0]]}`)); start = i;
   }
-  ys.forEach((y, i) => { const x = l + i * 70 * fs(); g.append(el('rect', { x, y: H - 22, width: 12, height: 12, fill: hue(i, ys.length) })); g.append(el('text', { x: x + 16, y: H - 12, 'font-size': 11 * fs(), fill: c.ink }, `Y = ${y}`)); });
+  ys.forEach((y, i) => { const x = nw ? 8 + i * 53 : l + i * 70 * fs(); g.append(el('rect', { x, y: H - 22, width: 12, height: 12, fill: hue(i, ys.length) })); g.append(el('text', { x: x + 16, y: H - 12, 'font-size': 11 * fs(), fill: c.ink }, `Y = ${y}`)); });
   svg.append(g);
   updateEquivalent(); updatePullOut();
 }
@@ -68,14 +74,18 @@ function play() {
 // ---------------------------------------------------------------- 02 projections
 
 const deg = d => (d * Math.PI) / 180;
-const iso = ([x, y, z]) => [440 + 62 * (x - y) * Math.cos(Math.PI / 6), 215 - 62 * (z - (x + y) * Math.sin(Math.PI / 6) * 0.6)];
+/** Centre and scale of the isometric view: the 880 × 380 design, or on narrow screens the on-screen width. */
+let ISO = { cx: 440, cy: 215, k: 62 };
+const iso = ([x, y, z]) => [ISO.cx + ISO.k * (x - y) * Math.cos(Math.PI / 6), ISO.cy - ISO.k * (z - (x + y) * Math.sin(Math.PI / 6) * 0.6)];
 export const vec = v => `(${v.map(t => fmt(t, 3)).join(', ')})`;
 function updateProjection() {
   const x = ['px', 'py', 'pz'].map(id => { $(`${id}-value`).textContent = fmt(+$(id).value, 1); return +$(id).value; });
   const phi = +$('pphi').value, tau = +$('ptau').value; $('pphi-value').textContent = String(phi); $('ptau-value').textContent = String(tau);
   const P = projections(x, deg(phi), deg(tau)), c = K();
   $('p-two').textContent = vec(P.twoStep); $('p-direct').textContent = vec(P.direct); $('p-rev').textContent = vec(P.reversed); $('p-err').textContent = sci(P.err);
-  const svg = $('tproj'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), pt = v => iso(v).map(t => t.toFixed(1)).join(',');
+  const svg = $('tproj'); clear(svg); const nw = narrowWidth(svg);
+  ISO = nw ? { cx: nw / 2, cy: 110, k: Math.min(62, (nw - 20) / 9) } : { cx: 440, cy: 215, k: 62 }; svg.setAttribute('viewBox', nw ? `0 0 ${nw} 220` : '0 0 880 380');
+  const g = el('g', { 'aria-hidden': 'true' }), pt = v => iso(v).map(t => t.toFixed(1)).join(',');
   g.append(el('polygon', { points: [[-2.6, -2.6, 0], [2.6, -2.6, 0], [2.6, 2.6, 0], [-2.6, 2.6, 0]].map(pt).join(' '), fill: c.c, 'fill-opacity': 0.14, stroke: c.line }));
   const u = P.u; g.append(el('line', { x1: iso(u.map(t => -3 * t))[0], y1: iso(u.map(t => -3 * t))[1], x2: iso(u.map(t => 3 * t))[0], y2: iso(u.map(t => 3 * t))[1], stroke: c.a, 'stroke-width': 2.2 }));
   const arrow = (to, color, w = 2.4, dash) => { const [x2, y2] = iso(to), [x1, y1] = iso([0, 0, 0]); g.append(el('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': w, ...(dash ? { 'stroke-dasharray': dash } : {}) })); g.append(el('circle', { cx: x2, cy: y2, r: 4.5, fill: color })); };
@@ -134,7 +144,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
-  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['tomega', 'tproj'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();
