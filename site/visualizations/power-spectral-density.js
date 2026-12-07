@@ -42,7 +42,7 @@ function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 5
   const yz = py(Math.min(y1, Math.max(y0, 0))), xz = px(Math.min(x1, Math.max(x0, 0)));
   g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: xz, x2: xz, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const tk = v => (Array.isArray(v) ? v : [v, lab(v)]);
-  for (const [v, s] of thin(xticks ?? [x0, x1], px, 44).map(tk)) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, s));
+  for (const [v, s] of thin(xticks ?? [x0, x1], px, 44).map(tk)) g.append(el('text', { x: px(v), y: H - b + 21 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, s));
   for (const [v, s] of thin((yticks ?? [y0, y1]).slice().reverse(), py, 22).reverse().map(tk)) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   svg.append(g); return { g, px, py, x0, x1, y0, y1 };
