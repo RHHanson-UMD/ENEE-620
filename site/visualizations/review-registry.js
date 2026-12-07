@@ -24,6 +24,7 @@ import * as gaussvec from './gaussvec-engine.js';
 import * as covariance from './covariance-engine.js';
 import * as convergence from './convergence-engine.js';
 import * as jensen from './jensen-engine.js';
+import * as limits from './limit-theorems-engine.js';
 import * as sequences from './sequences-engine.js';
 import * as conditioning from './conditioning-engine.js';
 import * as processes from './process-engine.js';
@@ -59,6 +60,7 @@ export const LESSONS = [
   { index: 21, slug: 'real-sequences-cauchy', chapter: 'real-sequences', title: 'Real sequences, lim sup, lim inf and Cauchy criteria', engine: sequences, note: "Answers within 0.001 count." },
   { index: 19, slug: 'convergence-modes', chapter: 'convergence-modes', title: 'Modes of convergence: the map and its counterexamples', engine: convergence, note: "Decide whether X_n converges to the stated limit in each mode." },
   { index: 20, slug: 'jensen-inequality', chapter: 'convexity-jensen', title: "Jensen's inequality: the chord, the tangent and the gap", engine: jensen, note: "Give g(EX), E g(X) and the gap. Answers within 0.001 count." },
+  { index: 24, slug: 'limit-theorems', chapter: 'limit-theorems', title: 'Laws of large numbers and the central limit theorem', engine: limits, note: "Probabilities within 0.001 count; n must be exact." },
   { index: 25, slug: 'markov-chains', chapter: 'markov-chains', title: 'Markov chains: transitions, n-step laws and long-run behaviour', engine: markov, note: "Answers within 0.001 count." },
 ];
 

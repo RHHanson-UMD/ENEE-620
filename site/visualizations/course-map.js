@@ -36,7 +36,7 @@ export const AREAS = [
     { id: 'real-sequences', title: 'Real sequences', line: 'lim sup, lim inf and Cauchy criteria.', source: OCW436, lessons: ['real-sequences-cauchy'] },
     { id: 'convergence-modes', title: 'Modes of convergence', line: 'Almost sure, in probability, in mean and in distribution, and how they relate.', source: OCW436, lessons: ['convergence-modes'] },
     { id: 'convexity-jensen', title: 'Convexity and Jensen’s inequality', line: 'Convex functions, the chord and tangent views, and the Jensen gap.', source: OCW436, lessons: ['jensen-inequality'] },
-    { id: 'limit-theorems', title: 'Laws of large numbers and the central limit theorem', line: 'Averages of independent variables and their limits.', source: OCW436, lessons: [], coming: true },
+    { id: 'limit-theorems', title: 'Laws of large numbers and the central limit theorem', line: 'Averages of independent variables and their limits.', source: OCW436, lessons: ['limit-theorems'] },
     { id: 'power-spectral-density', title: 'Power spectral density', line: 'Spectral representations, units and normalization.', source: OCW262, lessons: [], coming: true },
     { id: 'filtering-spectral-estimation', title: 'Filtering and spectral estimation', line: 'Time- and frequency-domain analysis.', source: OCW262, lessons: [], coming: true },
     { id: 'markov-chains', title: 'Markov chains', line: 'Transition probabilities and long-run behaviour.', source: OCW262, lessons: ['markov-chains'] },

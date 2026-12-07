@@ -351,6 +351,26 @@
       "text": "I can derive E X² ≥ (EX)² and AM–GM from Jensen's inequality."
     },
     {
+      "lesson": "limit-theorems",
+      "id": "limit-theorems-1",
+      "text": "I can derive the weak law for finite-variance averages from Chebyshev's inequality."
+    },
+    {
+      "lesson": "limit-theorems",
+      "id": "limit-theorems-2",
+      "text": "I can state the weak and strong laws with their hypotheses and tell them apart path by path."
+    },
+    {
+      "lesson": "limit-theorems",
+      "id": "limit-theorems-3",
+      "text": "I can standardize a sum and use the central limit theorem to approximate a probability."
+    },
+    {
+      "lesson": "limit-theorems",
+      "id": "limit-theorems-4",
+      "text": "I can explain why the Cauchy law and infinite-variance laws break these theorems."
+    },
+    {
       "lesson": "markov-chains",
       "id": "markov-chains-1",
       "text": "I can state the Markov property and compute n-step probabilities with Chapman–Kolmogorov."

@@ -49,6 +49,17 @@ const JC = (() => { const a = 0.5, x = -1.2, xp = 1.8, m = a * x + (1 - a) * xp,
 // Two-point law: −0.6 w.p. 0.65, 1.4 w.p. 0.35; g = exp.
 const JT = (() => { const xs = [-0.6, 1.4], ps = [0.65, 0.35], EX = sum(xs.map((x, i) => ps[i] * x)), Eg = sum(xs.map((x, i) => ps[i] * Math.exp(x))); return { EX, gEX: Math.exp(EX), Eg, gap: Eg - Math.exp(EX) }; })();
 
+// ---------------------------------------------------------------- limit-theorems
+
+// Φ by composite Simpson on the density from 0 to x (2000 panels), independent of the site's erf approximation.
+const PhiS = x => { const m = 2000, h = x / m, f = t => Math.exp(-t * t / 2) / Math.sqrt(2 * Math.PI); let s = f(0) + f(x); for (let i = 1; i < m; i++) s += (i % 2 ? 4 : 2) * f(i * h); return 0.5 + s * h / 3; };
+// Exponential mean 1 (μ = σ² = 1), ε = 0.25, n = 400: Chebyshev σ²/(nε²) = 1/25.
+const LW = { cheb: 1 / (400 * 0.25 * 0.25) };
+// Standard Cauchy: X̄_n is standard Cauchy, so P(|X̄_n| ≥ 0.15) = 1 − (2/π) arctan 0.15 at every n.
+const LC = 1 - (2 / Math.PI) * Math.atan(0.15);
+// Bernoulli(0.2), n = 30, x₀ = 0.5: Z_n < 0.5 ⇔ S_n < 6 + 0.5·0.4·√30 ≈ 7.095 ⇔ S_n ≤ 7; pmf by the ratio recurrence.
+const LB = (() => { const n = 30, p = 0.2, t = n * p + 0.5 * Math.sqrt(n * p * (1 - p)); let pk = (1 - p) ** n, c = 0; for (let k = 0; k < t; k++) { c += pk; pk *= (n - k) / (k + 1) * p / (1 - p); } return { exact: c, phi: PhiS(0.5) }; })();
+
 // ---------------------------------------------------------------- joint-distributions
 
 // Bivariate logistic F = 1/(1 + e^{−a1} + e^{−a2}); sliders map s ∈ [0,1] to the view [−4, 4] (a = −4 + 8s).
@@ -213,6 +224,36 @@ export const FIGURES_B = {
       input: [{ range: '#bmu1', value: -1 }],
       expect: { '#a-mu': `(${fx(JA[0], 3)}, ${fx(JA[1], 3)})` },
       reset: [{ select: '#bpreset', value: 'line' }, { select: '#bpreset', value: 'tilted' }],
+    },
+  ],
+  'visualizations/limit-theorems.html': [
+    {
+      name: 'exponential mean 1, ε = 0.25, n = 400: μ, σ² and Chebyshev bound 1/25',
+      readouts: ['#weps-value', '#wn-value', '#w-mu', '#w-var', '#w-at', '#w-cheb', '#w-after'],
+      input: [{ range: '#weps', value: 0.25 }, { range: '#wn', value: 400 }],
+      expect: { '#weps-value': '0.25', '#wn-value': '400', '#w-mu': '1.0000', '#w-var': '1.0000', '#w-cheb': fx(LW.cheb), '#w-at': t => nums(t).length === 1 && nums(t)[0] >= 0 && nums(t)[0] <= 1 },
+      reset: [{ click: 'section:has(#weps) [data-reset]' }],
+    },
+    {
+      name: 'standard Cauchy: no mean, no Chebyshev bound, exact tail 1 − (2/π) arctan ε at every n',
+      readouts: ['#w-mu', '#w-var', '#w-cheb', '#w-status'],
+      input: [{ select: '#wlaw', value: 'cauchy' }],
+      expect: { '#w-mu': 'none', '#w-var': '+∞', '#w-cheb': 'none', '#w-status': t => t.includes(fx(LC)) },
+      reset: [{ click: 'section:has(#wlaw) [data-reset]' }],
+    },
+    {
+      name: 'Bernoulli 0.2, n = 30, x₀ = 0.5: Φ(0.5) and the exact binomial P(Z_n < 0.5)',
+      readouts: ['#cx-value', '#c-phi', '#c-emp', '#c-exact', '#c-ks'],
+      input: [{ select: '#claw', value: 'bernoulli' }, { select: '#cn', value: '30' }],
+      expect: { '#cx-value': '0.50', '#c-phi': fx(LB.phi), '#c-exact': fx(LB.exact), '#c-ks': t => nums(t).length === 1 && nums(t)[0] > 0 && nums(t)[0] < 1 },
+      reset: [{ click: 'section:has(#claw) [data-reset]' }],
+    },
+    {
+      name: 'uniform on [0, 2]: E|X| = 1, Var X = 1/3, every hypothesis holds, exponent −1/2',
+      readouts: ['#f-abs', '#f-var', '#f-weak', '#f-strong', '#f-clt', '#f-beta'],
+      input: [{ select: '#flaw', value: 'uniform' }],
+      expect: { '#f-abs': '1.0000', '#f-var': fx(1 / 3), '#f-weak': 'holds: E|X| < ∞', '#f-strong': 'holds: E|X| < ∞', '#f-clt': 'holds: σ² < ∞', '#f-beta': fx(-0.5, 2) },
+      reset: [{ click: 'section:has(#flaw) [data-reset]' }],
     },
   ],
   'visualizations/mmse-orthogonality.html': [

@@ -153,6 +153,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convex means below every chord A supporting line at EX When the gap is zero Concave functions and the integrability hypothesis Three inequalities in one line each E X² ≥ (EX)² (E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1 AM–GM Misconceptions Measure a gap by hand Source and scope ENEE 620 / CONVEXITY"
     },
     {
+      "title": "Laws of large numbers and the central limit theorem",
+      "url": "visualizations/limit-theorems.html",
+      "area": "Random processes and limits",
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Sample means, an ε-band and Chebyshev's bound One path at a time What a finite simulation can show Same hypothesis, different conclusions The standardized sum against Φ The Cauchy law and infinite variance Standard Cauchy Pareto, index 1.5 Misconceptions Bound, approximate, size Source and scope ENEE 620 / LIMIT "
+    },
+    {
       "title": "Markov chains: transitions, n-step laws and long-run behaviour",
       "url": "visualizations/markov-chains.html",
       "area": "Random processes and limits",
