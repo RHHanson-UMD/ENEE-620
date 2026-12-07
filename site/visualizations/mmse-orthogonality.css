@@ -14,3 +14,5 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:920px){.stats.eight{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.residuals{grid-template-columns:1fr}}
 @media(max-width:620px){.two-col{grid-template-columns:1fr}.practice-grid{grid-template-columns:1fr}}
+/* Narrow screens: the plots are redrawn at their on-screen width with their own height (narrow-fit.js), so the box takes the viewBox proportions. */
+@media(max-width:650px){.plots svg{aspect-ratio:auto}}

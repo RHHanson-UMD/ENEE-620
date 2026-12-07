@@ -68,7 +68,9 @@ function drawScatter(svg, { box, points, A, B, line, cond }) {
     g.append(el('text', { x: ml - 6, y: py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, +v.toFixed(2)));
   }
   g.append(el('text', { x: (ml + W - mr) / 2, y: H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, 'x'));
-  g.append(el('text', { x: 14, y: (mt + H - mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${(mt + H - mb) / 2})` }, 'y'));
+  // On narrow screens the one-letter y title is set upright: turned on its side, its box is too short to read.
+  if (nw) g.append(el('text', { x: 4, y: (mt + H - mb) / 2 + 4, 'text-anchor': 'start', fill: ink, 'font-size': 13 }, 'y'));
+  else g.append(el('text', { x: 14, y: (mt + H - mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${(mt + H - mb) / 2})` }, 'y'));
   const clip = `clip-${svg.id}`, defs = el('defs'), cp = el('clipPath', { id: clip });
   cp.append(el('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb })); defs.append(cp); g.append(defs);
   const body = el('g', { 'clip-path': `url(#${clip})` });
