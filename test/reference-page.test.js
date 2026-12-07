@@ -51,15 +51,15 @@ test('conventions, print styles and links', () => {
 
 test('mastery checklist: one “I can” line per entry, stored on this device under one key', async () => {
   const { STORAGE_KEY, parseTicks, serializeTicks } = await import('../site/visualizations/reference.js');
-  const js = read('visualizations/reference.js');
+  const js = read('visualizations/mastery.js'), mastery=read('mastery.html');
   assert.equal(STORAGE_KEY, 'enee620-mastery-v1');
   for (const E of entries) {
     const id = E.id.replace(/^ref-/, '');
-    assert.match(E.body, new RegExp(`<label class="ref-can" for="can-${id}"><input type="checkbox" id="can-${id}" data-mastery="${id}"> I can [^<]+\\.</label>`), E.id);
+    assert.match(mastery, new RegExp(`<label class="ref-can" for="can-${id}"><input type="checkbox" id="can-${id}" data-mastery="${id}"> I can [^<]+\\.</label>`), E.id);
   }
-  assert.equal((html.match(/data-mastery="/g) ?? []).length, entries.length);
-  assert.match(html, /saved only in this browser on this device, under the key <code>enee620-mastery-v1<\/code>; nothing is sent anywhere/);
-  assert.match(html, /<button id="mastery-clear" type="button"[^>]*>Clear<\/button>/);
+  assert.equal((mastery.match(/data-mastery="/g) ?? []).length, entries.length);
+  assert.match(mastery, /saved only in this browser on this device, under the key <code>enee620-mastery-v1<\/code>; nothing is sent anywhere/);
+  assert.match(mastery, /<button id="mastery-clear" type="button"[^>]*>Clear<\/button>/);
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|document\.cookie|sessionStorage/);
   assert.deepEqual([...parseTicks(serializeTicks(new Set(['b-2', 'a-1'])))], ['a-1', 'b-2']);
   for (const bad of [null, '', 'x', '{"a":1}', '[1,2]', '42']) assert.equal(parseTicks(bad).size, 0, String(bad));

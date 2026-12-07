@@ -68,3 +68,11 @@ export function resolveTopic(id) {
   return ALIASES[id] ? [...ALIASES[id]] : [];
 }
 export const subtopicOf = slug => SUBTOPICS.find(s => s.lessons.includes(slug))?.id ?? null;
+
+
+/** Shared navigation, generated on every published page. */
+export const courseNavigation = {
+  brand: 'ENEE 620 / Learning Lab',
+  primary: [{label:'Topics',href:'index.html#topics'}, {label:'Study guide',href:'study-guide.html'}, {label:'Resources',href:'resources.html'}, {label:'Search',href:'search.html'}],
+  tools: [{label:'Mixed review',href:'review.html'}, {label:'Reference sheet',href:'reference.html'}, {label:'Mastery checks',href:'mastery.html'}],
+};
