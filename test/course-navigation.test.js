@@ -38,8 +38,8 @@ test('study guide and mastery follow exactly the index topic order; all internal
 });
 test('mastery relocation preserves all seventy distinct items and their persistent storage keys',()=>{
  const data=JSON.parse(readFileSync(new URL('../content/mastery.json',import.meta.url),'utf8')).items,mastery=pages.get('mastery.html'),ref=pages.get('reference.html');
- assert.equal(data.length,70);assert.equal(new Set(data.map(m=>m.key)).size,70);assert.equal((mastery.match(/data-mastery=/g)||[]).length,70);assert.doesNotMatch(ref,/data-mastery=/);assert.match(ref,/id="mastery"[\s\S]*?Mastery checks have moved to their own page/);
- for(const item of data){assert.ok(mastery.includes(`data-mastery="${item.key}"`));assert.ok(ref.includes(`id="can-${item.key}"`));const label=mastery.match(new RegExp(`data-mastery="${item.key}">([^<]+)</label>`))[1].trim();const decode=s=>s.replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"');assert.equal(decode(label),item.text);}
+ assert.equal(data.length,70);assert.equal(new Set(data.map(m=>m.id)).size,70);assert.equal((mastery.match(/data-mastery=/g)||[]).length,70);assert.doesNotMatch(ref,/data-mastery=/);assert.match(ref,/id="mastery"[\s\S]*?Mastery checks have moved to their own page/);
+ for(const item of data){assert.ok(mastery.includes(`data-mastery="${item.id}"`));assert.ok(ref.includes(`id="can-${item.id}"`));const label=mastery.match(new RegExp(`data-mastery="${item.id}">([^<]+)</label>`))[1].trim();const decode=s=>s.replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&quot;','"');assert.equal(decode(label),item.text);}
 });
 test('Resources includes every cited third-party source with its registry licence; unknown links fail',()=>{
  const resources=pages.get('resources.html'),registry=JSON.parse(readFileSync(new URL('../content/open-sources.json',import.meta.url),'utf8')).sources;
