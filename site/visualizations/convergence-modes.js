@@ -162,7 +162,7 @@ function buildMatrix() {
   const rows = MODES.map(f => `<tr><th scope="row">${MODE_SHORT[f]}</th>${MODES.map(to => {
     if (f === to) return '<td class="diag">—</td>';
     const r = R[`${f}>${to}`], holds = r.kind !== 'fails', sym = r.kind === 'direct' ? '⇒' : r.kind === 'composite' ? '⇒ via P' : '✗';
-    return `<td><button type="button" class="${holds ? 'holds' : 'fails'}" data-rel="${r.key}" aria-pressed="false" aria-label="${MODE_LABEL[f]} to ${MODE_LABEL[to]}: ${holds ? 'holds' : 'fails'}">${sym}</button></td>`;
+    return `<td><button type="button" class="${holds ? 'holds' : 'fails'}" data-rel="${r.key}" aria-pressed="false" aria-label="${MODE_LABEL[f]} to ${MODE_LABEL[to]}: ${holds ? 'holds' : 'fails'}${r.kind === 'composite' ? ' via P' : ''}">${sym}</button></td>`;
   }).join('')}</tr>`).join('');
   t.insertAdjacentHTML('beforeend', head + `<tbody>${rows}</tbody>`);
   t.querySelectorAll('button[data-rel]').forEach(b => b.addEventListener('click', () => selectRelation(b.dataset.rel)));
