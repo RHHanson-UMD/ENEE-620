@@ -257,7 +257,7 @@ function drawDensity(m, ys, yr, y, dy, at, c) {
   if (seg.length) segs.push(seg);
   g.append(el('path', {d: segs.map(pathOf).join(''), fill: 'none', stroke: c.warm, 'stroke-width': 2.2}));
   // Narrow screens: a point-mass label that would run into an earlier one moves down a row until it is clear.
-  const placed = [], rowOf = (x, y, t) => { if (!S.n) return y; const w = 0.62 * 13 * t.length + 4; let yy = y; while (placed.some(b => x < b.x + b.w && b.x < x + w && Math.abs(b.y - yy) < 16)) yy += 16; placed.push({x, y: yy, w}); return yy; };
+  const placed = [], rowOf = (x, y, t) => { if (!S.n) return y; const w = 0.62 * 13 * t.length + 4; let yy = y; while (placed.some(b => x < b.x + b.w && b.x < x + w && Math.abs(b.y - yy) < 19)) yy += 19; placed.push({x, y: yy, w}); return yy; };
   at.filter(a => a.y >= yr[0] && a.y <= yr[1]).slice(0, 40).forEach(a => {
     const x = sx(a.y), yTop = box.B - (box.B - box.T) * Math.min(0.92, 0.15 + a.p);
     g.append(el('line', {x1: x, y1: box.B, x2: x, y2: yTop, stroke: c.violet, 'stroke-width': 3}));
