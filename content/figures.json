@@ -953,6 +953,56 @@
       }
     },
     {
+      "figure_id": "visualizations-filtering-processes-html-svg-id-specplot",
+      "page": "visualizations/filtering-processes.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/filtering-processes.js; site/visualizations/filter-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-filtering-processes-html-svg-id-pathplot",
+      "page": "visualizations/filtering-processes.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/filtering-processes.js; site/visualizations/filter-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-filtering-processes-html-svg-id-ryplot",
+      "page": "visualizations/filtering-processes.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/filtering-processes.js; site/visualizations/filter-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-filtering-processes-html-svg-id-perplot",
+      "page": "visualizations/filtering-processes.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/filtering-processes.js; site/visualizations/filter-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-filtering-processes-html-svg-id-varplot",
+      "page": "visualizations/filtering-processes.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/filtering-processes.js; site/visualizations/filter-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-probability-spaces-html-svg-id-splot",
       "page": "visualizations/probability-spaces.html",
       "basis": "original-computed",

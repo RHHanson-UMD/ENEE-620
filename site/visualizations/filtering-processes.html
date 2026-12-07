@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: a wide-sense stationary process through a stable linear time-invariant filter, the output mean, cross-correlation, autocorrelation and spectrum derived in full, why a PSD is nonnegative, white noise through a filter, noise-equivalent bandwidth, an AR(1) as filtered white noise, and the periodogram with Bartlett averaging.">
+  <title>Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./filtering-processes.css">
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./filtering-processes.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#lti">Input and output</a><a href="#shaping">Shaping a spectrum</a><a href="#white">White noise</a><a href="#discrete">Discrete time</a><a href="#estimation">Estimation</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+    <p class="kicker">ENEE 620 / RANDOM PROCESSES</p>
+    <h1>Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation<span class="period">.</span></h1>
+    <p class="lead">Pass a wide-sense stationary process through a stable linear time-invariant filter and the output is again wide-sense stationary, with mean μ H(0), autocorrelation h ∗ h̃ ∗ R_X and spectrum |H|² S_X. This page derives those relations, uses them to show that a PSD cannot be negative, follows white noise through three filters, simulates an AR(1) as filtered white noise, and estimates a spectrum from data with the periodogram and Bartlett averaging.</p>
+    <p class="context">An <strong>original illustration</strong>. The filters, spectra, parameters, figures, simulations, examples and practice are independently authored; this is not an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>derive the output mean, the cross-correlation R_YX, the autocorrelation R_Y and the spectra S_YX and S_Y of a stable LTI filter driven by a WSS process;</li>
+          <li>explain why S_X(f) ≥ 0, using a narrow band-pass filter;</li>
+          <li>compute the output power of white noise through a filter, and the noise-equivalent bandwidth of a filter;</li>
+          <li>write an AR(1) sequence as white noise through 1/(1 − a z⁻¹) and read off its autocorrelation and spectrum;</li>
+          <li>say why one periodogram does not converge to S_X, and what averaging over segments trades.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>The previous lesson: <a class="inline-link" href="./power-spectral-density.html">power spectral density</a>, for R_X, S_X, white noise and band power (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>).</li>
+          <li>Convolution and impulse responses (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/discrete-convolution/">discrete convolution</a>).</li>
+          <li>A summary of this topic: <a class="inline-link" href="https://rhhanson-umd.github.io/math/lti-filtering-random-processes/">LTI filtering of random processes</a>.</li>
+          <li>Related lesson: <a class="inline-link" href="./process-models.html">random sequences</a>, for sample paths and stationarity.</li></ul></div>
+      </div>
+      <p class="fineprint" id="conventions"><strong>Conventions.</strong> X is complex-valued in general; the figures use real processes. R_X(τ) = E[X(t+τ)X(t)*] and R_YX(τ) = E[Y(t+τ)X(t)*]. Continuous time, f in Hz: S_X(f) = ∫ R_X(τ) e^{−j2πfτ} dτ and R_X(τ) = ∫ S_X(f) e^{j2πfτ} df, so the power is E|X(t)|² = R_X(0) = ∫ S_X(f) df; the cross-spectrum S_YX is the transform of R_YX. Discrete time, ω in rad/sample: S_X(e^{jω}) = Σₖ R_X[k] e^{−jωk} and R_X[k] = (1/2π) ∫_{−π}^{π} S_X(e^{jω}) e^{jωk} dω, so R_X[0] = (1/2π) ∫_{−π}^{π} S_X(e^{jω}) dω. Some references use ω in rad/s with a 1/2π in the inverse transform; this page uses f in Hz. S_X is two-sided (defined for negative f too); some references use the one-sided density 2S_X(f) on f ≥ 0, so white noise is N₀/2 here and N₀ there. The PSD is the transform of R_X, not of the autocovariance, so a nonzero mean μ shows up as a line |μ|²δ(f) at f = 0. A filter has impulse response h, output Y(t) = (h ∗ X)(t) = ∫ h(s) X(t − s) ds and frequency response H(f) = ∫ h(t) e^{−j2πft} dt (in discrete time H(e^{jω}) = Σₙ h[n] e^{−jωn}); it is stable when ∫ |h| &lt; ∞ (Σ |h[n]| &lt; ∞). h̃(t) = h(−t)* is the time-reversed conjugate, whose transform is H(f)*. U ⊥ V means U and V are uncorrelated, E[(U − EU)(V − EV)*] = 0; for zero-mean variables this is orthogonality, E[UV*] = 0. a.s. (almost surely) means with probability 1. sinc(x) = sin(πx)/(πx).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="lti-title" id="lti">
+      <span class="section-label">01 / INPUT AND OUTPUT</span><h2 id="lti-title">A stable LTI filter keeps a WSS process WSS</h2>
+      <p><strong>Setting.</strong> X(t) is WSS with mean μ and autocorrelation R_X, and mean-square continuous (R_X is continuous). h is stable, ∫ |h(s)| ds &lt; ∞. Then Y(t) = ∫ h(s) X(t − s) ds exists as a mean-square integral, and expectations pass inside the integrals: by Cauchy–Schwarz E|X(u)X(v)*| ≤ R_X(0), so ∫∫ |h(s)||h(u)| E|X(t − s)X(t′ − u)*| ds du ≤ R_X(0)(∫ |h|)² &lt; ∞, and Fubini's theorem applies.</p>
+      <div class="two-col">
+        <div><h3 class="mini-head">Mean and cross-correlation</h3>
+          <p><strong>Mean.</strong> E Y(t) = ∫ h(s) E X(t − s) ds = μ ∫ h(s) ds = μ H(0), the same for every t.</p>
+          <p><strong>Cross-correlation.</strong> R_YX(τ) = E[Y(t+τ)X(t)*] = ∫ h(s) E[X(t + τ − s)X(t)*] ds = ∫ h(s) R_X(τ − s) ds = (h ∗ R_X)(τ). It depends only on τ: X and Y are jointly WSS.</p></div>
+        <div><h3 class="mini-head">Output autocorrelation</h3>
+          <p>R_Y(τ) = E[Y(t+τ)Y(t)*] = ∫∫ h(s) h(u)* E[X(t + τ − s)X(t − u)*] ds du = ∫∫ h(s) h(u)* R_X(τ − s + u) ds du.</p>
+          <p>Put v = −u, so h(u)* = h̃(v): the inner integral is ∫ h̃(v) R_X(τ − s − v) dv = (h̃ ∗ R_X)(τ − s). Hence <strong>R_Y = h ∗ h̃ ∗ R_X</strong>, a function of τ alone, and E|Y(t)|² = R_Y(0) ≤ (∫ |h|)² R_X(0) &lt; ∞. So Y is WSS. Equivalently R_Y = h̃ ∗ R_YX.</p></div>
+      </div>
+      <p><strong>Spectra.</strong> If X has a PSD (for instance under the Wiener–Khinchin hypotheses of the previous lesson), transform the two convolutions. The transform of a convolution is the product of the transforms, and the transform of h̃ is ∫ h(−t)* e^{−j2πft} dt = (∫ h(s) e^{−j2πfs} ds)* = H(f)*. So</p>
+      <p class="formula-line"><strong>S_YX(f) = H(f) S_X(f),  S_XY(f) = H(f)* S_X(f),  S_Y(f) = H(f) H(f)* S_X(f) = |H(f)|² S_X(f),</strong></p>
+      <p>and the output power is R_Y(0) = ∫ |H(f)|² S_X(f) df. Without a density the same holds for spectral measures: the output measure is |H|² times the input measure. A mean line |μ|²δ(f) becomes |μ H(0)|²δ(f), which agrees with E Y = μ H(0). S_Y keeps only |H|²: two filters whose responses differ by a phase factor give the same S_Y, but not the same S_YX, which carries the phase of H.</p>
+      <h3 class="mini-head">Why S_X ≥ 0: the band-pass argument, completed</h3>
+      <p>Assume the Wiener–Khinchin hypotheses, so S_X is continuous, and suppose S_X(f₀) &lt; 0 for some f₀. By continuity S_X &lt; 0 on an interval (f₀ − δ, f₀ + δ). Choose a smooth function G ≥ 0, not identically 0, that vanishes outside that interval, and let the filter have H = G. Its impulse response h is the inverse transform of a smooth function with bounded support, so it decays faster than any power of t and is integrable: the filter is stable. The output is WSS with</p>
+      <p class="formula-line">E|Y(t)|² = R_Y(0) = ∫ G(f)² S_X(f) df &lt; 0,</p>
+      <p>which is impossible. Hence S_X(f) ≥ 0 for every f. For a real X use G(f) + G(−f), which makes h real; with an ideal band of width Δf around ±f₀ the output power is about 2 S_X(f₀) Δf, the heuristic the previous lesson previewed.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="shape-title" id="shaping">
+      <span class="section-label">02 / SHAPING A SPECTRUM</span><h2 id="shape-title">S_Y = |H|² S_X, one frequency at a time</h2>
+      <p>Pick an input spectrum and a filter. The figure multiplies them pointwise; the readouts give the output power in closed form and by numerical quadrature of |H|² S_X, and the noise-equivalent bandwidth of the filter (section 03). Every filter here has peak gain max |H(f)|² = 1.</p>
+      <div class="controls">
+        <label for="inx" class="select-label">Input spectrum<select id="inx"><option value="white" selected>White: S_X(f) = N₀/2</option><option value="exp">First-order coloured: R_X(τ) = P e^(−a|τ|)</option><option value="band">Lowpass (bandlimited): S_X(f) = P/(2B) for |f| ≤ B</option></select></label>
+        <label for="flt" class="select-label">Filter<select id="flt"><option value="rc" selected>RC lowpass: |H(f)|² = 1/(1 + (f/f_c)²)</option><option value="bp">Ideal band-pass: |H(f)|² = 1 for ||f| − f₀| ≤ W/2</option><option value="ma">Moving average: h(t) = 1/L on [0, L]</option></select></label>
+        <label for="n0h">White level N₀/2 (per Hz) <output id="n0h-value" for="n0h">0.4</output><input id="n0h" type="range" min="0.1" max="2" step="0.05" value="0.4"></label>
+        <label for="inP">Input power P <output id="inP-value" for="inP">2</output><input id="inP" type="range" min="0.5" max="4" step="0.1" value="2"></label>
+        <label for="ina">Decay rate a (s⁻¹) <output id="ina-value" for="ina">6</output><input id="ina" type="range" min="0.5" max="20" step="0.5" value="6"></label>
+        <label for="inB">Input bandwidth B (Hz) <output id="inB-value" for="inB">4</output><input id="inB" type="range" min="0.5" max="10" step="0.5" value="4"></label>
+        <label for="fc">RC cutoff f_c = 1/(2πRC) (Hz) <output id="fc-value" for="fc">2</output><input id="fc" type="range" min="0.5" max="10" step="0.5" value="2"></label>
+        <label for="f0">Band-pass centre f₀ (Hz) <output id="f0-value" for="f0">5</output><input id="f0" type="range" min="1" max="10" step="0.5" value="5"></label>
+        <label for="bw">Band-pass width W (Hz) <output id="bw-value" for="bw">2</output><input id="bw" type="range" min="0.5" max="6" step="0.5" value="2"></label>
+        <label for="L">Averaging length L (s) <output id="L-value" for="L">0.25</output><input id="L" type="range" min="0.05" max="2" step="0.05" value="0.25"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>Input power R_X(0)</span><strong id="o-in">—</strong></div>
+        <div><span>Output power R_Y(0) (closed form)</span><strong id="o-out">—</strong></div>
+        <div><span>∫ |H|² S_X df (numerical)</span><strong id="o-num">—</strong></div>
+        <div><span>Noise-equivalent bandwidth B_N (Hz)</span><strong id="o-bn">—</strong></div>
+      </div>
+      <p class="status-message" id="o-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Input spectrum, filter and output spectrum</strong><span>f in Hz, two-sided. Shaded: S_X(f). Solid curve: S_Y(f) = |H(f)|² S_X(f). Dashed, right-hand scale: |H(f)|².</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Spectra figure, scrolls sideways"><svg id="specplot" viewBox="0 0 640 320" role="img" aria-labelledby="specplot-t"><title id="specplot-t">Input PSD, filter magnitude squared and output PSD</title></svg></div></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="white-title" id="white">
+      <span class="section-label">03 / WHITE NOISE AND BANDWIDTH</span><h2 id="white-title">White noise through a filter, and the noise-equivalent bandwidth</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">The output of white noise</h3><p>White noise has R_W(τ) = (N₀/2)δ(τ). It is not a WSS process (its power is infinite), but it enters only through filters: apply the relations of section 01 to bandlimited white noise and let the band grow, or take them as the definition. Then R_Y = (N₀/2)(h ∗ h̃), that is R_Y(τ) = (N₀/2) ∫ h(t + τ) h(t)* dt, and S_Y(f) = (N₀/2)|H(f)|². The output power is finite exactly when h has finite energy:</p>
+          <p class="formula-line">R_Y(0) = (N₀/2) ∫ |h(t)|² dt = (N₀/2) ∫ |H(f)|² df,</p>
+          <p>the two integrals being equal by Parseval's theorem. For the RC lowpass, h(t) = (1/RC) e^{−t/RC} for t ≥ 0, so R_Y(τ) = (N₀/(4RC)) e^{−|τ|/RC}: filtered white noise is exactly the first-order coloured process of section 02, with P = N₀/(4RC) and a = 1/RC.</p></div>
+        <div><h3 class="mini-head">Noise-equivalent bandwidth</h3><p>The <strong>noise-equivalent bandwidth</strong> of a filter is</p>
+          <p class="formula-line">B_N = ∫ |H(f)|² df / (2 max_f |H(f)|²),</p>
+          <p>the width (on f ≥ 0) of an ideal filter with the same peak gain that passes the same white-noise power: R_Y(0) = N₀ max|H|² B_N. For the RC lowpass ∫ |H|² df = π f_c, so B_N = π f_c/2 = 1/(4RC), about 1.57 times the half-power cutoff f_c. For the moving average ∫ |H|² df = ∫ |h|² dt = 1/L, so B_N = 1/(2L). For the ideal band-pass of width W, B_N = W. Some references normalise a lowpass filter by |H(0)|² instead of the peak; for the lowpass filters here the peak is at f = 0, so the two agree.</p>
+          <p>The ideal band-pass has an impulse response that is square-integrable but not absolutely integrable, so it is not stable in the sense of section 01; the relation S_Y = |H|² S_X still holds for it with Y defined as a mean-square limit of stably filtered outputs, and this page uses it in that sense.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="dt-title" id="discrete">
+      <span class="section-label">04 / DISCRETE TIME</span><h2 id="dt-title">An AR(1) is white noise through 1/(1 − a z⁻¹)</h2>
+      <p>In discrete time, Y[n] = Σₘ h[m] X[n − m] with Σ |h[m]| &lt; ∞, and the same derivation gives μ_Y = μ H(e^{j0}), R_YX = h ∗ R_X, R_Y = h ∗ h̃ ∗ R_X with h̃[n] = h[−n]*, and S_Y(e^{jω}) = |H(e^{jω})|² S_X(e^{jω}). Let W be white with zero mean and variance σ², so R_W[k] = σ²δ[k], and |a| &lt; 1. The recursion X[n] = aX[n−1] + W[n] has the stationary solution X[n] = Σ_{m≥0} aᵐ W[n − m] (the series converges in mean square), which is W through h[n] = aⁿ for n ≥ 0, H(e^{jω}) = 1/(1 − a e^{−jω}). Then</p>
+      <p class="formula-line">R_X[k] = σ² Σ_{n≥0} a^{n+|k|} aⁿ = σ² a^{|k|}/(1 − a²),  S_X(e^{jω}) = σ²/|1 − a e^{−jω}|² = σ²/(1 − 2a cos ω + a²),</p>
+      <p>and X[m] depends only on W[m], W[m−1], …, so W[n] ⊥ X[m] for m &lt; n. For the moving average h[n] = 1/L, 0 ≤ n &lt; L, the same rule gives R_Y[k] = σ²(L − |k|)/L² for |k| &lt; L and 0 beyond. The simulation draws seeded Gaussian white noise, filters it, and compares the empirical autocorrelation (1/N) Σₙ y[n+k] y[n] with the theory.</p>
+      <div class="controls">
+        <label for="tflt" class="select-label">Filter<select id="tflt"><option value="ar" selected>AR(1): H(z) = 1/(1 − a z⁻¹)</option><option value="ma">Moving average: h[n] = 1/L for 0 ≤ n &lt; L</option></select></label>
+        <label for="ta">Coefficient a <output id="ta-value" for="ta">0.7</output><input id="ta" type="range" min="-0.95" max="0.95" step="0.05" value="0.7"></label>
+        <label for="tL">Length L <output id="tL-value" for="tL">5</output><input id="tL" type="range" min="1" max="20" step="1" value="5"></label>
+        <label for="ts2">Input variance σ² <output id="ts2-value" for="ts2">0.5</output><input id="ts2" type="range" min="0.2" max="2" step="0.1" value="0.5"></label>
+        <label for="tn" class="select-label">Path length N<select id="tn"><option value="500">500</option><option value="2000" selected>2000</option><option value="8000">8000</option></select></label>
+        <label for="tseed">Seed <output id="tseed-value" for="tseed">4</output><input id="tseed" type="range" min="1" max="99" step="1" value="4"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>R_Y[0] (theory)</span><strong id="t-r0">—</strong></div>
+        <div><span>R_Y[0] (empirical)</span><strong id="t-r0e">—</strong></div>
+        <div><span>R_Y[1] (theory)</span><strong id="t-r1">—</strong></div>
+        <div><span>R_Y[1] (empirical)</span><strong id="t-r1e">—</strong></div>
+      </div>
+      <p class="status-message" id="t-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Input and output sample paths</strong><span>The first 150 samples. Thin: the white input W[n]. Thick: the output Y[n].</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Sample path figure, scrolls sideways"><svg id="pathplot" viewBox="0 0 640 260" role="img" aria-labelledby="pathplot-t"><title id="pathplot-t">Simulated white input and filtered output</title></svg></div></figure>
+        <figure><figcaption><strong>Output autocorrelation: theory and estimate</strong><span>Lags k = 0 … 20. Stems: R_Y[k] from the formula. Dots: (1/N) Σₙ y[n+k] y[n] from the simulated path.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Autocorrelation figure, scrolls sideways"><svg id="ryplot" viewBox="0 0 640 280" role="img" aria-labelledby="ryplot-t"><title id="ryplot-t">Theoretical and empirical output autocorrelation</title></svg></div></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="est-title" id="estimation">
+      <span class="section-label">05 / SPECTRAL ESTIMATION</span><h2 id="est-title">The periodogram, its bias, and why averaging helps</h2>
+      <p>Given N samples x[0], …, x[N−1] of a zero-mean WSS sequence, the <strong>periodogram</strong> is P̂_N(ω) = (1/N)|Σ_{n=0}^{N−1} x[n] e^{−jωn}|². Expanding the square,</p>
+      <p class="formula-line">E P̂_N(ω) = Σ_{|k|&lt;N} (1 − |k|/N) R_X[k] e^{−jωk} = (1/2π) ∫_{−π}^{π} F_N(ω − ν) S_X(e^{jν}) dν,  F_N(ω) = (1/N)(sin(Nω/2)/sin(ω/2))²,</p>
+      <p>so the periodogram is <strong>biased</strong>: its mean is S_X smoothed by the Fejér kernel F_N, whose main lobe has width about 4π/N. Peaks narrower than about 2π/N are blurred. If Σ |R_X[k]| &lt; ∞ the bias vanishes as N → ∞. The <strong>variance does not</strong>: for a zero-mean Gaussian sequence with Σₖ |k| |R_X[k]| &lt; ∞ and 0 &lt; |ω| &lt; π, Var P̂_N(ω) → S_X(e^{jω})², so the relative spread stays near 1 however long the record. (For Gaussian white noise this is exact: at ωₘ = 2πm/N, 0 &lt; m &lt; N/2, the values are independent, each σ² times an exponential variable of mean 1.) The periodogram is not a consistent estimator.</p>
+      <p><strong>Bartlett's method</strong> cuts a record of M samples into K non-overlapping segments of length N = M/K and averages their periodograms. When the segments are long compared with the correlation time they are nearly uncorrelated, and the relative variance drops to about 1/K; the price is resolution, since each segment is only N = M/K long. <strong>Welch's method</strong> uses overlapping, windowed segments to get more averages from the same record, with the same kind of trade. The <a class="inline-link" href="./power-spectral-density.html#ar1">averaged periodogram of an AR(1) on the previous lesson</a> varies the segment length and count separately; here the record length is fixed at M = 2048, so every gain in variance costs resolution. The true spectrum is a resonance, white noise of variance 1 through 1/(1 − 2r cos θ z⁻¹ + r² z⁻²), whose peak near ω = θ sharpens as r → 1.</p>
+      <div class="controls">
+        <label for="er">Pole radius r <output id="er-value" for="er">0.9</output><input id="er" type="range" min="0.5" max="0.97" step="0.01" value="0.9"></label>
+        <label for="eth">Resonance angle θ/π <output id="eth-value" for="eth">0.3</output><input id="eth" type="range" min="0.05" max="0.95" step="0.05" value="0.3"></label>
+        <label for="ek" class="select-label">Segments K (N = 2048/K)<select id="ek"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option></select></label>
+        <label for="eseed">Seed <output id="eseed-value" for="eseed">5</output><input id="eseed" type="range" min="1" max="99" step="1" value="5"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>Segment length N</span><strong id="e-n">—</strong></div>
+        <div><span>Bin spacing 2π/N (rad/sample)</span><strong id="e-res">—</strong></div>
+        <div><span>Relative variance (empirical)</span><strong id="e-rv">—</strong></div>
+        <div><span>1/K</span><strong id="e-inv">—</strong></div>
+      </div>
+      <p class="status-message" id="e-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>True spectrum, one periodogram and the Bartlett average</strong><span>ω in rad/sample on [0, π] (the spectrum is even); vertical scale in dB, 10 log₁₀. Solid: S_X. Dashed: the mean E P̂_N of a length-N periodogram. Small faint dots: one periodogram of all 2048 samples. Large dots: the average of K segment periodograms.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Periodogram figure, scrolls sideways"><svg id="perplot" viewBox="0 0 640 320" role="img" aria-labelledby="perplot-t"><title id="perplot-t">True PSD with a single and an averaged periodogram</title></svg></div></figure>
+        <figure><figcaption><strong>Relative variance against K</strong><span>Both axes logarithmic. Dots: the mean over interior bins of (P̄/E P̂_N − 1)² for each K, from the same record. Line: 1/K. Ring: the K selected above.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Relative variance figure, scrolls sideways"><svg id="varplot" viewBox="0 0 640 260" role="img" aria-labelledby="varplot-t"><title id="varplot-t">Relative variance of the averaged periodogram against the number of segments</title></svg></div></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“S_Y = H S_X.”</dt><dd>That is the cross-spectrum S_YX. The output spectrum uses both h and h̃, so it is |H|² S_X, and it forgets the phase of H.</dd>
+        <dt>“The output power is |H(0)|² times the input power.”</dt><dd>Only a constant (a mean) passes with gain H(0). The random part is weighted by |H(f)|² at every frequency: R_Y(0) = ∫ |H|² S_X df. A band-pass filter blocks the mean entirely and still passes noise.</dd>
+        <dt>“The noise-equivalent bandwidth is the 3 dB cutoff.”</dt><dd>For the RC lowpass B_N = π f_c/2, about 57% wider than the half-power cutoff, because the 1/f² skirts still pass noise.</dd>
+        <dt>“White noise through any filter has infinite power.”</dt><dd>The output power is (N₀/2) ∫ |h|² dt, finite for every filter with finite energy.</dd>
+        <dt>“Averaging more segments is always better.”</dt><dd>With a fixed record, more segments mean shorter segments: the variance falls like 1/K but the Fejér smoothing widens, and a sharp peak is flattened. Set r = 0.97 and compare K = 4 with K = 64.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Gain, bandwidth and output power</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-h2" class="select-label">|H|² at the given frequency<input id="ans-h2" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-bn" class="select-label">Noise-equivalent bandwidth B_N (Hz)<input id="ans-bn" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-noise" class="select-label">Output noise power<input id="ans-noise" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-ry0" class="select-label">R_Y(0) = E|Y(t)|²<input id="ans-ry0" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA), material on linear systems with random inputs; B. Hajek, <em>Random Processes for Engineers</em>, Cambridge University Press, 2015, the material on random processes in linear systems and the frequency domain (free from the author).</p>
+      <p>The filters, spectra, parameters, figures, the simulations, the misconceptions, the practice generator and all graphics are original. Not covered here: Wiener filtering and other optimal linear estimators, windowed and parametric spectral estimators beyond naming Welch's method, and the asymptotic theory of the periodogram, which is only stated.</p>
+    </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./power-spectral-density.html" rel="prev">Power spectral density of wide-sense stationary processes</a></span><span>Next: <a href="./markov-chains.html" rel="next">Markov chains: transitions, n-step laws and long-run behaviour</a></span></nav><!-- /lesson-sequence -->
+  </main>
+  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">All courses ↗</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
+</body>
+</html>

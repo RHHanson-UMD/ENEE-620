@@ -38,7 +38,7 @@ export const AREAS = [
     { id: 'convexity-jensen', title: 'Convexity and Jensen’s inequality', line: 'Convex functions, the chord and tangent views, and the Jensen gap.', source: OCW436, lessons: ['jensen-inequality'] },
     { id: 'limit-theorems', title: 'Laws of large numbers and the central limit theorem', line: 'Averages of independent variables and their limits.', source: OCW436, lessons: ['limit-theorems'] },
     { id: 'power-spectral-density', title: 'Power spectral density', line: 'Spectral representations, units and normalization.', source: OCW262, lessons: ['power-spectral-density'] },
-    { id: 'filtering-spectral-estimation', title: 'Filtering and spectral estimation', line: 'Time- and frequency-domain analysis.', source: OCW262, lessons: [], coming: true },
+    { id: 'filtering-spectral-estimation', title: 'Filtering and spectral estimation', line: 'Time- and frequency-domain analysis.', source: OCW262, lessons: ['filtering-processes'] },
     { id: 'markov-chains', title: 'Markov chains', line: 'Transition probabilities and long-run behaviour.', source: OCW262, lessons: ['markov-chains'] },
   ] },
 ];

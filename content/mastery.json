@@ -399,6 +399,21 @@
       "lesson": "power-spectral-density",
       "id": "power-spectral-density-3",
       "text": "I can find the power in a frequency band as an area under a two-sided S_X, including for white and bandlimited white noise."
+    },
+    {
+      "lesson": "filtering-processes",
+      "id": "filtering-processes-1",
+      "text": "I can derive the output mean, R_YX, R_Y and S_Y = |H|²S_X for a stable LTI filter driven by a WSS process."
+    },
+    {
+      "lesson": "filtering-processes",
+      "id": "filtering-processes-2",
+      "text": "I can compute the output power of white noise through a filter and the filter's noise-equivalent bandwidth."
+    },
+    {
+      "lesson": "filtering-processes",
+      "id": "filtering-processes-3",
+      "text": "I can explain why one periodogram is not a consistent estimate of S_X, and what averaging over segments trades."
     }
   ]
 }

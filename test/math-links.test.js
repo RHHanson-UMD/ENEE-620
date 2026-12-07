@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-const PUBLISHED = new Set(['sigma-fields-measurability', 'borel-cantelli', 'lebesgue-decomposition', 'conditional-independence', 'leibniz-integral-rule', 'determinants-inverses', 'conditional-probability', 'bayes-rule', 'covariance', 'eigenvalues-eigenvectors', 'expectation', 'fourier-transform', 'moment-generating-functions', 'convexity', 'integration-techniques', 'multivariate-gaussian', 'laws-of-large-numbers-clt', 'convergence-of-random-variables', 'markov-chains', 'power-spectral-density', 'autocorrelation', 'stationarity-ergodicity']);
+const PUBLISHED = new Set(['sigma-fields-measurability', 'borel-cantelli', 'lebesgue-decomposition', 'conditional-independence', 'leibniz-integral-rule', 'determinants-inverses', 'conditional-probability', 'bayes-rule', 'covariance', 'eigenvalues-eigenvectors', 'expectation', 'fourier-transform', 'moment-generating-functions', 'convexity', 'integration-techniques', 'multivariate-gaussian', 'laws-of-large-numbers-clt', 'convergence-of-random-variables', 'markov-chains', 'power-spectral-density', 'autocorrelation', 'stationarity-ergodicity', 'lti-filtering-random-processes', 'discrete-convolution']);
 const site = fileURLToPath(new URL('../site/', import.meta.url));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
 

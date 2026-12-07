@@ -91,6 +91,16 @@ const PS_PE = sum(PS_E.map(i => PS_P[i - 1]));
 // Geometric count, P(N = k) = (1 − q)^{k−1} q: P(4 ≤ N ≤ 8) = (1 − q)³ − (1 − q)⁸, Σ_{k≤K} = 1 − (1 − q)^K.
 const PQ = (() => { const q = 0.4, K = 5; return { q, mid: (1 - q) ** 3 - (1 - q) ** 8, sumK: 1 - (1 - q) ** K, short: (1 - q) ** K }; })();
 
+// ---------------------------------------------------------------- filtering-processes
+
+// White noise N₀/2 = 0.4 through H(f) = 1/(1 + jf/f_c): ∫|H|² df = ∫ df/(1 + (f/f_c)²) = πf_c, so with f_c = 4 Hz
+// the output power is 0.4·4π and B_N = ∫|H|²/2 = 2π Hz.
+const FP_N0H = 0.4, FP_FC = 4, FP_OUT = FP_N0H * Math.PI * FP_FC, FP_BN = Math.PI * FP_FC / 2;
+// Moving average h[n] = 1/L, n < L, white input σ² = 0.5: R_Y[k] = σ² Σ_n h[n+k]h[n] = σ²(L − k)/L² for L = 4.
+const FP_L = 4, FP_S2 = 0.5, FP_RY = k => FP_S2 * (FP_L - k) / FP_L ** 2;
+// Bartlett with a 2048-sample record and K = 4 segments: N = 512, bin spacing 2π/512.
+const FP_K = 4, FP_N = 2048 / FP_K;
+
 // ---------------------------------------------------------------- power-spectral-density
 
 // R(τ) = P e^(−a|τ|) ↔ S(f) = 2aP/(a² + (2πf)²): S(0) = 2P/a; the area under S is P = R(0).
@@ -295,6 +305,29 @@ export const FIGURES_B = {
       input: [{ range: '#cq', value: PQ.q }, { select: '#cev', value: 'middle' }, { range: '#sk', value: 5 }],
       expect: { '#cq-value': fx(PQ.q, 2), '#c-P': fx(PQ.mid), '#c-max': fx(PQ.q), '#g-sum': fx(PQ.sumK, 6), '#g-short': sci(PQ.short) },
       reset: [{ click: 'section:has(#cq) [data-reset]' }, { click: 'section:has(#sk) [data-reset]' }],
+    },
+  ],
+  'visualizations/filtering-processes.html': [
+    {
+      name: 'white noise through an RC lowpass with f_c = 4 Hz: output power (N₀/2)πf_c and B_N = πf_c/2',
+      readouts: ['#fc-value', '#o-in', '#o-out', '#o-num', '#o-bn'],
+      input: [{ select: '#inx', value: 'white' }, { select: '#flt', value: 'rc' }, { range: '#fc', value: FP_FC }],
+      expect: { '#fc-value': String(FP_FC), '#o-in': '+∞', '#o-out': fx(FP_OUT), '#o-num': near(FP_OUT, 1e-4), '#o-bn': fx(FP_BN) },
+      reset: [{ click: 'section:has(#inx) [data-reset]' }],
+    },
+    {
+      name: 'moving average of length 4 on white noise of variance 0.5: R_Y[0] and R_Y[1]',
+      readouts: ['#tL-value', '#t-r0', '#t-r1'],
+      input: [{ select: '#tflt', value: 'ma' }, { range: '#tL', value: FP_L }],
+      expect: { '#tL-value': String(FP_L), '#t-r0': fx(FP_RY(0)), '#t-r1': fx(FP_RY(1)) },
+      reset: [{ click: 'section:has(#tflt) [data-reset]' }],
+    },
+    {
+      name: 'Bartlett with K = 4: segment length 512, bin spacing 2π/512 and 1/K',
+      readouts: ['#e-n', '#e-res', '#e-inv'],
+      input: [{ select: '#ek', value: FP_K }],
+      expect: { '#e-n': String(FP_N), '#e-res': fx(2 * Math.PI / FP_N), '#e-inv': fx(1 / FP_K) },
+      reset: [{ click: 'section:has(#ek) [data-reset]' }],
     },
   ],
   'visualizations/power-spectral-density.html': [
