@@ -15,7 +15,7 @@ export function navigationBlock(file){
 }
 export function sourceLinks(html){
  // Owned portal links and repository/navigation links are not third-party sources.
- const content=html.replace(/<(header|footer|nav)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+ const content=html;
  return [...content.matchAll(/<a\b[^>]*href="(https?:\/\/[^\"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([,url,title])=>({url:url.replaceAll('&amp;','&'),title:plain(title)})).filter(s=>!/^https:\/\/(?:rhhanson-umd\.github\.io|github\.com\/RHHanson-UMD)(?:\/|$)/.test(s.url));
 }
 export function buildNavigation(input){
