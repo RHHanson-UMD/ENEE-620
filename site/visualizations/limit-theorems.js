@@ -21,16 +21,34 @@ const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-/** Axes with optional log scales; tick labels given as [value, text] pairs. */
-function frame(svg, W, H, { x0, x1, y0, y1, logx = false, logy = false, xlabel = '', ylabel = '', xticks = [], yticks = [], l = 56 }) {
+/** Drop y tick labels closer than gap pixels. Without a centre, keep greedily from the bottom up. With a centre,
+ *  always keep the centre tick, then consider the others in order of pixel distance from it, keeping each group at
+ *  the same distance (a symmetric pair) only when all of it clears every kept label, so thinning stays symmetric. */
+export function thinTicks(ticks, py, gap, centre) {
+  if (centre == null) {
+    const kept = []; let lastY = -Infinity;
+    for (const t of [...ticks].sort((p, q) => py(q[0]) - py(p[0]))) { const y = py(t[0]); if (Math.abs(lastY - y) < gap) continue; lastY = y; kept.push(t); }
+    return kept;
+  }
+  const yc = py(centre), kept = ticks.filter(([v]) => v === centre);
+  const rest = ticks.filter(([v]) => v !== centre).map(t => [t, Math.abs(py(t[0]) - yc)]).sort((p, q) => p[1] - q[1]);
+  for (let i = 0; i < rest.length;) {
+    let j = i; while (j < rest.length && rest[j][1] - rest[i][1] < 1e-6) j++;
+    const group = rest.slice(i, j).map(r => r[0]);
+    if (group.every(([v]) => kept.every(([u]) => Math.abs(py(u) - py(v)) >= gap))) kept.push(...group);
+    i = j;
+  }
+  return kept;
+}
+/** Axes with optional log scales; tick labels given as [value, text] pairs, thinned by thinTicks around ycentre. */
+function frame(svg, W, H, { x0, x1, y0, y1, logx = false, logy = false, xlabel = '', ylabel = '', xticks = [], yticks = [], ycentre, l = 56 }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const r = 14, t = 14, b = 36 * fs(), tx = v => (logx ? Math.log10(v) : v), ty = v => (logy ? Math.log10(v) : v);
   const px = x => l + (tx(x) - tx(x0)) / (tx(x1) - tx(x0)) * (W - l - r), py = y => t + (ty(y1) - ty(y)) / (ty(y1) - ty(y0)) * (H - t - b);
   const g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   for (const [v, s] of xticks) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, s));
-  const gap = 15 * fs(); let lastY = -Infinity;
-  for (const [v, s] of [...yticks].sort((p, q) => py(q[0]) - py(p[0]))) { const y = py(v); if (Math.abs(lastY - y) < gap) continue; lastY = y; g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s)); }
+  for (const [v, s] of thinTicks(yticks, py, 15 * fs(), ycentre)) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: ink() }, ylabel));
   svg.append(g); return { g, px, py };
@@ -56,6 +74,12 @@ export function weakView(key, eps, n, seed) {
     : `At n = ${n}, ${fmt(B.outsideAt[n])} of the simulated paths are outside the band, above the bound ${fmt(cheb)}: sampling noise with ${SIZES.paths} paths.`;
   return { L, sim, B, cheb, status };
 }
+/** The running-means y axis: centre c (the mean, or the median for Cauchy), half-height h, and the candidate ticks. */
+export function weakAxis(key, eps, seed) {
+  const sim = paths(key, seed), c = law(key).center, devs = []; for (let p = 0; p < sim.M; p++) devs.push(Math.abs(sim.means[p * sim.N + 9] - c)); devs.sort((a, b) => a - b);
+  const h = Math.max(2.5 * eps, 1.3 * devs[Math.floor(0.9 * devs.length)]);
+  return { c, h, yt: [c - h, c - eps, c, c + eps, c + h].map(v => [v, fmt(v, 2)]) };
+}
 function updateWeak() {
   const key = $('wlaw').value, eps = +$('weps').value, n = +$('wn').value, seed = +$('wseed').value;
   $('weps-value').textContent = eps.toFixed(2); $('wn-value').textContent = String(n); $('wseed-value').textContent = String(seed);
@@ -64,10 +88,8 @@ function updateWeak() {
   $('w-at').textContent = fmt(B.outsideAt[n]); $('w-cheb').textContent = Number.isNaN(cheb) ? 'none' : fmt(cheb); $('w-after').textContent = fmt(B.outsideAfter[n]);
   $('w-status').textContent = status;
   // paths
-  const c = L.center, devs = []; for (let p = 0; p < sim.M; p++) devs.push(Math.abs(sim.means[p * sim.N + 9] - c)); devs.sort((a, b) => a - b);
-  const h = Math.max(2.5 * eps, 1.3 * devs[Math.floor(0.9 * devs.length)]);
-  const W = 880, H = 340, yt = [c - h, c - eps, c, c + eps, c + h].map(v => [v, fmt(v, 2)]);
-  const F = frame($('wpaths'), W, H, { x0: 1, x1: sim.N, y0: c - h, y1: c + h, logx: true, xlabel: 'n (log scale)', xticks: LOG_TICKS, yticks: yt });
+  const { c, h, yt } = weakAxis(key, eps, seed), W = 880, H = 340;
+  const F = frame($('wpaths'), W, H, { x0: 1, x1: sim.N, y0: c - h, y1: c + h, logx: true, xlabel: 'n (log scale)', xticks: LOG_TICKS, yticks: yt, ycentre: c });
   F.g.append(el('rect', { x: F.px(1), y: F.py(c + eps), width: F.px(sim.N) - F.px(1), height: Math.max(1, F.py(c - eps) - F.py(c + eps)), fill: col(1), opacity: 0.16 }));
   F.g.append(el('line', { x1: F.px(1), x2: F.px(sim.N), y1: F.py(c), y2: F.py(c), stroke: col(1), 'stroke-width': 1.4, 'stroke-dasharray': '6 5' }));
   const idx = []; for (let m = 1; m <= sim.N; m = Math.max(m + 1, Math.round(m * 1.02))) idx.push(m); if (idx.at(-1) !== sim.N) idx.push(sim.N);
