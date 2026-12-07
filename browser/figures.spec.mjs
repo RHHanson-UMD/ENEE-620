@@ -3,7 +3,7 @@
 // A check may list `setup` actions (such as opening a closed <details>) that run before the default display is read.
 // Assertions read displayed text, not screenshots.
 import {test,expect} from '@playwright/test';
-import {readdirSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
 import {FIGURES,NO_CONTROLS,NO_RESET} from './figures/index.mjs';
 
 const pages=readdirSync(new URL('../site/visualizations/',import.meta.url)).filter(f=>f.endsWith('.html')).map(f=>`visualizations/${f}`).sort();
@@ -13,6 +13,20 @@ test('every visualization page has figure checks or is listed as having no contr
  expect(pages.filter(p=>!(p in FIGURES)&&!(p in NO_CONTROLS)),'pages without figure checks').toEqual([]);
  expect([...Object.keys(FIGURES),...Object.keys(NO_CONTROLS)].filter(p=>!pages.includes(p)),'checks for pages that no longer exist').toEqual([]);
  expect(Object.keys(FIGURES).filter(p=>FIGURES[p].some(c=>!c.reset)).sort(),'pages whose checks skip reset must be listed in NO_RESET').toEqual([...NO_RESET].sort());
+});
+
+const resetPages=pages.filter(p=>readFileSync(new URL(`../site/${p}`,import.meta.url),'utf8').includes('data-reset'));
+// A Reset button is an ordinary text-sized button in its own row, never stretched across a grid cell.
+for(const width of [1280,375])test(`Reset buttons are sized to their text at ${width} px`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ const bad=[];
+ for(const file of resetPages){
+  await page.goto(file);
+  const boxes=await page.locator('[data-reset]').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect()).filter(r=>r.width>0).map(r=>[Math.round(r.width),Math.round(r.height)]));
+  if(!boxes.length)bad.push(`${file}: no visible Reset`);
+  for(const [w,h] of boxes)if(w>200||h>48)bad.push(`${file}: ${w}×${h}`);
+ }
+ expect(bad,'Reset buttons wider than 200 px or taller than 48 px').toEqual([]);
 });
 
 /** Runs one action: click (optionally several times), fill, select, check/uncheck, press, or set a range value. */

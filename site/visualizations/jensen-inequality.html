@@ -42,7 +42,7 @@
         <label for="cx">x <output id="cx-value" for="cx">−1.2</output><input id="cx" type="range" min="-3" max="3" step="0.05" value="-1.2"></label>
         <label for="cxp">x′ <output id="cxp-value" for="cxp">1.8</output><input id="cxp" type="range" min="-3" max="3" step="0.05" value="1.8"></label>
         <label for="ca">α <output id="ca-value" for="ca">0.35</output><input id="ca" type="range" min="0" max="1" step="0.01" value="0.35"></label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>αx + (1−α)x′</span><strong id="c-m">—</strong></div>
         <div><span>g(αx + (1−α)x′)</span><strong id="c-lhs">—</strong></div>
@@ -63,7 +63,7 @@
         <label for="jlaw" class="select-label">Law of X<select id="jlaw"><option value="twopoint">Two points: −0.6 (probability 0.65) or 1.4</option><option value="uniform">Uniform on [0.2, 1.8]</option><option value="gamma">Gamma, shape 2.5, scale 0.5</option><option value="discrete" selected>Four points: 0.3, 0.9, 1.5, 2.6</option><option value="point">Point mass at 0.8</option><option value="heavy">Pareto tail, index 0.8 (E|X| = ∞)</option></select></label>
         <label for="jaffine" class="check-label"><input id="jaffine" type="checkbox">Make it affine: g(x) = 0.6x + 0.4</label>
         <label for="jflip" class="check-label"><input id="jflip" type="checkbox">Flip to the concave −g</label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>EX</span><strong id="j-ex">—</strong></div>
         <div><span id="j-gex-label">g(EX)</span><strong id="j-gex">—</strong></div>
@@ -83,7 +83,7 @@
     <section class="panel" aria-labelledby="cons-title" id="consequences">
       <span class="section-label">03 / CONSEQUENCES</span><h2 id="cons-title">Three inequalities in one line each</h2>
       <p>Each card applies Jensen with a particular convex or concave function and checks the result on the law chosen in section 02.</p>
-      <div class="controls"><label for="cp">p for the second card <output id="cp-value" for="cp">2</output><input id="cp" type="range" min="1" max="4" step="0.25" value="2"></label><button type="button" data-reset>Reset</button></div>
+      <div class="controls"><label for="cp">p for the second card <output id="cp-value" for="cp">2</output><input id="cp" type="range" min="1" max="4" step="0.25" value="2"></label></div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="cards-3">
         <article class="jn-card"><h3 class="mini-head">E X² ≥ (EX)²</h3><p>g(x) = x² is convex, so Jensen gives back E X² ≥ (EX)², the fact that the variance E X² − (EX)² is non-negative.</p><p class="jn-check" id="k-var">—</p></article>
         <article class="jn-card"><h3 class="mini-head">(E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1</h3><p>Apply Jensen to |X| with g(y) = yᵖ, which is convex on [0, ∞) for p ≥ 1.</p><p class="jn-check" id="k-pow">—</p></article>

@@ -61,7 +61,7 @@
       <div class="stats"><div><span>P(event)</span><strong id="c-P">—</strong></div><div><span>Largest point mass</span><strong id="c-max">—</strong></div></div>
       <h3 class="mini-head">Uncountable: a point uniform in the unit square</h3>
       <p>Ω = [0, 1)², and P(E) is the area of E. Every single point has probability 0, so the masses of the points in E add up to 0 however large E is: on this Ω, point masses say nothing, and P is given on events.</p>
-      <div class="controls"><label for="uev" class="select-label">Event<select id="uev"><option value="strip" selected>x &lt; 0.4</option><option value="corner">x + y &lt; 0.8</option><option value="curve">y &gt; x³</option></select></label><button type="button" data-reset>Reset</button></div>
+      <div class="controls"><label for="uev" class="select-label">Event<select id="uev"><option value="strip" selected>x &lt; 0.4</option><option value="corner">x + y &lt; 0.8</option><option value="curve">y &gt; x³</option></select></label></div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats"><div><span>P(event) = area</span><strong id="u-P">—</strong></div><div><span>P({ω}) for any ω</span><strong id="u-pt">0</strong></div></div>
       <div class="plots">
         <figure><figcaption><strong>Spinner and tests</strong><span>Left: the spinner, with E outlined. Right: the first 15 point masses of N, with the event shaded.</span></figcaption><svg id="splot" viewBox="0 0 440 360" role="img" aria-labelledby="splot-t"><title id="splot-t">The spinner and the point masses of the test count</title></svg></figure>
@@ -72,7 +72,7 @@
     <section class="panel" aria-labelledby="pts-title" id="points">
       <span class="section-label">02 / WHY POINTS ARE NOT ENOUGH</span><h2 id="pts-title">At most n points can weigh 1/n</h2>
       <p>On any Ω, the set of outcomes with P({ω}) ≥ 1/n has at most n members. So at most countably many outcomes carry positive mass, and on an uncountable Ω all but countably many outcomes have mass 0. The example puts mass c/k² on the point 1/(k + 1) of [0, 1) for k = 1, 2, …, with c = 6/π² so the masses add up to 1. Move n and compare the count with its bound.</p>
-      <div class="controls"><label for="pn">n <output id="pn-value" for="pn">20</output><input id="pn" type="range" min="1" max="200" step="1" value="20"></label><button type="button" data-reset>Reset</button></div>
+      <div class="controls"><label for="pn">n <output id="pn-value" for="pn">20</output><input id="pn" type="range" min="1" max="200" step="1" value="20"></label></div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats"><div><span>Points with mass ≥ 1/n</span><strong id="p-count">—</strong></div><div><span>Bound</span><strong id="p-bound">—</strong></div><div><span>Their total mass</span><strong id="p-mass">—</strong></div></div>
       <div class="plots one"><figure><figcaption><strong>Point masses c/k² and the level 1/n</strong><span>Bars at or above the dashed line are counted.</span></figcaption><svg id="pplot" viewBox="0 0 760 300" role="img" aria-labelledby="pplot-t"><title id="pplot-t">Point masses against the level one over n</title></svg></figure></div>
     </section>
@@ -85,7 +85,7 @@
         <label for="va" class="select-label">A<input id="va" autocomplete="off" value="1,2"></label>
         <label for="vb" class="select-label">B<input id="vb" autocomplete="off" value="2,3,4"></label>
         <label for="vc" class="select-label">C<input id="vc" autocomplete="off" value="4,5"></label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>P(Aᶜ) and 1 − P(A)</span><strong id="v-comp">—</strong></div>
         <div><span>A ⊆ B: P(A) ≤ P(B)</span><strong id="v-mono">—</strong></div>
@@ -100,7 +100,7 @@
     <section class="panel" aria-labelledby="sig-title" id="sigma">
       <span class="section-label">04 / ADDITIVITY TO σ-ADDITIVITY</span><h2 id="sig-title">Partial sums reach 1 only in the limit</h2>
       <p>The events {N = 1}, {N = 2}, … from the test count partition Ω. Finite additivity covers any finite batch of them, and every finite batch has total probability below 1. Only countable additivity (P4) gives P(Ω) = 1 = Σ P(N = k). The shortfall after K terms is (1 − q)^K. The value of q is the one set in section 01.</p>
-      <div class="controls"><label for="sk">K <output id="sk-value" for="sk">10</output><input id="sk" type="range" min="1" max="60" step="1" value="10"></label><button type="button" data-reset>Reset</button></div>
+      <div class="controls"><label for="sk">K <output id="sk-value" for="sk">10</output><input id="sk" type="range" min="1" max="60" step="1" value="10"></label></div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats"><div><span>Σ_{k≤K} P(N = k)</span><strong id="g-sum">—</strong></div><div><span>Shortfall (1 − q)^K</span><strong id="g-short">—</strong></div></div>
       <div class="plots one"><figure><figcaption><strong>Partial sums against K</strong><span>Dashed: 1. The partial sums climb towards it without reaching it.</span></figcaption><svg id="gplot" viewBox="0 0 760 300" role="img" aria-labelledby="gplot-t"><title id="gplot-t">Partial sums of the point masses approaching one</title></svg></figure></div>
     </section>

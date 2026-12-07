@@ -1,5 +1,5 @@
 'use strict';
-// Reset buttons for lesson widgets: <button type="button" data-reset>Reset</button> inside a <section>. Clicking it
+// Reset buttons for lesson widgets: <button type="button" data-reset> inside a <section>. Clicking it
 // puts every form control in that section back to the value it had when the page finished loading (the lesson's
 // default example; for markup controls, the markup default) and fires input and change events, so the lesson
 // redraws through its own listeners. Selects are restored first, since changing one may rebuild other controls.

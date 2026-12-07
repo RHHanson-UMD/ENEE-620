@@ -42,7 +42,7 @@
         <label for="cmodel" class="select-label">Joint law<select id="cmodel"><option value="table" selected>Discrete: a joint table on x ∈ {0, 1, 2, 3}, y ∈ {0, 1, 2} (counts out of 24)</option><option value="plane">Density: f(x, y) = x + y on the unit square</option><option value="wave">Density: Y uniform on [−1, 1], X given Y = y normal with mean 1.2 sin(πy) and sd 0.3</option></select></label>
         <label for="cy">Read h at y <output id="cy-value" for="cy">1.00</output><input id="cy" type="range" min="0" max="2" step="0.05" value="1"></label>
         <label for="cseed" class="select-label">Seed<input id="cseed" type="number" min="0" max="4294967295" step="1" value="620" inputmode="numeric"></label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <p id="c-error" class="status-message" role="status"></p>
       <div class="stats">
         <div><span>h(y) at the chosen y</span><strong id="c-hy">—</strong></div>
@@ -63,7 +63,7 @@
       <p>Apply the recipe to the indicator 1_A of A = {X &gt; t}: g(y) = E[1_A | Y = y] = P(X &gt; t | Y = y), so P(A | Y) = g(Y) is a random variable with values in [0, 1]. Averaging it gives back the unconditional probability: E[P(A | Y)] = P(A).</p>
       <div class="controls">
         <label for="pt">Threshold t <output id="pt-value" for="pt">1.00</output><input id="pt" type="range" min="-0.5" max="3.5" step="0.1" value="1"></label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>E[P(X &gt; t | Y)]</span><strong id="p-avg">—</strong></div>
         <div><span>Fraction of samples with X &gt; t</span><strong id="p-emp">—</strong></div>
@@ -79,7 +79,7 @@
       <p>E[X | Y] is defined only up to sets of probability 0. Change h at the single points y = 0.25 and y = 0.5 of a density: no sample ever lands there, h̃(Y) = h(Y) with probability 1, and every expectation is unchanged. For the table, values of h off the support {0, 1, 2} are equally irrelevant. Change h on a set that Y can hit, though, and h̃(Y) is a different random variable.</p>
       <div class="controls">
         <label for="vver" class="select-label">Version<select id="vver"><option value="same">h itself</option><option value="null" selected>h changed by +2 on a set with P(Y ∈ set) = 0</option><option value="positive">h changed by +2 on a set with P(Y ∈ set) &gt; 0</option></select></label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Changed set</span><strong id="v-set">—</strong></div>
         <div><span>P(Y ∈ changed set)</span><strong id="v-prob">—</strong></div>
@@ -95,7 +95,7 @@
       <p>For X ∈ ℝⁿ, E[X | Y] is the column vector of the E[Xᵢ | Y], each built from the conditional marginal of Xᵢ alone. Here n = 2: E[X | Y] = (E[X₁ | Y], E[X₂ | Y]), so it depends only on the conditional law of each coordinate, not on how they depend on each other. Here Y is uniform on [−1, 1] and, given Y = y, X₁ ~ N(y, 1). In one model X₂ is an independent N(y, 1); in the other X₂ = 2y − X₁, which is also N(y, 1) given Y = y. The joint conditional laws differ completely, yet E[X | Y] = (Y, Y) for both.</p>
       <div class="controls">
         <label for="vy">Condition on Y = y <output id="vy-value" for="vy">0.40</output><input id="vy" type="range" min="-1" max="1" step="0.05" value="0.4"></label>
-      <button type="button" data-reset>Reset</button></div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>E[X | Y = y], both models</span><strong id="x-mean">—</strong></div>
         <div><span>Sample means: independent / mirrored</span><strong id="x-samp">—</strong></div>
