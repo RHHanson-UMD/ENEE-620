@@ -17,19 +17,26 @@ const col = i => css(`--mk${i}`) || ['#8be6d9', '#f2c18c', '#b6a5fa', '#f59fb4']
 const strong = () => css('--mkink') || '#eef3fb', ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333', bg = () => css('--bg') || '#111';
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+/** On narrow screens a figure is redrawn with a viewBox as wide as its on-screen box, so one SVG unit is one pixel and
+ *  11-unit labels render at 11 px; on wide screens it keeps its design size. Returns [width, height]. */
+function fit(svg, W, H, minH = 200) {
+  if (!narrow()) return [W, H];
+  const w = Math.round(svg.getBoundingClientRect().width);
+  return w > 0 ? [w, Math.round(Math.max(minH, Math.min(H, (w * H / W) * 2)))] : [W, H];
+}
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 46 }) {
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 46 }) {
+  const [W, H] = fit(svg, W0, H0);
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = 12, t = 12, b = 40, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
-  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
-  svg.append(g); return { g, px, py };
+  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16, 'text-anchor': 'middle', 'font-size': 11, fill: ink() }, lab(v)));
+  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: ink() }, lab(v)));
+  if (xlabel) g.append(el('text', { x: W - r, y: H - 3, 'text-anchor': 'end', 'font-size': 12, fill: ink() }, xlabel));
+  svg.append(g); return { g, px, py, W, H };
 }
 
 // ---------------------------------------------------------------- pure readouts (tested without a DOM)
@@ -84,35 +91,59 @@ function showSize(k) {
 }
 function loadPreset() { const P = preset($('preset').value); showSize(P.length); writeMatrix(P); }
 
-function drawDiagram(P, law, C) {
-  const svg = $('diagram'); clear(svg);
-  const k = P.length, cx = 210, cy = 190, R = 120, r = 26, f = fs();
+/** State-diagram geometry: the design size on wide screens, and a square as wide as the figure on narrow ones. */
+export const DIAGRAM_WIDE = { w: 420, h: 380, R: 112, r: 26, loop: 14, loopOff: 12, labelOff: 38, font: 11, node: 17 };
+export const diagramNarrow = w => ({ w, h: w, R: Math.max(56, w / 2 - 50), r: 20, loop: 11, loopOff: 10, labelOff: 30, font: 11, node: 15 });
+/** A text box estimate, generous for digits and the decimal point (0.62 em per character). */
+export const labelBox = (x, y, text, font) => { const w = text.length * 0.62 * font + 6, h = 1.35 * font; return { x: x - w / 2, y: y - h / 2, w, h }; };
+/** Pure layout of the diagram: node centres, loops, curved edges with arrowheads, and every text label with its box. */
+export function diagramLayout(P, G) {
+  // lay out once, then shift so the boxes of all labels and node numbers are centred in the figure
+  const first = layoutAt(P, G, G.w / 2, G.h / 2), all = [...first.labels, ...first.nodes].map(l => l.box);
+  const x0 = Math.min(...all.map(b => b.x)), x1 = Math.max(...all.map(b => b.x + b.w)), y0 = Math.min(...all.map(b => b.y)), y1 = Math.max(...all.map(b => b.y + b.h));
+  return layoutAt(P, G, G.w / 2 + (G.w - x0 - x1) / 2, G.h / 2 + (G.h - y0 - y1) / 2);
+}
+function layoutAt(P, G, cx, cy) {
+  const k = P.length, { R, r } = G;
   const angles = k === 3 ? [-90, 30, 150] : k === 4 ? [-135, -45, 45, 135] : Array.from({ length: k }, (_, i) => -90 + 360 * i / k);
   const pos = angles.map(a => [cx + R * Math.cos(a * Math.PI / 180), cy + R * Math.sin(a * Math.PI / 180)]);
-  const transient = new Set(C.classes.filter(c => !c.closed).flatMap(c => c.states));
-  const g = el('g', { 'aria-hidden': 'true' }), labels = [];
-  const label = (x, y, p) => { const s = String(+p.toFixed(3)), w = (s.length * 6.6 + 6) * f, h = 15 * f; labels.push(el('rect', { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 3, fill: bg(), opacity: 0.85 }), el('text', { x, y: y + 4 * f, 'text-anchor': 'middle', 'font-size': 11 * f, fill: strong() }, s)); };
+  const loops = [], edges = [], labels = [], text = p => String(+p.toFixed(3));
+  const addLabel = (x, y, p) => labels.push({ x, y, text: text(p), box: labelBox(x, y, text(p), G.font) });
   for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
     const p = P[i][j]; if (!(p > 0)) continue;
     if (i === j) {
       const o = [pos[i][0] - cx, pos[i][1] - cy], L = Math.hypot(...o), u = [o[0] / L, o[1] / L];
-      g.append(el('circle', { cx: pos[i][0] + u[0] * (r + 12), cy: pos[i][1] + u[1] * (r + 12), r: 14, fill: 'none', stroke: strong(), 'stroke-width': 1 + 2.5 * p, opacity: 0.75 }));
-      label(pos[i][0] + u[0] * (r + 38), pos[i][1] + u[1] * (r + 38), p); continue;
+      loops.push({ cx: pos[i][0] + u[0] * (r + G.loopOff), cy: pos[i][1] + u[1] * (r + G.loopOff), rad: G.loop, p });
+      addLabel(pos[i][0] + u[0] * (r + G.labelOff), pos[i][1] + u[1] * (r + G.labelOff), p); continue;
     }
     const [A, B] = [pos[i], pos[j]], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy), nr = [-dy / L, dx / L];
     const Cq = [(A[0] + B[0]) / 2 + nr[0] * 0.2 * L, (A[1] + B[1]) / 2 + nr[1] * 0.2 * L];
     const unit = (P0, Q) => { const vx = Q[0] - P0[0], vy = Q[1] - P0[1], n = Math.hypot(vx, vy); return [vx / n, vy / n]; };
     const us = unit(A, Cq), ue = unit(B, Cq), S = [A[0] + us[0] * r, A[1] + us[1] * r], E = [B[0] + ue[0] * (r + 2), B[1] + ue[1] * (r + 2)];
-    g.append(el('path', { d: `M${S[0].toFixed(1)},${S[1].toFixed(1)}Q${Cq[0].toFixed(1)},${Cq[1].toFixed(1)} ${E[0].toFixed(1)},${E[1].toFixed(1)}`, fill: 'none', stroke: strong(), 'stroke-width': 1 + 2.5 * p, opacity: 0.75 }));
     const dir = [-ue[0], -ue[1]], base = [E[0] - dir[0] * 11, E[1] - dir[1] * 11], pp = [-dir[1], dir[0]];
-    g.append(el('polygon', { points: [E, [base[0] + pp[0] * 5.5, base[1] + pp[1] * 5.5], [base[0] - pp[0] * 5.5, base[1] - pp[1] * 5.5]].map(q => q.map(v => v.toFixed(1)).join(',')).join(' '), fill: strong(), opacity: 0.85 }));
-    label(0.25 * S[0] + 0.5 * Cq[0] + 0.25 * E[0] + nr[0] * 4, 0.25 * S[1] + 0.5 * Cq[1] + 0.25 * E[1] + nr[1] * 4, p);
+    edges.push({ d: `M${S[0].toFixed(1)},${S[1].toFixed(1)}Q${Cq[0].toFixed(1)},${Cq[1].toFixed(1)} ${E[0].toFixed(1)},${E[1].toFixed(1)}`, arrow: [E, [base[0] + pp[0] * 5.5, base[1] + pp[1] * 5.5], [base[0] - pp[0] * 5.5, base[1] - pp[1] * 5.5]], p });
+    addLabel(0.25 * S[0] + 0.5 * Cq[0] + 0.25 * E[0] + nr[0] * 4, 0.25 * S[1] + 0.5 * Cq[1] + 0.25 * E[1] + nr[1] * 4, p);
   }
-  pos.forEach(([x, y], i) => {
-    g.append(el('circle', { cx: x, cy: y, r, fill: col(i), 'fill-opacity': 0.12 + 0.8 * law[i], stroke: col(i), 'stroke-width': 2.6, 'stroke-dasharray': transient.has(i) ? '5 4' : 'none' }));
-    g.append(el('text', { x, y: y + 6 * f, 'text-anchor': 'middle', 'font-size': 17 * f, 'font-weight': 700, fill: strong() }, String(i + 1)));
+  const nodes = pos.map(([x, y], i) => ({ x, y, text: String(i + 1), box: labelBox(x, y, String(i + 1), G.node) }));
+  return { pos, loops, edges, labels, nodes };
+}
+function drawDiagram(P, law, C) {
+  const svg = $('diagram'), G = narrow() && svg.getBoundingClientRect().width > 0 ? diagramNarrow(Math.round(svg.getBoundingClientRect().width)) : DIAGRAM_WIDE;
+  clear(svg); svg.setAttribute('viewBox', `0 0 ${G.w} ${G.h}`);
+  const D = diagramLayout(P, G), transient = new Set(C.classes.filter(c => !c.closed).flatMap(c => c.states)), g = el('g', { 'aria-hidden': 'true' });
+  for (const L of D.loops) g.append(el('circle', { cx: L.cx, cy: L.cy, r: L.rad, fill: 'none', stroke: strong(), 'stroke-width': 1 + 2.5 * L.p, opacity: 0.75 }));
+  for (const E of D.edges) {
+    g.append(el('path', { d: E.d, fill: 'none', stroke: strong(), 'stroke-width': 1 + 2.5 * E.p, opacity: 0.75 }));
+    g.append(el('polygon', { points: E.arrow.map(q => q.map(v => v.toFixed(1)).join(',')).join(' '), fill: strong(), opacity: 0.85 }));
+  }
+  D.nodes.forEach((N, i) => {
+    g.append(el('circle', { cx: N.x, cy: N.y, r: G.r, fill: col(i), 'fill-opacity': 0.12 + 0.8 * law[i], stroke: col(i), 'stroke-width': 2.6, 'stroke-dasharray': transient.has(i) ? '5 4' : 'none' }));
+    g.append(el('text', { x: N.x, y: N.y + 0.35 * G.node, 'text-anchor': 'middle', 'font-size': G.node, 'font-weight': 700, fill: strong() }, N.text));
   });
-  labels.forEach(n => g.append(n));
+  for (const L of D.labels) {
+    g.append(el('rect', { x: L.box.x, y: L.box.y, width: L.box.w, height: L.box.h, rx: 3, fill: bg(), opacity: 0.85 }));
+    g.append(el('text', { x: L.x, y: L.y + 0.35 * G.font, 'text-anchor': 'middle', 'font-size': G.font, fill: strong() }, L.text));
+  }
   svg.append(g);
 }
 function drawLaws(V, n) {
@@ -123,7 +154,7 @@ function drawLaws(V, n) {
     const pts = V.path.slice(0, N_MAX + 1).map((l, t) => [F.px(t), F.py(l[j])]);
     F.g.append(el('path', { d: pathOf(pts), fill: 'none', stroke: col(j), 'stroke-width': 2 }));
     F.g.append(el('circle', { cx: F.px(n), cy: F.py(V.path[n][j]), r: 5, fill: col(j) }));
-    F.g.append(el('text', { x: 548, y: 26 + 17 * j * fs(), 'text-anchor': 'end', 'font-size': 12 * fs(), 'font-weight': 700, fill: col(j) }, `state ${j + 1}`));
+    F.g.append(el('text', { x: F.W - 12, y: 26 + 17 * j, 'text-anchor': 'end', 'font-size': 12, 'font-weight': 700, fill: col(j) }, `state ${j + 1}`));
   }
 }
 function drawTv(V, n) {
@@ -207,6 +238,8 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(updateChain));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', updateChain);
+  let resizeTimer = 0, lastWidth = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === lastWidth) return; lastWidth = window.innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (narrow()) updateChain(); }, 120); });
   showSize(PRESETS[$('preset').value].P.length);
   updateChain();
 }

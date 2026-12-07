@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULTS, chainReadout, classReadout, pathState, problemText, solutionText, grade, fmt, vec } from '../site/visualizations/markov-chains.js';
+import { DEFAULTS, DIAGRAM_WIDE, diagramNarrow, diagramLayout, chainReadout, classReadout, pathState, problemText, solutionText, grade, fmt, vec } from '../site/visualizations/markov-chains.js';
 import { PRESETS, INITIAL, preset, matPow, practiceProblem } from '../site/visualizations/markov-engine.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
@@ -87,4 +87,22 @@ test('practice text, solutions and grading agree with the answers', () => {
 
 test('the lesson is linked from the course index', () => {
   assert.match(read('index.html'), /<a class="demo-btn" href="\.\/visualizations\/markov-chains\.html">/);
+});
+
+test('state diagram: no two labels overlap and every label stays inside the figure, wide and narrow, for every preset', () => {
+  const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (const G of [DIAGRAM_WIDE, ...[250, 265, 279, 300, 340].map(diagramNarrow)]) {
+    assert.ok(G.font >= 10 && G.node >= 10);
+    for (const key of Object.keys(PRESETS)) {
+      const D = diagramLayout(preset(key), G), boxes = [...D.labels, ...D.nodes].map(l => [l.text, l.box]);
+      for (const [t, b] of boxes) assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= G.w && b.y + b.h <= G.h, `${key} w=${G.w}: "${t}" outside`);
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) assert.ok(!overlap(boxes[i][1], boxes[j][1]), `${key} w=${G.w}: "${boxes[i][0]}" × "${boxes[j][0]}"`);
+    }
+  }
+});
+
+test('figures are redrawn at their on-screen width on narrow screens, with 11-unit labels', () => {
+  assert.match(js, /function fit\(svg, W, H, minH = 200\)/);
+  assert.doesNotMatch(js, /fs\(\)/);
+  for (const [, size] of js.matchAll(/'font-size': (\d+(?:\.\d+)?)/g)) assert.ok(+size >= 11, size);
 });
