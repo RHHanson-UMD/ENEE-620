@@ -6,7 +6,7 @@
   <title>The tower property: projecting in two steps | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./tower-smoothing.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./tower-smoothing.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./tower-smoothing.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -45,7 +45,7 @@
         <label for="tsecond" class="select-label">Second variable<select id="tsecond"><option value="coarse" selected>l(Y), a function of Y</option><option value="other">W, not a function of Y</option></select></label>
         <label for="torder" class="select-label">Order<select id="torder"><option value="yz" selected>First Y, then the second variable</option><option value="zy">First the second variable, then Y</option></select></label>
         <label for="tstage">Stage <output id="tstage-value" for="tstage">0</output><input id="tstage" type="range" min="0" max="2" step="1" value="0"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="actions"><button id="tplay" type="button" class="lesson-button">Play the stages</button></div>
       <p id="t-error" class="status-message" role="status"></p>
       <div class="stats">
@@ -68,7 +68,7 @@
         <label for="pz">x₃ <output id="pz-value" for="pz">1.5</output><input id="pz" type="range" min="-2" max="2" step="0.1" value="1.5"></label>
         <label for="pphi">Line direction in the plane, φ (degrees) <output id="pphi-value" for="pphi">30</output><input id="pphi" type="range" min="0" max="180" step="5" value="30"></label>
         <label for="ptau">Tilt out of the plane, τ (degrees) <output id="ptau-value" for="ptau">0</output><input id="ptau" type="range" min="0" max="60" step="5" value="0"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Plane, then line</span><strong id="p-two">—</strong></div>
         <div><span>Directly onto the line</span><strong id="p-direct">—</strong></div>
@@ -83,7 +83,7 @@
       <p><strong>Rule 8, equivalent observations.</strong> If Y and V are Borel functions of each other, then E[X | Y] = E[X | V] with probability 1. On a finite space: if V = k(Y) with k one-to-one on the values Y takes, then Y and V determine each other and generate the same blocks, so E[X | Y] = E[X | V] as random variables. The deterministic functions a(y) = E[X | Y = y] and b(v) = E[X | V = v] need not be equal: they are defined on different sets and have different formulas. What holds is the computational form E[X | Y = y] = E[X | V = k(y)], that is, a = b ∘ k. A map that is not one-to-one merges blocks, and the equality of the random variables breaks. Uses the space chosen in section 01.</p>
       <div class="controls">
         <label for="tmap" class="select-label">Map<select id="tmap"><option value="cube" selected>V = (Y − 2.5)³ (one-to-one)</option><option value="exp">V = 2^Y (one-to-one)</option><option value="square">V = (Y − 2.5)² (not one-to-one)</option></select></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Values Y takes / V takes</span><strong id="q-count">—</strong></div>
         <div><span>max over ω of |a(Y(ω)) − b(V(ω))|</span><strong id="q-err">—</strong></div>
@@ -99,7 +99,7 @@
       <p>With l̃ ≡ 1 this is the special case E[E[X | Y, Z] | Y] = E[X | Y]. The table checks both sides for every y, next to the shortcut E[l̃(Z) | Y]·E[X | Y], which is not valid in general. Uses the space chosen in section 01; Z is shown in each space's description.</p>
       <div class="controls">
         <label for="tl" class="select-label">Function l̃ of Z<select id="tl"><option value="z" selected>l̃(z) = z</option><option value="sq">l̃(z) = z² − 5</option><option value="ind">l̃(z) = 1 if z ≥ 3, else 0</option><option value="cos">l̃(z) = cos(πz/3)</option></select></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>The third variable Z</span><strong id="g-Z">—</strong></div>
         <div><span>max over y of |left − right|</span><strong id="g-err">—</strong></div>

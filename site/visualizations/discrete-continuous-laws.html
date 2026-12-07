@@ -6,7 +6,7 @@
   <title>pmfs, pdfs and mixtures | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./discrete-continuous-laws.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./discrete-continuous-laws.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./discrete-continuous-laws.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -41,7 +41,7 @@
         <label for="flam">λ <output id="flam-value" for="flam">2.5</output><input id="flam" type="range" min="0.5" max="6" step="0.1" value="2.5"></label>
         <label for="fpdf" class="select-label">pdf<select id="fpdf"><option value="gamma2" selected>f(x) = x e^{−x} for x &gt; 0</option><option value="tri">Triangle on [0, 3] with its peak at 1</option><option value="logistic">Logistic, f(x) = e^{−x}/(1 + e^{−x})²</option></select></label>
         <label for="fx">Probe x <output id="fx-value" for="fx">2.00</output><input id="fx" type="range" min="-2" max="8" step="0.05" value="2"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>pmf: F(x+) − F(x)</span><strong id="f-jump">—</strong></div>
         <div><span>pmf: p(x)</span><strong id="f-p">—</strong></div>
@@ -61,7 +61,7 @@
         <label for="dc">c <output id="dc-value" for="dc">12</output><input id="dc" type="range" min="0" max="30" step="1" value="12"></label>
         <label for="dx">x <output id="dx-value" for="dx">0.90</output><input id="dx" type="range" min="0" max="0.99" step="0.01" value="0.9"></label>
         <label for="ddx">Interval width dx = 10^s <output id="ddx-value" for="ddx">s = −1.50, dx = 0.0316</output><input id="ddx" type="range" min="-4" max="-1" step="0.1" value="-1.5"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Peak, about c + 1</span><strong id="d-peak">—</strong></div>
         <div><span>f(x)</span><strong id="d-f">—</strong></div>
@@ -78,7 +78,7 @@
       <div class="controls">
         <label for="malpha">α <output id="malpha-value" for="malpha">0.60</output><input id="malpha" type="range" min="0" max="1" step="0.05" value="0.6"></label>
         <label for="mpdf" class="select-label">Continuous part<select id="mpdf"><option value="gamma2" selected>f(x) = x e^{−x} for x &gt; 0</option><option value="tri">Triangle on [0, 3] with its peak at 1</option><option value="logistic">Logistic, f(x) = e^{−x}/(1 + e^{−x})²</option></select></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Recovered α</span><strong id="m-alpha">—</strong></div>
         <div><span>Recovered jumps (location: size)</span><strong id="m-jumps">—</strong></div>
@@ -96,7 +96,7 @@
       <p>Start with the uniform law on [0, 1]. At each level, remove the open middle third of every remaining interval and spread the mass uniformly over the 2ⁿ pieces that are left. The level-n CDF is continuous. The total length of the pieces is (2/3)ⁿ and the density on them is (3/2)ⁿ. The CDFs converge uniformly to the Cantor function, which is continuous, so the limit law has no atoms. Its mass sits on a set of length zero, so it has no density either. Every CDF splits into a discrete part, an absolutely continuous part and a singular-continuous part; this law is purely singular-continuous. Here “singular” means that the law puts all its mass on a set of length zero while having no atoms; a pure-jump law is called discrete, not singular. Shown by iterating the construction, not proved here.</p>
       <div class="controls">
         <label for="cn">Level n <output id="cn-value" for="cn">3</output><input id="cn" type="range" min="0" max="10" step="1" value="3"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Pieces</span><strong id="k-pieces">—</strong></div>
         <div><span>Total length (2/3)ⁿ</span><strong id="k-len">—</strong></div>

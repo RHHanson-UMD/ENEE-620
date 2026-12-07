@@ -6,7 +6,7 @@
   <title>Joint CDFs, rectangles and marginals | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./joint-distributions.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./joint-distributions.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./joint-distributions.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -43,7 +43,7 @@
         <label for="ja">Fixed first argument a₁ <output id="ja-value" for="ja">0.60</output><input id="ja" type="range" min="0" max="1" step="0.01" value="0.6"></label>
         <label for="jt">Second argument a₂ <output id="jt-value" for="jt">0.30</output><input id="jt" type="range" min="0" max="2" step="0.01" value="0.3"></label>
         <div class="actions"><button id="jplay" type="button" class="lesson-button">Send a₂ toward +∞</button></div>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>(a₁, a₂)</span><strong id="c-point">—</strong></div>
         <div><span>F(a₁, a₂)</span><strong id="c-F">—</strong></div>
@@ -65,7 +65,7 @@
         <label for="rb1">b₁ <output id="rb1-value" for="rb1">0.70</output><input id="rb1" type="range" min="0" max="1" step="0.01" value="0.7"></label>
         <label for="ra2">a₂ <output id="ra2-value" for="ra2">0.35</output><input id="ra2" type="range" min="0" max="1" step="0.01" value="0.35"></label>
         <label for="rb2">b₂ <output id="rb2-value" for="rb2">0.80</output><input id="rb2" type="range" min="0" max="1" step="0.01" value="0.8"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>+F(b₁, b₂)</span><strong id="r-bb">—</strong></div>
         <div><span>−F(a₁, b₂)</span><strong id="r-ab">—</strong></div>
@@ -84,7 +84,7 @@
       <div class="controls">
         <label for="glaw" class="select-label">Law<select id="glaw"><option value="quad" selected>f = (3/2)(x² + y²)</option><option value="tilt">Tilted uniform marginals</option><option value="uniform">Independent uniforms</option></select></label>
         <label for="gn">Strips n <output id="gn-value" for="gn">6</output><input id="gn" type="range" min="1" max="64" step="1" value="6"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Inner staircase</span><strong id="g-lower">—</strong></div>
         <div><span>Exact P(R)</span><strong id="g-exact">—</strong></div>
@@ -101,7 +101,7 @@
       <div class="controls">
         <label for="spair" class="select-label">Pair<select id="spair"><option value="quad" selected>(3/2)(x² + y²) and the product of its marginals</option><option value="tilt">The tilted law and independent uniforms</option></select></label>
         <label for="sc">Square side c <output id="sc-value" for="sc">0.50</output><input id="sc" type="range" min="0.05" max="1" step="0.05" value="0.5"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Largest marginal CDF difference</span><strong id="s-marg">—</strong></div>
         <div><span>P(square), first law</span><strong id="s-p1">—</strong></div>
@@ -120,7 +120,7 @@
       <p class="fineprint"><strong>Lebesgue decomposition.</strong> Every law on ℝⁿ splits uniquely as P = αP_ac + βP_d + γP_sc with α, β, γ ≥ 0 and α + β + γ = 1: an absolutely continuous part (it has a pdf), a discrete part (atoms) and a singular continuous part (no atoms, yet concentrated on a set of zero volume). The law on the curve is purely singular continuous in the plane, while each of its coordinates is absolutely continuous on the line.</p>
       <div class="controls">
         <label for="cdelta">Band half-width δ <output id="cdelta-value" for="cdelta">0.050</output><input id="cdelta" type="range" min="0.005" max="0.1" step="0.005" value="0.05"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>P(band)</span><strong id="v-prob">—</strong></div>
         <div><span>Area of the band, at most</span><strong id="v-area">—</strong></div>

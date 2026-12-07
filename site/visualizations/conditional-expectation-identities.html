@@ -6,7 +6,7 @@
   <title>Working rules for conditional expectation | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./conditional-expectation-identities.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./conditional-expectation-identities.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./conditional-expectation-identities.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -32,7 +32,7 @@
       <p class="fineprint"><strong>Conventions.</strong> Y is observed; X₁ and X₂ depend on Y; U is independent of (Y, X₁, X₂). A candidate φ(Y) for E[T | Y] is tested against g ∈ {1, Y, Y², 1{Y &gt; 0.5}, cos(πY)}; a passing test is a check on these g, not a proof for all g. On the discrete law every expectation is an exact sum; on the density law it is composite Simpson quadrature split where test functions jump, and the Gaussian part of X₂ is averaged in closed form.</p>
       <div class="controls">
         <label for="claw" class="select-label">Joint law<select id="claw"><option value="table" selected>Discrete: Y ∈ {−1, 0, 1, 2}, X₁, X₂ from a conditional table, U independent (exact sums)</option><option value="density">Density: f_Y(y) = 3y²/2 on [−1, 1], X₁ uniform on [y, y + 1 + y²] given Y = y (quadrature)</option></select></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <p id="c-law" class="fineprint"></p>
     </section>
 
@@ -76,7 +76,7 @@
           <p class="ci-op" id="con-known-op">—</p></article>
         <article class="ci-card ci-wide" aria-labelledby="tko-h"><h3 id="tko-h">6 · Taking out what is known</h3>
           <p>E[l(Y)X₁ | Y] = l(Y)·E[X₁ | Y]. Given Y, the factor l(Y) is a known number and comes outside. Proof, for bounded l: g·l is again a bounded Borel function, so E[g(Y)·l(Y)E[X₁ | Y]] = E[(g·l)(Y)·X₁] = E[g(Y)·l(Y)X₁] by the orthogonality principle with test function g·l.</p>
-          <div class="controls"><label for="ctake" class="select-label">Function l<select id="ctake"><option value="y" selected>l(y) = y</option><option value="sq">l(y) = y² + 1</option><option value="sgn">l(y) = sign(y)</option><option value="cos">l(y) = cos(πy/2)</option></select></label></div>
+          <div class="controls"><label for="ctake" class="select-label">Function l<select id="ctake"><option value="y" selected>l(y) = y</option><option value="sq">l(y) = y² + 1</option><option value="sgn">l(y) = sign(y)</option><option value="cos">l(y) = cos(πy/2)</option></select></label><button type="button" data-reset>Reset</button></div>
           <p class="ci-op" id="tko-op">—</p>
           <p class="fineprint">The shortcut E[l(Y)]·E[X₁ | Y] (with E[l(Y)] = <span id="tko-El">—</span>) fails the same test: <span id="tko-wrong">—</span>.</p></article>
       </div>
@@ -96,7 +96,7 @@
       <div class="controls">
         <label for="ceps">Perturbation size ε <output id="ceps-value" for="ceps">0.50</output><input id="ceps" type="range" min="-1.5" max="1.5" step="0.05" value="0.5"></label>
         <label for="cg" class="select-label">Direction g<select id="cg"><option value="cos" selected>cos(πY)</option><option value="y">Y</option><option value="y2">Y²</option><option value="step">1{Y &gt; 0.5}</option><option value="one">1</option></select></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>MSE of E[X₁ | Y]</span><strong id="m-base">—</strong></div>
         <div><span>MSE of E[X₁ | Y] + εg(Y)</span><strong id="m-pert">—</strong></div>

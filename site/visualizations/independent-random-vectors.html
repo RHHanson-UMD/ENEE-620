@@ -6,7 +6,7 @@
   <title>Independent random vectors: factor the law | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./independent-random-vectors.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./independent-random-vectors.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./independent-random-vectors.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -40,7 +40,7 @@
       <div class="controls">
         <label for="vlaw" class="select-label">Pair<select id="vlaw"><option value="discrete" selected>Discrete pair, X on 3 values and Y on 4</option><option value="continuous">Continuous pair, uniform marginals on [0, 1]</option></select></label>
         <label for="vlam">Weight on the dependent law, λ <output id="vlam-value" for="vlam">0.50</output><input id="vlam" type="range" min="0" max="1" step="0.05" value="0.5"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>max |F(x, y) − F_X(x)F_Y(y)|</span><strong id="f-cdf">—</strong></div>
         <div><span>max |joint pmf or pdf − product|</span><strong id="f-pdf">—</strong></div>
@@ -59,7 +59,7 @@
       <p class="fineprint">p_X = (0.3, 0.4, 0.3), p_Y = (0.25, 0.35, 0.4), p_Z = (0.4, 0.3, 0.3); a = (1, 0, −1), b = (1, −1, 0), c = (0, 1, −1); |ε| ≤ 0.02 keeps every probability nonnegative.</p>
       <div class="controls">
         <label for="veps">Interaction ε <output id="veps-value" for="veps">0.020</output><input id="veps" type="range" min="-0.02" max="0.02" step="0.002" value="0.02"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Pairwise gaps (X, Y), (X, Z), (Y, Z)</span><strong id="p-pairs">—</strong></div>
         <div><span>Mutual gap max |p − p_X p_Y p_Z|</span><strong id="p-mutual">—</strong></div>
@@ -77,7 +77,7 @@
         <label for="vg1" class="select-label">Map g₁ of U<select id="vg1"><option value="prod" selected>g₁(u) = u₁·u₂</option><option value="lin">g₁(u) = u₁ + 2u₂</option><option value="ind">g₁(u) = 1 if u₁ &gt; u₂, else 0</option></select></label>
         <label for="vg2" class="select-label">Map g₂ of V<select id="vg2"><option value="sq" selected>g₂(v) = v₁² − v₂</option><option value="prod">g₂(v) = v₁·v₂</option><option value="ind">g₂(v) = 1 if v₁ + v₂ ≥ 3, else 0</option></select></label>
         <label for="vshare" class="select-label">Input of g₂<select id="vshare"><option value="separate" selected>V = (W₃, W₄), disjoint from U</option><option value="shared">(W₂, W₃), sharing W₂ with U</option></select></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>max |p(s, t) − p(s)p(t)|</span><strong id="g-gap">—</strong></div>
         <div><span>Values of g₁ / of g₂</span><strong id="g-values">—</strong></div>
@@ -91,7 +91,7 @@
       <div class="controls">
         <label for="vs">s <output id="vs-value" for="vs">0.70</output><input id="vs" type="range" min="-3" max="3" step="0.05" value="0.7"></label>
         <label for="vt">t <output id="vt-value" for="vt">−1.30</output><input id="vt" type="range" min="-3" max="3" step="0.05" value="-1.3"></label>
-      </div>
+      <button type="button" data-reset>Reset</button></div>
       <p class="fineprint"><strong>Proof in the density case.</strong> If (X, Y) has pdf f_X(x)f_Y(y), then E[g₁(X)g₂(Y)] = ∬ g₁(x)g₂(y)f_X(x)f_Y(y) dx dy = ∫ g₁(x)f_X(x) dx · ∫ g₂(y)f_Y(y) dy, by Tonelli's theorem for nonnegative g and Fubini's theorem for integrable ones. The general case is the same statement for product measures.</p>
       <div class="stats">
         <div><span>E[XY]</span><strong id="m-exy">—</strong></div>
