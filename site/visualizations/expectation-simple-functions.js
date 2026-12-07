@@ -1,4 +1,5 @@
 // Controller for the expectation-from-staircases lesson. All mathematics lives in staircase-engine.js.
+import { fitSize, thinTicks, onWidthChange } from './narrow-fit.js';
 import { MAX_N, law, staircase, staircaseExpectation, curve, signedLaw, signedExpectation, formulaMean, practiceProblem, problemText, solutionText, grade } from './staircase-engine.js';
 export { problemText, solutionText, grade };
 
@@ -13,17 +14,23 @@ const col = i => css(`--es${i}`) || ['#e8eef7', '#8be6d9', '#f2c18c', '#b6a5fa']
 const ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333';
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+// fitted: the figure being drawn uses its on-screen width as its viewBox width (narrow screens), so its fonts need no
+// extra scale. Otherwise the design size and the 1.45 narrow scale apply.
+let fitted = false;
+const fs = () => (narrow() && !fitted ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 50 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 50 }) {
+  // Narrow screens: draw at the on-screen width with 11–12 px labels, the x title below the tick row and thinned x ticks.
+  clear(svg); const [W, H] = fitSize(svg, W0, H0, { minH: 230, stretch: 1.2 }); fitted = W < W0; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = 12, t = 12, b = fitted ? 40 : 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   const yz = py(Math.min(y1, Math.max(y0, 0)));
   g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => (Number.isInteger(v) ? minus(v) : fmt(v, Math.abs(v) < 10 ? 2 : 0));
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
+  let xt = xticks ?? [x0, x1];
+  if (fitted) xt = thinTicks(xt, px, Math.max(...xt.map(v => lab(v).length)) * 6.5 + 8);
+  for (const v of xt) g.append(el('text', { x: px(v), y: H - b + (fitted ? 18 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
   for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   svg.append(g); return { g, px, py };
@@ -121,6 +128,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['stair', 'limplot', 'splot', 'scurve'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

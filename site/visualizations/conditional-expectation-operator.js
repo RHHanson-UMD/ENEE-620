@@ -1,5 +1,6 @@
 // Controller for the conditional-expectation-operator lesson. All mathematics lives in condexp-engine.js.
 import { TABLE, MODELS, samples, expectY, binned, changedSet, version, vectorSamples, vectorMean, practiceProblem, problemText, solutionText, grade } from './condexp-engine.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
@@ -18,16 +19,18 @@ const col = i => css(`--ce${i}`) || ['#e8eef7', '#8be6d9', '#f2c18c', '#b6a5fa']
 const ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333';
 const NARROW = '(max-width: 650px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+const fsPage = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 46 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 46 }) {
+  // On narrow screens the figure is drawn at its on-screen width (fitSize), so 11-unit labels are 11 px, and the
+  // x-axis title sits below the tick row.
+  clear(svg); const [W, H] = fitSize(svg, W0, H0), n = W !== W0, fs = () => (n ? 1 : fsPage()); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = n ? 22 : 12, t = 12, b = n ? 48 : 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
+  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + (n ? 20 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
   for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: ink() }, ylabel));
@@ -146,7 +149,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
-  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['cplot', 'comega', 'pplot', 'vplot', 'xindep', 'xmirror'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

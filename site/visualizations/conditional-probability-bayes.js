@@ -1,5 +1,6 @@
 // Controller for the conditional-probability-bayes lesson. All mathematics lives in bayes-engine.js.
 import { OUTCOMES, EVENTS, conditional, axioms, counts, pairLaw, complementGaps, SCENARIOS, bayes, practiceProblem, problemText, solutionText, grade } from './bayes-engine.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 export { problemText, solutionText, grade };
 
 const $ = id => document.getElementById(id);
@@ -19,6 +20,13 @@ const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matc
 const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
+/** On narrow screens the figure is redrawn at its on-screen width w (one unit = one pixel) with height h; null otherwise,
+ *  and the design viewBox is kept. */
+function narrowBox(svg, W0, H0, h) {
+  const [w] = fitSize(svg, W0, H0);
+  if (w >= W0) { svg.setAttribute('viewBox', `0 0 ${W0} ${H0}`); return null; }
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); return { w, h };
+}
 
 // ---------------------------------------------------------------- 01 conditioning
 
@@ -27,20 +35,21 @@ export function condState(weights, ev) { const C = conditional(weights, EVENTS[e
 function updateCond() {
   const w = readWeights(), ev = $('aev').value, S = condState(w, ev), c = K(), A = new Set(EVENTS[ev].set);
   WIDS.forEach((id, i) => $(id).setAttribute('aria-invalid', String(!(w[i] >= 0))));
-  const svg = $('aplot'); clear(svg);
+  const svg = $('aplot'); clear(svg); const N = narrowBox(svg, 760, 320, 268);
   if (!S) { $('a-status').textContent = 'Enter nonnegative weights with a positive total.'; for (const id of ['a-PA', 'a-total', 'a-min', 'a-add']) $(id).textContent = '—'; return; }
   $('a-PA').textContent = fmt(S.PA);
   if (!S.cond) { $('a-status').textContent = 'P(A) = 0, so P(· | A) is not defined; give an outcome in A a positive weight.'; for (const id of ['a-total', 'a-min', 'a-add']) $(id).textContent = '—'; }
   else { $('a-total').textContent = fmt(S.ax.total, 6); $('a-min').textContent = fmt(Math.min(...S.cond), 4); $('a-add').textContent = sci(S.ax.addGap); $('a-status').textContent = 'P(· | A) is nonnegative, gives Ω probability 1 and is additive on all 6561 disjoint pairs: it is a probability measure.'; }
-  const g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 14, W = 680, H = 250, top = Math.max(...S.P, ...(S.cond ?? [0])) * 1.1 || 1, cw = W / OUTCOMES.length;
+  const g = el('g', { 'aria-hidden': 'true' }), l = N ? 40 : 56, t = 14, W = N ? N.w - l - 6 : 680, H = N ? 200 : 250, top = Math.max(...S.P, ...(S.cond ?? [0])) * 1.1 || 1, cw = W / OUTCOMES.length;
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
-  for (let k = 0; k <= 4; k++) { const v = (top * k) / 4; g.append(el('text', { x: l - 6, y: t + H - (H * k) / 4 + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, fmt(v, 2))); }
+  for (let k = 0; k <= 4; k++) { const v = (top * k) / 4; g.append(el('text', { x: l - 6, y: t + H - (H * k) / 4 + 4, 'text-anchor': 'end', 'font-size': N ? 11 : 11 * fs(), fill: c.ink }, fmt(v, 2))); }
   OUTCOMES.forEach((name, i) => {
     const x = l + i * cw, bw = cw * 0.34;
     if (A.has(i)) g.append(el('rect', { x: x + 2, y: t + 1, width: cw - 4, height: H - 2, fill: c.a, 'fill-opacity': 0.08 }));
     g.append(el('rect', { x: x + cw * 0.12, y: t + H - (H * S.P[i]) / top, width: bw, height: (H * S.P[i]) / top, fill: c.ink }));
     if (S.cond) g.append(el('rect', { x: x + cw * 0.54, y: t + H - (H * S.cond[i]) / top, width: bw, height: (H * S.cond[i]) / top, fill: c.a }));
-    g.append(el('text', { x: x + cw / 2, y: t + H + 18 * fs(), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: A.has(i) ? c.fg : c.ink, 'font-weight': A.has(i) ? 700 : 400 }, `${name}${A.has(i) ? ' ∈ A' : ''}`));
+    // Narrow: outcome names alternate between two rows so neighbouring names do not collide.
+    g.append(el('text', { x: x + cw / 2, y: N ? t + H + 17 + (i % 2) * 17 : t + H + 18 * fs(), 'text-anchor': 'middle', 'font-size': N ? 11 : 12 * fs(), fill: A.has(i) ? c.fg : c.ink, 'font-weight': A.has(i) ? 700 : 400 }, `${name}${A.has(i) ? ' ∈ A' : ''}`));
   });
   svg.append(g);
 }
@@ -50,16 +59,16 @@ function updateCond() {
 export function compState(pE, pF, delta) { const T = pairLaw(pE, pF, delta); return T ? { table: T, gaps: complementGaps(T) } : null; }
 function updateInd() {
   const n = +$('in').value, C = counts(n), c = K(); $('in-value').textContent = String(n); $('i-mutual').textContent = String(C.mutual); $('i-pair').textContent = String(C.pairwise);
-  const svg = $('iplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 14, W = 680, H = 230, X = k => l + ((k - 2) / 8) * W, Y = v => t + H - (Math.log10(v) / Math.log10(1013)) * H;
+  const svg = $('iplot'); clear(svg); const N = narrowBox(svg, 760, 300, 250); const g = el('g', { 'aria-hidden': 'true' }), l = N ? 44 : 56, t = 14, W = N ? N.w - l - 12 : 680, H = N ? 190 : 230, X = k => l + ((k - 2) / 8) * W, Y = v => t + H - (Math.log10(v) / Math.log10(1013)) * H;
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
-  for (const v of [1, 10, 100, 1000]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, String(v)));
-  for (let k = 2; k <= 10; k++) g.append(el('text', { x: X(k), y: t + H + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, String(k)));
+  for (const v of [1, 10, 100, 1000]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': N ? 11 : 11 * fs(), fill: c.ink }, String(v)));
+  for (let k = 2; k <= 10; k++) g.append(el('text', { x: X(k), y: t + H + (N ? 16 : 16 * fs()), 'text-anchor': 'middle', 'font-size': N ? 11 : 11 * fs(), fill: c.ink }, String(k)));
   for (const [key, col] of [['mutual', c.a], ['pairwise', c.b]]) {
     const pts = Array.from({ length: 9 }, (_, i) => [i + 2, counts(i + 2)[key]]);
     g.append(el('path', { d: pts.map(([k, v], i) => `${i ? 'L' : 'M'}${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join(''), fill: 'none', stroke: col, 'stroke-width': 2.5 }));
     pts.forEach(([k, v]) => g.append(el('circle', { cx: X(k), cy: Y(v), r: (k === n ? 6 : 3.5) * fs(), fill: col })));
   }
-  g.append(el('text', { x: l + W / 2, y: t + H + 34 * fs(), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, 'number of events n'));
+  g.append(el('text', { x: l + W / 2, y: t + H + (N ? 38 : 34 * fs()), 'text-anchor': 'middle', 'font-size': N ? 12 : 12 * fs(), fill: c.ink }, 'number of events n'));
   svg.append(g);
   const pE = +$('ipe').value, pF = +$('ipf').value, d = +$('idelta').value, S = compState(pE, pF, d);
   $('ipe-value').textContent = fmt(pE, 2); $('ipf-value').textContent = fmt(pF, 2); $('idelta-value').textContent = fmt(d, 3);
@@ -81,18 +90,20 @@ function updateBayes() {
   $('b-total').textContent = fmt(B.total, 4); $('b-prior').textContent = list(S.prior); $('b-post').textContent = list(B.post);
   if (!B.post) $('b-status').textContent = 'P(E) = 0: the effect cannot occur, so there is nothing to condition on.';
   else { const k = B.post.indexOf(Math.max(...B.post)); $('b-status').textContent = `Given "${S.effect}", the most likely cause is ${S.causes[k]} (${fmt(B.post[k], 3)}), against a prior of ${fmt(S.prior[k], 3)}.`; }
-  let svg = $('barea'); clear(svg); let g = el('g', { 'aria-hidden': 'true' }); const l = 40, t = 14, W = 360, H = 300; let x = l;
+  let svg = $('barea'); clear(svg); let g = el('g', { 'aria-hidden': 'true' }); const N = narrowBox(svg, 440, 380, 300), l = N ? 16 : 40, t = 14, W = N ? N.w - 2 * l : 360, H = N ? 240 : 300; let x = l;
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
   S.prior.forEach((p, i) => {
     const w = W * p; g.append(el('rect', { x, y: t, width: w, height: H, fill: cols[i], 'fill-opacity': 0.12, stroke: c.line }));
     g.append(el('rect', { x, y: t + H - H * like[i], width: w, height: H * like[i], fill: cols[i], 'fill-opacity': 0.85 }));
-    g.append(el('text', { x: x + w / 2, y: t + H + 18 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, S.causes[i])); x += w;
+    // Narrow: the middle cause's name drops to a second row, clear of its neighbours.
+    g.append(el('text', { x: x + w / 2, y: N ? t + H + 17 + (i % 2) * 16 : t + H + 18 * fs(), 'text-anchor': 'middle', 'font-size': N ? 11 : 11 * fs(), fill: c.ink }, S.causes[i])); x += w;
   });
   svg.append(g);
   svg = $('bbars'); clear(svg); g = el('g', { 'aria-hidden': 'true' });
+  const M = narrowBox(svg, 440, 380, 300), BH = M ? 240 : H, bw = M ? Math.round(M.w * 0.3) : 100;
   [['prior', S.prior], ['posterior', B.post]].forEach(([name, v], k) => {
-    const bx = 80 + k * 170; let y = t + H; g.append(el('text', { x: bx + 50, y: t + H + 18 * fs(), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, name));
-    if (!v) return; v.forEach((p, i) => { const h = H * p; y -= h; g.append(el('rect', { x: bx, y, width: 100, height: h, fill: cols[i], 'fill-opacity': 0.85, stroke: c.line })); if (h > 16) g.append(el('text', { x: bx + 50, y: y + h / 2 + 4, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: '#111' }, fmt(p, 3))); });
+    const bx = M ? Math.round(M.w * (0.12 + k * 0.46)) : 80 + k * 170; let y = t + BH; g.append(el('text', { x: bx + bw / 2, y: t + BH + (M ? 18 : 18 * fs()), 'text-anchor': 'middle', 'font-size': M ? 12 : 12 * fs(), fill: c.ink }, name));
+    if (!v) return; v.forEach((p, i) => { const h = BH * p; y -= h; g.append(el('rect', { x: bx, y, width: bw, height: h, fill: cols[i], 'fill-opacity': 0.85, stroke: c.line })); if (h > 16) g.append(el('text', { x: bx + bw / 2, y: y + h / 2 + 4, 'text-anchor': 'middle', 'font-size': M ? 12 : 12 * fs(), fill: '#111' }, fmt(p, 3))); });
   });
   svg.append(g);
 }
@@ -123,6 +134,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['aplot', 'iplot', 'barea', 'bbars'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

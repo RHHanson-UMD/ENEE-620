@@ -1,4 +1,5 @@
 // Controller for the sigma-fields-event-limits lesson. All mathematics lives in sigma-engine.js.
+import { fitSize, onWidthChange } from './narrow-fit.js';
 import { maskName, parseClass, CLASSES, closure, generated, squaresCount, SEQS, inA, tailMembership, envelopes, pointApprox, closedApprox, practiceProblem, problemText, solutionText, grade } from './sigma-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -18,9 +19,11 @@ const minus = s => String(s).replace(/-/g, '−');
 export const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const K = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', a: css('--sf1') || '#8be6d9', b: css('--sf2') || '#f2c18c', fg: css('--sf0') || '#eef3fb' });
-const NARROW = '(max-width: 650px)';
-const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+/** On narrow screens (narrow-fit.js) each figure is drawn at its on-screen width, so labels keep their 10–11 px size
+ *  and the font scale is 1 everywhere. */
+const fs = () => 1;
+/** The on-screen width when a figure is drawn narrower than its 760-unit design (narrow screens only), else null. */
+const narrowWidth = svg => { const [w] = fitSize(svg, 760, 1); return w < 760 ? w : null; };
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 
@@ -51,11 +54,12 @@ export function tailBars(seq) {
 function updateLimits() {
   const seq = $('lseq').value, rows = +$('lrows').value, L = LIMITS[seq], c = K();
   $('lrows-value').textContent = String(rows); $('l-inf').textContent = L.inf; $('l-sup').textContent = L.sup; $('l-lim').textContent = L.lim;
-  const svg = $('lplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 10, W = 680, H = 360, rh = H / rows, cw = W / COLS;
+  const svg = $('lplot'); clear(svg); const nw = narrowWidth(svg), g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 10, W = nw ? nw - l - 14 : 680, H = nw ? 300 : 360, rh = H / rows, cw = W / COLS;
+  svg.setAttribute('viewBox', nw ? `0 0 ${nw} ${t + H + 66}` : '0 0 760 460');
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
   for (let n = 1; n <= rows; n++) {
     for (const [a, b] of SEQS[seq].A(n)) g.append(el('rect', { x: l + a * W, y: t + (n - 1) * rh, width: Math.max(1.5, (b - a) * W), height: Math.max(1, rh - 0.6), fill: c.a, 'fill-opacity': 0.7 }));
-    if (n === 1 || n % 10 === 0) g.append(el('text', { x: l - 6, y: t + (n - 0.5) * rh + 4, 'text-anchor': 'end', 'font-size': 10 * fs(), fill: c.ink }, `n = ${n}`));
+    if (n === 1 || n % 10 === 0) g.append(el('text', { x: l - 6, y: t + (n - 0.5) * rh + 4, 'text-anchor': 'end', 'font-size': nw ? 11 : 10 * fs(), fill: c.ink }, `n = ${n}`));
   }
   const T = tailBars(seq), yb = t + H + 14;
   for (const [key, col, y] of [['liminf', c.a, yb], ['limsup', c.b, yb + 16]]) {
@@ -79,13 +83,14 @@ function updateCont() {
   const seq = $('cseq').value, n = +$('cn').value, S = contState(seq, n), c = K();
   $('cn-value').textContent = String(n); $('k-P').textContent = fmt(S.P); $('k-lim').textContent = fmt(S.Plim);
   $('k-env').textContent = `${fmt(S.env.PC)} ≤ ${fmt(S.P)} ≤ ${fmt(S.env.PB)}`;
-  const svg = $('kplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 14, W = 680, H = 270, X = k => l + ((k - 1) / 59) * W, Y = v => t + H - v * H;
+  const svg = $('kplot'); clear(svg); const nw = narrowWidth(svg), g = el('g', { 'aria-hidden': 'true' }), l = nw ? 44 : 56, t = 14, W = nw ? nw - l - 14 : 680, H = nw ? 200 : 270, X = k => l + ((k - 1) / 59) * W, Y = v => t + H - v * H;
+  svg.setAttribute('viewBox', nw ? `0 0 ${nw} ${t + H + 30}` : '0 0 760 340');
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
   for (const v of [0, 0.25, 0.5, 0.75, 1]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, String(v)));
   for (const k of [1, 10, 20, 30, 40, 50, 60]) g.append(el('text', { x: X(k), y: t + H + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, String(k)));
   g.append(el('line', { x1: l, x2: l + W, y1: Y(S.Plim), y2: Y(S.Plim), stroke: c.fg, 'stroke-dasharray': '6 4' }));
   if (seq === 'wobble') for (const key of ['PC', 'PB']) g.append(el('path', { d: Array.from({ length: 60 }, (_, i) => `${i ? 'L' : 'M'}${X(i + 1).toFixed(1)},${Y(env(i + 1)[key]).toFixed(1)}`).join(''), fill: 'none', stroke: c.b, 'stroke-width': 2 }));
-  for (let k = 1; k <= 60; k++) g.append(el('circle', { cx: X(k), cy: Y(SEQS[seq].P(k)), r: (k === n ? 6 : 3) * fs(), fill: c.a, stroke: k === n ? c.fg : 'none' }));
+  for (let k = 1; k <= 60; k++) g.append(el('circle', { cx: X(k), cy: Y(SEQS[seq].P(k)), r: nw ? (k === n ? 5 : 2) : (k === n ? 6 : 3) * fs(), fill: c.a, stroke: k === n ? c.fg : 'none' }));
   svg.append(g);
 }
 
@@ -96,7 +101,8 @@ function updateExt() {
   $('ea-value').textContent = fmt(a, 2); $('eb-value').textContent = fmt(b, 2); $('en-value').textContent = String(n);
   $('e-point').textContent = fmt(pointApprox(b, n), 4); $('e-closed').textContent = b > a ? fmt(closedApprox(a, b, n), 4) : '—'; $('e-len').textContent = b > a ? fmt(b - a, 4) : '—';
   $('e-status').textContent = b > a ? `As n grows, P([b, b + 1/n)) = ${fmt(pointApprox(b, n), 4)} → 0 = P({b}), and P([a, b + 1/n)) → b − a = P([a, b]).` : 'Choose a < b for the closed interval; the point {b} still works.';
-  const svg = $('eplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), l = 56, W = 680, X = x => l + x * W;
+  const svg = $('eplot'); clear(svg); const nw = narrowWidth(svg), g = el('g', { 'aria-hidden': 'true' }), l = nw ? 20 : 56, W = nw ? nw - 2 * l : 680, X = x => l + x * W;
+  svg.setAttribute('viewBox', nw ? `0 0 ${nw} 220` : '0 0 760 220');
   g.append(el('line', { x1: X(0), x2: X(1), y1: 190, y2: 190, stroke: c.line }));
   for (const x of [0, 0.25, 0.5, 0.75, 1]) g.append(el('text', { x: X(x), y: 208, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, String(x)));
   for (const k of [1, 2, 4, 8, 16, n]) {
@@ -136,7 +142,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
-  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['lplot', 'kplot', 'eplot'].map($), () => { updateLimits(); updateCont(); updateExt(); });
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

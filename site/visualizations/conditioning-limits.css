@@ -10,3 +10,5 @@
 .verdict{font-weight:700}
 @media(max-width:1100px){.plots.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:920px){.plots.three{grid-template-columns:1fr}.plots.one svg{aspect-ratio:11/10}}
+/* Narrow screens: the plots are redrawn at their on-screen width with their own height (narrow-fit.js), so the box takes the viewBox proportions. */
+@media(max-width:650px){.plots svg,.plots.one svg{aspect-ratio:auto}}

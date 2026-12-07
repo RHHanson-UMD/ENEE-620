@@ -1,6 +1,7 @@
 // Controller for the Gaussian-vectors lesson. All mathematics lives in gaussvec-engine.js.
 import { matR, det, factor, PRESETS, PROJ_GAUSS, sampleGaussian, sampleStats, offSubspace, density, factorGap, cf, cfL1, scalarCdf, sampleFlip, flipCorr, C_STAR, flipProjection, gaussProjection, normalDistance, project, ks, alpha, flipDependence, affine, applyAffine, transpose, quad, practiceProblem, problemText, solutionText, grade } from './gaussvec-engine.js';
 import { createNormal } from './prng.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -20,22 +21,26 @@ const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 46 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+/** Axes. On narrow screens the figure is drawn at its on-screen width (11-unit labels are 11 px), with the tick row
+ *  dropped clear of the lowest y label and the axis title below the tick row. size: an on-screen size already fitted. */
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 46, size }) {
+  clear(svg);
+  const [W, H] = size ?? fitSize(svg, W0, H0), fit = W < W0, f = fit ? 1 : fs(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = 12, t = 12, b = fit ? 42 : 34, tickY = fit ? 20 : 16 * fs(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
-  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
-  if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: ink() }, ylabel));
+  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + tickY, 'text-anchor': 'middle', 'font-size': 11 * f, fill: ink() }, lab(v)));
+  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: ink() }, lab(v)));
+  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * f, fill: ink() }, xlabel));
+  if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * f, 'font-size': 12 * f, fill: ink() }, ylabel));
   svg.append(g); return { g, px, py };
 }
 /** A square-ish 2-D frame centred on c with half-width h (aspect follows the viewBox). */
-function plane(svg, W, H, c, h) {
-  const asp = (W - 58) / (H - 46), hx = h * Math.max(1, asp), hy = h * Math.max(1, 1 / asp);
+function plane(svg, W0, H0, c, h) {
+  // Narrow screens: a near-square frame at the on-screen width; the aspect below follows the size actually drawn.
+  const [W, H] = fitSize(svg, W0, H0, { minH: 280, stretch: 1 }), asp = (W - 58) / (H - 46), hx = h * Math.max(1, asp), hy = h * Math.max(1, 1 / asp);
   const t = v => Math.round(v), xt = [t(c[0] - hx * 0.8), t(c[0]), t(c[0] + hx * 0.8)], yt = [t(c[1] - hy * 0.8), t(c[1]), t(c[1] + hy * 0.8)];
-  return frame(svg, W, H, { x0: c[0] - hx, x1: c[0] + hx, y0: c[1] - hy, y1: c[1] + hy, xticks: [...new Set(xt)], yticks: [...new Set(yt)], xlabel: 'x₁', ylabel: 'x₂' });
+  return frame(svg, W0, H0, { size: [W, H], x0: c[0] - hx, x1: c[0] + hx, y0: c[1] - hy, y1: c[1] + hy, xticks: [...new Set(xt)], yticks: [...new Set(yt)], xlabel: 'x₁', ylabel: 'x₂' });
 }
 const dots = (F, xs, color, { r = 1.7, op = 0.45, max = 2500 } = {}) => { const step = Math.max(1, Math.ceil(xs.length / max)); const d = []; for (let i = 0; i < xs.length; i += step) d.push(`M${F.px(xs[i][0]).toFixed(1)},${F.py(xs[i][1]).toFixed(1)}h0`); F.g.append(el('path', { d: d.join(''), stroke: color, 'stroke-width': 2 * r, 'stroke-linecap': 'round', opacity: op })); };
 /** The level set (x − μ)ᵀR⁻¹(x − μ) = k² for invertible R, the segment μ ± k√λ₁u₁ for rank 1, nothing for rank 0. */
@@ -189,6 +194,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['scf', 'scdf', 'pscatter', 'pcdf', 'bscatter', 'bz', 'ascatter', 'iscatter'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

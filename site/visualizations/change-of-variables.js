@@ -2,6 +2,7 @@
 import {model1, cdfY, branchesAt, densityY, atoms, rangeY, densityIntegral, sample1, ksDistance, conservation,
   makeLaw2, makeTransform2, densityY2, cellImage, cellProbability, sample2, mappedGrid,
   derivationSteps, practiceProblem, problemText, solutionText, grade} from './transform-engine.js';
+import {fitSize, thinTicks, onWidthChange} from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -95,20 +96,32 @@ function yWindow(m) {
   const pad = 0.06 * (hi - lo); return [lo - pad, hi + pad];
 }
 
-function frame(svg, box, xr, yr, labels, c) {
+/** The drawing size of a figure designed at W×H. On narrow screens it is drawn at its on-screen width w (one SVG unit
+ *  per pixel) and height h(w); elsewhere at the design size. Sets the viewBox; n is true when drawn narrow. */
+function sizeOf(svg, W, H, h = null) {
+  const [w, fh] = fitSize(svg, W, H), n = w !== W, out = {w, h: n && h ? h(w) : fh, n};
+  svg.setAttribute('viewBox', `0 0 ${out.w} ${out.h}`); return out;
+}
+function frame(svg, box, xr, yr, labels, c, n = false) {
+  // n (narrow): every grid line is drawn but tick labels are thinned to fit (keeping 0), and the x tick row and
+  // x-axis title sit a little lower so they clear the bottom y tick label.
   const {L, R, T, B} = box;
   const sx = v => L + (v - xr[0]) / (xr[1] - xr[0]) * (R - L), sy = v => B - (v - yr[0]) / (yr[1] - yr[0]) * (B - T);
-  for (const v of niceTicks(xr[0], xr[1])) {
+  const xt = niceTicks(xr[0], xr[1]), yt = niceTicks(yr[0], yr[1]);
+  const xl = n ? new Set(thinTicks(xt, sx, Math.max(...xt.map(v => fmtAxis(v).length)) * 6.6 + 10)) : null, yl = n ? new Set(thinTicks(yt, sy, 15)) : null;
+  for (const v of xt) {
     svg.append(el('line', {x1: sx(v), y1: T, x2: sx(v), y2: B, stroke: c.line, 'stroke-width': 1}));
-    svg.append(el('text', {x: sx(v), y: B + 15, 'text-anchor': 'middle', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
+    if (!n || xl.has(v)) svg.append(el('text', {x: sx(v), y: B + (n ? 18 : 15), 'text-anchor': 'middle', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
   }
-  for (const v of niceTicks(yr[0], yr[1])) {
+  for (const v of yt) {
     svg.append(el('line', {x1: L, y1: sy(v), x2: R, y2: sy(v), stroke: c.line, 'stroke-width': 1}));
-    svg.append(el('text', {x: L - 5, y: sy(v) + 4, 'text-anchor': 'end', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
+    if (!n || yl.has(v)) svg.append(el('text', {x: L - 5, y: sy(v) + 4, 'text-anchor': 'end', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
   }
   svg.append(el('rect', {x: L, y: T, width: R - L, height: B - T, fill: 'none', stroke: c.muted, 'stroke-width': 1}));
-  if (labels[0]) svg.append(el('text', {x: (L + R) / 2, y: B + 31, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, labels[0]));
-  if (labels[1]) svg.append(el('text', {x: 12, y: (T + B) / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, transform: `rotate(-90 12 ${(T + B) / 2})`}, labels[1]));
+  if (labels[0]) svg.append(el('text', {x: (L + R) / 2, y: B + (n ? 35 : 31), 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, labels[0]));
+  // A one- or two-character y title is set upright on narrow screens: turned on its side, its box is too short to read.
+  if (labels[1] && n && labels[1].length <= 2) svg.append(el('text', {x: 4, y: (T + B) / 2 + 4, 'text-anchor': 'start', fill: c.ink, 'font-size': 12}, labels[1]));
+  else if (labels[1]) svg.append(el('text', {x: 12, y: (T + B) / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, transform: `rotate(-90 12 ${(T + B) / 2})`}, labels[1]));
   return {sx, sy};
 }
 let clipId = 0;
@@ -179,9 +192,9 @@ function update1() {
 
 function drawMap(m, xr, yr, y, dy, br, cons, c) {
   const svg = $('map-plot'); clear(svg);
-  const box = {L: 96, R: 430, T: 14, B: 296};
-  const {sx, sy} = frame(svg, box, xr, yr, ['', ''], c);
-  svg.append(el('text', {x: (box.L + box.R) / 2, y: 392, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, 'x  (density of X below the axis)'));
+  const S = sizeOf(svg, 440, 400), box = {L: 96, R: S.w - 10, T: 14, B: 296};
+  const {sx, sy} = frame(svg, box, xr, yr, ['', ''], c, S.n);
+  svg.append(el('text', {x: S.n ? S.w / 2 : (box.L + box.R) / 2, y: 392, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, 'x  (density of X below the axis)'));
   svg.append(el('text', {x: 10, y: 160, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, transform: 'rotate(-90 10 160)'}, 'y  (density of Y at left)'));
   const g = clipped(svg, box);
   // target band and preimage bands
@@ -227,7 +240,7 @@ function drawMap(m, xr, yr, y, dy, br, cons, c) {
 
 function drawDensity(m, ys, yr, y, dy, at, c) {
   const svg = $('dens-plot'); clear(svg);
-  const box = {L: 58, R: 428, T: 14, B: 352}, bins = 60, w = (yr[1] - yr[0]) / bins, counts = new Array(bins).fill(0), n = ys.length;
+  const S = sizeOf(svg, 440, 400), box = {L: 58, R: S.w - 12, T: 14, B: 352}, bins = 60, w = (yr[1] - yr[0]) / bins, counts = new Array(bins).fill(0), n = ys.length;
   const atomSet = new Set(at.map(a => a.y));
   for (const v of ys) { if (atomSet.has(v)) continue; const k = Math.floor((v - yr[0]) / w); if (k >= 0 && k < bins) counts[k]++; }
   const heights = counts.map(k => k / (n * w));
@@ -235,7 +248,7 @@ function drawDensity(m, ys, yr, y, dy, at, c) {
   const fin = curve.map(p => p[1]).filter(Number.isFinite).sort((a, b) => a - b);
   let top = Math.max(Math.max(...heights), fin[Math.floor(0.97 * (fin.length - 1))] ?? 0) * 1.25;
   if (!(top > 0)) top = 1;
-  const {sx, sy} = frame(svg, box, yr, [0, top], ['y', 'density'], c);
+  const {sx, sy} = frame(svg, box, yr, [0, top], ['y', 'density'], c, S.n);
   const g = clipped(svg, box);
   g.append(el('rect', {x: sx(y), y: box.T, width: Math.max(2, sx(y + dy) - sx(y)), height: box.B - box.T, fill: c.warm, opacity: 0.2}));
   heights.forEach((h, i) => { if (h > 0) g.append(el('rect', {x: sx(yr[0] + i * w) + 0.5, y: sy(h), width: Math.max(0.5, sx(yr[0] + (i + 1) * w) - sx(yr[0] + i * w) - 1), height: box.B - sy(h), fill: c.mint, opacity: 0.38})); });
@@ -243,18 +256,20 @@ function drawDensity(m, ys, yr, y, dy, at, c) {
   for (const [v, f] of curve) { if (f > 0 || (seg.length && f === 0)) seg.push([sx(v), sy(Math.min(f, top * 1.5))]); else if (seg.length) { segs.push(seg); seg = []; } }
   if (seg.length) segs.push(seg);
   g.append(el('path', {d: segs.map(pathOf).join(''), fill: 'none', stroke: c.warm, 'stroke-width': 2.2}));
+  // Narrow screens: a point-mass label that would run into an earlier one moves down a row until it is clear.
+  const placed = [], rowOf = (x, y, t) => { if (!S.n) return y; const w = 0.62 * 13 * t.length + 4; let yy = y; while (placed.some(b => x < b.x + b.w && b.x < x + w && Math.abs(b.y - yy) < 19)) yy += 19; placed.push({x, y: yy, w}); return yy; };
   at.filter(a => a.y >= yr[0] && a.y <= yr[1]).slice(0, 40).forEach(a => {
     const x = sx(a.y), yTop = box.B - (box.B - box.T) * Math.min(0.92, 0.15 + a.p);
     g.append(el('line', {x1: x, y1: box.B, x2: x, y2: yTop, stroke: c.violet, 'stroke-width': 3}));
     g.append(el('path', {d: `M${x - 6},${yTop + 9}L${x},${yTop}L${x + 6},${yTop + 9}`, fill: 'none', stroke: c.violet, 'stroke-width': 3}));
-    if (at.length <= 8 || a.p > 0.05) g.append(el('text', {x: x + 7, y: yTop + 4, fill: c.violet, 'font-size': 13, 'font-weight': 700, stroke: c.bg, 'stroke-width': 3, 'paint-order': 'stroke'}, `P = ${a.p.toFixed(3)}`));
+    if (at.length <= 8 || a.p > 0.05) g.append(el('text', {x: x + 7, y: rowOf(x + 7, yTop + 4, `P = ${a.p.toFixed(3)}`), fill: c.violet, 'font-size': 13, 'font-weight': 700, stroke: c.bg, 'stroke-width': 3, 'paint-order': 'stroke'}, `P = ${a.p.toFixed(3)}`));
   });
 }
 
 function drawCdf(m, ys, yr, at, c) {
   const svg = $('cdf-plot'); clear(svg);
-  const box = {L: 58, R: 428, T: 14, B: 352};
-  const {sx, sy} = frame(svg, box, yr, [0, 1.02], ['y', 'P(Y ≤ y)'], c);
+  const S = sizeOf(svg, 440, 400), box = {L: 58, R: S.w - 12, T: 14, B: 352};
+  const {sx, sy} = frame(svg, box, yr, [0, 1.02], ['y', 'P(Y ≤ y)'], c, S.n);
   const g = clipped(svg, box);
   const sorted = Float64Array.from(ys).sort(), n = sorted.length;
   const ecdf = v => { let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] <= v) lo = mid + 1; else hi = mid; } return lo / n; };
@@ -274,6 +289,8 @@ const PRESETS2 = {
   fold: {law2: 'square2', map2: 'fold', cellx: 0.3, celly: -0.2, cellw: 0.3},
 };
 
+/** Narrow screens: a square plot box in a w-wide figure, with room for the tick labels and axis titles. */
+const planeBox = w => ({L: 62, R: w - 12, T: 12, B: 12 + (w - 74)}), planeH = w => w - 74 + 12 + 44;
 function update2() {
   const status = $('status2'); status.textContent = ''; status.classList.remove('error');
   for (const id of ['cellx', 'celly', 'cellw']) $(`${id}-value`).textContent = Number($(id).value).toFixed(2);
@@ -328,8 +345,8 @@ function update2() {
   // x-plane
   {
     const svg = $('x-plane'); clear(svg);
-    const box = {L: 50, R: 428, T: 12, B: 390};
-    const {sx, sy} = frame(svg, box, xBox[0], xBox[1], ['x₁', 'x₂'], c);
+    const S = sizeOf(svg, 440, 440, planeH), box = S.n ? planeBox(S.w) : {L: 50, R: 428, T: 12, B: 390};
+    const {sx, sy} = frame(svg, box, xBox[0], xBox[1], ['x₁', 'x₂'], c, S.n);
     const g = clipped(svg, box);
     for (const line of mappedGrid({f: p => p}, gridBox, 9, 2)) g.append(el('path', {d: pathOf(line.map(p => [sx(p[0]), sy(p[1])])), fill: 'none', stroke: c.violet, 'stroke-width': 1, opacity: 0.55}));
     const dots = el('g', {'aria-hidden': 'true'}); for (const p of shown) dots.append(el('circle', {cx: sx(p[0]).toFixed(1), cy: sy(p[1]).toFixed(1), r: 1.5, fill: c.mint, opacity: 0.4})); g.append(dots);
@@ -339,9 +356,9 @@ function update2() {
   // y-plane
   {
     const svg = $('y-plane'); clear(svg);
-    const box = {L: 50, R: 428, T: 12, B: 390};
+    const S = sizeOf(svg, 440, 440, planeH), box = S.n ? planeBox(S.w) : {L: 50, R: 428, T: 12, B: 390};
     const labels = T.kind === 'polar' ? ['r', 'θ'] : ['y₁', 'y₂'];
-    const {sx, sy} = frame(svg, box, yBox[0], yBox[1], labels, c);
+    const {sx, sy} = frame(svg, box, yBox[0], yBox[1], labels, c, S.n);
     const g = clipped(svg, box), jump = half;
     for (const line of mappedGrid(T, gridBox, 9, 80)) {
       let d = '', seg = [];
@@ -448,6 +465,7 @@ $('practice-hint').addEventListener('click', () => {
 $('practice-show').addEventListener('click', showSolution);
 $('theme-toggle')?.addEventListener('click', () => requestAnimationFrame(() => { refresh1(); update2(); }));
 
+onWidthChange(['map-plot', 'dens-plot', 'cdf-plot', 'x-plane', 'y-plane'].map($), () => { refresh1(); update2(); });
 applyPreset('standard');
 applyPreset2('standard2');
 newProblem();

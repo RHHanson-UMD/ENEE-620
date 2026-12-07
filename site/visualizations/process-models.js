@@ -1,5 +1,6 @@
 // Controller for the random-sequences lesson. All mathematics lives in process-engine.js.
 import { T_MAX, Phi, process, family, fdd, fddCurve, STEPS, walkCovExact, walkSamples, sampleCov, ALWAYS, always, practiceProblem, problemText, solutionText, grade } from './process-engine.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -17,15 +18,18 @@ const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 46 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+/** Axes. On narrow screens the figure is drawn at its on-screen width (11-unit labels are 11 px), with the tick row
+ *  dropped clear of the lowest y label and the axis title below the tick row. */
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 46 }) {
+  clear(svg);
+  const [W, H] = fitSize(svg, W0, H0), fit = W < W0, f = fit ? 1 : fs(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = 12, t = 12, b = fit ? 42 : 34, tickY = fit ? 20 : 16 * fs(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   const yz = py(Math.min(y1, Math.max(y0, 0)));
   g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, lab(v)));
-  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
+  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + tickY, 'text-anchor': 'middle', 'font-size': 11 * f, fill: ink() }, lab(v)));
+  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: ink() }, lab(v)));
+  if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * f, fill: ink() }, xlabel));
   svg.append(g); return { g, px, py };
 }
 const range = key => (key === 'iid' ? [-1.5, 2.5] : key === 'telegraph' ? [-1.6, 1.6] : [-3.5, 3.5]);
@@ -156,6 +160,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['pathplot', 'histplot', 'f1plot', 'fkplot', 'walkplot', 'alwaysplot'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

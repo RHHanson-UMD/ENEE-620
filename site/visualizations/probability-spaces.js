@@ -1,5 +1,6 @@
 // Controller for the probability-spaces lesson. All mathematics lives in space-engine.js.
 import { SECTORS, parseEvent, probOf, axiomsFinite, normalize, pmfN, COUNT_EVENTS, inCountEvent, partialSum, SQUARE_EVENTS, atomMass, heavyPoints, properties, practiceProblem, problemText, solutionText, grade } from './space-engine.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -55,12 +56,15 @@ function updateSpaces() {
 function updatePoints() {
   const n = +$('pn').value, H = heavyPoints(n), c = K(); $('pn-value').textContent = String(n);
   $('p-count').textContent = String(H.count); $('p-bound').textContent = `at most ${n}`; $('p-mass').textContent = fmt(H.ks.reduce((s, k) => s + atomMass(k), 0), 4);
-  const svg = $('pplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 14, W = 680, H0 = 240, top = atomMass(1) * 1.05, Y = v => t + H0 - (v / top) * H0, X = x => l + x * W;
+  const svg = $('pplot'); clear(svg);
+  // Narrow screens: drawn at the on-screen width, so 11-unit labels are 11 px.
+  const [SW, SH] = fitSize(svg, 760, 300, { minH: 220, stretch: 1 }), fit = SW < 760, f = fit ? 1 : fs(); svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
+  const g = el('g', { 'aria-hidden': 'true' }), l = fit ? 40 : 56, t = 14, W = fit ? SW - l - 14 : 680, H0 = fit ? SH - t - 30 : 240, top = atomMass(1) * 1.05, Y = v => t + H0 - (v / top) * H0, X = x => l + x * W;
   g.append(el('rect', { x: l, y: t, width: W, height: H0, fill: 'none', stroke: c.line }));
   for (let k = 1; k <= 60; k++) { const m = atomMass(k); g.append(el('line', { x1: X(1 / (k + 1)), x2: X(1 / (k + 1)), y1: Y(0), y2: Y(m), stroke: m >= 1 / n - 1e-15 ? c.a : c.line, 'stroke-width': 2.5 })); }
   if (1 / n <= top) g.append(el('line', { x1: l, x2: l + W, y1: Y(1 / n), y2: Y(1 / n), stroke: c.b, 'stroke-dasharray': '6 4' }));
-  for (const v of [0, 0.25, 0.5]) g.append(el('text', { x: X(v), y: t + H0 + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, String(v)));
-  for (const v of [0, 0.3, 0.6]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, String(v)));
+  for (const v of [0, 0.25, 0.5]) g.append(el('text', { x: X(v), y: t + H0 + 16 * f, 'text-anchor': 'middle', 'font-size': 11 * f, fill: c.ink }, String(v)));
+  for (const v of [0, 0.3, 0.6]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: c.ink }, String(v)));
   svg.append(g);
 }
 
@@ -75,12 +79,20 @@ function updateVenn() {
   if (!S || S.bad) { for (const id of ['v-comp', 'v-mono', 'v-ie2', 'v-ie3', 'v-ub']) $(id).textContent = '—'; $('v-status').textContent = !S ? 'Fix the sector weights in section 01 first.' : 'Type each event as sector numbers 1 to 5, separated by commas.'; return; }
   const Q = S.Q; $('v-comp').textContent = pair(Q.complement); $('v-mono').textContent = Q.monotone ? `${fmt(Q.monotone.PA)} ≤ ${fmt(Q.monotone.PB)}` : 'A ⊄ B'; $('v-ie2').textContent = pair(Q.ie2); $('v-ie3').textContent = pair(Q.ie3); $('v-ub').textContent = `${fmt(Q.unionBound.lhs)} ≤ ${fmt(Q.unionBound.rhs)}`;
   $('v-status').textContent = `Every identity holds exactly; the union bound is off by ${fmt(Q.unionBound.rhs - Q.unionBound.lhs)}, the probability counted more than once in the overlaps.`;
+  // Narrow screens: the diagram is drawn at the on-screen width, scaled by s about its own extent, with fonts in
+  // pixels and the outside mass moved below the circles.
+  const [SW] = fitSize(svg, 760, 340), fit = SW < 760, s = fit ? (SW - 12) / 345 : 1, f = fit ? 1 : fs();
+  const tx = fit ? x => +(6 + (x - 190) * s).toFixed(1) : x => x, ty = fit ? y => +(6 + (y - 40) * s).toFixed(1) : y => y;
+  const SH = fit ? Math.round(ty(335) + 34) : 340; svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
   const g = el('g', { 'aria-hidden': 'true' }), circ = [[300, 140, 'A', c.a], [420, 140, 'B', c.b], [360, 235, 'C', c.c]];
-  for (const [x, y, name, col] of circ) { g.append(el('circle', { cx: x, cy: y, r: 100, fill: col, 'fill-opacity': 0.12, stroke: col, 'stroke-width': 2 })); }
-  g.append(el('text', { x: 190, y: 70, 'font-size': 15 * fs(), 'font-weight': 700, fill: c.a }, 'A')); g.append(el('text', { x: 520, y: 70, 'font-size': 15 * fs(), 'font-weight': 700, fill: c.b }, 'B')); g.append(el('text', { x: 470, y: 320, 'font-size': 15 * fs(), 'font-weight': 700, fill: c.c }, 'C'));
+  for (const [x, y, name, col] of circ) { g.append(el('circle', { cx: tx(x), cy: ty(y), r: fit ? +(100 * s).toFixed(1) : 100, fill: col, 'fill-opacity': 0.12, stroke: col, 'stroke-width': 2 })); }
+  g.append(el('text', { x: tx(190), y: ty(70), 'font-size': 15 * f, 'font-weight': 700, fill: c.a }, 'A')); g.append(el('text', { x: tx(520), y: ty(70), 'font-size': 15 * f, 'font-weight': 700, fill: c.b }, 'B')); g.append(el('text', { x: tx(470), y: ty(320), 'font-size': 15 * f, 'font-weight': 700, fill: c.c }, 'C'));
   const spots = { '100': [250, 120], '010': [470, 120], '001': [360, 290], '110': [360, 105], '101': [305, 205], '011': [415, 205], '111': [360, 170], '000': [640, 300] };
   const mass = {}; p.forEach((m, i) => { const k = `${+S.A.includes(i)}${+S.B.includes(i)}${+S.C.includes(i)}`; mass[k] = (mass[k] ?? 0) + m; });
-  for (const [k, [x, y]] of Object.entries(spots)) g.append(el('text', { x, y, 'text-anchor': 'middle', 'font-size': 13 * fs(), fill: c.fg }, `${k === '000' ? 'outside: ' : ''}${fmt(mass[k] ?? 0, 3)}`));
+  for (const [k, [x, y]] of Object.entries(spots)) {
+    const out = fit && k === '000', at = out ? { x: SW - 4, y: SH - 8, 'text-anchor': 'end' } : { x: tx(x), y: ty(y), 'text-anchor': 'middle' };
+    g.append(el('text', { ...at, 'font-size': 13 * f, fill: c.fg }, `${k === '000' ? 'outside: ' : ''}${fmt(mass[k] ?? 0, 3)}`));
+  }
   svg.append(g);
 }
 
@@ -89,12 +101,15 @@ function updateVenn() {
 function updateSigma() {
   const q = +$('cq').value, Kk = +$('sk').value, c = K(); $('sk-value').textContent = String(Kk);
   $('g-sum').textContent = fmt(partialSum(q, Kk), 6); $('g-short').textContent = sci((1 - q) ** Kk);
-  const svg = $('gplot'); clear(svg); const g = el('g', { 'aria-hidden': 'true' }), l = 56, t = 14, W = 680, H = 240, X = k => l + ((k - 1) / 59) * W, Y = v => t + H - v * H;
+  const svg = $('gplot'); clear(svg);
+  // Narrow screens: drawn at the on-screen width, so 11-unit labels are 11 px.
+  const [SW, SH] = fitSize(svg, 760, 300, { minH: 220, stretch: 1 }), fit = SW < 760, f = fit ? 1 : fs(); svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
+  const g = el('g', { 'aria-hidden': 'true' }), l = fit ? 40 : 56, t = 14, W = fit ? SW - l - 14 : 680, H = fit ? SH - t - 30 : 240, X = k => l + ((k - 1) / 59) * W, Y = v => t + H - v * H;
   g.append(el('rect', { x: l, y: t, width: W, height: H, fill: 'none', stroke: c.line }));
   g.append(el('line', { x1: l, x2: l + W, y1: Y(1), y2: Y(1), stroke: c.fg, 'stroke-dasharray': '6 4' }));
-  for (let k = 1; k <= 60; k++) g.append(el('circle', { cx: X(k), cy: Y(partialSum(q, k)), r: (k === Kk ? 6 : 3) * fs(), fill: c.a, stroke: k === Kk ? c.fg : 'none' }));
-  for (const k of [1, 10, 20, 30, 40, 50, 60]) g.append(el('text', { x: X(k), y: t + H + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, String(k)));
-  for (const v of [0, 0.5, 1]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, String(v)));
+  for (let k = 1; k <= 60; k++) g.append(el('circle', { cx: X(k), cy: Y(partialSum(q, k)), r: (k === Kk ? 6 : 3) * f, fill: c.a, stroke: k === Kk ? c.fg : 'none' }));
+  for (const k of [1, 10, 20, 30, 40, 50, 60]) g.append(el('text', { x: X(k), y: t + H + 16 * f, 'text-anchor': 'middle', 'font-size': 11 * f, fill: c.ink }, String(k)));
+  for (const v of [0, 0.5, 1]) g.append(el('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: c.ink }, String(v)));
   svg.append(g);
 }
 
@@ -126,6 +141,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['pplot', 'vplot', 'gplot'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

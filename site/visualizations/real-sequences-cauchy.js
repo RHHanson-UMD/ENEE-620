@@ -1,4 +1,5 @@
 // Controller for the real-sequences and Cauchy-criteria lesson. All mathematics lives in sequences-engine.js.
+import { isNarrow, fitSize, thinTicks, onWidthChange } from './narrow-fit.js';
 import { HORIZON, SEQUENCES, values, envelopes, epsN, setEnd, inSet, setFraction, inLimsup, inLiminf, indicatorLimits, CAUCHY, cauchyValues, cauchySup, cauchyN, tailSum, qmGap, qmSup, qmPaths, practiceProblem, problemText, solutionText, grade } from './sequences-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -10,21 +11,28 @@ const minus = s => String(s).replace(/-/g, '−');
 export const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number.isFinite(v) ? (v > 0 ? '+∞' : '−∞') : minus((Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C = () => ({ ink: css('--muted') || '#aab', line: css('--line') || '#333', a: css('--rs1') || '#8be6d9', b: css('--rs2') || '#f2c18c', c: css('--rs3') || '#b6a5fa', fg: css('--rs0') || '#eef3fb' });
-const NARROW = '(max-width: 650px)';
-const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
-const fs = () => (narrow() ? 1.45 : 1);
+/** On narrow screens (narrow-fit.js) the figures are drawn at their on-screen width with 11–12 px labels, so the font
+ *  scale is 1 everywhere. */
+const fs = () => 1;
+/** Width in px of a label at 11 px, a little generous so thinned ticks never touch. */
+const textW = s => 6.6 * String(s).length;
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
 function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'title' && n.nodeName !== 'desc') n.remove(); }); }
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-function frame(svg, W, H, { x0, x1, y0, y1, xlabel = '', xticks, yticks, xfmt, yfmt, l = 48 }) {
-  clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, xfmt, yfmt, l = 48, stretch = 1.6 }) {
+  clear(svg);
+  // Narrow screens: on-screen width, x-axis title on its own row below the tick labels, ticks thinned to fit.
+  const nar = isNarrow(), [W, H] = nar ? fitSize(svg, W0, H0, { stretch }) : [W0, H0]; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const r = nar ? 18 : 12, t = 12, b = nar ? 46 : 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)));
-  for (const v of yticks ?? [y0, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)));
+  const xf = xfmt ?? lab, yf = yfmt ?? lab;
+  let xt = xticks ?? [x0, x1], yt = yticks ?? [y0, y1];
+  if (nar) { xt = thinTicks(xt, px, Math.max(...xt.map(v => textW(xf(v)))) + 8); yt = thinTicks(yt, py, 16); }
+  for (const v of xt) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)));
+  for (const v of yt) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
-  svg.append(g); return { g, px, py, c, W, H, l, r, t, b };
+  svg.append(g); return { g, px, py, c, W, H, l, r, t, b, nar };
 }
 const eps = id => 10 ** +$(id).value;
 const show = id => { $(`${id}-value`).textContent = minus($(id).value); };
@@ -46,7 +54,7 @@ function updateEps() {
     F.g.append(el('rect', { x: F.px(0), y: F.py(S.limit + e), width: F.px(T) - F.px(0), height: Math.max(1, F.py(S.limit - e) - F.py(S.limit + e)), fill: F.c.a, opacity: 0.18 }));
     F.g.append(el('line', { x1: F.px(0), x2: F.px(T), y1: F.py(S.limit), y2: F.py(S.limit), stroke: F.c.a, 'stroke-dasharray': '6 4' }));
     if (N <= T) F.g.append(el('line', { x1: F.px(N), x2: F.px(N), y1: F.py(lo), y2: F.py(hi), stroke: F.c.b, 'stroke-width': 2 }));
-    else F.g.append(el('text', { x: F.px(T) - 4, y: F.py(hi) + 14 * fs(), 'text-anchor': 'end', 'font-size': 12 * fs(), fill: F.c.b }, `N(ε) = ${N} is off the right edge`));
+    else F.g.append(el('text', { x: F.px(T) - 4, y: F.py(hi) + 14 * fs(), 'text-anchor': 'end', 'font-size': F.nar ? 11 : 12 * fs(), fill: F.c.b }, `N(ε) = ${N} is off the right edge`));
   }
   x.forEach((v, i) => F.g.append(el('circle', { cx: F.px(i + 1), cy: F.py(v), r: 2, fill: N != null && i + 1 >= N ? F.c.a : F.c.fg, opacity: 0.85 })));
 }
@@ -96,7 +104,7 @@ export function cauchyState(key, e, n) {
 function updateCauchy() {
   show('cL'); show('cn'); const key = $('cseq').value, e = eps('cL'), n = +$('cn').value, S = cauchyState(key, e, n);
   $('c-step').textContent = fmt(S.step, 5); $('c-sup').textContent = fmt(S.sup, 5); $('c-N').textContent = S.N == null ? 'none: not Cauchy' : String(S.N);
-  const F = frame($('heatplot'), 440, 440, { x0: 0.5, x1: HEAT + 0.5, y0: 0.5, y1: HEAT + 0.5, xlabel: 'n', xticks: [1, 20, 40, 60], yticks: [1, 20, 40, 60], l: 40 });
+  const F = frame($('heatplot'), 440, 440, { x0: 0.5, x1: HEAT + 0.5, y0: 0.5, y1: HEAT + 0.5, xlabel: 'n', xticks: [1, 20, 40, 60], yticks: [1, 20, 40, 60], l: 40, stretch: 1 });
   const cw = F.px(1.5) - F.px(0.5), ch = F.py(0.5) - F.py(1.5);
   for (let i = 1; i <= HEAT; i++) for (let k = 1; k <= HEAT; k++) {
     const d = Math.abs(S.x[i + k - 1] - S.x[i - 1]), below = d < e;
@@ -104,7 +112,7 @@ function updateCauchy() {
   }
   F.g.append(el('line', { x1: F.px(n), x2: F.px(n), y1: F.py(0.5), y2: F.py(HEAT + 0.5), stroke: F.c.fg, 'stroke-width': 2 }));
   const L = CAUCHY[key].limit, T = 2000, xs = cauchyValues(key, T), lx = Math.log10, ylo = Math.min(...xs) - 0.1, yhi = Math.max(...xs) + 0.1;
-  const G = frame($('cseqplot'), 440, 440, { x0: 0, x1: lx(T), y0: ylo, y1: yhi, xlabel: 'n', xticks: [0, 1, 2, 3].filter(v => v <= lx(T)), xfmt: v => String(10 ** v), yticks: [ylo, yhi].map(v => +v.toFixed(1)), l: 40 });
+  const G = frame($('cseqplot'), 440, 440, { x0: 0, x1: lx(T), y0: ylo, y1: yhi, xlabel: 'n', xticks: [0, 1, 2, 3].filter(v => v <= lx(T)), xfmt: v => String(10 ** v), yticks: [ylo, yhi].map(v => +v.toFixed(1)), l: 40, stretch: 1 });
   if (Number.isFinite(L)) G.g.append(el('line', { x1: G.px(0), x2: G.px(lx(T)), y1: G.py(L), y2: G.py(L), stroke: G.c.a, 'stroke-dasharray': '6 4' }));
   G.g.append(el('path', { d: pathOf(xs.map((v, i) => [G.px(lx(i + 1)), G.py(v)])), fill: 'none', stroke: G.c.fg, 'stroke-width': 1.4 }));
 }
@@ -118,11 +126,11 @@ function updateQm() {
   $('q-verdict').textContent = S.cauchy ? `yes: p > 1/2, and the sup → 0 like n^{${fmt(1 - 2 * p, 2)}}` : 'no: p ≤ 1/2, the sup is infinite';
   const ks = Array.from({ length: 81 }, (_, i) => Math.round(10 ** (4 * i / 80))), gaps = ks.map(k => qmGap(p, n, k)), lx = Math.log10;
   const top = Math.max(...gaps, Number.isFinite(S.sup) ? S.sup : 0) * 1.1;
-  const F = frame($('qgapplot'), 440, 340, { x0: 0, x1: 4, y0: 0, y1: top, xlabel: 'k', xticks: [0, 1, 2, 3, 4], xfmt: v => String(10 ** v), yticks: [0, +top.toPrecision(2)], l: 44 });
+  const F = frame($('qgapplot'), 440, 340, { x0: 0, x1: 4, y0: 0, y1: top, xlabel: 'k', xticks: [0, 1, 2, 3, 4], xfmt: v => String(10 ** v), yticks: [0, +top.toPrecision(2)], l: 44, stretch: 1.2 });
   if (Number.isFinite(S.sup)) F.g.append(el('line', { x1: F.px(0), x2: F.px(4), y1: F.py(S.sup), y2: F.py(S.sup), stroke: F.c.b, 'stroke-dasharray': '6 4', 'stroke-width': 1.6 }));
   F.g.append(el('path', { d: pathOf(ks.map((k, i) => [F.px(lx(k)), F.py(gaps[i])])), fill: 'none', stroke: F.c.a, 'stroke-width': 2.2 }));
   const T = 400, P = qmPaths(p, T, 12, 5), lim = Math.max(1, ...P.flat().map(Math.abs)) * 1.05;
-  const G = frame($('qpaths'), 440, 340, { x0: 1, x1: T, y0: -lim, y1: lim, xlabel: 'n', xticks: [1, 200, 400], yticks: [-lim, 0, lim].map(v => +v.toFixed(1)), l: 44 });
+  const G = frame($('qpaths'), 440, 340, { x0: 1, x1: T, y0: -lim, y1: lim, xlabel: 'n', xticks: [1, 200, 400], yticks: [-lim, 0, lim].map(v => +v.toFixed(1)), l: 44, stretch: 1.2 });
   P.forEach(x => G.g.append(el('path', { d: pathOf(x.map((v, i) => [G.px(i + 1), G.py(v)])), fill: 'none', stroke: G.c.a, 'stroke-width': 1.1, opacity: 0.7 })));
 }
 
@@ -156,7 +164,7 @@ function init() {
   });
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
-  if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
+  onWidthChange(['epsplot', 'envplot', 'indplot', 'heatplot', 'cseqplot', 'qgapplot', 'qpaths'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

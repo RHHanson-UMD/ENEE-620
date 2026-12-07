@@ -3,6 +3,7 @@ import {
   reassembleDensity, reassembleCdf, posterior, makeSumModel, sampleSum, sumComparison,
   practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS,
 } from './conditioning-engine.js';
+import { fitSize, onWidthChange, thinTicks } from './narrow-fit.js';
 
 export { practiceProblem, problemText, solutionText, grade, PRACTICE_FIELDS };
 
@@ -35,17 +36,25 @@ function clearSvg(svg) { svg.replaceChildren(...svg.querySelectorAll('title,desc
 function niceStep(range) { const raw = range / 4, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
 const colors = () => ({ ink: css('--muted') || '#aab', grid: css('--line') || '#444', mint: css('--mint') || '#8be6d9', warm: css('--warm') || '#f2c18c', violet: css('--violet') || '#b6a5fa', bg: css('--bg') || '#0d141f', faint: css('--faint') || '#778' });
 
-function frame(svg, x0, x1, y0, y1, W = 440, H = 400) {
-  const ml = 52, mr = 14, mt = 34, mb = 44;
+/** Plot frame. On narrow screens (narrow-fit.js) it is drawn at the SVG's on-screen width, one unit per pixel, with a
+ *  wider left margin that keeps the rotated y title clear of the tick labels, and a top band with one legend row per
+ *  legend item; otherwise at the design size W × H. */
+function frame(svg, x0, x1, y0, y1, W0 = 440, H0 = 400, legendRows = 0) {
+  const [fw] = fitSize(svg, W0, H0), narrow = fw < W0, W = fw, ml = narrow ? 60 : 52, mr = 14, mt = narrow ? 14 + 15 * legendRows : 34, mb = 44;
+  const H = narrow ? Math.round(Math.max(W, mt + mb + 200)) : H0;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = x => ml + (x - x0) / (x1 - x0) * (W - ml - mr), py = y => mt + (y1 - y) / (y1 - y0) * (H - mt - mb);
   const clip = `clip-${svg.id}`, defs = el('defs'), cp = el('clipPath', { id: clip });
   cp.append(el('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb })); defs.append(cp);
-  return { W, H, ml, mr, mt, mb, px, py, x0, x1, y0, y1, defs, body: el('g', { 'clip-path': `url(#${clip})` }) };
+  return { W, H, ml, mr, mt, mb, px, py, x0, x1, y0, y1, narrow, defs, body: el('g', { 'clip-path': `url(#${clip})` }) };
 }
 function axes(g, F, xl, yl, { xTicks, yTicks } = {}) {
   const { ink, grid } = colors();
   const ticks = (lo, hi) => { const t = niceStep(hi - lo), out = []; for (let v = Math.ceil(lo / t) * t; v <= hi + 1e-9; v += t) out.push([v, +v.toFixed(3)]); return out; };
-  for (const [v, lab] of xTicks ?? ticks(F.x0, F.x1)) {
+  let xt = xTicks ?? ticks(F.x0, F.x1);
+  // Narrow: drop x tick labels (keeping 0) until neighbours are a label width apart.
+  if (F.narrow) xt = thinTicks(xt, F.px, Math.max(...xt.map(([, lab]) => String(lab).length), 1) * 7 + 8);
+  for (const [v, lab] of xt) {
     g.append(el('line', { x1: F.px(v), y1: F.mt, x2: F.px(v), y2: F.H - F.mb, stroke: grid, 'stroke-width': Math.abs(v) < 1e-9 ? 1.6 : 0.8 }));
     g.append(el('text', { x: F.px(v), y: F.H - F.mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, lab));
   }
@@ -54,11 +63,15 @@ function axes(g, F, xl, yl, { xTicks, yTicks } = {}) {
     g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, lab));
   }
   g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, xl));
-  g.append(el('text', { x: 14, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${(F.mt + F.H - F.mb) / 2})` }, yl));
+  const tx = F.narrow ? 10 : 14;
+  // On narrow screens a one- or two-character y title is set upright: turned on its side, its box is too short to read.
+  if (F.narrow && String(yl).length <= 2) g.append(el('text', { x: 4, y: (F.mt + F.H - F.mb) / 2 + 4, 'text-anchor': 'start', fill: ink, 'font-size': 13 }, yl));
+  else g.append(el('text', { x: tx, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 ${tx} ${(F.mt + F.H - F.mb) / 2})` }, yl));
 }
 const poly = (pts, F) => pts.filter(([, y]) => y != null && Number.isFinite(y)).map(([x, y]) => `${F.px(x).toFixed(2)},${F.py(y).toFixed(2)}`).join(' ');
 function legend(g, F, items) {
   const { bg } = colors();
+  if (F.narrow) { items.forEach(([color, text], i) => g.append(el('text', { x: 6, y: 14 + 15 * i, fill: color, 'font-size': 11, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text))); return; }
   let x = F.ml;
   for (const [color, text, w] of items) { g.append(el('text', { x, y: 20, fill: color, 'font-size': 11.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text)); x += w; }
 }
@@ -85,7 +98,7 @@ function drawScatter(svg, { model, R, pts, y }) {
   clearSvg(svg);
   const { mint, warm, faint, violet } = colors();
   const [x0, x1] = model.xRange, [ya, yb] = Y_RANGES[model.kind];
-  const F = frame(svg, x0, x1, ya, yb), g = el('g', { 'aria-hidden': 'true' });
+  const F = frame(svg, x0, x1, ya, yb, 440, 400, 3), g = el('g', { 'aria-hidden': 'true' });
   axes(g, F, 'x', 'y'); g.append(F.defs);
   const C = R.cell;
   if (C.b >= C.a) F.body.append(el('rect', { x: F.ml, y: F.py(Math.min(C.b, yb)), width: F.W - F.ml - F.mr, height: Math.max(1.5, F.py(Math.max(C.a, ya)) - F.py(Math.min(C.b, yb))), fill: violet, opacity: 0.18 }));
@@ -100,7 +113,7 @@ function drawScatter(svg, { model, R, pts, y }) {
 function drawCdf(svg, { model, R, xs }) {
   clearSvg(svg);
   const { ink, mint, warm, violet } = colors();
-  const [x0, x1] = model.xRange, F = frame(svg, x0, x1, 0, 1), g = el('g', { 'aria-hidden': 'true' });
+  const [x0, x1] = model.xRange, F = frame(svg, x0, x1, 0, 1, 440, 400, 3), g = el('g', { 'aria-hidden': 'true' });
   axes(g, F, 'x', 'conditional CDF at x'); g.append(F.defs);
   if (!R.defined) { g.append(F.body); note(g, F, 'P(Y ∈ C) = 0: no strip law'); svg.append(g); return; }
   if (xs.length) {
@@ -132,7 +145,7 @@ function drawRate(svg, { rt, eps, sup }) {
   }
   const ly = pos.map(r => Math.log10(r.sup));
   let lo = Math.floor(Math.min(...ly) - 0.3), hi = Math.ceil(Math.max(...ly) + 0.3);
-  const F = frame(svg, lx0, lx1, lo, hi);
+  const F = frame(svg, lx0, lx1, lo, hi, 440, 400, 3);
   const pw = (a, b) => { const out = []; for (let k = Math.ceil(a); k <= Math.floor(b); k++) out.push([k, `10^${k}`]); return out; };
   axes(g, F, 'cell half-width ε (log scale)', 'sup-distance (log scale)', { xTicks: pw(lx0, lx1), yTicks: pw(lo, hi) });
   g.append(F.defs);
@@ -216,7 +229,7 @@ function drawMarg(svg, model, dots) {
   const { ink, mint } = colors(), [x0, x1] = model.xRange;
   const line = Array.from({ length: 241 }, (_, i) => { const t = x0 + (x1 - x0) * i / 240; return [t, model.fX(t)]; });
   const top = Math.max(...line.map(p => p[1])) * 1.12;
-  const F = frame(svg, x0, x1, 0, top), g = el('g', { 'aria-hidden': 'true' });
+  const F = frame(svg, x0, x1, 0, top, 440, 400, 2), g = el('g', { 'aria-hidden': 'true' });
   axes(g, F, 'x', 'density of X'); g.append(F.defs);
   F.body.append(el('polyline', { points: poly(line, F), fill: 'none', stroke: ink, 'stroke-width': 2.4 }));
   for (const [t, v] of dots) F.body.append(el('circle', { cx: F.px(t), cy: F.py(v), r: 3.6, fill: mint }));
@@ -263,7 +276,7 @@ function drawConv(svg, sm, cmp, zs) {
   for (const z of zs) { const k = Math.floor((z - z0) / w); if (k >= 0 && k < bins) counts[k]++; }
   const hist = counts.map(c => c / (zs.length * w));
   const top = Math.max(...hist, ...cmp.curve.map(p => Math.max(p.true, p.conv))) * 1.1;
-  const F = frame(svg, z0, z1, 0, top, 880, 400), g = el('g', { 'aria-hidden': 'true' });
+  const F = frame(svg, z0, z1, 0, top, 880, 400, 4), g = el('g', { 'aria-hidden': 'true' });
   axes(g, F, 'z', 'density of Z = X + Y'); g.append(F.defs);
   hist.forEach((h, k) => F.body.append(el('rect', { x: F.px(z0 + k * w) + 0.5, y: F.py(h), width: Math.max(0, F.px(z0 + (k + 1) * w) - F.px(z0 + k * w) - 1), height: F.py(0) - F.py(h), fill: faint, opacity: 0.35 })));
   F.body.append(el('polyline', { points: poly(cmp.curve.map(p => [p.z, p.true]), F), fill: 'none', stroke: ink, 'stroke-width': 2.6 }));
@@ -339,5 +352,6 @@ function init() {
 
   setRange('y', Y_RANGES[DEFAULTS.model]); setRange('x0', X0_RANGES[DEFAULTS.model]);
   update(); updateConv();
+  onWidthChange(['scatter', 'cdf', 'rate', 'marg', 'post', 'conv'].map($), () => { update(); updateConv(); });
 }
 if (typeof document !== 'undefined') init();

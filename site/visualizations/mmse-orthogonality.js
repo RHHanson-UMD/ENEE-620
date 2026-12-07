@@ -1,6 +1,7 @@
 import {
   makeModel, analyze, conditionalMean, sample, sampleMoment, TEST_FUNCTIONS, derivationSteps, practiceProblem, problemText, solutionText, grade,
 } from './mmse-engine.js';
+import { fitSize, isNarrow, thinTicks, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const DEFAULTS = { model: 'gaussian', sx: 1, sy: 1, rho: 0.6, p: 0.5, sigma: 0.8, mu: 0, tau: 0.5, c: 1, s: 0.5, ua: 0, ub: 0, count: 1000, seed: 17 };
@@ -48,7 +49,9 @@ function yRange(model) {
 
 function axes(g, { px, py, x0, x1, y0, y1, W, H, ml, mr, mt, mb, xl, yl }) {
   const { ink, grid } = colors(), tx = niceStep(x1 - x0), ty = niceStep(y1 - y0);
-  for (let v = Math.ceil(x0 / tx) * tx; v <= x1 + 1e-9; v += tx) {
+  const xs = []; for (let v = Math.ceil(x0 / tx) * tx; v <= x1 + 1e-9; v += tx) xs.push(v);
+  // Narrow screens: keep every k-th x tick (counting from 0) so labels stay apart at the on-screen width.
+  for (const v of isNarrow() ? thinTicks(xs, px, 40, xs.find(u => Math.abs(u) < 1e-9) ?? xs[0]) : xs) {
     g.append(el('line', { x1: px(v), y1: mt, x2: px(v), y2: H - mb, stroke: grid, 'stroke-width': Math.abs(v) < 1e-9 ? 1.6 : 0.8 }));
     g.append(el('text', { x: px(v), y: H - mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, +v.toFixed(2)));
   }
@@ -59,8 +62,10 @@ function axes(g, { px, py, x0, x1, y0, y1, W, H, ml, mr, mt, mb, xl, yl }) {
   g.append(el('text', { x: (ml + W - mr) / 2, y: H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, xl));
   g.append(el('text', { x: 14, y: (mt + H - mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 14 ${(mt + H - mb) / 2})` }, yl));
 }
+/** On narrow screens the figure is drawn at its on-screen width with the legend in two rows above the plot. */
 function frame(svg, x0, x1, y0, y1) {
-  const W = 440, H = 400, ml = 48, mr = 14, mt = 34, mb = 44;
+  const [W, H] = fitSize(svg, 440, 400, { minH: 300, stretch: 1 }), ml = 48, mr = 14, mt = W < 440 ? 48 : 34, mb = 44;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = x => ml + (x - x0) / (x1 - x0) * (W - ml - mr), py = y => mt + (y1 - y) / (y1 - y0) * (H - mt - mb);
   const clip = `clip-${svg.id}`, defs = el('defs'), cp = el('clipPath', { id: clip });
   cp.append(el('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb })); defs.append(cp);
@@ -86,23 +91,27 @@ function drawScatter(svg, { model, A, points }) {
   F.body.append(el('polyline', { points: poly(li, F), fill: 'none', stroke: violet, 'stroke-width': 2.6, 'stroke-dasharray': '8 5' }));
   F.body.append(el('polyline', { points: poly(cm, F), fill: 'none', stroke: ink, 'stroke-width': 2.8 }));
   g.append(F.body);
-  const lab = (x, color, text) => g.append(el('text', { x, y: 20, fill: color, 'font-size': 11.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text));
-  lab(F.ml, ink, '— E[X | Y = y]'); lab(F.ml + 128, violet, '- - Ê[X | Y = y]'); lab(F.ml + 262, warm, '· · your g');
-  if (model.kind === 'linear') g.append(el('text', { x: F.ml + 6, y: F.H - F.mb - 8, fill: ink, 'font-size': 11 }, 'E[X | Y = y] undetermined for |y| > √3'));
+  const lab = (x, color, text, y = 20) => g.append(el('text', { x, y, fill: color, 'font-size': 11.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text));
+  if (F.W < 440) { lab(4, ink, '— E[X | Y = y]', 16); lab(116, violet, '- - Ê[X | Y = y]', 16); lab(4, warm, '· · your g', 33); }
+  else { lab(F.ml, ink, '— E[X | Y = y]'); lab(F.ml + 128, violet, '- - Ê[X | Y = y]'); lab(F.ml + 262, warm, '· · your g'); }
+  if (model.kind === 'linear') g.append(el('text', { x: F.ml + 6, y: F.H - F.mb - 8, fill: ink, 'font-size': F.W < 440 ? 10.5 : 11 }, 'E[X | Y = y] undetermined for |y| > √3'));
   svg.append(g);
 }
 
 function drawBars(svg, A) {
   clearSvg(svg);
   const { ink, grid, mint, warm, violet } = colors();
-  const W = 440, ml = 120, mr = 70, top = 52, bh = 44, gap = 34;
+  // Narrow screens: drawn at the on-screen width with the legend stacked in three rows above the bars.
+  const [W] = fitSize(svg, 440, 400), narrow = W < 440, H = 400, ml = 120, mr = 70, top = narrow ? 76 : 52, bh = 44, gap = narrow ? 30 : 34;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const constExcess = A.lin.a ** 2 * A.moments.VarY; // E[(Ê − E X)²]
   const rows = [['constant E X', [A.mmse, A.gap, constExcess]], ['Ê (linear)', [A.mmse, A.gap, 0]], ['E[X | Y]', [A.mmse, 0, 0]], ['your g', [A.mmse, A.gap, A.excess]]];
   const max = Math.max(...rows.map(r => r[1][0] + r[1][1] + r[1][2]), 1e-9), sc = v => v / max * (W - ml - mr);
   const g = el('g', { 'aria-hidden': 'true' }), cols = [mint, violet, warm];
   [['MMSE', mint], ['price of linearity', violet], ['excess over Ê', warm]].forEach(([t, c], i) => {
-    g.append(el('rect', { x: 18 + i * 140, y: 14, width: 12, height: 12, fill: c }));
-    g.append(el('text', { x: 36 + i * 140, y: 25, fill: ink, 'font-size': 12 }, t));
+    const lx = narrow ? 18 : 18 + i * 140, ly = narrow ? 14 + i * 18 : 14;
+    g.append(el('rect', { x: lx, y: ly, width: 12, height: 12, fill: c }));
+    g.append(el('text', { x: lx + 18, y: ly + 11, fill: ink, 'font-size': 12 }, t));
   });
   rows.forEach(([label, parts], i) => {
     const y = top + i * (bh + gap);
@@ -133,8 +142,9 @@ function drawResiduals(svg, { model, A }) {
   F.body.append(el('polyline', { points: poly(lin, F), fill: 'none', stroke: violet, 'stroke-width': 2.6, 'stroke-dasharray': '8 5' }));
   F.body.append(el('polyline', { points: poly(ys.map(y => [y, 0]), F), fill: 'none', stroke: mint, 'stroke-width': 2.6 }));
   g.append(F.body);
-  const lab = (x, color, text) => g.append(el('text', { x, y: 20, fill: color, 'font-size': 11.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text));
-  lab(F.ml, mint, '— X − E[X|Y], ± sd'); lab(F.ml + 136, violet, '- - X − Ê'); lab(F.ml + 222, warm, '· · X − g');
+  const lab = (x, color, text, y = 20) => g.append(el('text', { x, y, fill: color, 'font-size': 11.5, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text));
+  if (F.W < 440) { lab(4, mint, '— X − E[X|Y], ± sd', 16); lab(144, violet, '- - X − Ê', 16); lab(4, warm, '· · X − g', 33); }
+  else { lab(F.ml, mint, '— X − E[X|Y], ± sd'); lab(F.ml + 136, violet, '- - X − Ê'); lab(F.ml + 222, warm, '· · X − g'); }
   svg.append(g);
 }
 
@@ -286,5 +296,6 @@ function init() {
     sol.hidden = false;
   });
   update();
+  onWidthChange(['scatter', 'bars', 'resid'].map($), update);
 }
 init();

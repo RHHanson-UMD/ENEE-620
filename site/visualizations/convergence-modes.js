@@ -6,6 +6,7 @@ import {
   practiceProblem, problemText, solutionText, grade,
 } from './convergence-engine.js';
 import { createUniform } from './prng.js';
+import { fitSize, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 export { problemText, solutionText };
@@ -76,14 +77,17 @@ function clearSvg(svg) { svg.replaceChildren(...svg.querySelectorAll('title,desc
 const colors = () => ({ ink: css('--muted') || '#aab', text: css('--ink') || '#eef', grid: css('--line') || '#444', mint: css('--mint') || '#8be6d9', warm: css('--warm') || '#f2c18c', violet: css('--violet') || '#b6a5fa', bg: css('--bg') || '#0d141f', faint: css('--faint') || '#778' });
 function niceStep(range) { const raw = range / 4, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
 
-/** Plot frame with optional logarithmic axes (log10). */
-function frame(svg, x0, x1, y0, y1, { W = 440, H = 400, logx = false, logy = false, ml = 58 } = {}) {
-  const mr = 14, mt = 34, mb = 44, tx = logx ? Math.log10 : v => v, ty = logy ? Math.log10 : v => v;
+/** Plot frame with optional logarithmic axes (log10). On narrow screens (narrow-fit.js) the plot is drawn at the SVG's
+ *  on-screen width, one unit per pixel, so text needs no scale factor (k = 1), with one legend row per legend item. */
+function frame(svg, x0, x1, y0, y1, { W: W0 = 440, H: H0 = 400, logx = false, logy = false, ml = 58, rows = 0 } = {}) {
+  const [fw] = fitSize(svg, W0, H0), fit = fw < W0, W = fw, mt = fit ? 12 + 15 * Math.max(1, rows) : 34, H = fit ? Math.round(Math.max(W, mt + 244)) : H0;
+  if (fit || svg.id !== 'jump') svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const mr = 14, mb = 44, k = fit ? 1 : fs(), tx = logx ? Math.log10 : v => v, ty = logy ? Math.log10 : v => v;
   const px = x => ml + (tx(x) - tx(x0)) / (tx(x1) - tx(x0)) * (W - ml - mr);
   const py = y => mt + (ty(y1) - ty(y)) / (ty(y1) - ty(y0)) * (H - mt - mb);
   const clip = `clip-${svg.id}`, defs = el('defs'), cp = el('clipPath', { id: clip });
   cp.append(el('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb })); defs.append(cp);
-  return { W, H, ml, mr, mt, mb, px, py, x0, x1, y0, y1, logx, logy, defs, body: el('g', { 'clip-path': `url(#${clip})` }) };
+  return { W, H, ml, mr, mt, mb, px, py, x0, x1, y0, y1, logx, logy, fit, k, defs, body: el('g', { 'clip-path': `url(#${clip})` }) };
 }
 function decadeTicks(lo, hi) {
   const a = Math.ceil(Math.log10(lo) - 1e-9), b = Math.floor(Math.log10(hi) + 1e-9), step = Math.max(1, Math.ceil((b - a + 1) / 6)), out = [];
@@ -91,22 +95,25 @@ function decadeTicks(lo, hi) {
   return out;
 }
 function linTicks(lo, hi) { const t = niceStep(hi - lo), out = []; for (let v = Math.ceil(lo / t) * t; v <= hi + 1e-9; v += t) out.push([v, String(+v.toFixed(3))]); return out; }
-function axes(g, F, xl, yl, { xTicks, yTicks } = {}) {
+function axes(g, F, xl, yl, { xTicks, yTicks, xlRight = false } = {}) {
   const { ink, grid } = colors();
   for (const [v, lab] of xTicks ?? (F.logx ? decadeTicks(F.x0, F.x1) : linTicks(F.x0, F.x1))) {
     g.append(el('line', { x1: F.px(v), y1: F.mt, x2: F.px(v), y2: F.H - F.mb, stroke: grid, 'stroke-width': 0.8 }));
-    g.append(el('text', { x: F.px(v), y: F.H - F.mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 * fs() }, lab));
+    g.append(el('text', { x: F.px(v), y: F.H - F.mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 * F.k }, lab));
   }
   for (const [v, lab] of yTicks ?? (F.logy ? decadeTicks(F.y0, F.y1) : linTicks(F.y0, F.y1))) {
     g.append(el('line', { x1: F.ml, y1: F.py(v), x2: F.W - F.mr, y2: F.py(v), stroke: grid, 'stroke-width': 0.8 }));
-    g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 * fs() }, lab));
+    g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 * F.k }, lab));
   }
-  g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * fs() }, xl));
-  if (yl) g.append(el('text', { x: 14, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * fs(), transform: `rotate(-90 14 ${(F.mt + F.H - F.mb) / 2})` }, yl));
+  // Narrow, when asked: the x title sits at the right end, clear of a label drawn under the middle of the axis.
+  if (F.fit && xlRight) g.append(el('text', { x: F.W - F.mr, y: F.H - 8, 'text-anchor': 'end', fill: ink, 'font-size': 13 }, xl));
+  else g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * F.k }, xl));
+  if (yl) g.append(el('text', { x: 14, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * F.k, transform: `rotate(-90 14 ${(F.mt + F.H - F.mb) / 2})` }, yl));
 }
 const poly = (pts, F) => pts.filter(([, y]) => Number.isFinite(y)).map(([x, y]) => `${F.px(x).toFixed(2)},${F.py(y).toFixed(2)}`).join(' ');
 function legend(g, F, items) {
   const { bg } = colors(); let x = F.ml;
+  if (F.fit) { items.forEach(([color, text], i) => g.append(el('text', { x: 6, y: 14 + 15 * i, fill: color, 'font-size': 11, 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text))); return; }
   for (const [color, text, w] of items) { g.append(el('text', { x, y: 20, fill: color, 'font-size': 11.5 * fs(), 'font-weight': 700, 'paint-order': 'stroke', stroke: bg, 'stroke-width': 3 }, text)); x += w; }
 }
 const logSpace = (lo, hi, k) => Array.from({ length: k }, (_, i) => lo * (hi / lo) ** (i / (k - 1)));
@@ -204,7 +211,7 @@ function updateSpike() {
   let svg = $('moment'); clearSvg(svg);
   const ns = logSpace(1, SPIKE_N, 200), mom = ns.map(n => (Math.max(1, n)) ** (a * nu - b)), tail = ns.map(n => n ** -b);
   const all = [...mom, ...tail], lo = 10 ** Math.floor(Math.log10(Math.min(...all))), hi = 10 ** Math.ceil(Math.log10(Math.max(...all)) + 1e-9);
-  let F = frame(svg, 1, SPIKE_N, lo, hi === lo ? lo * 10 : hi, { logx: true, logy: true }), g = el('g');
+  let F = frame(svg, 1, SPIKE_N, lo, hi === lo ? lo * 10 : hi, { logx: true, logy: true, rows: 2 }), g = el('g');
   axes(g, F, 'n', '');
   F.body.append(el('polyline', { points: poly(ns.map((n, i) => [n, tail[i]]), F), fill: 'none', stroke: C.violet, 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
   F.body.append(el('polyline', { points: poly(ns.map((n, i) => [n, mom[i]]), F), fill: 'none', stroke: s < 0 ? C.mint : C.warm, 'stroke-width': 2.6 }));
@@ -214,16 +221,19 @@ function updateSpike() {
   // sample paths
   svg = $('paths'); clearSvg(svg);
   const rand = createUniform(seed), rows = Array.from({ length: PATH_ROWS }, () => { const u = rand(); return { u, last: spikeLastNonzero(b, u) }; });
-  F = frame(svg, 1, SPIKE_N, 0, PATH_ROWS, { logx: true, ml: 92 }); g = el('g');
+  F = frame(svg, 1, SPIKE_N, 0, PATH_ROWS, { logx: true, ml: 92, rows: 1 }); g = el('g');
   axes(g, F, 'n', '', { yTicks: [] });
   rows.forEach(({ u, last }, i) => {
     const y = F.py(PATH_ROWS - i - 0.5);
-    g.append(el('text', { x: F.ml - 6, y: y + 4, 'text-anchor': 'end', fill: C.ink, 'font-size': 10.5 * fs() }, `U = ${u.toFixed(3)}`));
+    g.append(el('text', { x: F.ml - 6, y: y + 4, 'text-anchor': 'end', fill: C.ink, 'font-size': F.fit ? 11 : 10.5 * fs() }, `U = ${u.toFixed(3)}`));
     if (last >= 1) {
       const end = Math.min(last, SPIKE_N);
       F.body.append(el('line', { x1: F.px(1), y1: y, x2: Math.max(F.px(end), F.px(1) + 3), y2: y, stroke: C.warm, 'stroke-width': 7, 'stroke-linecap': 'round' }));
-      g.append(el('text', { x: Math.min(Math.max(F.px(end), F.px(1)) + 8, F.W - F.mr - 4), y: y + 4, 'text-anchor': last > 3000 ? 'end' : 'start', fill: C.text, 'font-size': 10.5 * fs(), 'paint-order': 'stroke', stroke: C.bg, 'stroke-width': 3 }, last > SPIKE_N ? `last n = ${last} (off chart)` : `last n = ${last}`));
-    } else g.append(el('text', { x: F.px(1) + 6, y: y + 4, fill: C.faint, 'font-size': 10.5 * fs() }, 'X_n = 0 for all n'));
+      const label = last > SPIKE_N ? `last n = ${last} (off chart)` : `last n = ${last}`, lx = Math.min(Math.max(F.px(end), F.px(1)) + 8, F.W - F.mr - 4);
+      // Narrow: a label that would run past the plot's right edge is right-aligned at that edge instead.
+      const past = F.fit && last <= 3000 && lx + 6.2 * label.length > F.W - 2;
+      g.append(el('text', { x: past ? F.W - F.mr - 4 : lx, y: y + 4, 'text-anchor': last > 3000 || past ? 'end' : 'start', fill: C.text, 'font-size': F.fit ? 11 : 10.5 * fs(), 'paint-order': 'stroke', stroke: C.bg, 'stroke-width': 3 }, label));
+    } else g.append(el('text', { x: F.px(1) + 6, y: y + 4, fill: C.faint, 'font-size': F.fit ? 11 : 10.5 * fs() }, 'X_n = 0 for all n'));
   });
   legend(g, F, [[C.warm, 'X_n(ω) ≠ 0', 100]]);
   svg.append(F.defs, g, F.body);
@@ -261,7 +271,7 @@ function updateBC() {
 
   // raster
   let svg = $('raster'); clearSvg(svg);
-  let F = frame(svg, 1, N, 0, BC_SHOW, { logx: true, ml: 40 }), g = el('g');
+  let F = frame(svg, 1, N, 0, BC_SHOW, { logx: true, ml: 40, rows: 2 }), g = el('g');
   axes(g, F, 'n', 'ω', { yTicks: [[BC_SHOW, '1'], [0, String(BC_SHOW)]] });
   F.body.append(el('rect', { x: F.px(M), y: F.mt, width: F.px(N) - F.px(M), height: F.H - F.mt - F.mb, fill: C.violet, 'fill-opacity': 0.12 }));
   sim.slice(0, BC_SHOW).forEach((r, i) => {
@@ -277,7 +287,7 @@ function updateBC() {
   const cumP = new Float64Array(N + 1), cumS = new Float64Array(N + 1);
   for (let n = 1; n <= N; n++) { cumP[n] = cumP[n - 1] + c * n ** -alpha; cumS[n] = cumS[n - 1] + occ[n] / BC_ROWS; }
   const top = Math.max(cumP[N], cumS[N]) * 1.08 || 1;
-  F = frame(svg, 1, N, 0, top, { logx: true }); g = el('g');
+  F = frame(svg, 1, N, 0, top, { logx: true, rows: 2 }); g = el('g');
   axes(g, F, 'n', 'events up to n');
   const grid = [...new Set(logSpace(1, N, 160).map(Math.round))];
   F.body.append(el('polyline', { points: poly(grid.map(n => [n, cumP[n]]), F), fill: 'none', stroke: C.mint, 'stroke-width': 2.4 }));
@@ -307,7 +317,7 @@ function updateReflect() {
     : `At ε = ${eps.toFixed(2)} the gap probability is 0 because |X| < 1; take a smaller ε. Convergence in probability needs P(|X_n − X| > ε) → 0 for every ε > 0, and it fails for every ε < 2.`;
 
   let svg = $('rcdf'); clearSvg(svg);
-  let F = frame(svg, x0, x1, 0, 1), g = el('g');
+  let F = frame(svg, x0, x1, 0, 1, { rows: 2 }), g = el('g');
   axes(g, F, 'x', 'CDF');
   F.body.append(el('polyline', { points: poly(xs.map(x => [x, L.cdf(x)]), F), fill: 'none', stroke: C.mint, 'stroke-width': 3 }));
   F.body.append(el('polyline', { points: poly(xs.map(x => [x, 1 - L.cdf(-x)]), F), fill: 'none', stroke: C.warm, 'stroke-width': 2, 'stroke-dasharray': '7 5' }));
@@ -315,7 +325,7 @@ function updateReflect() {
   svg.append(F.defs, g, F.body);
 
   svg = $('rgap'); clearSvg(svg);
-  F = frame(svg, 0, 3, 0, 1); g = el('g');
+  F = frame(svg, 0, 3, 0, 1, { rows: 2 }); g = el('g');
   axes(g, F, 'ε', 'P(|X_n − X| > ε)');
   const es = Array.from({ length: 301 }, (_, i) => 0.0001 + 3 * i / 300);
   F.body.append(el('polyline', { points: poly(es.map(e => [e, reflectGap(name, e)]), F), fill: 'none', stroke: C.mint, 'stroke-width': 2.6 }));
@@ -338,8 +348,8 @@ function updateJump() {
 
   const svg = $('jump'); clearSvg(svg);
   const W = narrow() ? 440 : 880; svg.setAttribute('viewBox', `0 0 ${W} 400`);
-  const xn = c + dir / n, lo = c - 1.25, hi = c + 1.25, F = frame(svg, lo, hi, -0.08, 1.12, { W }), g = el('g');
-  axes(g, F, 'x', 'P(· < x)', { yTicks: [[0, '0'], [1, '1']] });
+  const xn = c + dir / n, lo = c - 1.25, hi = c + 1.25, F = frame(svg, lo, hi, -0.08, 1.12, { W, rows: 2 }), g = el('g');
+  axes(g, F, 'x', 'P(· < x)', { yTicks: [[0, '0'], [1, '1']], xlRight: true });
   F.body.append(el('line', { x1: F.px(c), y1: F.mt, x2: F.px(c), y2: F.H - F.mb, stroke: Cc.faint, 'stroke-width': 1, 'stroke-dasharray': '3 4' }));
   const step = (at, color, dash, width) => {
     const s = dash ? { 'stroke-dasharray': dash } : {};
@@ -350,7 +360,7 @@ function updateJump() {
   };
   if (xn >= lo && xn <= hi) step(xn, Cc.warm, null, 3);
   step(c, Cc.mint, '7 5', 2);
-  g.append(el('text', { x: F.px(c), y: F.H - F.mb + 30, 'text-anchor': 'middle', fill: Cc.text, 'font-size': 11 * fs() }, 'c'));
+  g.append(el('text', { x: F.px(c), y: F.H - F.mb + 30, 'text-anchor': 'middle', fill: Cc.text, 'font-size': 11 * F.k }, 'c'));
   legend(g, F, [[Cc.warm, `F_{X_n}, X_n = c ${dir > 0 ? '+' : '−'} 1/${n}`, 190], [Cc.mint, '- - limit F_X, X = c', 160]]);
   svg.append(F.defs, g, F.body);
 }
@@ -417,5 +427,6 @@ function init() {
 
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', () => { drawMap(); updateSpike(); updateBC(); updateReflect(); updateJump(); });
   updateSpike(); updateBC(); updateReflect(); updateJump();
+  onWidthChange(['moment', 'paths', 'raster', 'sums', 'rcdf', 'rgap', 'jump'].map($), () => { updateSpike(); updateBC(); updateReflect(); updateJump(); });
 }
 if (typeof document !== 'undefined') init();
