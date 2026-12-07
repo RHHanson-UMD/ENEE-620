@@ -4,4 +4,4 @@
 .practice-grid input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}.practice-grid input[aria-invalid="false"]{border-color:var(--mint);border-width:2px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:920px){.stats.eight{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.two-col{grid-template-columns:1fr}.practice-grid{grid-template-columns:1fr}.site-nav a:nth-child(n+3){display:none}}
+@media(max-width:620px){.two-col{grid-template-columns:1fr}.practice-grid{grid-template-columns:1fr}}
