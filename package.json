@@ -1,7 +1,16 @@
 {
-  "name":"enee-620-learning-lab",
-  "private":true,
-  "type":"module",
-  "scripts":{"test":"node --test test/*.test.js && python3 -m unittest discover -s test -p \"test_*.py\""},
-  "engines":{"node":">=20"}
+  "name": "enee-620-learning-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js && python3 -m unittest discover -s test -p \"test_*.py\"",
+    "test:browser": "playwright test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
 }
