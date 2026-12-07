@@ -4,3 +4,5 @@
 .plots.one{grid-template-columns:1fr}
 .stats strong.small{font-size:1rem;overflow-wrap:anywhere}
 @media(max-width:620px){.practice-grid{grid-template-columns:1fr}}
+.fig-scroll{overflow-x:auto;margin-top:8px}.fig-scroll:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.fig-scroll svg{min-width:700px;margin-top:0}

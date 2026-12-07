@@ -15,7 +15,7 @@ export const fmt = (v, d = 4) => (v == null || Number.isNaN(v) ? '—' : !Number
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const col = i => css(`--lt${i}`) || ['#e8eef7', '#8be6d9', '#f2c18c', '#b6a5fa'][i];
 const ink = () => css('--muted') || '#aab', line = () => css('--line') || '#333';
-const NARROW = '(max-width: 650px)';
+const NARROW = '(max-width: 900px)';
 const narrow = () => typeof matchMedia === 'function' && matchMedia(NARROW).matches;
 const fs = () => (narrow() ? 1.45 : 1);
 function el(name, attrs = {}, text) { const e = document.createElementNS(NS, name); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (text != null) e.textContent = text; return e; }
@@ -24,12 +24,13 @@ const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${
 /** Axes with optional log scales; tick labels given as [value, text] pairs. */
 function frame(svg, W, H, { x0, x1, y0, y1, logx = false, logy = false, xlabel = '', ylabel = '', xticks = [], yticks = [], l = 56 }) {
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 14, t = 14, b = 36, tx = v => (logx ? Math.log10(v) : v), ty = v => (logy ? Math.log10(v) : v);
+  const r = 14, t = 14, b = 36 * fs(), tx = v => (logx ? Math.log10(v) : v), ty = v => (logy ? Math.log10(v) : v);
   const px = x => l + (tx(x) - tx(x0)) / (tx(x1) - tx(x0)) * (W - l - r), py = y => t + (ty(y1) - ty(y)) / (ty(y1) - ty(y0)) * (H - t - b);
   const g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   for (const [v, s] of xticks) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, s));
-  for (const [v, s] of yticks) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s));
+  const gap = 15 * fs(); let lastY = -Infinity;
+  for (const [v, s] of [...yticks].sort((p, q) => py(q[0]) - py(p[0]))) { const y = py(v); if (Math.abs(lastY - y) < gap) continue; lastY = y; g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, s)); }
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: ink() }, ylabel));
   svg.append(g); return { g, px, py };
