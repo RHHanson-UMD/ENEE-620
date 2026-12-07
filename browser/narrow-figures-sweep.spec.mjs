@@ -25,7 +25,7 @@ const PRESETS='main [data-preset], main .preset-row button, main .presets button
 
 const settle=async page=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(200);};
 
-/** Every figure in <main>: small labels, overlapping pairs and the SVG's geometry. */
+/** Every figure in <main>: its small labels and overlapping pairs, and the page's horizontal overflow. */
 const measure=page=>page.evaluate(({MIN,TOL})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
@@ -38,9 +38,7 @@ const measure=page=>page.evaluate(({MIN,TOL})=>{
   const overlaps=[];
   for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i].r,b=labels[j].r;
    if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)overlaps.push(`"${labels[i].text}" × "${labels[j].text}"`);}
-  const min=labels.length?Math.min(...labels.map(l=>Math.min(l.size,l.h))):Infinity;
-  const vb=svg.viewBox&&svg.viewBox.baseVal?svg.viewBox.baseVal.width:0;
-  return {fig:name(svg),count:labels.length,small,overlaps,min,geom:`${name(svg)} vb ${Math.round(vb)} at ${Math.round(svg.getBoundingClientRect().width)}`};
+  return {fig:name(svg),small,overlaps};
  });
  return {figs,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
 },{MIN,TOL});
@@ -60,22 +58,19 @@ async function eachState(page,visit){
  }
 }
 
-/** All problems on one page at the current viewport, and the smallest label seen in any state. */
+/** All problems on one page at the current viewport, in every state. */
 async function sweep(page,file){
  await page.goto(file);await settle(page);
- const problems=[];let min=Infinity,overlaps=0,overflow=0,states=0;const geom=[];
+ const problems=[];
  await eachState(page,async state=>{
-  states++;const {figs,overflow:px}=await measure(page);
-  if(state==='default')geom.push(...figs.map(f=>f.geom));
+  const {figs,overflow:px}=await measure(page);
   for(const f of figs){
-   min=Math.min(min,f.min);overlaps+=f.overlaps.length;
    for(const s of f.small)problems.push(`${file} [${state}] ${f.fig}: label ${s} (below ${MIN} px)`);
    for(const o of f.overlaps)problems.push(`${file} [${state}] ${f.fig}: labels overlap ${o}`);
   }
-  overflow=Math.max(overflow,px);
   if(px>0)problems.push(`${file} [${state}]: page overflows by ${px} px`);
  });
- return {problems,min,overlaps,overflow,states,geom};
+ return {problems};
 }
 
 test('the sweep finds the pages with figures',()=>{
@@ -90,26 +85,3 @@ for(const file of PAGES){
   expect(problems,`${file}: ${problems.length} narrow-figure problem(s); first: ${problems[0]??''}`).toEqual([]);
  });
 }
-
-// TEMPORARY report (removed before review): per page, the smallest label at 375 and 1280 px across all states, the
-// figures' geometry and the distinct problems, printed as workflow annotations.
-test('REPORT narrow-figure minimums',async({page})=>{
- test.setTimeout(1_200_000);
- const lines=[];
- const squeeze=(problems,file)=>{const seen=new Map();for(const p of problems){const m=p.replace(file+' ','').match(/^\[(.*?)\] (.*)$/);const k=m?m[2]:p;if(!seen.has(k))seen.set(k,m?m[1]:'');}
-  return [...seen].map(([k,st])=>st==='default'?k:`${k} {${st.slice(0,30)}}`);};
- for(const file of PAGES){
-  await page.setViewportSize({width:1280,height:800});
-  const d=await sweep(page,file);
-  await page.setViewportSize({width:375,height:800});
-  const n=await sweep(page,file);
-  lines.push(`${file.replace('visualizations/','')} | 375 min ${n.min.toFixed(1)} ov ${n.overlaps} of ${n.overflow} st ${n.states} | 1280 min ${d.min.toFixed(1)} ov ${d.overlaps} | ${n.geom.join('; ')}`);
-  const sq=squeeze(n.problems,file);
-  for(const p of sq.slice(0,25))lines.push('  '+p);
-  if(sq.length>25)lines.push(`  … ${sq.length-25} more`);
-  for(const p of squeeze(d.problems,file).filter(p=>/overlap/.test(p)).slice(0,6))lines.push('  1280 '+p);
- }
- const esc=s=>s.replace(/%/g,'%25').replace(/\r/g,'').replace(/\n/g,'%0A');
- const chunks=[];let cur='';for(const l of lines){if((cur+l).length>3400){chunks.push(cur);cur='';}cur+=l.slice(0,300)+'\n';}if(cur)chunks.push(cur);
- chunks.slice(0,20).forEach((c,i)=>console.log(`::${i<10?'warning':'notice'} title=REPORT ${i+1}/${chunks.length}::${esc(c)}`));
-});
