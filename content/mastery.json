@@ -1,0 +1,354 @@
+{
+  "items": [
+    {
+      "lesson": "probability-spaces",
+      "id": "probability-spaces-1",
+      "text": "I can describe Ω, 𝒜 and P and state the axioms."
+    },
+    {
+      "lesson": "probability-spaces",
+      "id": "probability-spaces-2",
+      "text": "I can compute probabilities from point masses, and explain why only countably many points can carry positive mass."
+    },
+    {
+      "lesson": "probability-spaces",
+      "id": "probability-spaces-3",
+      "text": "I can use complements, monotonicity, inclusion–exclusion and the union bound."
+    },
+    {
+      "lesson": "sigma-fields-event-limits",
+      "id": "sigma-fields-event-limits-1",
+      "text": "I can decide whether a class of sets is a field or a σ-field."
+    },
+    {
+      "lesson": "sigma-fields-event-limits",
+      "id": "sigma-fields-event-limits-2",
+      "text": "I can read lim inf and lim sup of events pointwise."
+    },
+    {
+      "lesson": "sigma-fields-event-limits",
+      "id": "sigma-fields-event-limits-3",
+      "text": "I can use continuity of probability along a convergent sequence of events."
+    },
+    {
+      "lesson": "sigma-fields-event-limits",
+      "id": "sigma-fields-event-limits-4",
+      "text": "I can obtain probabilities of points and closed intervals from half-open intervals."
+    },
+    {
+      "lesson": "conditional-probability-bayes",
+      "id": "conditional-probability-bayes-1",
+      "text": "I can compute a conditional probability and check it is a probability."
+    },
+    {
+      "lesson": "conditional-probability-bayes",
+      "id": "conditional-probability-bayes-2",
+      "text": "I can test independence of two or three events."
+    },
+    {
+      "lesson": "conditional-probability-bayes",
+      "id": "conditional-probability-bayes-3",
+      "text": "I can apply total probability and Bayes over a partition."
+    },
+    {
+      "lesson": "distribution-functions",
+      "id": "distribution-functions-1",
+      "text": "I can state when a map is a random variable: {X < a} is an event for every a."
+    },
+    {
+      "lesson": "distribution-functions",
+      "id": "distribution-functions-2",
+      "text": "I can list the properties of a left-continuous CDF."
+    },
+    {
+      "lesson": "distribution-functions",
+      "id": "distribution-functions-3",
+      "text": "I can compute P(a ≤ X < b) and the other interval probabilities from a left-continuous CDF."
+    },
+    {
+      "lesson": "discrete-continuous-laws",
+      "id": "discrete-continuous-laws-1",
+      "text": "I can move between a pmf or pdf and its CDF."
+    },
+    {
+      "lesson": "discrete-continuous-laws",
+      "id": "discrete-continuous-laws-2",
+      "text": "I can split a CDF into its discrete and continuous parts."
+    },
+    {
+      "lesson": "expectation-simple-functions",
+      "id": "expectation-simple-functions-1",
+      "text": "I can compute the expectation of a simple random variable."
+    },
+    {
+      "lesson": "expectation-simple-functions",
+      "id": "expectation-simple-functions-2",
+      "text": "I can build E[X] of a non-negative X as a limit of staircases."
+    },
+    {
+      "lesson": "expectation-simple-functions",
+      "id": "expectation-simple-functions-3",
+      "text": "I can define E[X] for a signed X through X⁺ and X⁻."
+    },
+    {
+      "lesson": "joint-distributions",
+      "id": "joint-distributions-1",
+      "text": "I can read marginal CDFs as limits of a joint CDF."
+    },
+    {
+      "lesson": "joint-distributions",
+      "id": "joint-distributions-2",
+      "text": "I can compute a rectangle probability from four corner values of F."
+    },
+    {
+      "lesson": "joint-distributions",
+      "id": "joint-distributions-3",
+      "text": "I can explain why a law on a curve has no joint pdf."
+    },
+    {
+      "lesson": "change-of-variables",
+      "id": "change-of-variables-1",
+      "text": "I can find the law of Y = f(X) from preimages."
+    },
+    {
+      "lesson": "change-of-variables",
+      "id": "change-of-variables-2",
+      "text": "I can apply the Jacobian formula, summing over inverse branches when needed."
+    },
+    {
+      "lesson": "tail-bounds",
+      "id": "tail-bounds-1",
+      "text": "I can apply the generalized Markov bound and choose g."
+    },
+    {
+      "lesson": "tail-bounds",
+      "id": "tail-bounds-2",
+      "text": "I can apply the q-th moment and Chebyshev bounds."
+    },
+    {
+      "lesson": "tail-bounds",
+      "id": "tail-bounds-3",
+      "text": "I can optimize the Chernoff bound over s."
+    },
+    {
+      "lesson": "characteristic-functions",
+      "id": "characteristic-functions-1",
+      "text": "I can state the basic properties of a characteristic function."
+    },
+    {
+      "lesson": "characteristic-functions",
+      "id": "characteristic-functions-2",
+      "text": "I can read the first two moments from derivatives of φ at 0."
+    },
+    {
+      "lesson": "characteristic-functions",
+      "id": "characteristic-functions-3",
+      "text": "I can find the characteristic function of an affine map or of a sum of independent variables."
+    },
+    {
+      "lesson": "independent-random-vectors",
+      "id": "independent-random-vectors-1",
+      "text": "I can test independence by factoring a joint CDF, pmf or pdf."
+    },
+    {
+      "lesson": "independent-random-vectors",
+      "id": "independent-random-vectors-2",
+      "text": "I can tell pairwise from mutual independence."
+    },
+    {
+      "lesson": "independent-random-vectors",
+      "id": "independent-random-vectors-3",
+      "text": "I can use independence of functions and E[XY] = E[X]E[Y]."
+    },
+    {
+      "lesson": "uncorrelated-dependent",
+      "id": "uncorrelated-dependent-1",
+      "text": "I can explain why independence implies zero covariance, and when the converse holds."
+    },
+    {
+      "lesson": "uncorrelated-dependent",
+      "id": "uncorrelated-dependent-2",
+      "text": "I can prove dependence with one pair of sets."
+    },
+    {
+      "lesson": "conditioning-limits",
+      "id": "conditioning-limits-1",
+      "text": "I can define conditioning on a probability-zero event as a limit, and use f_XY/f_Y where f_Y > 0."
+    },
+    {
+      "lesson": "conditioning-limits",
+      "id": "conditioning-limits-2",
+      "text": "I can apply total probability and Bayes in density form."
+    },
+    {
+      "lesson": "conditioning-limits",
+      "id": "conditioning-limits-3",
+      "text": "I can find the density of a sum by conditioning."
+    },
+    {
+      "lesson": "conditional-independence",
+      "id": "conditional-independence-1",
+      "text": "I can check conditional independence of two events given a third."
+    },
+    {
+      "lesson": "conditional-independence",
+      "id": "conditional-independence-2",
+      "text": "I can check conditional independence of random variables by factorization."
+    },
+    {
+      "lesson": "conditional-independence",
+      "id": "conditional-independence-3",
+      "text": "I can apply the grouping property of a mutually independent family."
+    },
+    {
+      "lesson": "conditional-expectation-operator",
+      "id": "conditional-expectation-operator-1",
+      "text": "I can compute h(y) = E[X | Y = y] and form the random variable h(Y)."
+    },
+    {
+      "lesson": "conditional-expectation-operator",
+      "id": "conditional-expectation-operator-2",
+      "text": "I can explain why versions of h that differ on a null set give the same E[X | Y]."
+    },
+    {
+      "lesson": "conditional-expectation-operator",
+      "id": "conditional-expectation-operator-3",
+      "text": "I can read P(A | Y) as E[1_A | Y]."
+    },
+    {
+      "lesson": "conditional-expectation-identities",
+      "id": "conditional-expectation-identities-1",
+      "text": "I can apply linearity and unbiasedness of conditional expectation."
+    },
+    {
+      "lesson": "conditional-expectation-identities",
+      "id": "conditional-expectation-identities-2",
+      "text": "I can say why E[X] is the best constant estimator."
+    },
+    {
+      "lesson": "conditional-expectation-identities",
+      "id": "conditional-expectation-identities-3",
+      "text": "I can use independence to simplify E[X | Y]."
+    },
+    {
+      "lesson": "conditional-expectation-identities",
+      "id": "conditional-expectation-identities-4",
+      "text": "I can take out what is known in E[g(Y)X | Y]."
+    },
+    {
+      "lesson": "tower-smoothing",
+      "id": "tower-smoothing-1",
+      "text": "I can apply both orders of the tower property."
+    },
+    {
+      "lesson": "tower-smoothing",
+      "id": "tower-smoothing-2",
+      "text": "I can condition on (Y, Z) first and then pull out a known factor."
+    },
+    {
+      "lesson": "tower-smoothing",
+      "id": "tower-smoothing-3",
+      "text": "I can recognize when two observations give the same conditional expectation."
+    },
+    {
+      "lesson": "mmse-orthogonality",
+      "id": "mmse-orthogonality-1",
+      "text": "I can use the orthogonality principle to check a candidate for E[X | Y]."
+    },
+    {
+      "lesson": "mmse-orthogonality",
+      "id": "mmse-orthogonality-2",
+      "text": "I can explain why E[X | Y] has the smallest mean-square error."
+    },
+    {
+      "lesson": "mmse-orthogonality",
+      "id": "mmse-orthogonality-3",
+      "text": "I can compute the linear MMSE coefficients and their mean-square error."
+    },
+    {
+      "lesson": "joint-gaussian",
+      "id": "joint-gaussian-1",
+      "text": "I can state the projection definition of a Gaussian vector."
+    },
+    {
+      "lesson": "joint-gaussian",
+      "id": "joint-gaussian-2",
+      "text": "I can write the characteristic function of a Gaussian vector from μ and R."
+    },
+    {
+      "lesson": "joint-gaussian",
+      "id": "joint-gaussian-3",
+      "text": "I can find the law of AX + b for a Gaussian vector X."
+    },
+    {
+      "lesson": "joint-gaussian",
+      "id": "joint-gaussian-4",
+      "text": "I can write the Gaussian density when R is positive definite and say where X lives when R is singular."
+    },
+    {
+      "lesson": "gaussian-conditioning",
+      "id": "gaussian-conditioning-1",
+      "text": "I can compute E[X | Y = y] and the conditional variance for jointly Gaussian X and Y."
+    },
+    {
+      "lesson": "covariance-eigenbasis",
+      "id": "covariance-eigenbasis-1",
+      "text": "I can diagonalize a covariance matrix and read the axes of its probability ellipses."
+    },
+    {
+      "lesson": "covariance-eigenbasis",
+      "id": "covariance-eigenbasis-2",
+      "text": "I can decide from rank R whether a Gaussian vector has a joint density."
+    },
+    {
+      "lesson": "real-sequences-cauchy",
+      "id": "real-sequences-cauchy-1",
+      "text": "I can find N(ε) for a convergent real sequence."
+    },
+    {
+      "lesson": "real-sequences-cauchy",
+      "id": "real-sequences-cauchy-2",
+      "text": "I can compute lim sup and lim inf as limits of tail sup and inf."
+    },
+    {
+      "lesson": "real-sequences-cauchy",
+      "id": "real-sequences-cauchy-3",
+      "text": "I can apply the Cauchy criterion to a real sequence."
+    },
+    {
+      "lesson": "real-sequences-cauchy",
+      "id": "real-sequences-cauchy-4",
+      "text": "I can state a Cauchy-type criterion for each mode of convergence."
+    },
+    {
+      "lesson": "convergence-modes",
+      "id": "convergence-modes-1",
+      "text": "I can state the four modes of convergence."
+    },
+    {
+      "lesson": "convergence-modes",
+      "id": "convergence-modes-2",
+      "text": "I can say which implications between the modes hold and which fail."
+    },
+    {
+      "lesson": "convergence-modes",
+      "id": "convergence-modes-3",
+      "text": "I can apply both Borel–Cantelli lemmas and say why the second needs independence."
+    },
+    {
+      "lesson": "jensen-inequality",
+      "id": "jensen-inequality-1",
+      "text": "I can check convexity with the chord inequality."
+    },
+    {
+      "lesson": "jensen-inequality",
+      "id": "jensen-inequality-2",
+      "text": "I can apply Jensen's inequality and say when its gap vanishes."
+    },
+    {
+      "lesson": "jensen-inequality",
+      "id": "jensen-inequality-3",
+      "text": "I can derive E X² ≥ (EX)² and AM–GM from Jensen's inequality."
+    }
+  ]
+}

@@ -6,7 +6,11 @@
 //   - every lesson page: a "Builds on / Next" bar linking its neighbours in course-map order.
 // Lesson cards and reference entries are taken from the pages themselves, so the script only reorders them.
 // Run: node scripts/build-course-map.mjs   (--check verifies without writing; exit 1 if anything is stale)
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { buildNavigation } from './build-course-navigation.mjs';
+import { buildIndex } from './build-search-index.js';
 import { AREAS, SUBTOPICS, ALIASES } from '../site/visualizations/course-map.js';
 import { LESSONS } from '../site/visualizations/review-registry.js';
 
@@ -101,12 +105,17 @@ export function applyNav(html, slug) {
   return html.slice(0, m) + '  ' + block + '\n  ' + html.slice(m);
 }
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
-  const check = process.argv.includes('--check'), stale = [];
-  for (const [f, fn] of [['index.html', applyIndex], ['review.html', applyReview], ['reference.html', applyReference], ...SEQUENCE.map(slug => [`visualizations/${slug}.html`, h => applyNav(h, slug)])]) {
-    const before = read(f), after = fn(before);
-    if (after !== before) { stale.push(f); if (!check) writeFileSync(new URL(f, site), after); }
-  }
-  if (check && stale.length) { console.error('stale: ' + stale.join(', ')); process.exit(1); }
-  console.log(check ? 'course map pages are current' : `updated ${stale.length} file(s)`);
+export async function buildCourse(check=false) {
+  const root=fileURLToPath(site), walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+  const before=new Map(walk(root).filter(f=>f.endsWith('.html')).map(f=>[path.relative(root,f).split(path.sep).join('/'),readFileSync(f,'utf8')]));
+  const files=new Map(before);
+  for (const [f, fn] of [['index.html', applyIndex], ['review.html', applyReview], ['reference.html', applyReference], ...SEQUENCE.map(slug => [`visualizations/${slug}.html`, h => applyNav(h, slug)])]) files.set(f,fn(files.get(f)));
+  const generated=buildNavigation(files); generated.set('search-index.json',await buildIndex(root,generated));
+  const stale=[];
+  for(const [f,html]of generated){const previous=before.get(f)??(f==='search-index.json'?readFileSync(new URL(f,site),'utf8'):undefined);if(previous!==html){stale.push(f);if(!check)writeFileSync(new URL(f,site),html);}}
+  if(check&&stale.length)throw new Error('stale: '+stale.join(', '));
+  return stale;
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  buildCourse(process.argv.includes('--check')).then(stale=>console.log(`course pages current; ${stale.length} file(s) updated`)).catch(e=>{console.error(e.message);process.exitCode=1;});
 }

@@ -10,12 +10,8 @@
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
-  <header class="site-header"><div class="container nav-row">
-    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
-    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#blocks">Blocks</a><a href="#equivalent">Same info</a><a href="#practice">Practice</a></nav>
-    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
-  </div></header>
-  <main class="container lesson" id="main">
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html">ENEE 620 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#blocks">Blocks</a><a href="#equivalent">Same info</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / CONDITIONAL EXPECTATION</p>
     <h1>The tower property: projecting in two steps<span class="period">.</span></h1>
     <p class="lead">The smoothing property, also called the law of iterated conditioning, is rule 7 in the numbering of <a class="inline-link" href="./conditional-expectation-identities.html">the working rules</a>. Let Y ∈ ℝᵐ and let l: ℝᵐ → ℝᵖ be Borel, so l(Y) carries no more information than Y. It has two parts, and both end at E[X | l(Y)], with probability 1. First Y, then l(Y): averaging X over what Y reveals and then over what l(Y) reveals is the same as averaging over l(Y) at once, E[E[X | Y] | l(Y)] = E[X | l(Y)]. First l(Y), then Y: E[E[X | l(Y)] | Y] = E[X | l(Y)], because E[X | l(Y)] is already known once Y is. On a finite space both statements are visible: conditioning is averaging over blocks, and l(Y) has coarser blocks than Y.</p>
@@ -145,6 +141,6 @@
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./conditional-expectation-identities.html" rel="prev">Working rules for conditional expectation</a></span><span>Next: <a href="./mmse-orthogonality.html" rel="next">MMSE estimation and the orthogonality principle</a></span></nav><!-- /lesson-sequence -->
   </main>
-  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
+  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">All courses ↗</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
 </body>
 </html>
