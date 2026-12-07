@@ -17,7 +17,7 @@ test('every page has one uniform generated primary header and study-tools bar',(
  for(const [file,html]of pages){
   const blocks=[...html.matchAll(/<!-- site-nav -->([\s\S]*?)<!-- \/site-nav -->/g)];assert.equal(blocks.length,1,file);
   const block=blocks[0][1],primary=block.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)[1],tools=block.match(/<nav class="study-tools[^>]*>([\s\S]*?)<\/nav>/)[1];
-  assert.deepEqual(labels(primary),['Topics','Study guide','Resources','Search'],file);assert.deepEqual(labels(tools),['Mixed review','Reference sheet','Mastery checks'],file);
+  assert.deepEqual(labels(primary),['Topics','Study guide','Resources','Search','All courses'],file);assert.deepEqual(labels(tools),['Mixed review','Reference sheet','Mastery checks'],file);
   for(const [,href]of primary.matchAll(/href="([^"]+)"/g))assert.ok(!href.startsWith('#'),file);
   const normalized=block.replace(/ aria-current="page"/g,'').replace(/href="([^"]+)"/g,(_,href)=>`href="${new URL(href,'https://example.test/ENEE-620/'+file).href}"`);
   canonical??=normalized;assert.equal(normalized,canonical,file);
