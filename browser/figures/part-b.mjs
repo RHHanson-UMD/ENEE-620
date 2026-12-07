@@ -80,6 +80,15 @@ const PS_PE = sum(PS_E.map(i => PS_P[i - 1]));
 // Geometric count, P(N = k) = (1 − q)^{k−1} q: P(4 ≤ N ≤ 8) = (1 − q)³ − (1 − q)⁸, Σ_{k≤K} = 1 − (1 − q)^K.
 const PQ = (() => { const q = 0.4, K = 5; return { q, mid: (1 - q) ** 3 - (1 - q) ** 8, sumK: 1 - (1 - q) ** K, short: (1 - q) ** K }; })();
 
+// ---------------------------------------------------------------- power-spectral-density
+
+// R(τ) = P e^(−a|τ|) ↔ S(f) = 2aP/(a² + (2πf)²): S(0) = 2P/a; the area under S is P = R(0).
+const PSD_P = 2, PSD_A = 5, PSD_S0 = 2 * PSD_P / PSD_A;
+// AR(1) X[n] = aX[n−1] + W[n]: R[0] = σ²/(1 − a²) from R[0] = a²R[0] + σ²; S at ω = 0 is σ²/|1 − a|².
+const AR_A = 0.6, AR_S2 = 0.6, AR_R0 = AR_S2 / (1 - AR_A * AR_A), AR_S0 = AR_S2 / (1 - AR_A) ** 2;
+// Bandlimited white, N₀/2 = 0.25 per Hz on |f| ≤ 4: the band 1 ≤ |f| ≤ 3 has power 2 · 0.25 · 2 = 1 of the total 2.
+const BW_LEVEL = 0.25, BW_B = 4, BW_BAND = 2 * BW_LEVEL * (3 - 1), BW_TOTAL = 2 * BW_LEVEL * BW_B;
+
 // ---------------------------------------------------------------- process-models
 
 // iid uniform on [−1, 2]: P(X ≥ 0) = 2/3, so P(X₁..X_N ≥ 0) = (2/3)^N; F(a) = (a + 1)/3 on [−1, 2].
@@ -232,6 +241,29 @@ export const FIGURES_B = {
       input: [{ range: '#cq', value: PQ.q }, { select: '#cev', value: 'middle' }, { range: '#sk', value: 5 }],
       expect: { '#cq-value': fx(PQ.q, 2), '#c-P': fx(PQ.mid), '#c-max': fx(PQ.q), '#g-sum': fx(PQ.sumK, 6), '#g-short': sci(PQ.short) },
       reset: [{ click: 'section:has(#cq) [data-reset]' }, { click: 'section:has(#sk) [data-reset]' }],
+    },
+  ],
+  'visualizations/power-spectral-density.html': [
+    {
+      name: 'exponential family with a = 5: power, numerical area and S_X(0) = 2P/a',
+      readouts: ['#pa-value', '#s-power', '#s-int', '#s-zero', '#s-l1'],
+      input: [{ select: '#fam', value: 'exp' }, { range: '#pa', value: PSD_A }],
+      expect: { '#pa-value': String(PSD_A), '#s-power': fx(PSD_P), '#s-int': near(PSD_P, 1e-4), '#s-zero': fx(PSD_S0), '#s-l1': 'yes' },
+      reset: [{ click: 'section:has(#fam) [data-reset]' }],
+    },
+    {
+      name: 'AR(1) with a = 0.6, σ² = 0.6: R_X[0] and S_X at ω = 0 in closed form',
+      readouts: ['#ara-value', '#a-r0', '#a-s0'],
+      input: [{ range: '#ara', value: AR_A }],
+      expect: { '#ara-value': String(AR_A), '#a-r0': fx(AR_R0), '#a-s0': fx(AR_S0) },
+      reset: [{ click: 'section:has(#ara) [data-reset]' }],
+    },
+    {
+      name: 'bandlimited white noise: power in 1 ≤ |f| ≤ 3 Hz and its share',
+      readouts: ['#b-exact', '#b-num', '#b-total', '#b-share'],
+      input: [{ select: '#bfam', value: 'band' }],
+      expect: { '#b-exact': fx(BW_BAND), '#b-num': fx(BW_BAND), '#b-total': fx(BW_TOTAL), '#b-share': `${fx(100 * BW_BAND / BW_TOTAL, 1)}%` },
+      reset: [{ click: 'section:has(#bfam) [data-reset]' }],
     },
   ],
   'visualizations/process-models.html': [

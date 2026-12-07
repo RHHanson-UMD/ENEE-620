@@ -873,6 +873,46 @@
       }
     },
     {
+      "figure_id": "visualizations-power-spectral-density-html-svg-id-rplot",
+      "page": "visualizations/power-spectral-density.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/power-spectral-density.js; site/visualizations/psd-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-power-spectral-density-html-svg-id-splot",
+      "page": "visualizations/power-spectral-density.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/power-spectral-density.js; site/visualizations/psd-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-power-spectral-density-html-svg-id-arplot",
+      "page": "visualizations/power-spectral-density.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/power-spectral-density.js; site/visualizations/psd-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-power-spectral-density-html-svg-id-bandplot",
+      "page": "visualizations/power-spectral-density.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/power-spectral-density.js; site/visualizations/psd-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-probability-spaces-html-svg-id-splot",
       "page": "visualizations/probability-spaces.html",
       "basis": "original-computed",

@@ -153,6 +153,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convex means below every chord A supporting line at EX When the gap is zero Concave functions and the integrability hypothesis Three inequalities in one line each E X² ≥ (EX)² (E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1 AM–GM Misconceptions Measure a gap by hand Source and scope ENEE 620 / CONVEXITY"
     },
     {
+      "title": "Power spectral density of wide-sense stationary processes",
+      "url": "visualizations/power-spectral-density.html",
+      "area": "Random processes and limits",
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start What R_X must look like Three properties Why the third one matters S_X is the Fourier transform of R_X Power per hertz, and noise that is flat White noise, an idealisation Bandlimited white noise An AR(1) spectrum and an averaged periodogram The power in a band is an area Misconceptions Power, density and band po"
+    },
+    {
       "title": "Study guide",
       "url": "study-guide.html",
       "area": "Study tools",

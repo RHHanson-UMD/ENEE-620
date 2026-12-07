@@ -349,6 +349,21 @@
       "lesson": "jensen-inequality",
       "id": "jensen-inequality-3",
       "text": "I can derive E X² ≥ (EX)² and AM–GM from Jensen's inequality."
+    },
+    {
+      "lesson": "power-spectral-density",
+      "id": "power-spectral-density-1",
+      "text": "I can state the properties of a WSS autocorrelation: Hermitian symmetry, the maximum at lag 0 and nonnegative definiteness."
+    },
+    {
+      "lesson": "power-spectral-density",
+      "id": "power-spectral-density-2",
+      "text": "I can compute a PSD as the Fourier transform of R_X under a stated convention, and check that its area is the power R_X(0)."
+    },
+    {
+      "lesson": "power-spectral-density",
+      "id": "power-spectral-density-3",
+      "text": "I can find the power in a frequency band as an area under a two-sided S_X, including for white and bandlimited white noise."
     }
   ]
 }
