@@ -159,6 +159,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Sample means, an ε-band and Chebyshev's bound One path at a time What a finite simulation can show Same hypothesis, different conclusions The standardized sum against Φ The Cauchy law and infinite variance Standard Cauchy Pareto, index 1.5 Misconceptions Bound, approximate, size Source and scope ENEE 620 / LIMIT "
     },
     {
+      "title": "Power spectral density of wide-sense stationary processes",
+      "url": "visualizations/power-spectral-density.html",
+      "area": "Random processes and limits",
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start What R_X must look like Three properties Why the third one matters S_X is the Fourier transform of R_X Power per hertz, and noise that is flat White noise, an idealisation Bandlimited white noise An AR(1) spectrum and an averaged periodogram The power in a band is an area Misconceptions Power, density and band po"
+    },
+    {
       "title": "Markov chains: transitions, n-step laws and long-run behaviour",
       "url": "visualizations/markov-chains.html",
       "area": "Random processes and limits",

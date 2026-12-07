@@ -8,6 +8,10 @@
     {
       "page": "visualizations/markov-chains.html",
       "basis": "syllabus-open-sources"
+    },
+    {
+      "page": "visualizations/power-spectral-density.html",
+      "basis": "syllabus-open-sources"
     }
   ]
 }

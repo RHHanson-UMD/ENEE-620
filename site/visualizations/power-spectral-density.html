@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: the autocorrelation of a wide-sense stationary process, the power spectral density as its Fourier transform, the Wiener–Khinchin theorem, units, white and bandlimited white noise, an AR(1) spectrum against an averaged periodogram, and band power as an area.">
+  <title>Power spectral density of wide-sense stationary processes | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./power-spectral-density.css">
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./power-spectral-density.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#autocorrelation">Autocorrelation</a><a href="#spectrum">Spectrum</a><a href="#white">White noise</a><a href="#ar1">Discrete time</a><a href="#band">Band power</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+    <p class="kicker">ENEE 620 / RANDOM PROCESSES</p>
+    <h1>Power spectral density of wide-sense stationary processes<span class="period">.</span></h1>
+    <p class="lead">The autocorrelation R_X(τ) of a wide-sense stationary process says how strongly values τ apart are correlated. Its Fourier transform, the power spectral density S_X(f), says how the same power is spread over frequency. This page builds S_X from R_X for five families, checks that the area under S_X is the power R_X(0), compares a discrete-time spectrum with an averaged periodogram, and reads off the power in a frequency band as an area.</p>
+    <p class="context">An <strong>original illustration</strong>. The families, parameters, figures, simulations, examples and practice are independently authored; this is not an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>state the defining properties of the autocorrelation of a WSS process, in continuous and discrete time;</li>
+          <li>compute a PSD as the Fourier transform of R_X under a stated convention, and check that ∫ S_X(f) df = R_X(0);</li>
+          <li>state the Wiener–Khinchin theorem with its hypotheses, and say what replaces S_X when they fail;</li>
+          <li>use the units of S_X, the two-sided convention for white noise, and the sinc autocorrelation of bandlimited white noise;</li>
+          <li>find the power in a frequency band as an area under S_X.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Stationarity and the wide-sense definition (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/stationarity-ergodicity/">stationarity and ergodicity</a>).</li>
+          <li>Autocorrelation and its properties (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/autocorrelation/">autocorrelation</a>).</li>
+          <li>Continuous- and discrete-time Fourier transforms (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/fourier-transform/">Fourier transforms</a>); a summary of this topic: <a class="inline-link" href="https://rhhanson-umd.github.io/math/power-spectral-density/">power spectral density</a>.</li>
+          <li>Related lesson: <a class="inline-link" href="./process-models.html">random sequences</a>, for sample paths, finite-dimensional laws and stationarity.</li></ul></div>
+      </div>
+      <p class="fineprint" id="conventions"><strong>Conventions.</strong> X is complex-valued in general; the figures use real processes. R_X(τ) = E[X(t+τ)X(t)*]. Continuous time, f in Hz: S_X(f) = ∫ R_X(τ) e^{−j2πfτ} dτ and R_X(τ) = ∫ S_X(f) e^{j2πfτ} df, so the power is E|X(t)|² = R_X(0) = ∫ S_X(f) df. Discrete time, ω in rad/sample: S_X(e^{jω}) = Σₖ R_X[k] e^{−jωk} and R_X[k] = (1/2π) ∫_{−π}^{π} S_X(e^{jω}) e^{jωk} dω, so R_X[0] = (1/2π) ∫_{−π}^{π} S_X(e^{jω}) dω. Some references use ω in rad/s with a 1/2π in the inverse transform; this page uses f in Hz. S_X is two-sided (defined for negative f too); some references use the one-sided density 2S_X(f) on f ≥ 0, so white noise is N₀/2 here and N₀ there. The PSD is the transform of R_X, not of the autocovariance, so a nonzero mean μ shows up as a line |μ|²δ(f) at f = 0. U ⊥ V means U and V are uncorrelated, E[(U − EU)(V − EV)*] = 0; for zero-mean variables this is orthogonality, E[UV*] = 0. a.s. (almost surely) means with probability 1. sinc(x) = sin(πx)/(πx).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="ac-title" id="autocorrelation">
+      <span class="section-label">01 / AUTOCORRELATION</span><h2 id="ac-title">What R_X must look like</h2>
+      <p>A process X(t), t ∈ ℝ, is <strong>wide-sense stationary</strong> (WSS) if E|X(t)|² &lt; ∞ for every t, the mean E X(t) = μ does not depend on t, and E[X(t+τ)X(t)*] depends only on the lag τ. That function of τ is the autocorrelation R_X(τ). In discrete time the same definition with integer n and k gives R_X[k] = E[X[n+k]X[n]*].</p>
+      <div class="two-col">
+        <div><h3 class="mini-head">Three properties</h3><ul class="tight">
+          <li><strong>Hermitian symmetry:</strong> R_X(−τ) = R_X(τ)*. For a real process R_X is even.</li>
+          <li><strong>Largest at 0:</strong> |R_X(τ)| ≤ R_X(0) = E|X(t)|², by the Cauchy–Schwarz inequality. If R_X(τ₀) = R_X(0) for a real process, then E|X(t+τ₀) − X(t)|² = 2R_X(0) − 2R_X(τ₀) = 0, so X(t+τ₀) = X(t) a.s. for every t.</li>
+          <li><strong>Nonnegative definite:</strong> for every n, times t₁, …, tₙ and complex c₁, …, cₙ, Σᵢ Σₖ cᵢ cₖ* R_X(tᵢ − tₖ) = E|Σᵢ cᵢ X(tᵢ)|² ≥ 0.</li></ul></div>
+        <div><h3 class="mini-head">Why the third one matters</h3><p>Symmetry and a peak at 0 are not enough. The rectangle r(τ) = 1 for |τ| ≤ 1 and 0 otherwise is even and largest at 0, but its transform 2 sinc(2f) is negative near f = 0.7, so it is not the autocorrelation of any WSS process. The nonnegative-definite condition is exactly what makes the spectrum nonnegative (section 02).</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="spec-title" id="spectrum">
+      <span class="section-label">02 / THE SPECTRUM</span><h2 id="spec-title">S_X is the Fourier transform of R_X</h2>
+      <p>The <strong>power spectral density</strong> is S_X(f) = ∫ R_X(τ) e^{−j2πfτ} dτ, with the convention fixed above. Choose a family, move the sliders, and compare R_X(0) with the area under S_X.</p>
+      <p><strong>Wiener–Khinchin theorem.</strong> Let X be WSS with R_X continuous (equivalently, X is mean-square continuous) and ∫ |R_X(τ)| dτ &lt; ∞. Then S_X is continuous, real, nonnegative and integrable; R_X(τ) = ∫ S_X(f) e^{j2πfτ} df for every τ; and S_X(f) = lim_{T→∞} (1/T) E|∫₀ᵀ X(t) e^{−j2πft} dt|². In discrete time the hypothesis is Σₖ |R_X[k]| &lt; ∞, and S_X(e^{jω}) = lim_{N→∞} (1/N) E|Σ_{n=0}^{N−1} X[n] e^{−jωn}|². Without integrability, R_X is still the Fourier transform of a finite nonnegative measure on frequency, the <strong>spectral measure</strong>; a PSD function exists exactly when that measure has a density, and lines are written as weighted δ's.</p>
+      <p><strong>Nonnegativity.</strong> S_X(f) ≥ 0 for every f. Under the hypotheses above it follows from the limit formula, since each (1/T) E|…|² is ≥ 0. A second argument previews filtering: pass X through a narrow band-pass filter around f₀; the output is a WSS process whose power is about 2S_X(f₀) times the bandwidth, and a power cannot be negative. Making that precise needs the input–output relation for linear time-invariant filters, which belongs to the later lesson on filtering.</p>
+      <div class="controls">
+        <label for="fam" class="select-label">Autocorrelation family<select id="fam"><option value="exp" selected>Exponential: R_X(τ) = P e^(−a|τ|)</option><option value="dcos">Damped cosine: R_X(τ) = P e^(−a|τ|) cos(2πf₀τ)</option><option value="tri">Triangular: R_X(τ) = P (1 − |τ|/T)₊</option><option value="band">Bandlimited white: S_X(f) = P/(2B) for |f| ≤ B</option><option value="sine">Random-phase sinusoid: X(t) = A cos(2πf₀t + Θ)</option></select></label>
+        <label for="pP">Power P = R_X(0) <output id="pP-value" for="pP">2</output><input id="pP" type="range" min="0.5" max="4" step="0.1" value="2"></label>
+        <label for="pa">Decay rate a (s⁻¹) <output id="pa-value" for="pa">3</output><input id="pa" type="range" min="0.5" max="10" step="0.1" value="3"></label>
+        <label for="pf0">Frequency f₀ (Hz) <output id="pf0-value" for="pf0">2</output><input id="pf0" type="range" min="0" max="5" step="0.1" value="2"></label>
+        <label for="pT">Width T (s) <output id="pT-value" for="pT">1</output><input id="pT" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+        <label for="pB">Bandwidth B (Hz) <output id="pB-value" for="pB">2</output><input id="pB" type="range" min="0.5" max="5" step="0.1" value="2"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>Power R_X(0)</span><strong id="s-power">—</strong></div>
+        <div><span id="s-int-label">∫ S_X(f) df (numerical)</span><strong id="s-int">—</strong></div>
+        <div><span>S_X(0)</span><strong id="s-zero" class="small">—</strong></div>
+        <div><span>R_X integrable?</span><strong id="s-l1">—</strong></div>
+      </div>
+      <p class="status-message" id="s-status" role="status"></p>
+      <div class="plots">
+        <figure><figcaption><strong>Autocorrelation R_X(τ)</strong><span>τ in seconds. Ring: R_X(0), the power. For bandlimited white noise, dots mark the zeros at τ = k/(2B).</span></figcaption><svg id="rplot" viewBox="0 0 520 320" role="img" aria-labelledby="rplot-t"><title id="rplot-t">Autocorrelation of the chosen family</title></svg></figure>
+        <figure><figcaption><strong>Power spectral density S_X(f)</strong><span>f in Hz, two-sided. Shaded: the density. Arrows: spectral lines, with their weights.</span></figcaption><svg id="splot" viewBox="0 0 520 320" role="img" aria-labelledby="splot-t"><title id="splot-t">Power spectral density of the chosen family</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="white-title" id="white">
+      <span class="section-label">03 / UNITS AND WHITE NOISE</span><h2 id="white-title">Power per hertz, and noise that is flat</h2>
+      <p><strong>Units.</strong> If X is a voltage in volts, R_X(τ) is in V² and S_X(f) in V²/Hz: S_X is a <em>density</em>, power per hertz, and only its integrals over frequency are powers. Across a 1 Ω resistor these are watts and watts per hertz. A single frequency carries zero power unless S_X has a line there.</p>
+      <div class="two-col">
+        <div><h3 class="mini-head">White noise, an idealisation</h3><p>White noise W(t) has S_W(f) = N₀/2 for every f, so R_W(τ) = (N₀/2)δ(τ). Its total power ∫ S_W df is infinite, so W is not a WSS process in the sense of section 01: E|W(t)|² would have to be +∞. It is a model for noise whose spectrum is flat far beyond every bandwidth of interest, and it is meaningful only through what it produces after filtering or integration. In discrete time there is no such difficulty: R_W[k] = σ²δ[k] gives S_W(e^{jω}) = σ², a genuine process with power σ².</p></div>
+        <div><h3 class="mini-head">Bandlimited white noise</h3><p>Keep the flat level only on |f| ≤ B: S_X(f) = N₀/2 there and 0 outside. Then R_X(τ) = N₀B sinc(2Bτ), and the power is R_X(0) = N₀B. The zeros of the sinc at τ = k/(2B), k ≠ 0, say that samples taken 1/(2B) apart are uncorrelated: X(t) ⊥ X(t + k/(2B)). The sinc is not absolutely integrable, yet S_X is a perfectly good density: integrability of R_X is sufficient for a PSD, not necessary. Pick “bandlimited white” in section 02 to see both.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="ar-title" id="ar1">
+      <span class="section-label">04 / A DISCRETE-TIME EXAMPLE</span><h2 id="ar-title">An AR(1) spectrum and an averaged periodogram</h2>
+      <p>Let X[n] = aX[n−1] + W[n] with |a| &lt; 1, W white with zero mean and variance σ², and W[n] ⊥ X[m] for m &lt; n, started in steady state. Then R_X[k] = σ² a^{|k|}/(1 − a²), which is summable, and S_X(e^{jω}) = σ²/(1 − 2a cos ω + a²). The simulation draws one seeded Gaussian path of K·N samples, cuts it into K segments of length N, computes each segment's periodogram (1/N)|Σₙ x[n] e^{−jωₘn}|² at ωₘ = 2πm/N, and averages over segments. For finite N the mean of one periodogram is Σ_{|k|&lt;N} (1 − |k|/N) R_X[k] e^{−jωk}, a smoothed S_X that approaches S_X as N grows; its spread does not shrink with N, but averaging the periodograms of K segments, nearly uncorrelated when N is long compared with the decay of R_X, cuts the standard deviation by about 1/√K.</p>
+      <div class="controls">
+        <label for="ara">Coefficient a <output id="ara-value" for="ara">0.8</output><input id="ara" type="range" min="-0.9" max="0.9" step="0.05" value="0.8"></label>
+        <label for="ars">Noise variance σ² <output id="ars-value" for="ars">0.6</output><input id="ars" type="range" min="0.2" max="2" step="0.1" value="0.6"></label>
+        <label for="arn" class="select-label">Segment length N<select id="arn"><option value="32">32</option><option value="64" selected>64</option><option value="128">128</option></select></label>
+        <label for="ark">Segments averaged K <output id="ark-value" for="ark">16</output><input id="ark" type="range" min="1" max="64" step="1" value="16"></label>
+        <label for="arseed">Seed <output id="arseed-value" for="arseed">9</output><input id="arseed" type="range" min="1" max="99" step="1" value="9"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>R_X[0] = σ²/(1 − a²)</span><strong id="a-r0">—</strong></div>
+        <div><span>Mean of the averaged periodogram</span><strong id="a-ms">—</strong></div>
+        <div><span>S_X(e^{j0}) = σ²/(1 − a)²</span><strong id="a-s0">—</strong></div>
+        <div><span>Averaged periodogram at ω = 0</span><strong id="a-p0">—</strong></div>
+      </div>
+      <p class="status-message" id="a-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Closed-form S_X(e^{jω}) and the averaged periodogram</strong><span>ω in rad/sample on [−π, π]. Curve: σ²/(1 − 2a cos ω + a²). Dots: the averaged periodogram at ωₘ = 2πm/N. Dashed: R_X[0], the average height of the curve over [−π, π].</span></figcaption><svg id="arplot" viewBox="0 0 880 340" role="img" aria-labelledby="arplot-t"><title id="arplot-t">AR(1) power spectral density with an averaged periodogram</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="band-title" id="band">
+      <span class="section-label">05 / BAND POWER</span><h2 id="band-title">The power in a band is an area</h2>
+      <p>For a real process S_X is even, so the power in the band f₁ ≤ |f| ≤ f₂ is ∫ over both [f₁, f₂] and [−f₂, −f₁], that is 2∫_{f₁}^{f₂} S_X(f) df, plus the weight of any spectral line in the band. Over the whole axis the area is R_X(0).</p>
+      <div class="controls">
+        <label for="bfam" class="select-label">Spectrum<select id="bfam"><option value="exp" selected>Exponential, P = 2, a = 4 s⁻¹</option><option value="dcos">Damped cosine, P = 1.5, a = 1.5 s⁻¹, f₀ = 3 Hz</option><option value="band">Bandlimited white, N₀/2 = 0.25 per Hz, B = 4 Hz</option><option value="sine">Random-phase sinusoid, A = 2, f₀ = 2.5 Hz</option></select></label>
+        <label for="bf1">Lower edge f₁ (Hz) <output id="bf1-value" for="bf1">1</output><input id="bf1" type="range" min="0" max="10" step="0.1" value="1"></label>
+        <label for="bf2">Upper edge f₂ (Hz) <output id="bf2-value" for="bf2">3</output><input id="bf2" type="range" min="0" max="10" step="0.1" value="3"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>Band power (closed form)</span><strong id="b-exact">—</strong></div>
+        <div><span>Band power (numerical)</span><strong id="b-num">—</strong></div>
+        <div><span>Total power R_X(0)</span><strong id="b-total">—</strong></div>
+        <div><span>Share of the power</span><strong id="b-share">—</strong></div>
+      </div>
+      <p class="status-message" id="b-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>S_X(f) with the band shaded on both sides of 0</strong><span>f in Hz. Shaded: f₁ ≤ |f| ≤ f₂. Arrows: spectral lines; a line inside the band counts in full.</span></figcaption><svg id="bandplot" viewBox="0 0 880 320" role="img" aria-labelledby="bandplot-t"><title id="bandplot-t">Power spectral density with a shaded frequency band</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“S_X(f) is the power at frequency f.”</dt><dd>It is power per hertz. Powers come from areas; a single frequency carries power only if there is a spectral line there, as for the random-phase sinusoid.</dd>
+        <dt>“Any even function that peaks at 0 is an autocorrelation.”</dt><dd>It must also be nonnegative definite. The rectangle in section 01 fails: its transform dips below 0.</dd>
+        <dt>“White noise has power N₀/2.”</dt><dd>N₀/2 is the level of the density. The total power is infinite; bandlimited to B it is N₀B.</dd>
+        <dt>“The power between f₁ and f₂ is ∫_{f₁}^{f₂} S_X(f) df.”</dt><dd>With a two-sided S_X, a real process also has the mirror band at negative frequencies: the power is twice that integral.</dd>
+        <dt>“A longer record makes one periodogram converge to S_X.”</dt><dd>Its bias shrinks, but its spread at each frequency stays comparable to S_X itself. Set K = 1 in section 04 and change the seed; then raise K.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Power, density and band power</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-power" class="select-label">Power R_X(0)<input id="ans-power" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-s" class="select-label">PSD at the given frequency<input id="ans-s" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-band" class="select-label">Band power<input id="ans-band" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/" rel="noopener noreferrer">MIT OpenCourseWare 6.432, <em>Stochastic Processes, Detection, and Estimation</em></a> (CC BY-NC-SA), material on wide-sense stationary processes and their spectra; B. Hajek, <em>Random Processes for Engineers</em>, Cambridge University Press, 2015, the material on random processes in the frequency domain (free from the author).</p>
+      <p>The families, parameters, figures, the simulation, the misconceptions, the practice generator and all graphics are original. Not covered here: linear filtering of random processes and the relation S_Y = |H|²S_X, which belong to the later lesson on filtering and spectral estimation, and the general theory of spectral measures, which is only named.</p>
+    </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./limit-theorems.html" rel="prev">Laws of large numbers and the central limit theorem</a></span><span>Next: <a href="./markov-chains.html" rel="next">Markov chains: transitions, n-step laws and long-run behaviour</a></span></nav><!-- /lesson-sequence -->
+  </main>
+  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">All courses ↗</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
+</body>
+</html>

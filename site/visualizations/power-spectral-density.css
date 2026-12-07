@@ -1,0 +1,5 @@
+/* Power-spectral-density lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--sd0:#eef3fb;--sd1:#8be6d9;--sd2:#f2c18c;--sd3:#b6a5fa}
+[data-theme="light"]{--sd0:#1b2430;--sd1:#13695d;--sd2:#a05b16;--sd3:#6453a4}
+.controls input:disabled{opacity:.4}
+.stats strong.small{font-size:1rem;overflow-wrap:anywhere}
