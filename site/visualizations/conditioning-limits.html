@@ -10,12 +10,8 @@
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
-  <header class="site-header"><div class="container nav-row">
-    <a class="brand" href="../index.html"><span class="brand-mark">RH<span>.</span></span><span class="brand-label"><strong>ENEE 620</strong><small>Learning Lab</small></span></a>
-    <nav class="site-nav" aria-label="Primary"><a href="../index.html">Course home</a><a href="#experiment">Shrinking cells</a><a href="#convolution">Sums</a><a href="#practice">Practice</a></nav>
-    <div class="nav-actions"><button class="theme-button" id="theme-toggle" aria-label="Toggle theme" type="button">☾</button></div>
-  </div></header>
-  <main class="container lesson" id="main">
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><a class="brand" href="../index.html">ENEE 620 / Learning Lab</a><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#experiment">Shrinking cells</a><a href="#convolution">Sums</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / CONDITIONAL LAWS</p>
     <h1>Conditioning on a probability-zero event<span class="period">.</span></h1>
     <p class="lead">Given an event {Y ∈ B_y} with P(Y ∈ B_y) &gt; 0, the conditional law of X comes straight from the joint law: P_{X|Y}(B_x | B_y) = P(X ∈ B_x, Y ∈ B_y)/P(Y ∈ B_y). For a continuous Y, though, P(Y = y) = 0 for every y, and the product form P(X ∈ B_x, Y = y) = P(X ∈ B_x | Y = y)·P(Y = y) reads 0 = 0: it accepts any candidate. What does single out the conditional law is an integral condition, total probability over the values of Y. To reach it, condition on a small cell around y and let the cell shrink. Where f_Y(y) &gt; 0 and the joint density is continuous in y, the limit is the familiar f_XY(x, y)/f_Y(y). Then rebuild marginals from conditional slices, invert them with Bayes' formula, and add independent variables by conditioning.</p>

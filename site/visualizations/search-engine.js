@@ -74,3 +74,19 @@ export function writeState({ q, kind, chapter }) {
   if (q.trim()) p.set('q', q.trim()); if (kind) p.set('type', kind); if (chapter) p.set('chapter', chapter);
   const s = p.toString(); return s ? `?${s}` : '';
 }
+
+/** All course indexes use this compact public schema. Never accept off-site result URLs. */
+export const COURSE_BASES=['/ENEE-620/','/ENEE-630/','/ENEE-641/'];
+export function validIndex(data){return Boolean(data&&typeof data.course==='string'&&/^\/[A-Za-z0-9-]+\/$/.test(data.base)&&Array.isArray(data.entries)&&data.entries.every(e=>['title','url','area','text'].every(k=>typeof e[k]==='string')&&e.text.length<=400&&/^[a-z0-9./-]+(?:#[a-z0-9-]+)?$/i.test(e.url)&&!e.url.startsWith('/')&&!e.url.split(/[\/#]/).includes('..')));}
+export function mergeAndRank(indexes,query){
+ const records=[];
+ for(const data of indexes){if(!validIndex(data))continue;for(const entry of data.entries)records.push({...entry,course:data.course,url:data.base+entry.url});}
+ const qt=queryTokens(query);if(!qt.length)return [];
+ return records.map((r,order)=>{const title=tokens(r.title),body=tokens(r.area+' '+r.text);let score=0;for(const alternatives of qt){if(hit(alternatives,title))score+=4;else if(hit(alternatives,body))score+=1;else return null;}return {r,order,score};}).filter(Boolean).sort((a,b)=>b.score-a.score||a.order-b.order).map(x=>x.r);
+}
+export async function loadCourseIndexes(fetcher,{scope='course',hostname='rhhanson-umd.github.io'}={}){
+ const get=async url=>{const result=await fetcher(url);if(result?.ok===false)throw new Error('Unavailable');const data=typeof result?.json==='function'?await result.json():result;if(!validIndex(data))throw new Error('Invalid index');return data;};
+ const local=await get('./search-index.json');const indexes=[local];let missing=false;
+ if(scope==='all'&&hostname==='rhhanson-umd.github.io')for(const base of COURSE_BASES){if(base===local.base)continue;try{indexes.push(await get(base+'search-index.json'));}catch{missing=true;}}
+ return {indexes,note:scope==='all'&&hostname!=='rhhanson-umd.github.io'?'All courses searches only the local index in this preview.':missing?'Some courses could not be searched.':''};
+}

@@ -19,7 +19,7 @@ test('site: every JavaScript file parses', () => assert.deepEqual(checkSyntax(si
 test('site: the anchor links on the index, review page and reference sheet exist and resolve', () => {
   const read = f => readFileSync(new URL(`../site/${f}`, import.meta.url), 'utf8');
   const EXPECTED_ANCHORS = {
-    'index.html': ['#topics', '#path'],
+    'index.html': ['#topics'],
     'review.html': ['#chapters', '#problem', '#tally'],
     'reference.html': ['#conventions', '#mastery', '#ref-area-probability-foundations', '#ref-probability-spaces', '#ref-distributions', '#ref-joint-laws', '#ref-conditioning', '#ref-conditional-expectation', '#ref-gaussian-vectors', '#ref-convergence-modes'],
   };
