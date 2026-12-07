@@ -39,7 +39,7 @@ export const AREAS = [
     { id: 'limit-theorems', title: 'Laws of large numbers and the central limit theorem', line: 'Averages of independent variables and their limits.', source: OCW436, lessons: [], coming: true },
     { id: 'power-spectral-density', title: 'Power spectral density', line: 'Spectral representations, units and normalization.', source: OCW262, lessons: [], coming: true },
     { id: 'filtering-spectral-estimation', title: 'Filtering and spectral estimation', line: 'Time- and frequency-domain analysis.', source: OCW262, lessons: [], coming: true },
-    { id: 'markov-chains', title: 'Markov chains', line: 'Transition probabilities and long-run behaviour.', source: OCW262, lessons: [], coming: true },
+    { id: 'markov-chains', title: 'Markov chains', line: 'Transition probabilities and long-run behaviour.', source: OCW262, lessons: ['markov-chains'] },
   ] },
 ];
 

@@ -153,6 +153,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convex means below every chord A supporting line at EX When the gap is zero Concave functions and the integrability hypothesis Three inequalities in one line each E X² ≥ (EX)² (E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1 AM–GM Misconceptions Measure a gap by hand Source and scope ENEE 620 / CONVEXITY"
     },
     {
+      "title": "Markov chains: transitions, n-step laws and long-run behaviour",
+      "url": "visualizations/markov-chains.html",
+      "area": "Random processes and limits",
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start The Markov property and the transition matrix Edit a chain and watch π_n evolve Who can reach whom Stationary laws and convergence Without aperiodicity Without irreducibility Time averages along a sample path Misconceptions n-step and stationary probabilities Source and scope ENEE 620 / RANDOM PROCESSES"
+    },
+    {
       "title": "Study guide",
       "url": "study-guide.html",
       "area": "Study tools",

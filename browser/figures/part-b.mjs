@@ -137,6 +137,19 @@ const UA = (() => { const c = 1, s2 = 0.5 - Math.sin(2 * c) / (4 * c), s4 = 3 / 
 
 // ---------------------------------------------------------------- checks
 
+// ---------------------------------------------------------------- markov-chains
+
+// Chains copied from the page's preset labels and default matrix. π_n by plain loops over π_{n+1}(j) = Σ_i π_n(i) p_ij;
+// the three-state stationary law by the Markov chain tree theorem; the split chain's long-run law from state 1 by the
+// hand-derived absorption probability h = 0.3/(1 − 0.4) = ½ into {2, 3}, whose own stationary law is (5/9, 4/9).
+const MK3 = [[0.5, 0.3, 0.2], [0.2, 0.6, 0.2], [0.1, 0.3, 0.6]], MKA = [[0, 0.5, 0, 0.5], [0.7, 0, 0.3, 0], [0, 0.4, 0, 0.6], [0.2, 0, 0.8, 0]];
+const mkStep = (law, P) => P[0].map((_, j) => sum(law.map((x, i) => x * P[i][j])));
+const mkLaw = (P, n) => { let l = P.map((_, i) => (i ? 0 : 1)); for (let k = 0; k < n; k++) l = mkStep(l, P); return l; };
+const mkTree = P => { const w = [0, 1, 2].map(i => { const [j, k] = [0, 1, 2].filter(s => s !== i); return P[j][i] * P[k][i] + P[j][k] * P[k][i] + P[k][j] * P[j][i]; }); return w.map(x => x / sum(w)); };
+const tup = v => `(${v.map(x => fx(x)).join(', ')})`;
+const MK = (() => { const n = 3, pin = mkLaw(MK3, n), pi = mkTree(MK3); return { n, pin, pi, tv: sum(pin.map((x, i) => Math.abs(x - pi[i]))) / 2 }; })();
+const MK_SPLIT = { lim: [0, 5 / 18, 4 / 18, 1 / 2], laws: [[0, 5 / 9, 4 / 9, 0], [0, 0, 0, 1]] };
+
 export const FIGURES_B = {
   'visualizations/independent-random-vectors.html': [
     {
@@ -321,6 +334,43 @@ export const FIGURES_B = {
       input: [{ range: '#c', value: 1 }],
       expect: { '#c-value': '1.000', '#cov': fxa(0), '#corr': fxa(0), '#sqcov': near(UA.sqcov, 2e-4) },
       reset: [{ click: '#reset' }],
+    },
+  ],
+  'visualizations/markov-chains.html': [
+    {
+      name: 'three-state chain from state 1 at n = 3: π₃, the stationary law and their distance',
+      readouts: ['#cn-value', '#c-pin', '#c-pi', '#c-tv', '#k-summary'],
+      input: [{ range: '#cn', value: MK.n }],
+      expect: { '#cn-value': String(MK.n), '#c-pin': tup(MK.pin), '#c-pi': tup(MK.pi), '#c-tv': fx(MK.tv), '#k-summary': 'irreducible, aperiodic' },
+      reset: [{ click: 'section:has(#preset) [data-reset]' }],
+    },
+    {
+      name: 'alternating chain: period 2 and π₇ from state 1',
+      readouts: ['#cn-value', '#c-pin', '#k-count', '#k-summary'],
+      input: [{ select: '#preset', value: 'periodic4' }, { range: '#cn', value: 7 }],
+      expect: { '#cn-value': '7', '#c-pin': tup(mkLaw(MKA, 7)), '#k-count': '1', '#k-summary': 'irreducible, period 2' },
+      reset: [{ click: 'section:has(#preset) [data-reset]' }],
+    },
+    {
+      name: 'split chain: two stationary laws and the long-run law from state 1',
+      readouts: ['#c-pi', '#c-lim', '#k-summary'],
+      input: [{ select: '#preset', value: 'split4' }],
+      expect: { '#c-pi': `${MK_SPLIT.laws.map(tup).join(' or ')}, and their mixtures`, '#c-lim': tup(MK_SPLIT.lim), '#k-summary': 'reducible, 2 closed classes' },
+      reset: [{ click: 'section:has(#preset) [data-reset]' }],
+    },
+    {
+      name: 'an edited row that sums to 1.1 is flagged and blanks the readouts',
+      readouts: ['#rs1', '#c-pin'],
+      input: [{ fill: '#p12', value: 0.4 }],
+      expect: { '#rs1': '1.1', '#c-pin': '—', '#c-status': /Row 1 sums to 1\.1, not 1\./ },
+      reset: [{ click: 'section:has(#preset) [data-reset]' }],
+    },
+    {
+      name: 'a path of 5000 steps on the three-state chain: the stationary law it is compared with',
+      readouts: ['#sN-value', '#s-target'],
+      input: [{ range: '#sN', value: 5000 }],
+      expect: { '#sN-value': '5000', '#s-target': tup(MK.pi) },
+      reset: [{ click: 'section:has(#sN) [data-reset]' }],
     },
   ],
 };
