@@ -55,7 +55,7 @@ test('conventions are stated once, with the transform pair, the neutral line and
   assert.match(conv, /white noise is N₀\/2 here and N₀ there/); assert.match(conv, /U ⊥ V/); assert.match(conv, /a\.s\. \(almost surely\) means with probability 1/);
   assert.equal((html.match(/class="fineprint"/g) ?? []).length, 1);
   assert.match(html, /<strong>Wiener–Khinchin theorem\.<\/strong> Let X be WSS with R_X continuous[\s\S]*?∫ \|R_X\(τ\)\| dτ &lt; ∞/);
-  assert.match(html, /spectral measure/); assert.match(html, /later lesson on filtering/);
+  assert.match(html, /spectral measure/); assert.match(html, /<a class="inline-link" href="\.\/filtering-processes\.html">the later lesson on filtering<\/a>/);
   assert.match(html, /<main class="container lesson" id="main" data-basis="syllabus-open-sources">/);
 });
 

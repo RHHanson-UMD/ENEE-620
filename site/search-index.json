@@ -159,6 +159,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start What R_X must look like Three properties Why the third one matters S_X is the Fourier transform of R_X Power per hertz, and noise that is flat White noise, an idealisation Bandlimited white noise An AR(1) spectrum and an averaged periodogram The power in a band is an area Misconceptions Power, density and band po"
     },
     {
+      "title": "Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation",
+      "url": "visualizations/filtering-processes.html",
+      "area": "Random processes and limits",
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start A stable LTI filter keeps a WSS process WSS Mean and cross-correlation Output autocorrelation Why S_X ≥ 0: the band-pass argument, completed S_Y = |H|² S_X, one frequency at a time White noise through a filter, and the noise-equivalent bandwidth The output of white noise Noise-equivalent bandwidth An AR(1) is whi"
+    },
+    {
       "title": "Study guide",
       "url": "study-guide.html",
       "area": "Study tools",

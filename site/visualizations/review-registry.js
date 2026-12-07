@@ -28,6 +28,7 @@ import * as sequences from './sequences-engine.js';
 import * as conditioning from './conditioning-engine.js';
 import * as processes from './process-engine.js';
 import * as psd from './psd-engine.js';
+import * as filtering from './filter-engine.js';
 import { SUBTOPICS } from './course-map.js';
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
@@ -60,6 +61,7 @@ export const LESSONS = [
   { index: 19, slug: 'convergence-modes', chapter: 'convergence-modes', title: 'Modes of convergence: the map and its counterexamples', engine: convergence, note: "Decide whether X_n converges to the stated limit in each mode." },
   { index: 20, slug: 'jensen-inequality', chapter: 'convexity-jensen', title: "Jensen's inequality: the chord, the tangent and the gap", engine: jensen, note: "Give g(EX), E g(X) and the gap. Answers within 0.001 count." },
   { index: 26, slug: 'power-spectral-density', chapter: 'power-spectral-density', title: 'Power spectral density of wide-sense stationary processes', engine: psd, note: "Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine." },
+  { index: 27, slug: 'filtering-processes', chapter: 'filtering-spectral-estimation', title: 'Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation', engine: filtering, note: "Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine." },
 ];
 
 /** Review topics: the subtopics of the course map that have at least one review lesson, in course-map order.
