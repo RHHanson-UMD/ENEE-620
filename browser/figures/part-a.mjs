@@ -157,14 +157,14 @@ export const FIGURES_A = {
       readouts: ['#phi-u', '#phi-abs', '#phi-0'],
       input: [{ range: '#u', value: cfU }],
       expect: { '#phi-u': `${fixedU(cfRe, 3)} + ${fixedU(cfIm, 3)}i`, '#phi-abs': fixedU(cfAbs, 3), '#phi-0': '1.000' },
-      reset: null,
+      reset: [{ click: 'section:has(#u) [data-reset]' }],
     },
     {
       name: 'affine map mean a/λ + b',
       readouts: ['#a-mean'],
       input: [{ range: '#aa', value: 2 }],
       expect: { '#a-mean': fixedU(cfAffMean, 3) },
-      reset: null,
+      reset: [{ click: 'section:has(#aa) [data-reset]' }],
     },
   ],
   'visualizations/conditional-expectation-identities.html': [
@@ -178,7 +178,7 @@ export const FIGURES_A = {
         '#tv-within': near([ciWithin], 2e-5),
         '#tv-between': near([ciBetween], 2e-5),
       },
-      reset: null,
+      reset: [{ click: 'section:has(#claw) [data-reset]' }],
     },
   ],
   'visualizations/conditional-expectation-operator.html': [
@@ -192,7 +192,7 @@ export const FIGURES_A = {
         '#c-formula': 'h(y) = (1/3 + y/2)/(y + 1/2)',
         '#p-avg': near([ceTail(0.5)], 2e-4),
       },
-      reset: null,
+      reset: [{ click: 'section:has(#cmodel) [data-reset]' }],
     },
   ],
   'visualizations/conditional-independence.html': [
@@ -215,7 +215,7 @@ export const FIGURES_A = {
       readouts: ['#a-PA', '#a-total'],
       input: [{ fill: '#w-1', value: '7' }],
       expect: { '#a-PA': fixedU(bPA, 4), '#a-total': '1.000000' },
-      reset: null,
+      reset: [{ click: 'section:has(#w-1) [data-reset]' }],
     },
     {
       name: 'counts of product rules and complement gaps under δ',
@@ -225,7 +225,7 @@ export const FIGURES_A = {
         '#i-mutual': String(bMutual), '#i-pair': String(bPair),
         '#c-ef': fixedU(bGap.ef, 4), '#c-ecf': fixedU(bGap.ecf, 4), '#c-efc': fixedU(bGap.efc, 4), '#c-ecfc': fixedU(bGap.ecfc, 4),
       },
-      reset: null,
+      reset: [{ click: 'section:has(#in) [data-reset]' }],
     },
   ],
   'visualizations/conditioning-limits.html': [
@@ -277,14 +277,14 @@ export const FIGURES_A = {
       readouts: ['#f-jump', '#f-p', '#f-slope', '#f-f'],
       input: [{ range: '#fx', value: 3 }],
       expect: { '#f-jump': fixedU(dlP3, 4), '#f-p': fixedU(dlP3, 4), '#f-slope': near([dlF3], 2e-4), '#f-f': fixedU(dlF3, 4) },
-      reset: null,
+      reset: [{ click: 'section:has(#fx) [data-reset]' }],
     },
     {
       name: 'Cantor construction at level 5',
       readouts: ['#k-pieces', '#k-len', '#k-height'],
       input: [{ range: '#cn', value: dlN }],
       expect: { '#k-pieces': String(dlPieces), '#k-len': fixedU(dlLen, 4), '#k-height': fixedU(dlHeight, 2) },
-      reset: null,
+      reset: [{ click: 'section:has(#cn) [data-reset]' }],
     },
   ],
   'visualizations/distribution-functions.html': [
@@ -293,7 +293,7 @@ export const FIGURES_A = {
       readouts: ['#c-lt', '#c-le', '#c-jump'],
       input: [{ select: '#claw', value: 'weibull' }, { range: '#ca', value: 1 }],
       expect: { '#c-lt': fixedU(dfF1, 4), '#c-le': fixedU(dfF1, 4), '#c-jump': '0.0000' },
-      reset: null,
+      reset: [{ click: 'section:has(#claw) [data-reset]' }],
     },
     {
       name: 'jumps larger than 1/100 for masses 2^(−k) at 1/k',
@@ -303,7 +303,7 @@ export const FIGURES_A = {
         '#jn-value': String(dfN), '#j-count': String(dfCount), '#j-bound': `fewer than ${dfN}`,
         '#j-where': Array.from({ length: dfCount }, (_, i) => (i === 0 ? '1' : `1/${i + 1}`)).join(', '),
       },
-      reset: null,
+      reset: [{ click: 'section:has(#jn) [data-reset]' }],
     },
   ],
   'visualizations/expectation-simple-functions.html': [
@@ -315,7 +315,7 @@ export const FIGURES_A = {
         '#en': fixedU(esEn, 4), '#ex': fixedU(esEX, 4), '#gap': fixedU(esEX - esEn, 4),
         '#nvals': `${esVals} (bound ${esBound})`,
       },
-      reset: null,
+      reset: [{ click: 'section:has(#n) [data-reset]' }],
     },
   ],
   'visualizations/gaussian-conditioning.html': [

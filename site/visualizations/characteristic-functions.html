@@ -6,7 +6,7 @@
   <title>Characteristic functions: affine maps, sums and moments | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./characteristic-functions.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./characteristic-functions.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./characteristic-functions.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -57,7 +57,7 @@
         <label for="pp" data-law="binomial">p <output id="pp-value" for="pp">0.35</output><input id="pp" type="range" min="0.05" max="0.95" step="0.05" value="0.35"></label>
         <label for="pgam" data-law="cauchy">Scale γ <output id="pgam-value" for="pgam">1</output><input id="pgam" type="range" min="0.2" max="3" step="0.1" value="1"></label>
         <label for="u">Argument u <output id="u-value" for="u">1.2</output><input id="u" type="range" min="-12" max="12" step="0.05" value="1.2"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <p id="law-error" class="status-message" role="status"></p>
       <div class="stats">
         <div><span>φ_X(u)</span><strong id="phi-u">—</strong></div>
@@ -76,7 +76,7 @@
       <p>When E|X|^k &lt; ∞, φ_X can be differentiated k times and E[X^k] = i^{−k}φ_X^{(k)}(0). So E[X] = φ′(0)/i and E[X²] = −φ″(0). <em>Heuristic, not a proof:</em> expand e^{iuX} = Σ_l (iuX)^l/l! and take expectations term by term to get φ_X(u) ≈ Σ_l i^l E[X^l] u^l/l!; matching Taylor coefficients at u = 0 gives the formula. Exchanging the sum and the expectation needs justification; the statement with E|X|^k &lt; ∞ above is the rigorous version. The readouts estimate the derivatives by central differences with step h and compare them with the exact moments. Choose the Cauchy law to see what happens without a mean: φ(u) = e^{−γ|u|} has a kink at 0, and the slopes from the left and right disagree however small h is.</p>
       <div class="controls">
         <label for="hexp">Step h = 10^x, with x <output id="hexp-value" for="hexp">−2</output><input id="hexp" type="range" min="-4" max="-0.3" step="0.1" value="-2"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <p class="fineprint"><strong>Mixed moments.</strong> For a vector <span class="ul">X</span> the mixed moment of order l = l₁ + ⋯ + lₙ is E[X₁^{l₁}⋯Xₙ^{lₙ}]. When E‖<span class="ul">X</span>‖^l &lt; ∞ it equals i^{−l} ∂^l φ_X/∂u₁^{l₁}⋯∂uₙ^{lₙ} at <span class="ul">u</span> = <span class="ul">0</span>.</p>
       <div class="actions"><button type="button" id="to-cauchy" class="lesson-button secondary">Switch to the Cauchy law</button></div>
       <div class="stats">
@@ -96,7 +96,7 @@
       <div class="controls">
         <label for="aa">Scale a <output id="aa-value" for="aa">−1.5</output><input id="aa" type="range" min="-3" max="3" step="0.1" value="-1.5"></label>
         <label for="ab">Shift b <output id="ab-value" for="ab">1</output><input id="ab" type="range" min="-3" max="3" step="0.1" value="1"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>E[Y] = aE[X] + b</span><strong id="a-mean">—</strong></div>
         <div><span>Largest gap, formula against draws</span><strong id="a-gap">—</strong></div>
@@ -114,7 +114,7 @@
         <label for="sang">Direction of a (degrees) <output id="sang-value" for="sang">30</output><input id="sang" type="range" min="0" max="180" step="1" value="30"></label>
         <label for="slen">Length of a <output id="slen-value" for="slen">1</output><input id="slen" type="range" min="0.3" max="2" step="0.1" value="1"></label>
         <label for="sb">Shift b <output id="sb-value" for="sb">0</output><input id="sb" type="range" min="-2" max="2" step="0.1" value="0"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>a = (a₁, a₂)</span><strong id="s-a">—</strong></div>
         <div><span>E[Y] and Var Y</span><strong id="s-mv">—</strong></div>
@@ -135,7 +135,7 @@
         <label for="sumx" class="select-label">X<select id="sumx"><option value="exponential" selected>Exponential, λ = 1.5</option><option value="laplace">Laplace, β = 0.8</option><option value="uniform">Uniform on [−1, 1]</option><option value="binomial">Sum of 6 Bernoulli(0.35)</option></select></label>
         <label for="sumy" class="select-label">Y<select id="sumy"><option value="exponential">Exponential, λ = 1.5</option><option value="laplace">Laplace, β = 0.8</option><option value="uniform" selected>Uniform on [−1, 1]</option><option value="binomial">Sum of 6 Bernoulli(0.35)</option></select></label>
         <label for="sumseed">Random seed<input id="sumseed" type="number" min="0" max="4294967295" step="1" value="21" inputmode="numeric"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <p id="sum-error" class="status-message" role="status"></p>
       <div class="stats">
         <div><span>Draws of X + Y</span><strong id="sum-n">—</strong></div>

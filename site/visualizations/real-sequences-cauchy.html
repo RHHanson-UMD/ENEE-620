@@ -6,7 +6,7 @@
   <title>Real sequences, lim sup, lim inf and Cauchy criteria | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./real-sequences-cauchy.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./real-sequences-cauchy.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./real-sequences-cauchy.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -42,7 +42,7 @@
       <div class="controls">
         <label for="eseq" class="select-label">Sequence<select id="eseq"><option value="decay" selected>xₙ = 2 + (−1)ⁿ·3/√n: oscillation with decaying amplitude</option><option value="rise">xₙ = 3 − 4/(n + 1): increasing and bounded</option><option value="fall">xₙ = 1 + 5/(n + 2): decreasing and bounded</option><option value="log">xₙ = ln n: increasing and unbounded</option></select></label>
         <label for="eL">ε = 10^v, v <output id="eL-value" for="eL">−1</output><input id="eL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Limit L</span><strong id="e-lim">—</strong></div>
         <div><span>ε</span><strong id="e-eps">—</strong></div>
@@ -59,7 +59,7 @@
         <label for="cseq" class="select-label">Sequence<select id="cseq"><option value="alt" selected>sₙ = 1 − 1/2 + 1/3 − … ± 1/n: converges (to ln 2)</option><option value="harm">Hₙ = 1 + 1/2 + … + 1/n: gaps shrink, but it diverges</option><option value="drift">xₙ = sin √n: gaps shrink, but it keeps wandering</option></select></label>
         <label for="cL">ε = 10^v, v <output id="cL-value" for="cL">−1</output><input id="cL" type="range" min="-1.5" max="0" step="0.05" value="-1"></label>
         <label for="cn">n <output id="cn-value" for="cn">10</output><input id="cn" type="range" min="1" max="60" step="1" value="10"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>|x_{n+1} − xₙ|</span><strong id="c-step">—</strong></div>
         <div><span>sup_{k≥1} |x_{n+k} − xₙ|</span><strong id="c-sup">—</strong></div>
@@ -91,7 +91,7 @@
       <p>For sets, lim sup Aₙ = ∩ₙ ∪_{k≥n} A_k is the set of points in infinitely many Aₙ, and lim inf Aₙ = ∪ₙ ∩_{k≥n} A_k is the set of points in all but finitely many. For a fixed point ω, the indicators 1_{Aₙ}(ω) form a 0–1 sequence, and lim sup 1_{Aₙ}(ω) = 1_{lim sup Aₙ}(ω), lim inf 1_{Aₙ}(ω) = 1_{lim inf Aₙ}(ω). Here Aₙ = [0, aₙ) ⊂ [0, 1) with aₙ = 0.5 + 0.3 sin n. The values sin n come arbitrarily close to 1 and to −1 infinitely often but never reach them, so lim sup Aₙ = [0, 0.8) and lim inf Aₙ = [0, 0.2]: the point 0.8 is in no Aₙ, while 0.2 is in every Aₙ.</p>
       <div class="controls">
         <label for="om">Point ω <output id="om-value" for="om">0.5</output><input id="om" type="range" min="0" max="1" step="0.01" value="0.5"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>lim sup 1_{Aₙ}(ω)</span><strong id="i-sup">—</strong></div>
         <div><span>Fraction of n ≤ 200 000 with ω ∈ Aₙ</span><strong id="i-frac">—</strong></div>
@@ -108,7 +108,7 @@
       <div class="controls">
         <label for="qp">Weight exponent p <output id="qp-value" for="qp">0.75</output><input id="qp" type="range" min="0.3" max="1.5" step="0.05" value="0.75"></label>
         <label for="qn">n <output id="qn-value" for="qn">20</output><input id="qn" type="range" min="1" max="200" step="1" value="20"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>Σ_{t≥1} t^{−2p}</span><strong id="q-sum">—</strong></div>
         <div><span>sup_{k≥1} E|X_{n+k} − Xₙ|²</span><strong id="q-sup">—</strong></div>

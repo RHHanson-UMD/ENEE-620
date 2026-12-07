@@ -6,7 +6,7 @@
   <title>Conditioning, independence and Bayes' rule | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./conditional-probability-bayes.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./conditional-probability-bayes.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./conditional-probability-bayes.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -39,7 +39,7 @@
       <p class="fineprint"><strong>Why P(· | A) is a probability measure.</strong> (P1) P(B | A) = P(A ∩ B)/P(A) ≥ 0. (P2) P(Ω | A) = P(A)/P(A) = 1. (P3) and (P4) If B₁, B₂, … are disjoint, so are A ∩ B₁, A ∩ B₂, …, and their union is A ∩ (∪ᵢ Bᵢ); dividing the additivity of P by P(A) gives P(∪ᵢ Bᵢ | A) = Σᵢ P(Bᵢ | A).</p>
       <div class="controls">
         <label for="aev" class="select-label">Event A<select id="aev"><option value="low" selected>A = {ω₁, ω₂, ω₃, ω₄}</option><option value="spread">A = {ω₂, ω₅, ω₇}</option><option value="most">A = {ω₁, ω₃, ω₄, ω₅, ω₆, ω₈}</option></select></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <fieldset class="omega-values"><legend>Weights</legend>
         <label for="w-1">ω₁<input id="w-1" inputmode="decimal" autocomplete="off" value="3"></label>
         <label for="w-2">ω₂<input id="w-2" inputmode="decimal" autocomplete="off" value="1"></label>
@@ -77,7 +77,7 @@
         <label for="ipe">P(E) <output id="ipe-value" for="ipe">0.30</output><input id="ipe" type="range" min="0.05" max="0.95" step="0.05" value="0.3"></label>
         <label for="ipf">P(F) <output id="ipf-value" for="ipf">0.60</output><input id="ipf" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>
         <label for="idelta">Coupling δ <output id="idelta-value" for="idelta">0.000</output><input id="idelta" type="range" min="-0.1" max="0.1" step="0.005" value="0"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>(E, F)</span><strong id="c-ef">—</strong></div>
         <div><span>(Eᶜ, F)</span><strong id="c-ecf">—</strong></div>
@@ -95,7 +95,7 @@
         <label for="bl1"><span id="bl1-name">P(E | B₁)</span> <output id="bl1-value" for="bl1">0.020</output><input id="bl1" type="range" min="0" max="1" step="0.005" value="0.02"></label>
         <label for="bl2"><span id="bl2-name">P(E | B₂)</span> <output id="bl2-value" for="bl2">0.050</output><input id="bl2" type="range" min="0" max="1" step="0.005" value="0.05"></label>
         <label for="bl3"><span id="bl3-name">P(E | B₃)</span> <output id="bl3-value" for="bl3">0.110</output><input id="bl3" type="range" min="0" max="1" step="0.005" value="0.11"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>P(E)</span><strong id="b-total">—</strong></div>
         <div><span>Priors</span><strong id="b-prior">—</strong></div>

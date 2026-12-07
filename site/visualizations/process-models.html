@@ -6,7 +6,7 @@
   <title>Random sequences: sample paths and finite-dimensional laws | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./process-models.css">
-  <script src="../assets/course.js" defer></script><script type="module" src="./process-models.js"></script>
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./process-models.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
@@ -56,7 +56,7 @@
         <label for="pw">Outcome ω (path number) <output id="pw-value" for="pw">3</output><input id="pw" type="range" min="1" max="30" step="1" value="3"></label>
         <label for="pt">Time t <output id="pt-value" for="pt">20</output><input id="pt" type="range" min="1" max="60" step="1" value="20"></label>
         <label for="pseed" class="select-label">Seed<input id="pseed" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <p class="status-message" id="p-error" role="status"></p>
       <div class="stats">
         <div><span>X(ω, t) for the chosen ω and t</span><strong id="p-val">—</strong></div>
@@ -77,7 +77,7 @@
         <label for="fa1">a₁ <output id="fa1-value" for="fa1">0.5</output><input id="fa1" type="range" min="-3" max="3" step="0.1" value="0.5"></label>
         <label for="fa2">a₂ <output id="fa2-value" for="fa2">0.2</output><input id="fa2" type="range" min="-3" max="3" step="0.1" value="0.2"></label>
         <label for="fa3">a₃ <output id="fa3-value" for="fa3">1</output><input id="fa3" type="range" min="-3" max="3" step="0.1" value="1"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>F⁽ᵏ⁾(a₁, …, a_k)</span><strong id="f-k">—</strong></div>
         <div><span>Monte Carlo, 20 000 paths</span><strong id="f-mc">—</strong></div>
@@ -95,7 +95,7 @@
       <div class="controls">
         <label for="wstep" class="select-label">Step law<select id="wstep"><option value="coin" selected>Steps ±1 with probability ½ each</option><option value="uniform">Steps uniform on [−1.5, 1.5]</option></select></label>
         <label for="wn">Length n <output id="wn-value" for="wn">5</output><input id="wn" type="range" min="2" max="8" step="1" value="5"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>var(Z)</span><strong id="w-var">—</strong></div>
         <div><span>Largest |sample − exact| entry</span><strong id="w-err">—</strong></div>
@@ -110,7 +110,7 @@
       <div class="controls">
         <label for="aset" class="select-label">Sequence<select id="aset"><option value="iid">Independent, each uniform on [−1, 2]</option><option value="drift" selected>Independent Gaussians with means 1 + t/2, unit variance</option><option value="telegraph">The telegraph signal above</option></select></label>
         <label for="aN">N <output id="aN-value" for="aN">10</output><input id="aN" type="range" min="1" max="40" step="1" value="10"></label>
-      </div>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
         <div><span>P(X₁ ≥ 0, …, X_N ≥ 0)</span><strong id="a-pN">—</strong></div>
         <div><span>P(X_t ≥ 0 for every t)</span><strong id="a-lim">—</strong></div>
