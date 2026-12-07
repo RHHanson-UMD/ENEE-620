@@ -673,6 +673,46 @@
       }
     },
     {
+      "figure_id": "visualizations-limit-theorems-html-svg-id-wpaths",
+      "page": "visualizations/limit-theorems.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/limit-theorems.js; site/visualizations/limit-theorems-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-limit-theorems-html-svg-id-wfrac",
+      "page": "visualizations/limit-theorems.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/limit-theorems.js; site/visualizations/limit-theorems-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-limit-theorems-html-svg-id-cplot",
+      "page": "visualizations/limit-theorems.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/limit-theorems.js; site/visualizations/limit-theorems-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-limit-theorems-html-svg-id-fplot",
+      "page": "visualizations/limit-theorems.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/limit-theorems.js; site/visualizations/limit-theorems-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-joint-distributions-html-svg-id-jheat",
       "page": "visualizations/joint-distributions.html",
       "basis": "original-computed",
@@ -1199,6 +1239,56 @@
       "generator": "site/visualizations/uncorrelated-dependent.js; site/visualizations/dependence-engine.js",
       "reviewed": {
         "date": "2026-12-06",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-diagram",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-lawplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-tvplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-pathplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
+      "figure_id": "visualizations-markov-chains-html-svg-id-occplot",
+      "page": "visualizations/markov-chains.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/markov-chains.js; site/visualizations/markov-engine.js",
+      "reviewed": {
+        "date": "2026-12-07",
         "by": "Claude Code inventory; owner confirmation pending"
       }
     }
