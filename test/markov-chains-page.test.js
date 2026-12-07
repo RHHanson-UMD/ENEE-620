@@ -62,7 +62,7 @@ test('conventions, statements, sources and scope are stated neutrally', () => {
   assert.match(html, /<main class="container lesson" id="main" data-basis="syllabus-open-sources">/);
   assert.match(html, /Convergence theorem<\/strong> \(stated, not proved here\)\. Let the chain be finite, irreducible and aperiodic/);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-262-discrete-stochastic-processes-spring-2011\/" rel="noopener noreferrer"/);
-  assert.match(html, /<a class="inline-link" href="https:\/\/stats\.libretexts\.org\/Bookshelves\/Probability_Theory\/Book%3A_Introductory_Probability_\(Grinstead_and_Snell\)" rel="noopener noreferrer">C\. M\. Grinstead and J\. L\. Snell, <em>Introduction to Probability<\/em><\/a>, the chapter on Markov chains/);
+  assert.match(html, /<a class="inline-link" href="https:\/\/stats\.libretexts\.org\/Bookshelves\/Probability_Theory\/Introductory_Probability_\(Grinstead_and_Snell\)" rel="noopener noreferrer">C\. M\. Grinstead and J\. L\. Snell, <em>Introduction to Probability<\/em><\/a>, the chapter on Markov chains/);
   for (const slug of ['conditional-probability', 'eigenvalues-eigenvectors', 'markov-chains']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));
   for (const page of ['process-models', 'conditional-independence']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`));
   assert.doesNotMatch(html, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW ?\d|recitation|discussion|\bexams?\b/i);
