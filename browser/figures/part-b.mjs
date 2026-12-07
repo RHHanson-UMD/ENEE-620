@@ -114,7 +114,8 @@ const TP = (() => { const lam = 2, m = lam, sd = Math.sqrt(lam), t = m + 2 * sd,
 // Exponential with mean θ = 2: m = σ = 2, t = 6, P(X ≥ 6) = e^{−3}; Chernoff: min_s e^{−st}/(1 − θs) at s* = 1/θ − 1/t
 // gives (t/θ)e^{1 − t/θ} = 3e^{−2}.
 const TE = (() => { const th = 2, m = th, sd = th, t = m + 2 * sd; return { t, m, sd, tail: Math.exp(-t / th), markov: m / t, cheb: sd * sd / (t - m) ** 2, chern: (t / th) * Math.exp(1 - t / th) }; })();
-const ROW = i => `#bound-rows tr:nth-child(${i}) td:nth-child(2)`;
+// Each row is a th (the bound) then td cells Uses, Value, Ratio: the value is the third child.
+const ROW = i => `#bound-rows tr:nth-child(${i}) td:nth-child(3)`;
 const probNear = v => t => { const g = nums(t.replace(' × 10^', 'e'))[0]; return Math.abs(g - v) <= 5e-4 * Math.abs(v); };
 
 // ---------------------------------------------------------------- tower-smoothing
