@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: finite Markov chains in discrete time, the Markov property, the row-stochastic transition matrix, Chapman–Kolmogorov and n-step laws, communicating classes and periods, stationary laws, convergence and its counterexamples, and ergodic averages along a simulated path.">
+  <title>Markov chains: transitions, n-step laws and long-run behaviour | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./markov-chains.css">
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./markov-chains.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#model">Model</a><a href="#chain">n-step laws</a><a href="#classes">Classes</a><a href="#long-run">Long run</a><a href="#paths">Paths</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+    <p class="kicker">ENEE 620 / RANDOM PROCESSES</p>
+    <h1>Markov chains: transitions, n-step laws and long-run behaviour<span class="period">.</span></h1>
+    <p class="lead">A Markov chain forgets its past as soon as it knows its present state. On a finite state space with time-homogeneous transitions, the whole law of the chain is an initial law and one matrix P. This page computes the n-step laws π_n = π₀Pⁿ, sorts the states into communicating classes with their periods, finds the stationary laws, shows when π_n converges and when it cannot, and runs a sample path to compare time averages with the stationary law.</p>
+    <p class="context">An <strong>original illustration</strong>. The chains, parameters, figures, examples and practice are independently authored; this is not an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>state the Markov property and time homogeneity precisely, and write the transition matrix of a finite chain;</li>
+          <li>use Chapman–Kolmogorov to compute n-step transition probabilities Pⁿ and the law π_n = π₀Pⁿ;</li>
+          <li>find the communicating classes of a finite chain, decide which are closed, and compute their periods;</li>
+          <li>solve πP = π, and say when the stationary law is unique and when π_n converges to it;</li>
+          <li>read long-run occupation fractions along one path as an estimate of π.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li>Conditional probability given an event of positive probability (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a>).</li>
+          <li>Matrix products and eigenvectors (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/eigenvalues-eigenvectors/">eigenvalues and eigenvectors</a>; a chain-specific refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/markov-chains/">Markov chains</a>).</li>
+          <li>Related lessons: <a class="inline-link" href="./process-models.html">random sequences</a>, whose telegraph signal is a two-state chain, and <a class="inline-link" href="./conditional-independence.html">conditional independence</a>, the form the Markov property takes below.</li></ul></div>
+      </div>
+      <p class="fineprint" id="conventions"><strong>Conventions.</strong> Time is discrete, n = 0, 1, 2, …, and the state space is the finite set S = {1, …, m}. A comma in a conditioning event means intersection: P(A | B, C) = P(A | B ∩ C). Conditional probabilities are taken only given events of positive probability. 1_A is the indicator of the event A. a.s. (almost surely) means with probability 1. ⫫ denotes independence, and X ⫫ Y | Z conditional independence given Z. Laws on S are row vectors, π_n(j) = P(X_n = j), and the transition matrix is row-stochastic: p_ij = P(X_{n+1} = j | X_n = i), so each row sums to 1 and π_{n+1} = π_n P.</p>
+      <p class="convention-note"><strong>Matrix convention.</strong> Some references write column-stochastic matrices, with laws as column vectors and π_{n+1} = Pπ_n; this page uses row-stochastic matrices, with laws as row vectors and π_{n+1} = π_n P.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="model-title" id="model">
+      <span class="section-label">01 / THE MODEL</span><h2 id="model-title">The Markov property and the transition matrix</h2>
+      <p><strong>Definition.</strong> A sequence X₀, X₁, X₂, … of random variables with values in a finite set S is a <strong>Markov chain</strong> if, for every n ≥ 0 and all states i₀, …, i_{n−1}, i, j ∈ S,</p>
+      <p class="formula">P(X_{n+1} = j | X_n = i, X_{n−1} = i_{n−1}, …, X₀ = i₀) = P(X_{n+1} = j | X_n = i)</p>
+      <p>whenever the conditioning event has positive probability. Equivalently, the next state is conditionally independent of the past given the present: X_{n+1} ⫫ (X₀, …, X_{n−1}) | X_n. The chain is <strong>time-homogeneous</strong> when the right side does not depend on n; it is then written p_ij, and the matrix P = (p_ij) has p_ij ≥ 0 and Σ_j p_ij = 1 for every row i. All chains on this page are finite and time-homogeneous.</p>
+      <ul class="tight">
+        <li><strong>The law of a path.</strong> Multiplying conditional probabilities and using the Markov property at each step, P(X₀ = i₀, X₁ = i₁, …, X_n = i_n) = π₀(i₀) p_{i₀i₁} ⋯ p_{i_{n−1}i_n}. So π₀ and P determine every finite-dimensional law of the chain.</li>
+        <li><strong>Chapman–Kolmogorov.</strong> Splitting a path of m + n steps at time m and summing over the state k occupied there, p_ij^{(m+n)} = Σ_k p_ik^{(m)} p_kj^{(n)}, where p_ij^{(n)} = P(X_{s+n} = j | X_s = i). In matrix form P^{(m+n)} = P^{(m)}P^{(n)}, so the n-step matrix is the matrix power Pⁿ.</li>
+        <li><strong>The n-step law.</strong> By the law of total probability, π_n(j) = Σ_i π₀(i) (Pⁿ)_ij, that is π_n = π₀Pⁿ.</li>
+        <li><strong>A stationary law</strong> is a law π on S with πP = π: if X₀ has law π then every X_n does.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="chain-title" id="chain">
+      <span class="section-label">02 / N-STEP LAWS</span><h2 id="chain-title">Edit a chain and watch π_n evolve</h2>
+      <p>Choose a chain or type your own entries. The diagram draws an arrow i → j for every p_ij &gt; 0; the plots follow π_n = π₀Pⁿ for n = 0, …, 40 and its total-variation distance d_TV(π_n, π̄) = ½ Σ_j |π_n(j) − π̄(j)| to the long-run law π̄ = lim_N (1/N) Σ_{n&lt;N} π_n, which always exists for a finite chain and is always stationary.</p>
+      <div class="controls">
+        <label for="preset" class="select-label">Chain<select id="preset"><option value="mixing3" selected>Three states, every move possible</option><option value="loop4">Four states on a loop, with holds at 2 and 4</option><option value="periodic4">Four states that alternate between {1, 3} and {2, 4}</option><option value="split4">Four states, two closed classes and a transient state</option></select></label>
+        <label for="init" class="select-label">Initial law π₀<select id="init"><option value="one" selected>Start in state 1</option><option value="three">Start in state 3</option><option value="uniform">Uniform over the states</option></select></label>
+        <label for="cn">Step n <output id="cn-value" for="cn">5</output><input id="cn" type="range" min="0" max="40" step="1" value="5"></label>
+      </div>
+      <div class="table-wrap"><table class="mc-matrix"><caption>Transition matrix P: the entry in row i, column j is p_ij. Edit any entry; each row must sum to 1.</caption>
+        <thead><tr><th scope="col">from i \ to j</th><th scope="col" data-col="1">1</th><th scope="col" data-col="2">2</th><th scope="col" data-col="3">3</th><th scope="col" data-col="4" hidden>4</th><th scope="col">Row sum</th></tr></thead>
+        <tbody>
+          <tr data-row="1"><th scope="row">1</th><td data-col="1"><label class="sr-only" for="p11">p₁₁, from state 1 to state 1</label><input id="p11" type="number" min="0" max="1" step="0.05" value="0.5" inputmode="decimal"></td><td data-col="2"><label class="sr-only" for="p12">p₁₂, from state 1 to state 2</label><input id="p12" type="number" min="0" max="1" step="0.05" value="0.3" inputmode="decimal"></td><td data-col="3"><label class="sr-only" for="p13">p₁₃, from state 1 to state 3</label><input id="p13" type="number" min="0" max="1" step="0.05" value="0.2" inputmode="decimal"></td><td data-col="4" hidden><label class="sr-only" for="p14">p₁₄, from state 1 to state 4</label><input id="p14" type="number" min="0" max="1" step="0.05" value="0" inputmode="decimal"></td><td class="mc-sum" id="rs1">1</td></tr>
+          <tr data-row="2"><th scope="row">2</th><td data-col="1"><label class="sr-only" for="p21">p₂₁, from state 2 to state 1</label><input id="p21" type="number" min="0" max="1" step="0.05" value="0.2" inputmode="decimal"></td><td data-col="2"><label class="sr-only" for="p22">p₂₂, from state 2 to state 2</label><input id="p22" type="number" min="0" max="1" step="0.05" value="0.6" inputmode="decimal"></td><td data-col="3"><label class="sr-only" for="p23">p₂₃, from state 2 to state 3</label><input id="p23" type="number" min="0" max="1" step="0.05" value="0.2" inputmode="decimal"></td><td data-col="4" hidden><label class="sr-only" for="p24">p₂₄, from state 2 to state 4</label><input id="p24" type="number" min="0" max="1" step="0.05" value="0" inputmode="decimal"></td><td class="mc-sum" id="rs2">1</td></tr>
+          <tr data-row="3"><th scope="row">3</th><td data-col="1"><label class="sr-only" for="p31">p₃₁, from state 3 to state 1</label><input id="p31" type="number" min="0" max="1" step="0.05" value="0.1" inputmode="decimal"></td><td data-col="2"><label class="sr-only" for="p32">p₃₂, from state 3 to state 2</label><input id="p32" type="number" min="0" max="1" step="0.05" value="0.3" inputmode="decimal"></td><td data-col="3"><label class="sr-only" for="p33">p₃₃, from state 3 to state 3</label><input id="p33" type="number" min="0" max="1" step="0.05" value="0.6" inputmode="decimal"></td><td data-col="4" hidden><label class="sr-only" for="p34">p₃₄, from state 3 to state 4</label><input id="p34" type="number" min="0" max="1" step="0.05" value="0" inputmode="decimal"></td><td class="mc-sum" id="rs3">1</td></tr>
+          <tr data-row="4" hidden><th scope="row">4</th><td data-col="1"><label class="sr-only" for="p41">p₄₁, from state 4 to state 1</label><input id="p41" type="number" min="0" max="1" step="0.05" value="0" inputmode="decimal"></td><td data-col="2"><label class="sr-only" for="p42">p₄₂, from state 4 to state 2</label><input id="p42" type="number" min="0" max="1" step="0.05" value="0" inputmode="decimal"></td><td data-col="3"><label class="sr-only" for="p43">p₄₃, from state 4 to state 3</label><input id="p43" type="number" min="0" max="1" step="0.05" value="0" inputmode="decimal"></td><td data-col="4" hidden><label class="sr-only" for="p44">p₄₄, from state 4 to state 4</label><input id="p44" type="number" min="0" max="1" step="0.05" value="1" inputmode="decimal"></td><td class="mc-sum" id="rs4">1</td></tr>
+        </tbody></table></div>
+      <div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button><button type="button" class="lesson-button secondary" id="c-normalise">Normalise rows</button></div>
+      <p class="status-message" id="c-status" role="status"></p>
+      <div class="stats two">
+        <div><span>π_n = π₀Pⁿ at the chosen n</span><strong id="c-pin">—</strong></div>
+        <div><span>Stationary laws (solutions of πP = π)</span><strong id="c-pi">—</strong></div>
+        <div><span>Long-run law π̄ from π₀</span><strong id="c-lim">—</strong></div>
+        <div><span>d_TV(π_n, π̄)</span><strong id="c-tv">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>State diagram</strong><span>An arrow i → j, labelled p_ij, for each positive entry; a loop for p_ii &gt; 0. Node shading: π_n(i). Dashed outline: a transient state.</span></figcaption><svg id="diagram" viewBox="0 0 420 380" role="img" aria-labelledby="diagram-t"><title id="diagram-t">State diagram of the chain</title></svg></figure>
+        <figure><figcaption><strong>π_n(j) against n</strong><span>One colour per state, matching the diagram. Dashed: the long-run law π̄(j). Vertical line: the chosen n.</span></figcaption><svg id="lawplot" viewBox="0 0 560 380" role="img" aria-labelledby="lawplot-t"><title id="lawplot-t">The law of the chain at each step</title></svg></figure>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>Distance to the long-run law</strong><span>Dots: d_TV(π_n, π̄) for n = 0, …, 40. Ring: the chosen n.</span></figcaption><svg id="tvplot" viewBox="0 0 880 260" role="img" aria-labelledby="tvplot-t"><title id="tvplot-t">Total-variation distance to the long-run law</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="classes-title" id="classes">
+      <span class="section-label">03 / CLASSES AND PERIODS</span><h2 id="classes-title">Who can reach whom</h2>
+      <p>State j is <strong>accessible</strong> from i, written i → j, if (Pⁿ)_ij &gt; 0 for some n ≥ 0; i and j <strong>communicate</strong> if i → j and j → i. Communication is an equivalence relation, so S splits into <strong>communicating classes</strong>. A class C is <strong>closed</strong> if p_ij = 0 whenever i ∈ C and j ∉ C. The chain is <strong>irreducible</strong> if S is a single class.</p>
+      <ul class="tight">
+        <li><strong>Period.</strong> The period of a state i with some return, (Pⁿ)_ii &gt; 0 for some n ≥ 1, is d(i) = gcd{n ≥ 1 : (Pⁿ)_ii &gt; 0}. All states of one class share the period. A class of period 1 is <strong>aperiodic</strong>; a single self-loop p_ii &gt; 0 makes its class aperiodic.</li>
+        <li><strong>Recurrent and transient.</strong> State i is recurrent if, started at i, the chain returns to i a.s., and transient otherwise. Both are class properties. For a <em>finite</em> chain, a class is recurrent if and only if it is closed, and at least one class is closed. A transient state is visited only finitely often, a.s.</li>
+      </ul>
+      <p>The readout classifies the chain currently in section 02, from its arrows alone: the classes come from reachability, and each period is the gcd of the cycle lengths inside the class.</p>
+      <div class="stats two">
+        <div><span>Communicating classes</span><strong id="k-count">—</strong></div>
+        <div><span>The chain is</span><strong id="k-summary">—</strong></div>
+      </div>
+      <div class="table-wrap"><table class="mc-table"><caption>Classes of the chain in section 02, in order of their smallest state</caption><thead><tr><th scope="col">Class</th><th scope="col">Closed</th><th scope="col">Recurrent or transient</th><th scope="col">Period</th></tr></thead><tbody id="k-rows"></tbody></table></div>
+      <p class="status-message" id="k-status" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="long-title" id="long-run">
+      <span class="section-label">04 / LONG RUN</span><h2 id="long-title">Stationary laws and convergence</h2>
+      <p><strong>Existence and uniqueness.</strong> Every finite chain has at least one stationary law: the long-run averages (1/N) Σ_{n&lt;N} π₀Pⁿ converge, and their limit π̄ satisfies π̄P = π̄. Each closed class C carries exactly one stationary law supported on C, and every stationary law of the chain is a mixture of these. So a finite chain has a <em>unique</em> stationary law exactly when it has one closed class; in particular an irreducible finite chain has a unique π, with π(i) &gt; 0 for every i. A stationary law puts no mass on transient states.</p>
+      <p><strong>Convergence theorem</strong> (stated, not proved here). Let the chain be finite, irreducible and aperiodic, with stationary law π. Then for every initial law π₀, π_n = π₀Pⁿ → π as n → ∞; equivalently every row of Pⁿ tends to π. The convergence is geometric: there are C &lt; ∞ and ρ &lt; 1 with max_i d_TV(e_iPⁿ, π) ≤ Cρⁿ, where e_i is the law of a chain started at i.</p>
+      <div class="two-col">
+        <div><h3 class="mini-head">Without aperiodicity</h3><p>The alternating chain is irreducible with period 2: from {1, 3} it always moves to {2, 4} and back. Its stationary law is unique, yet started at state 1, π_n puts all its mass on {1, 3} at even n and on {2, 4} at odd n, so π_n does not converge and d_TV(π_n, π) stays at ½ or above. The long-run averages still converge to π.</p></div>
+        <div><h3 class="mini-head">Without irreducibility</h3><p>The split chain has closed classes {2, 3} and {4}, and transient state 1. It has two stationary laws, (0, 5/9, 4/9, 0) and (0, 0, 0, 1), and every mixture λ(0, 5/9, 4/9, 0) + (1 − λ)(0, 0, 0, 1) with λ ∈ [0, 1] is stationary too. Where π_n ends up depends on π₀: from state 1 the chain is absorbed in each closed class with probability ½.</p></div>
+      </div>
+      <div class="preset-row" role="group" aria-label="Load a chain into section 02"><span class="preset-label">Load into section 02:</span><button type="button" class="chip" data-load="periodic4">Alternating chain</button><button type="button" class="chip" data-load="split4">Split chain</button><button type="button" class="chip" data-load="mixing3">Three-state chain</button></div>
+    </section>
+
+    <section class="panel" aria-labelledby="paths-title" id="paths">
+      <span class="section-label">05 / ONE PATH</span><h2 id="paths-title">Time averages along a sample path</h2>
+      <p>The laws π_n average over all outcomes. A single path tells a different story: the fraction of the first N steps spent in state j, (1/N) Σ_{k&lt;N} 1_{X_k = j}. <strong>Ergodic theorem for finite chains.</strong> If the chain is finite and irreducible (periodic or not), then for every initial law and every j, (1/N) Σ_{k&lt;N} 1_{X_k = j} → π(j) a.s. as N → ∞. For a reducible chain the fractions still converge a.s., but to the stationary law of whichever closed class the path enters, which can be random. The path below uses the chain from section 02.</p>
+      <div class="controls">
+        <label for="sstart" class="select-label">Start X₀<select id="sstart"><option value="1" selected>State 1</option><option value="2">State 2</option><option value="3">State 3</option></select></label>
+        <label for="sN">Path length N <output id="sN-value" for="sN">2000</output><input id="sN" type="range" min="100" max="20000" step="100" value="2000"></label>
+        <label for="sseed" class="select-label">Seed<input id="sseed" type="number" min="0" max="4294967295" step="1" value="1" inputmode="numeric"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <p class="status-message" id="s-status" role="status"></p>
+      <div class="stats two">
+        <div><span>Occupation fractions over N steps</span><strong id="s-occ">—</strong></div>
+        <div><span>Stationary law of the class the path settles in</span><strong id="s-target">—</strong></div>
+        <div><span>Largest |fraction − stationary value|</span><strong id="s-err">—</strong></div>
+        <div><span>Final state X_{N−1}</span><strong id="s-last">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>The first 120 steps of the path</strong><span>The state X_k against k.</span></figcaption><svg id="pathplot" viewBox="0 0 560 320" role="img" aria-labelledby="pathplot-t"><title id="pathplot-t">A sample path of the chain</title></svg></figure>
+        <figure><figcaption><strong>Occupation fractions and the stationary law</strong><span>Filled bars: fractions of time in each state. Outlined bars: the stationary law the fractions approach.</span></figcaption><svg id="occplot" viewBox="0 0 360 320" role="img" aria-labelledby="occplot-t"><title id="occplot-t">Occupation fractions compared with the stationary law</title></svg></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“The Markov property says X_{n+1} is independent of X_{n−1}.”</dt><dd>Only conditionally on X_n. Without conditioning, X_{n+1} and X_{n−1} are usually dependent: in the three-state chain, P(X₂ = 1 | X₀ = 1) = 0.33 but P(X₂ = 1 | X₀ = 3) = 0.17.</dd>
+        <dt>“A stationary law exists, so π_n converges to it.”</dt><dd>Not for a periodic chain: load the alternating chain and watch π_n oscillate while π stays fixed.</dd>
+        <dt>“Irreducible means aperiodic.”</dt><dd>No: the alternating chain is irreducible with period 2. Adding any self-loop makes it aperiodic.</dd>
+        <dt>“The stationary law is always unique.”</dt><dd>It is unique for a finite chain exactly when there is one closed class. The split chain has two closed classes and a whole segment of stationary laws.</dd>
+        <dt>“Rows or columns, it does not matter.”</dt><dd>With row-stochastic P, laws multiply on the left: π_{n+1} = π_n P. Using Pπ_n with this P gives a wrong answer, and its entries need not even sum to 1.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">n-step and stationary probabilities</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-step" class="select-label">P(X_n = j | X₀ = i)<input id="ans-step" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-law" class="select-label">P(X₂ = k)<input id="ans-law" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-stat" class="select-label">π_s<input id="ans-stat" inputmode="decimal" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA), on finite-state Markov chains; C. M. Grinstead and J. L. Snell, <em>Introduction to Probability</em>, the chapter on Markov chains (freely available from the authors).</p>
+      <p>Scope: discrete time, finite state space, time-homogeneous transitions. Countable state spaces, null recurrence, mixing-time bounds and continuous-time chains are not covered. The chains, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./filtering-processes.html" rel="prev">Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation</a></span></nav><!-- /lesson-sequence -->
+  </main>
+  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">All courses ↗</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
+</body>
+</html>

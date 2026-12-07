@@ -1,0 +1,17 @@
+/* Markov-chains lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--mk0:#8be6d9;--mk1:#f2c18c;--mk2:#b6a5fa;--mk3:#f59fb4;--mkink:#eef3fb}
+[data-theme="light"]{--mk0:#13695d;--mk1:#a05b16;--mk2:#6453a4;--mk3:#a3324f;--mkink:#1b2430}
+.table-wrap{overflow-x:auto;margin:16px 0 0}
+.mc-matrix,.mc-table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+.mc-matrix caption,.mc-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.mc-matrix th,.mc-matrix td,.mc-table th,.mc-table td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.mc-table{width:100%}
+.mc-table td,.mc-table th{text-align:left;white-space:normal}
+.mc-matrix input{width:5.2em;min-height:34px;padding:4px 6px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:right}
+.mc-matrix input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.mc-matrix input[aria-invalid="true"]{border-color:var(--warm)}
+.mc-sum{color:var(--muted)}
+.mc-sum.bad{color:var(--warm);font-weight:700}
+.stats.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+.stats.two strong{font-size:1.02rem;overflow-wrap:anywhere}
+@media(max-width:650px){.stats.two{grid-template-columns:1fr}}

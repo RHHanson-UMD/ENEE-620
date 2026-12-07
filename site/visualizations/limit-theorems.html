@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: running sample means with an ε-band, the weak law from Chebyshev's inequality, the strong law path by path, the standardized sum against the normal CDF with a Kolmogorov distance, and the Cauchy and infinite-variance cases where the hypotheses fail.">
+  <title>Laws of large numbers and the central limit theorem | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./limit-theorems.css">
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./limit-theorems.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#weak">Weak law</a><a href="#strong">Strong law</a><a href="#clt">Central limit theorem</a><a href="#failures">Failures</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+    <p class="kicker">ENEE 620 / LIMIT THEOREMS</p>
+    <h1>Laws of large numbers and the central limit theorem<span class="period">.</span></h1>
+    <p class="lead">Average n independent copies of a random variable. The laws of large numbers say the average settles at the mean: in probability (weak) and along almost every sample path (strong). The central limit theorem says how the remaining error looks: after scaling by √n it is approximately normal. This page simulates both, measures how far the standardized sum is from the normal CDF, and shows what breaks when E|X| or the variance is infinite.</p>
+    <p class="context">An <strong>original illustration</strong>. The laws, parameters, simulations, figures, examples and practice are independently authored; this is not an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>derive the weak law for finite variance from Chebyshev's inequality, and state the general weak law under E|X| &lt; ∞;</li>
+          <li>state the strong law and say how it differs from the weak law, path by path;</li>
+          <li>standardize a sum and state the central limit theorem with all its hypotheses;</li>
+          <li>compare Chebyshev's bound with the normal approximation for a sample mean;</li>
+          <li>explain why the Cauchy law and infinite-variance laws break these theorems.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li><a class="inline-link" href="./convergence-modes.html">Modes of convergence</a>: almost sure, in probability and in distribution, and a.s. ⇒ P ⇒ D.</li>
+          <li><a class="inline-link" href="./tail-bounds.html">Tail bounds</a>: Chebyshev's inequality P(|Y − EY| ≥ ε) ≤ Var Y/ε².</li>
+          <li><a class="inline-link" href="./characteristic-functions.html">Characteristic functions</a>: sums of independent variables multiply their characteristic functions.</li>
+          <li>Refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/laws-of-large-numbers-clt/">laws of large numbers and the CLT</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/convergence-of-random-variables/">convergence of random variables</a>.</li></ul></div>
+      </div>
+      <p class="fineprint"><strong>Conventions.</strong> X₁, X₂, … are independent copies of X on one probability space (Ω, 𝒜, P). μ = EX and σ² = Var X when they exist. S_n = X₁ + ⋯ + X_n, X̄_n = S_n/n and Z_n = (S_n − nμ)/(σ√n). Arrows are labelled a.s., P and D. X_n → X (P) means P(|X_n − X| ≥ ε) → 0 for every ε &gt; 0. Φ is the standard normal CDF. Simulations are seeded and reproducible.</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses F(x) = P(X &lt; x), which is left-continuous, and writes the empirical CDF of R draws the same way, as the fraction of draws strictly below x. X_n → X (D) asks for F_{X_n}(x) → F_X(x) only at the continuity points x of F_X, where the two forms agree. Φ is continuous, so in the central limit theorem every x qualifies.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="weak-title" id="weak">
+      <span class="section-label">01 / THE WEAK LAW</span><h2 id="weak-title">Sample means, an ε-band and Chebyshev's bound</h2>
+      <p>If the Xᵢ have mean μ and variance σ² &lt; ∞, then E X̄_n = μ and, because variances of independent terms add, Var X̄_n = nσ²/n² = σ²/n. Chebyshev's inequality applied to X̄_n gives</p>
+      <p class="formula">P(|X̄_n − μ| ≥ ε) ≤ σ²/(nε²) → 0 as n → ∞, for every ε &gt; 0.</p>
+      <p><strong>Weak law, finite variance.</strong> If X₁, X₂, … are pairwise uncorrelated with common mean μ and common variance σ² &lt; ∞, then X̄_n → μ (P). The proof is the line above; it uses only Var S_n = nσ².</p>
+      <p><strong>Weak law, first moment only.</strong> If X₁, X₂, … are i.i.d. with E|X₁| &lt; ∞, then X̄_n → μ (P) with μ = EX₁; no variance is needed. This is Khinchin's weak law; its proof truncates the Xᵢ, or uses characteristic functions, and is not given here.</p>
+      <p>The simulation draws 200 independent paths of X̄_1, …, X̄_2000 and counts the paths outside the band |X̄_n − μ| &lt; ε. The Chebyshev bound must lie above the fraction outside at n, up to sampling noise.</p>
+      <div class="controls">
+        <label for="wlaw" class="select-label">Law of X<select id="wlaw"><option value="uniform">Uniform on [0, 2]</option><option value="exponential" selected>Exponential, mean 1</option><option value="bernoulli">Bernoulli, p = 0.2</option><option value="pareto">Pareto, index 1.5, minimum 1 (variance ∞)</option><option value="cauchy">Standard Cauchy (no mean)</option></select></label>
+        <label for="weps">Band half-width ε <output id="weps-value" for="weps">0.15</output><input id="weps" type="range" min="0.02" max="1" step="0.01" value="0.15"></label>
+        <label for="wn">n <output id="wn-value" for="wn">100</output><input id="wn" type="range" min="10" max="2000" step="10" value="100"></label>
+        <label for="wseed">Simulation seed <output id="wseed-value" for="wseed">1</output><input id="wseed" type="range" min="1" max="20" step="1" value="1"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>μ</span><strong id="w-mu">—</strong></div>
+        <div><span>σ²</span><strong id="w-var">—</strong></div>
+        <div><span>Fraction outside at n</span><strong id="w-at">—</strong></div>
+        <div><span>Chebyshev bound σ²/(nε²), capped at 1</span><strong id="w-cheb">—</strong></div>
+        <div><span>Fraction outside at some m in [n, 2000]</span><strong id="w-after">—</strong></div>
+      </div>
+      <p class="status-message" id="w-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Running means on 24 of the 200 paths</strong><span>Shaded: the band (μ − ε, μ + ε). Dashed: μ (the median 0 for the Cauchy law). Highlighted paths are outside the band at the chosen n, marked by the vertical line.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Running means figure, scrolls sideways"><svg id="wpaths" viewBox="0 0 880 340" role="img" aria-labelledby="wpaths-t"><title id="wpaths-t">Running sample-mean paths with an epsilon band</title></svg></div></figure>
+        <figure><figcaption><strong>How many paths are outside the band</strong><span>Lower solid curve: fraction outside at n (the weak-law probability). Upper solid curve: fraction outside at some m between n and 2000 (the strong-law probability, cut at the horizon). Dashed: Chebyshev's bound, or the exact Cauchy value 1 − (2/π) arctan ε.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Fraction outside the band figure, scrolls sideways"><svg id="wfrac" viewBox="0 0 880 300" role="img" aria-labelledby="wfrac-t"><title id="wfrac-t">Fraction of paths outside the band against n, with Chebyshev's bound</title></svg></div></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="strong-title" id="strong">
+      <span class="section-label">02 / THE STRONG LAW</span><h2 id="strong-title">One path at a time</h2>
+      <p><strong>Strong law.</strong> If X₁, X₂, … are i.i.d. with E|X₁| &lt; ∞, then X̄_n → μ (a.s.): P({ω : X̄_n(ω) → μ}) = 1. Conversely, if E|X₁| = ∞, then lim sup |X̄_n| = ∞ almost surely, so X̄_n has no finite limit. Both statements are Kolmogorov's and are stated here, not proved.</p>
+      <p>The two laws ask different questions. The weak law looks at one n at a time: P(|X̄_n − μ| ≥ ε) → 0. The strong law looks at whole paths: almost every path eventually enters the band and never leaves it. For every ε &gt; 0 that is the same as</p>
+      <p class="formula">P(|X̄_m − μ| ≥ ε for some m ≥ n) → 0 as n → ∞.</p>
+      <p>The event “outside at some m ≥ n” contains the event “outside at n”, so the strong statement implies the weak one, as a.s. ⇒ P does in the <a class="inline-link" href="./convergence-modes.html">modes-of-convergence lesson</a>. In the second figure of section 01, the upper curve is this probability, with m cut off at 2000.</p>
+      <div class="two-col">
+        <div><h3 class="mini-head">What a finite simulation can show</h3><p>A simulation sees m ≤ 2000 only. The upper curve is therefore a lower estimate of the strong-law probability, and it drops to the lower curve at n = 2000 by construction. The gap between the two curves at small n is the point: many paths that are inside the band at n leave it again later.</p></div>
+        <div><h3 class="mini-head">Same hypothesis, different conclusions</h3><p>For i.i.d. sequences, E|X| &lt; ∞ gives both laws. Without independence or identical laws the two can separate: there are sequences that converge in probability but not almost surely, and the modes-of-convergence lesson builds some.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="clt-title" id="clt">
+      <span class="section-label">03 / THE CENTRAL LIMIT THEOREM</span><h2 id="clt-title">The standardized sum against Φ</h2>
+      <p>The weak law says X̄_n − μ → 0; the error has standard deviation σ/√n. Multiply by √n/σ to keep it at scale 1: that is Z_n = (S_n − nμ)/(σ√n), with E Z_n = 0 and Var Z_n = 1 for every n.</p>
+      <p><strong>Central limit theorem.</strong> If X₁, X₂, … are i.i.d. with mean μ and variance 0 &lt; σ² &lt; ∞, then Z_n → N(0, 1) (D): P(Z_n &lt; x) → Φ(x) for every real x.</p>
+      <p><strong>Sketch with characteristic functions (stated, not proved).</strong> Let Y = (X₁ − μ)/σ, so EY = 0, EY² = 1 and φ_Y(v) = 1 − v²/2 + o(v²) as v → 0. Independence gives φ_{Z_n}(u) = φ_Y(u/√n)ⁿ = (1 − u²/(2n) + o(1/n))ⁿ → e^{−u²/2}, the characteristic function of N(0, 1). Lévy's continuity theorem, named here and not proved, turns this pointwise convergence of characteristic functions into convergence in distribution. See the <a class="inline-link" href="./characteristic-functions.html">characteristic-functions lesson</a> for the product rule.</p>
+      <p>The theorem gives no rate. When E|X − μ|³ &lt; ∞, the Berry–Esseen theorem bounds the Kolmogorov distance D = sup_x |P(Z_n &lt; x) − Φ(x)| by C·E|X − μ|³/(σ³√n) for an absolute constant C. The figure estimates D from 4000 independent copies of Z_n.</p>
+      <div class="controls">
+        <label for="claw" class="select-label">Law of X<select id="claw"><option value="uniform">Uniform on [0, 2]</option><option value="exponential" selected>Exponential, mean 1</option><option value="bernoulli">Bernoulli, p = 0.2</option></select></label>
+        <label for="cn" class="select-label">n<select id="cn"><option value="1">1</option><option value="2">2</option><option value="5">5</option><option value="10" selected>10</option><option value="30">30</option><option value="100">100</option><option value="300">300</option></select></label>
+        <label for="cx">Point x₀ <output id="cx-value" for="cx">0.50</output><input id="cx" type="range" min="-3" max="3" step="0.1" value="0.5"></label>
+        <label for="cseed">Simulation seed <output id="cseed-value" for="cseed">1</output><input id="cseed" type="range" min="1" max="20" step="1" value="1"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>Φ(x₀)</span><strong id="c-phi">—</strong></div>
+        <div><span>Simulated P(Z_n &lt; x₀)</span><strong id="c-emp">—</strong></div>
+        <div><span>Exact P(Z_n &lt; x₀)</span><strong id="c-exact">—</strong></div>
+        <div><span>Kolmogorov distance D, simulated</span><strong id="c-ks">—</strong></div>
+      </div>
+      <p class="status-message" id="c-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Empirical CDF of Z_n against Φ</strong><span>Smooth curve: Φ. Step curve: the fraction of the 4000 draws of Z_n strictly below x. Thick vertical segment: where the distance D is attained. Bars and dashed bell: a histogram of Z_n and the normal density, both scaled down. Dotted line: x₀. The exact value uses Gamma(n, 1) for the exponential law and Binomial(n, 0.2) for the Bernoulli law.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Empirical CDF against Φ figure, scrolls sideways"><svg id="cplot" viewBox="0 0 880 340" role="img" aria-labelledby="cplot-t"><title id="cplot-t">Empirical CDF of the standardized sum against the normal CDF</title></svg></div></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="fail-title" id="failures">
+      <span class="section-label">04 / WHEN THE HYPOTHESES FAIL</span><h2 id="fail-title">The Cauchy law and infinite variance</h2>
+      <p>The laws of large numbers need E|X| &lt; ∞. The central limit theorem with the √n scaling needs σ² &lt; ∞. Two presets break them.</p>
+      <div class="two-col">
+        <div><h3 class="mini-head">Standard Cauchy</h3><p>Density 1/(π(1 + x²)), so E|X| = ∞ and there is no mean. Its characteristic function is e^{−|u|}, so φ_{X̄_n}(u) = (e^{−|u|/n})ⁿ = e^{−|u|}: X̄_n is standard Cauchy for every n. Averaging n samples is no better than taking one, and X̄_n does not settle.</p></div>
+        <div><h3 class="mini-head">Pareto, index 1.5</h3><p>P(X ≥ x) = x^{−1.5} for x ≥ 1, so EX = 3 but EX² = ∞. Both laws of large numbers hold. The central limit theorem does not apply: the fluctuations of X̄_n − 3 are of order n^{−1/3}, not n^{−1/2}, and the limit of (S_n − 3n)/n^{2/3} is a non-normal stable law (named here, not derived).</p></div>
+      </div>
+      <p>The figure measures the spread of X̄_n as its interquartile range (IQR) across 400 paths and fits the slope of log IQR against log n for n from 10 to 2000. A finite variance gives slope −1/2.</p>
+      <div class="controls">
+        <label for="flaw" class="select-label">Law of X<select id="flaw"><option value="uniform">Uniform on [0, 2]</option><option value="exponential">Exponential, mean 1</option><option value="bernoulli">Bernoulli, p = 0.2</option><option value="pareto">Pareto, index 1.5, minimum 1 (variance ∞)</option><option value="cauchy" selected>Standard Cauchy (no mean)</option></select></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>E|X|</span><strong id="f-abs">—</strong></div>
+        <div><span>Var X</span><strong id="f-var">—</strong></div>
+        <div><span>Weak law</span><strong id="f-weak" class="small">—</strong></div>
+        <div><span>Strong law</span><strong id="f-strong" class="small">—</strong></div>
+        <div><span>Central limit theorem</span><strong id="f-clt" class="small">—</strong></div>
+        <div><span>Fitted slope of log IQR</span><strong id="f-slope">—</strong></div>
+        <div><span>Exponent β in IQR ∝ n^β</span><strong id="f-beta">—</strong></div>
+      </div>
+      <p class="status-message" id="f-status" role="status"></p>
+      <div class="plots one">
+        <figure><figcaption><strong>Spread of X̄_n against n, both on log scales</strong><span>Dots: the IQR of X̄_n across 400 simulated paths. Dashed: the reference 2·0.6745·σ/√n from the central limit theorem, or the exact value 2 for the standard Cauchy law. Dotted (Pareto only): a slope −1/2 line through the point at n = 10, for comparison.</span></figcaption><div class="fig-scroll" tabindex="0" role="region" aria-label="Spread of the sample mean figure, scrolls sideways"><svg id="fplot" viewBox="0 0 880 340" role="img" aria-labelledby="fplot-t"><title id="fplot-t">Interquartile range of the sample mean against n on log-log axes</title></svg></div></figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“The law of large numbers says S_n gets close to nμ.”</dt><dd>It says X̄_n − μ → 0. The sum's error S_n − nμ has standard deviation σ√n, which grows.</dd>
+        <dt>“The central limit theorem says X̄_n is normal for large n.”</dt><dd>It says P(Z_n &lt; x) is close to Φ(x). For the Bernoulli preset Z_n stays a lattice variable for every n, and relative errors in far tails can be large.</dd>
+        <dt>“Chebyshev's bound estimates the probability.”</dt><dd>It is a bound that holds for every finite-variance law. For the exponential preset at the defaults it is several times the observed fraction.</dd>
+        <dt>“Averaging always reduces the spread.”</dt><dd>Not for the Cauchy law: X̄_n has the same law as X₁.</dd>
+        <dt>“Weak and strong laws say the same thing.”</dt><dd>The weak law controls one n at a time; the strong law controls the whole tail of each path. Compare the two curves in section 01.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">06 / PRACTICE</span><h2 id="practice-title">Bound, approximate, size</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Probabilities within 0.001 count; n must be exact.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-cheb" class="select-label">Chebyshev bound<input id="ans-cheb" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-norm" class="select-label">Normal approximation<input id="ans-norm" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-n" class="select-label">Smallest n<input id="ans-n" inputmode="numeric" autocomplete="off"></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), material on laws of large numbers and the central limit theorem. Further reading: C. M. Grinstead and J. L. Snell, <em>Introduction to Probability</em>, the chapters on the law of large numbers and the central limit theorem (free from Dartmouth).</p>
+      <p>The laws, parameters, simulations, figures, misconceptions, the practice generator and all graphics are original. Not covered here: proofs of Khinchin's weak law, of the strong law and of Lévy's continuity theorem; sums of non-identical terms (Lindeberg's condition); stable limits beyond naming them; large deviations.</p>
+    </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./jensen-inequality.html" rel="prev">Jensen's inequality: the chord, the tangent and the gap</a></span><span>Next: <a href="./power-spectral-density.html" rel="next">Power spectral density of wide-sense stationary processes</a></span></nav><!-- /lesson-sequence -->
+  </main>
+  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">All courses ↗</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
+</body>
+</html>
