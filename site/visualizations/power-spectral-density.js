@@ -1,5 +1,6 @@
 // Controller for the power-spectral-density lesson. All mathematics lives in psd-engine.js.
 import { FAMILIES, model, numericPower, BAND_PRESETS, bandPower, bandPowerNumeric, ar1, averagedPeriodogram, practiceProblem, problemText, solutionText, grade } from './psd-engine.js';
+import { axisTicks } from './axis-ticks.js';
 
 const $ = id => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -47,8 +48,12 @@ function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 5
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   svg.append(g); return { g, px, py, x0, x1, y0, y1 };
 }
-const niceStep = span => { const p = 10 ** Math.floor(Math.log10(span / 4)), m = span / 4 / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : 5) * p; };
-const ticks = (a, b) => { const s = niceStep(b - a), out = []; for (let v = Math.ceil(a / s) * s; v <= b + 1e-9; v += s) out.push(+v.toFixed(6)); return out; };
+/** The y-axis ticks of each figure as [value, label] pairs, from the same data the figures draw; exported for the
+ *  axis tests. Labels take their decimals from the tick step (axis-ticks.js). */
+const topOf = (M, X) => Math.max(1e-9, ...(M.density ? sample(M.S, -X, X, 1600).map(p => p[1]) : []), ...M.lines.map(l => l.w));
+export const spectrumAxes = (key, params) => { const M = model(key, params); return { r: axisTicks(-M.power, M.power), s: axisTicks(0, topOf(M, 8)) }; };
+export const arAxes = (a, s2, N, K, seed) => { const A = ar1(a, s2), E = averagedPeriodogram(a, s2, N, K, seed); return { y: axisTicks(0, Math.max(...sample(A.S, -Math.PI, Math.PI, 800).map(p => p[1]), ...E.bins.map(b => b.S))) }; };
+export const bandAxes = key => { const pre = BAND_PRESETS[key]; return { y: axisTicks(0, topOf(model(pre.family, pre.params), 10)) }; };
 const sample = (f, a, b, n = 600) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
 /** Spectral lines as arrows from 0 to their weight, labelled with the weight. */
 function arrows(F, lines, color) {
@@ -83,13 +88,13 @@ function updateSpectrum() {
   $('s-power').textContent = fmt(V.M.power); $('s-int').textContent = fmt(V.num); $('s-int-label').textContent = V.intLabel; $('s-zero').textContent = V.s0; $('s-l1').textContent = V.l1; $('s-status').textContent = V.status;
   const M = V.M, P = M.power;
   // R_X(τ)
-  const FR = frame($('rplot'), 520, 320, { x0: -3, x1: 3, y0: -1.1 * P, y1: 1.15 * P, xlabel: 'τ (s)', xticks: [-3, -2, -1, 0, 1, 2, 3], yticks: ticks(-P, P), l: 44 });
+  const FR = frame($('rplot'), 520, 320, { x0: -3, x1: 3, y0: -1.1 * P, y1: 1.15 * P, xlabel: 'τ (s)', xticks: [-3, -2, -1, 0, 1, 2, 3], yticks: axisTicks(-P, P), l: 52 });
   FR.g.append(el('path', { d: pathOf(sample(M.R, -3, 3, 1200).map(([x, y]) => [FR.px(x), FR.py(y)])), fill: 'none', stroke: col(1), 'stroke-width': 2.2 }));
   if (key === 'band') for (let k = -Math.floor(6 * M.p.B); k <= 6 * M.p.B; k++) { const t = k / (2 * M.p.B); if (k && Math.abs(t) <= 3) FR.g.append(el('circle', { cx: FR.px(t), cy: FR.py(0), r: 3.5, fill: col(2) })); }
   FR.g.append(el('circle', { cx: FR.px(0), cy: FR.py(P), r: 6, fill: 'none', stroke: col(2), 'stroke-width': 2.5 }));
   // S_X(f)
   const f1 = 8, dens = M.density ? sample(M.S, -f1, f1, 1600) : [], top = Math.max(1e-9, ...dens.map(p => p[1]), ...M.lines.map(l => l.w));
-  const FS = frame($('splot'), 520, 320, { x0: -f1, x1: f1, y0: 0, y1: 1.15 * top, xlabel: 'f (Hz)', xticks: [-8, -4, 0, 4, 8], yticks: ticks(0, top), l: 44 });
+  const FS = frame($('splot'), 520, 320, { x0: -f1, x1: f1, y0: 0, y1: 1.15 * top, xlabel: 'f (Hz)', xticks: [-8, -4, 0, 4, 8], yticks: axisTicks(0, top), l: 52 });
   if (dens.length) {
     const pts = dens.map(([x, y]) => [FS.px(x), FS.py(y)]);
     FS.g.append(el('path', { d: pathOf([[FS.px(-f1), FS.py(0)], ...pts, [FS.px(f1), FS.py(0)]]) + 'Z', fill: col(3), opacity: 0.3 }));
@@ -114,7 +119,7 @@ function updateAR() {
   const { A, E, S0, status } = arView(a, s2, N, K, seed);
   $('a-r0').textContent = fmt(A.R0); $('a-ms').textContent = fmt(E.meanSquare); $('a-s0').textContent = fmt(S0); $('a-p0').textContent = fmt(E.at0); $('a-status').textContent = status;
   const curve = sample(A.S, -Math.PI, Math.PI, 800), top = Math.max(...curve.map(p => p[1]), ...E.bins.map(b => b.S));
-  const F = frame($('arplot'), 880, 340, { x0: -Math.PI, x1: Math.PI, y0: 0, y1: 1.08 * top, xlabel: 'ω (rad/sample)', xticks: PI_TICKS, yticks: ticks(0, top) });
+  const F = frame($('arplot'), 880, 340, { x0: -Math.PI, x1: Math.PI, y0: 0, y1: 1.08 * top, xlabel: 'ω (rad/sample)', xticks: PI_TICKS, yticks: axisTicks(0, top) });
   F.g.append(el('line', { x1: F.px(-Math.PI), x2: F.px(Math.PI), y1: F.py(A.R0), y2: F.py(A.R0), stroke: col(0), 'stroke-dasharray': '6 5', 'stroke-width': 1.4 }));
   F.g.append(el('path', { d: pathOf(curve.map(([x, y]) => [F.px(x), F.py(y)])), fill: 'none', stroke: col(1), 'stroke-width': 2.4 }));
   for (const b of E.bins) F.g.append(el('circle', { cx: F.px(b.w), cy: F.py(b.S), r: N > 64 ? 2.6 : 3.6, fill: col(2) }));
@@ -136,7 +141,7 @@ function updateBand() {
   const V = bandView($('bfam').value, +$('bf1').value, +$('bf2').value), M = V.M;
   $('b-exact').textContent = fmt(V.exact); $('b-num').textContent = fmt(V.num); $('b-total').textContent = fmt(M.power); $('b-share').textContent = `${fmt(100 * V.share, 1)}%`; $('b-status').textContent = V.status;
   const X = 10, dens = M.density ? sample(M.S, -X, X, 2000) : [], top = Math.max(1e-9, ...dens.map(p => p[1]), ...M.lines.map(l => l.w));
-  const F = frame($('bandplot'), 880, 320, { x0: -X, x1: X, y0: 0, y1: 1.15 * top, xlabel: 'f (Hz)', xticks: [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10], yticks: ticks(0, top) });
+  const F = frame($('bandplot'), 880, 320, { x0: -X, x1: X, y0: 0, y1: 1.15 * top, xlabel: 'f (Hz)', xticks: [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10], yticks: axisTicks(0, top) });
   for (const [lo, hi] of [[V.f1, V.f2], [-V.f2, -V.f1]]) {
     if (hi <= lo) continue;
     if (M.density) { const pts = sample(M.S, lo, hi, 400).map(([x, y]) => [F.px(x), F.py(y)]); F.g.append(el('path', { d: pathOf([[F.px(lo), F.py(0)], ...pts, [F.px(hi), F.py(0)]]) + 'Z', fill: col(1), opacity: 0.45 })); }
