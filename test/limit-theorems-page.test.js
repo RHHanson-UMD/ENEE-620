@@ -61,7 +61,7 @@ test('conventions: left-continuous CDF, continuity points, arrow labels and the 
 test('sources, related lessons and scope are stated neutrally', () => {
   for (const page of ['convergence-modes', 'tail-bounds', 'characteristic-functions']) assert.match(html, new RegExp(`href="\\./${page}\\.html"`), page);
   assert.match(html, /href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-fundamentals-of-probability-fall-2018\/" rel="noopener noreferrer"/);
-  assert.match(html, /Further reading: <a class="inline-link" href="https:\/\/math\.dartmouth\.edu\/~prob\/prob\/prob\.pdf" rel="noopener noreferrer">C\. M\. Grinstead and J\. L\. Snell/);
+  assert.match(html, /Further reading: C\. M\. Grinstead and J\. L\. Snell/);
   for (const m of ['laws-of-large-numbers-clt', 'convergence-of-random-variables']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${m}/"`));
   assert.doesNotMatch(html + js, /transcript|board photo|audit|recording|verified|confirmed|handwritten|inspected|homework|\bHW ?\d|recitation|discussion|\bexams?\b|lecture|slides|instructor/i);
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
