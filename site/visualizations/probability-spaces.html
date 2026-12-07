@@ -14,14 +14,14 @@
   <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#spaces">Spaces</a><a href="#venn">Axioms</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / FOUNDATIONS</p>
     <h1>Probability spaces: outcomes, events and the axioms<span class="period">.</span></h1>
-    <p class="lead">A probability space has three parts: the outcomes Ω, the events ℱ, and a probability P on the events. On a finite or countable Ω, P is fixed by point masses: P(E) is the sum of the masses of the outcomes in E. On an uncountable Ω, point masses cannot carry the whole probability, and P has to be given on events directly. Everything else in the course follows from three axioms.</p>
+    <p class="lead">A probability space is a triple (Ω, 𝒜, P): the outcomes Ω, a class 𝒜 of events, and a probability measure P on 𝒜 (the same object is also called a probability law). On a finite or countable Ω, P is fixed by point masses: P(E) is the sum of the masses of the outcomes in E. On an uncountable Ω, point masses cannot carry the whole probability, and P has to be given on events directly. Everything else on this page follows from four axioms.</p>
     <p class="context">An <strong>original illustration</strong>. The experiments, events, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>describe Ω, ℱ and P for a finite, a countable and an uncountable experiment;</li>
+          <li>describe Ω, 𝒜 and P for a finite, a countable and an uncountable experiment;</li>
           <li>compute P(E) from point masses, and explain why that fails on an uncountable Ω;</li>
           <li>use the consequences of the axioms: complements, monotonicity, inclusion–exclusion and the union bound;</li>
           <li>see countable additivity as a limit of partial sums.</li></ul></div>
@@ -29,13 +29,14 @@
           <li>Sets, unions, intersections and complements; geometric series (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a>).</li>
           <li>Related lesson: <a class="inline-link" href="./sigma-fields-event-limits.html">σ-fields, limits of events and sequential continuity</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>The axioms.</strong> (P1) P(E) ≥ 0 for every event E. (P2) P(Ω) = 1. (P3) If E₁, E₂, … are pairwise disjoint events, P(∪ Eᵢ) = Σ P(Eᵢ).</p>
+      <p class="fineprint"><strong>The axioms.</strong> (P1) P(E) ≥ 0 for every event E. (P2) P(Ω) = 1. (P3) Finite additivity: if E₁, …, Eₙ are pairwise disjoint events, P(E₁ ∪ … ∪ Eₙ) = P(E₁) + … + P(Eₙ). (P4) Countable additivity: if E₁, E₂, … is a sequence of pairwise disjoint events, P(∪ᵢ Eᵢ) = Σᵢ P(Eᵢ). The complement rule is derived, not assumed: Ω = E ∪ Eᶜ is a disjoint decomposition, so (P2) and (P3) give 1 = P(E) + P(Eᶜ).</p>
+      <p class="fineprint"><strong>Notation.</strong> 𝒫(Ω) is the power set of Ω, the class of all its subsets; on a finite or countable Ω one may take 𝒜 = 𝒫(Ω). Here “countable” includes finite. An outcome ω is an element of Ω, while the event {ω} is a subset of Ω and a member of 𝒜; P is applied to events, so P(ω) appears only as shorthand for P({ω}). Each run of the experiment produces exactly one outcome. The relative frequency of an event over many runs is one way to interpret P(E), not its definition. Some references write (Ω, ℱ, P) and state countable additivity as a single axiom; this page uses (Ω, 𝒜, P) and lists finite (P3) and countable (P4) additivity separately.</p>
     </section>
 
     <section class="panel" aria-labelledby="spaces-title" id="spaces">
       <span class="section-label">01 / THREE KINDS OF Ω</span><h2 id="spaces-title">Finite, countable, uncountable</h2>
       <h3 class="mini-head">Finite: a spinner with five unequal sectors</h3>
-      <p>Ω = {red, amber, green, blue, violet}, numbered 1 to 5. Type sector weights; the page divides by their total to get the point masses pᵢ. Type an event as sector numbers, for example <code>1,3</code>. P(E) is the sum of the masses in E, and the page checks (P1)–(P3) on all 3⁵ = 243 pairs of disjoint events.</p>
+      <p>Ω = {red, amber, green, blue, violet}, numbered 1 to 5. Type sector weights; the page divides by their total to get the point masses pᵢ. Type an event as sector numbers, for example <code>1,3</code>. P(E) is the sum of the masses in E, and the page checks (P1)–(P3) on all 3⁵ = 243 pairs of disjoint events. On a finite Ω a sequence of disjoint events has only finitely many nonempty members, so (P4) adds nothing to (P3).</p>
       <fieldset class="omega-values"><legend>Sector weights</legend>
         <label for="w-1">1 red<input id="w-1" inputmode="decimal" autocomplete="off" value="32"></label>
         <label for="w-2">2 amber<input id="w-2" inputmode="decimal" autocomplete="off" value="8"></label>
@@ -52,7 +53,7 @@
       </div>
       <p id="s-status" class="status-message" role="status" aria-live="polite"></p>
       <h3 class="mini-head">Countable: tests until the first pass</h3>
-      <p>A part is tested until it first passes; each test passes with probability q, independently of the others. Ω = {1, 2, 3, …} counts the tests, with point masses P({k}) = (1 − q)^{k−1} q, which add up to 1 over infinitely many outcomes.</p>
+      <p>A part is tested until it first passes; each test passes with probability q, independently of the others. Ω = {1, 2, 3, …} counts the tests, with point masses P({k}) = (1 − q)^{k−1} q, which add up to 1 over infinitely many outcomes. Finite additivity cannot add infinitely many point masses; it is countable additivity (P4) that gives P(E) = Σ_{k∈E} P({k}) for an infinite event such as {N ≥ 10}.</p>
       <div class="controls">
         <label for="cq">q <output id="cq-value" for="cq">0.35</output><input id="cq" type="range" min="0.05" max="0.95" step="0.05" value="0.35"></label>
         <label for="cev" class="select-label">Event<select id="cev"><option value="early" selected>N ≤ 3</option><option value="middle">4 ≤ N ≤ 8</option><option value="late">N ≥ 10</option></select></label>
@@ -79,6 +80,7 @@
     <section class="panel" aria-labelledby="venn-title" id="venn">
       <span class="section-label">03 / AXIOMS TO PROPERTIES</span><h2 id="venn-title">A Venn calculator on the spinner</h2>
       <p>Using the spinner's masses from section 01, type three events as sector numbers. The page evaluates each consequence of the axioms on both sides: complements, monotonicity (shown when A ⊆ B), inclusion–exclusion for two and three events, and the union bound.</p>
+      <p>The diagram is an aid, not a proof. Each identity follows from an explicit disjoint decomposition and (P3): for example A ∪ B = A ∪ (Aᶜ ∩ B) and B = (A ∩ B) ∪ (Aᶜ ∩ B), so P(A ∪ B) = P(A) + P(B) − P(A ∩ B); and A ⊆ B gives B = A ∪ (Aᶜ ∩ B), so P(B) ≥ P(A). The union bound is close to tight only when the events barely overlap, and its right side can exceed 1, in which case it says nothing.</p>
       <div class="controls">
         <label for="va" class="select-label">A<input id="va" autocomplete="off" value="1,2"></label>
         <label for="vb" class="select-label">B<input id="vb" autocomplete="off" value="2,3,4"></label>
@@ -97,7 +99,7 @@
 
     <section class="panel" aria-labelledby="sig-title" id="sigma">
       <span class="section-label">04 / ADDITIVITY TO σ-ADDITIVITY</span><h2 id="sig-title">Partial sums reach 1 only in the limit</h2>
-      <p>The events {N = 1}, {N = 2}, … from the test count partition Ω. Finite additivity covers any finite batch of them, and every finite batch has total probability below 1. Only countable additivity, (P3) with infinitely many events, gives P(Ω) = 1 = Σ P(N = k). The shortfall after K terms is (1 − q)^K. The value of q is the one set in section 01.</p>
+      <p>The events {N = 1}, {N = 2}, … from the test count partition Ω. Finite additivity covers any finite batch of them, and every finite batch has total probability below 1. Only countable additivity (P4) gives P(Ω) = 1 = Σ P(N = k). The shortfall after K terms is (1 − q)^K. The value of q is the one set in section 01.</p>
       <div class="controls"><label for="sk">K <output id="sk-value" for="sk">10</output><input id="sk" type="range" min="1" max="60" step="1" value="10"></label></div>
       <div class="stats"><div><span>Σ_{k≤K} P(N = k)</span><strong id="g-sum">—</strong></div><div><span>Shortfall (1 − q)^K</span><strong id="g-short">—</strong></div></div>
       <div class="plots one"><figure><figcaption><strong>Partial sums against K</strong><span>Dashed: 1. The partial sums climb towards it without reaching it.</span></figcaption><svg id="gplot" viewBox="0 0 760 300" role="img" aria-labelledby="gplot-t"><title id="gplot-t">Partial sums of the point masses approaching one</title></svg></figure></div>
@@ -109,7 +111,8 @@
         <dt>“Probability 0 means impossible.”</dt><dd>In the uniform square every point has probability 0, and one of them occurs.</dd>
         <dt>“P is always a sum of point masses.”</dt><dd>Only on a finite or countable Ω, or for a law with countably many atoms; section 02 shows why.</dd>
         <dt>“Finite additivity is enough.”</dt><dd>Section 04: no finite batch of {N = k} reaches probability 1.</dd>
-        <dt>“The union bound is an equality.”</dt><dd>Only when the overlaps carry no probability; section 03 shows the gap.</dd>
+        <dt>“The union bound is an equality.”</dt><dd>Only when the overlaps carry no probability; section 03 shows the gap, and the sum on the right can even exceed 1.</dd>
+        <dt>“ω and {ω} are the same thing.”</dt><dd>ω is an outcome, {ω} is an event. P takes events, so P(ω) is shorthand for P({ω}).</dd>
       </dl>
     </section>
 

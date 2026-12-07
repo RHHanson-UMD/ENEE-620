@@ -36,6 +36,7 @@ test('number formatting and the Cauchy kink readout', () => {
 });
 
 test('conventions, sources and scope are stated neutrally', () => {
+  assert.doesNotMatch(html, /\bthe course\b|instructor|\bin class\b|lecture|\bslides\b|syllabus|course convention/i);
   assert.match(html, /φ_X\(u\) = E\[e\^\{iuX\}\], with the plus sign in the exponent/);
   assert.match(html, /f_X\(x\) = \(2π\)\^\{−n\} ∫ e\^\{−iuᵀx\} φ_X\(u\) du/);
   

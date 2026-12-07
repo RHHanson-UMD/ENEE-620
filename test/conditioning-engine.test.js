@@ -7,7 +7,8 @@ import {
   makeModel, admissible, conditionalCdf, conditionalPdf, cell, stripCdf, stripComparison, rateTable,
   sample, stripSample, ksDistance, ksThreshold, KS_CRITICAL, conditionalMass, reassembleDensity, reassembleCdf,
   posterior, makeSumModel, convolutionDensity, conditioningDensity, sampleSum, sumComparison,
-  analyzeTable, TABLE_PRESETS, practiceTable, simpson, integrate, NORMAL_CDF_MAX_ERROR, RHO_MAX,
+  practiceProblem, problemText, solutionText, grade, answerKey, PRACTICE_FIELDS, SIGNAL_SETS, UNIFORM_WIDTHS,
+  simpson, integrate, NORMAL_CDF_MAX_ERROR, RHO_MAX,
 } from '../site/visualizations/conditioning-engine.js';
 
 // ---- reference special functions written for these tests (not numerics.js) ----
@@ -61,9 +62,6 @@ test('invalid parameters and undetermined conditional laws raise RangeError', ()
   assert.throws(() => sample(tri, 10, -1), RangeError, 'seed must be uint32');
   assert.throws(() => posterior(tri, 1.5), RangeError, 'f_X(1.5) = 0');
   assert.throws(() => makeSumModel({ kind: 'exp', lambda: 0 }), RangeError);
-  assert.throws(() => analyzeTable([0, 0, 0, 0, 0, 0, 0, 0]), RangeError);
-  assert.throws(() => analyzeTable([1, 2, 3]), RangeError);
-  assert.throws(() => analyzeTable([1, 0, 0, 0, 0, 0, 0, 1.5]), RangeError);
 });
 
 // ---- conservation ----
@@ -267,58 +265,59 @@ test('dependent Gaussians: the convolution formula fails, conditioning on Y does
   close(conditioningDensity(s0, 0.4).value, nd(0.4, 2), 1e-10);
 });
 
-// ---- exact tables ----
-const frac = s => { const [p, q = '1'] = s.split('/'); return [BigInt(p), BigInt(q)]; };
-const fracEq = (s, [p, q]) => { const [a, b] = frac(s); return a * q === p * b; };
-const fracMul = (s, t) => { const [a, b] = frac(s), [c, d] = frac(t); return [a * c, b * d]; };
+// ---- practice: a posterior and a convolution ----
+// Reference implementations written here: the Gaussian density from its formula, the uniform density from its
+// definition, and the density of U + V by a midpoint-rule convolution of the two uniform densities.
+const gaussPdf = (t, s) => Math.exp(-0.5 * (t / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+const unifPdf = (t, lo, hi) => (t >= lo && t <= hi ? 1 / (hi - lo) : 0);
+const numericConvolution = (a, b, z, n = 20000) => { let s = 0; const h = b / n; for (let i = 0; i < n; i++) { const v = (i + 0.5) * h; s += unifPdf(z - v, 0, a) * unifPdf(v, 0, b) * h; } return s; };
 
-test('the two lecture counterexamples and an independent control, with exact witnesses', () => {
-  const xor = analyzeTable(TABLE_PRESETS.xor);
-  assert.equal(xor.independent, true); assert.equal(xor.condIndependent, false);
-  const w = xor.ciWitness;
-  assert.ok(!fracEq(w.joint, frac(w.product)));
-  assert.ok(fracEq(w.product, fracMul(w.marg1, w.marg2)));
-  // The witness of the issue: given Y = 0, P(X1 = 1, X2 = 1 | Y = 0) = ½ ≠ ¼. Check it by hand counts:
-  // cells with y = 0 are (0,0,0) and (1,1,0), weight 1 each.
-  assert.equal(xor.p[6], '1/4'); assert.equal(xor.pY[0], '1/2');
-  const copy = analyzeTable(TABLE_PRESETS.copy);
-  assert.equal(copy.independent, false); assert.equal(copy.condIndependent, true);
-  assert.equal(copy.indWitness.joint, '1/2'); assert.equal(copy.indWitness.product, '1/4');
-  const uni = analyzeTable(TABLE_PRESETS.uniform);
-  assert.equal(uni.independent, true); assert.equal(uni.condIndependent, true);
-  // P(Y = 1) = 0: the conditional condition is vacuous there and is reported as such.
-  const vac = analyzeTable([1, 0, 1, 0, 1, 0, 1, 0]);
-  assert.deepEqual(vac.vacuous, [1]); assert.equal(vac.condIndependent, true);
+test('practice (a): the posterior matches a direct Bayes computation and sums to 1', () => {
+  let gauss = 0, unif = 0, three = 0;
+  for (let seed = 1; seed <= 600; seed++) {
+    const P = practiceProblem(seed);
+    assert.ok(SIGNAL_SETS.some(v => v.join() === P.values.join()));
+    const lik = P.values.map(s => (P.noise.kind === 'gauss' ? gaussPdf(P.x - s, P.noise.sigma) : unifPdf(P.x - s, -P.noise.c, P.noise.c)));
+    const joint = lik.map((l, i) => l * P.weights[i] / P.W), fx = joint.reduce((p, q) => p + q, 0);
+    assert.ok(fx > 0, `seed ${seed}: the observation is possible`);
+    const post = joint.map(j => j / fx);
+    post.forEach((p, i) => close(P.post[i], p, 1e-12, `seed ${seed} entry ${i}`));
+    close(P.post.reduce((p, q) => p + q, 0), 1, 1e-12, `seed ${seed} sums to 1`);
+    close(P.answers.p1, post[P.iA], 1e-12); close(P.answers.p2, post[P.iB], 1e-12);
+    assert.notEqual(P.iA, P.iB);
+    if (P.noise.kind === 'uniform') for (const s of P.values) assert.ok(Math.abs(Math.abs(P.x - s) - P.noise.c) > 1e-6, 'never on a window edge');
+    gauss += P.noise.kind === 'gauss'; unif += P.noise.kind === 'uniform'; three += P.values.length === 3;
+  }
+  assert.ok(gauss > 200 && unif > 200 && three > 150, `mix: ${gauss} Gaussian, ${unif} uniform, ${three} three-valued`);
 });
 
-test('table verdicts agree with a brute-force check of the definitions on 600 seeded tables', () => {
-  // Independent implementation: probabilities as exact (numerator, W) pairs with Number arithmetic
-  // (weights ≤ 999 keep every product below 2^53), compared by cross-multiplication.
-  let ciTrue = 0, indTrue = 0;
+test('practice (b): the trapezoid density matches a numerical convolution in every region', () => {
+  const seen = new Set();
   for (let seed = 1; seed <= 600; seed++) {
-    const { weights: w, answers } = practiceTable(seed);
-    const P = (x1, x2, y) => w[4 * x1 + 2 * x2 + y];
-    const sum = f => { let t = 0; for (const a of [0, 1]) for (const b of [0, 1]) for (const c of [0, 1]) t += f(a, b, c); return t; };
-    const W = sum(P);
-    let ind = true;
-    for (const a of [0, 1]) for (const b of [0, 1]) {
-      const j = sum((p, q, r) => (p === a && q === b ? P(p, q, r) : 0)), m1 = sum((p, q, r) => (p === a ? P(p, q, r) : 0)), m2 = sum((p, q, r) => (q === b ? P(p, q, r) : 0));
-      if (j * W !== m1 * m2) ind = false;
-    }
-    let ci = true;
-    for (const y of [0, 1]) {
-      const py = sum((p, q, r) => (r === y ? P(p, q, r) : 0));
-      if (py === 0) continue;
-      for (const a of [0, 1]) for (const b of [0, 1]) {
-        const m1 = sum((p, q, r) => (p === a && r === y ? P(p, q, r) : 0)), m2 = sum((p, q, r) => (q === b && r === y ? P(p, q, r) : 0));
-        if (P(a, b, y) * py !== m1 * m2) ci = false;
-      }
-    }
-    assert.equal(answers.independent, ind, `seed ${seed}`); assert.equal(answers.condIndependent, ci, `seed ${seed}`);
-    ciTrue += ci; indTrue += ind;
+    const P = practiceProblem(seed);
+    assert.notEqual(P.a, P.b); assert.ok(UNIFORM_WIDTHS.includes(P.a) && UNIFORM_WIDTHS.includes(P.b));
+    close(P.answers.f, numericConvolution(P.a, P.b, P.z), 1e-3, `seed ${seed}`);
+    const m = Math.min(P.a, P.b), M = Math.max(P.a, P.b);
+    const region = P.z < m ? 'rise' : P.z <= M ? 'flat' : 'fall';
+    assert.ok(P.z > 0 && P.z < P.a + P.b); assert.equal(region, P.region, `seed ${seed}`);
+    if (region === 'flat') close(P.answers.f, 1 / M, 1e-12);
+    seen.add(region);
   }
-  assert.ok(ciTrue > 100 && ciTrue < 500, `practice mixes both answers (${ciTrue} CI)`);
-  assert.ok(indTrue > 0, 'some practice tables are independent');
+  assert.equal(seen.size, 3);
+});
+
+test('practice text, solution steps, grading and answer key agree', () => {
+  assert.deepEqual(PRACTICE_FIELDS.map(f => f.id), ['ans-p1', 'ans-p2', 'ans-f']);
+  for (let seed = 1; seed <= 200; seed++) {
+    const P = practiceProblem(seed), t = problemText(P), sol = solutionText(P);
+    assert.deepEqual(practiceProblem(seed), P, 'deterministic');
+    assert.match(t, /^\(a\) A signal S takes the values/); assert.match(t, /\(b\) U ~ U\[0, \d\] and V ~ U\[0, \d\]/);
+    assert.ok(sol[2].includes(`p₁ = ${P.answers.p1.toFixed(4)}`) && sol[2].includes(`p₂ = ${P.answers.p2.toFixed(4)}`), sol[2]);
+    assert.ok(sol[3].includes(`= ${P.answers.f.toFixed(4)}.`), sol[3]);
+    assert.deepEqual(grade(P.answers, answerKey(P)), [true, true, true]);
+    assert.deepEqual(grade(P.answers, [P.answers.p1.toFixed(4), P.answers.p2.toFixed(4), P.answers.f.toFixed(4)]), [true, true, true]);
+    assert.deepEqual(grade(P.answers, ['', 'x', String(P.answers.f + 0.01)]), [false, false, false]);
+  }
 });
 
 test('KS rejection rate at the 5% level is calibrated across seeds', () => {

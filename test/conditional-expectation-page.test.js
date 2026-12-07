@@ -42,6 +42,8 @@ test('page states: the recipe, conditional probability, versions and the vector 
 
 test('conventions, sources and scope are stated neutrally', () => {
   assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\), which is left-continuous/);
+  assert.equal((html.match(/<p class="convention-note">/g) ?? []).length, 1);
+  assert.match(html, /E\[g\(Y\)·E\[X \| Y\]\] = E\[g\(Y\)·X\] for every Borel g/);
   
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);
   for (const slug of ['conditional-probability', 'expectation']) assert.match(html, new RegExp(`href="https://rhhanson-umd\\.github\\.io/math/${slug}/"`));

@@ -14,7 +14,7 @@
   <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#map">The map</a><a href="#bc">Borel–Cantelli</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / CONVERGENCE</p>
     <h1>Modes of convergence: the map and its counterexamples<span class="period">.</span></h1>
-    <p class="lead">A sequence of random variables X₁, X₂, … can converge to X almost surely, in ν-th mean, in probability or in distribution. Three implications hold, and every other arrow between the four modes fails. This page proves each arrow in outline, then gives a counterexample you can control for each arrow that fails: a spike whose moments you tune, a Borel–Cantelli playground, and a reflection that keeps the law but not the value.</p>
+    <p class="lead">A sequence of random variables X₁, X₂, …, all defined on one probability space with X, can converge to X almost surely, in ν-th mean, in probability or in distribution. Three implications hold, and every other arrow between the four modes fails. This page proves each arrow in outline, then gives a counterexample you can control for each arrow that fails: a spike whose moments you tune, a Borel–Cantelli playground, and a reflection that keeps the law but not the value.</p>
     <p class="context">An <strong>original illustration</strong>. The sequences, presets, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
@@ -24,19 +24,31 @@
           <li>state the four modes of convergence and which implications hold between them;</li>
           <li>sketch why a.s. ⇒ P, ν-th mean ⇒ P and P ⇒ D;</li>
           <li>produce a counterexample for each implication that fails, and say which mode it breaks;</li>
-          <li>apply the Borel–Cantelli lemmas, and say why the second one needs independence;</li>
+          <li>apply the Borel–Cantelli lemmas, prove both with sequential continuity, and say why the second one needs independence;</li>
+          <li>name the Cauchy criterion for each mode and test a stronger mode against a limit already found;</li>
           <li>explain why convergence in distribution is required only at continuity points of the limit CDF.</li></ul></div>
         <div><h3 class="mini-head">You should already know</h3><ul class="tight">
           <li>limsup and liminf of real sequences and of events; the Cauchy criterion for real sequences (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/borel-cantelli/">Borel–Cantelli lemmas and limits of events</a>).</li>
           <li>Sequential continuity of probability: P(B_n) → P(∩ B_n) for decreasing events. It is also used in <a class="inline-link" href="./conditioning-limits.html">Conditioning on a probability-zero event</a>.</li>
           <li>Markov's inequality: P(Y ≥ t) ≤ E[Y]/t for Y ≥ 0 and t &gt; 0.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous. Every continuous law on this page has P(X &lt; x) = P(X ≤ x); section 05 compares the two where they differ. ν &gt; 0 throughout, and convergence in quadratic mean (q.m.) is the case ν = 2. Intervals are half-open, [s, t).</p>
+      <p class="fineprint"><strong>Conventions.</strong> X and every X_n are defined on one common probability space (Ω, 𝒜, P). ν &gt; 0 throughout, not necessarily an integer, and convergence in quadratic mean (q.m.) is the case ν = 2. Arrows are labelled a.s., P, ν.m. (q.m. when ν = 2) and D. Every continuous law on this page has P(X &lt; x) = P(X ≤ x). Intervals are half-open, [s, t).</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict inequality: a CDF is F(x) = P(X &lt; x), which is left-continuous. Convergence in distribution is asked only at continuity points of F_X, where the two forms agree, so both conventions define the same mode (section 05).</p>
     </section>
 
     <section class="panel" aria-labelledby="map-title" id="map">
       <span class="section-label">01 / THE MAP</span><h2 id="map-title">Which modes imply which</h2>
-      <p>Definitions, for X_n → X: <strong>almost surely</strong> when P({ω : X_n(ω) → X(ω)}) = 1; <strong>in ν-th mean</strong> when E|X_n − X|^ν → 0; <strong>in probability</strong> when P(|X_n − X| &gt; ε) → 0 for every ε &gt; 0; <strong>in distribution</strong> when F_{X_n}(x) → F_X(x) at every x where F_X is continuous. Select an arrow, or a cell of the table, to see its proof idea or its counterexample.</p>
+      <p>Definitions, for X_n → X on one probability space:</p>
+      <ul class="tight">
+        <li><strong>almost surely</strong> (a.s., or with probability 1, w.p.1) when P({ω : X_n(ω) → X(ω)}) = 1. For such ω, every ε &gt; 0 has an N(ω, ε) with |X_n(ω) − X(ω)| &lt; ε for n ≥ N(ω, ε): the threshold may depend on ω as well as on ε.</li>
+        <li><strong>in probability</strong> (P) when P(|X_n − X| ≥ ε) → 0 for every ε &gt; 0.</li>
+        <li><strong>in ν-th mean</strong> (ν.m.), ν &gt; 0, when E|X_n − X|^ν → 0; ν = 2 is quadratic mean (q.m.).</li>
+        <li><strong>in distribution</strong> (D, also called weak convergence) when F_{X_n}(x) → F_X(x) at every x where F_X is continuous.</li>
+      </ul>
+      <p>Almost-sure convergence is a statement about the joint law of the whole sequence together with X; convergence in probability and in ν-th mean involve only the pairs (X_n, X), one n at a time; convergence in distribution involves only the marginal laws. Some references write P(|X_n − X| &gt; ε) in the definition of convergence in probability; this page uses ≥, and the two define the same mode because P(|Y| &gt; ε) ≤ P(|Y| ≥ ε) ≤ P(|Y| &gt; ε/2). Some readouts below use &gt;.</p>
+      <p>Each mode has a Cauchy criterion, uniform in k ≥ 1, listed in the <a class="inline-link" href="./real-sequences-cauchy.html">real sequences lesson</a>; the one for convergence in distribution is of doubtful use, since the continuity points of an unknown limit are unknown. To test a stronger mode, first find the limit in a weaker one, then test the stronger mode only against that limit: a.s. and ν-th mean limits are also limits in probability, and a limit in probability is unique up to a set of probability 0.</p>
+      <p><strong>Stated without proof.</strong> (Lévy continuity theorem) X_n → X in distribution if and only if φ_{X_n}(u) → φ_X(u) for every u, where φ_X(u) = E[exp(iuX)]. And a limit in probability of Gaussian random variables is Gaussian, possibly degenerate. Uniform integrability, the extra condition that turns convergence in probability into convergence in mean, is skipped.</p>
+      <p>Select an arrow, or a cell of the table, to see its proof idea or its counterexample.</p>
       <div class="map-layout">
         <figure class="map-figure"><figcaption><strong>The implication map</strong><span>Solid: theorem. Dotted: by composing two theorems. Dashed with ✗: the reverse fails.</span></figcaption>
           <svg id="map-svg" viewBox="0 0 640 380" role="group" aria-labelledby="map-svg-t"><title id="map-svg-t">Implication map between almost sure, ν-th mean, in-probability and in-distribution convergence</title></svg></figure>
@@ -77,7 +89,7 @@
         <figure><figcaption><strong>Moment against probability</strong><span>Solid: E|X_n|^ν = n^(aν − b). Dashed: P(X_n ≠ 0) = n^(−b). Both axes logarithmic.</span></figcaption><svg id="moment" viewBox="0 0 440 400" role="img" aria-labelledby="moment-t"><title id="moment-t">E|X_n|^ν and P(X_n ≠ 0) against n on log scales</title></svg></figure>
         <figure><figcaption><strong>Sample paths are eventually 0</strong><span>Each row is one ω. A mark at n means X_n(ω) = n^a ≠ 0; the row ends at the last such n.</span></figcaption><svg id="paths" viewBox="0 0 440 400" role="img" aria-labelledby="paths-t"><title id="paths-t">For twelve seeded ω, the indices n with X_n(ω) not zero</title></svg></figure>
       </div>
-      <p class="fineprint">Every displayed number is a closed form, n^(aν − b) or n^(−b), so it carries only floating-point rounding. The last nonzero index of a row is the largest n with U &lt; n^(−b), computed exactly from U and checked by direct comparison. Here convergence in ν-th mean for one ν gives it for every smaller ν, because aμ &lt; aν. What extra condition turns convergence in probability into convergence in mean is beyond this course.</p>
+      <p class="fineprint">Every displayed number is a closed form, n^(aν − b) or n^(−b), so it carries only floating-point rounding. The last nonzero index of a row is the largest n with U &lt; n^(−b), computed exactly from U and checked by direct comparison. Here convergence in ν-th mean for one ν gives it for every smaller ν, because aμ &lt; aν. What extra condition turns convergence in probability into convergence in mean is beyond the scope of this page.</p>
     </section>
 
     <section class="panel" aria-labelledby="bc-title" id="bc">
@@ -85,9 +97,10 @@
         <div class="actions"><button id="bc-reset" type="button" class="lesson-button secondary">Reset</button><button id="bc-resample" type="button" class="lesson-button secondary">New sample</button></div></div>
       <p>Let X_n = 1(A_n) with P(A_n) = p_n = c·n^(−α), 0 &lt; c ≤ 1. Then P(|X_n| &gt; ε) ≤ p_n → 0 and E|X_n|^ν = p_n → 0 for every ν, so X_n → 0 in probability and in every ν-th mean. Whether X_n → 0 almost surely depends on whether A_n happens infinitely often (i.o.).</p>
       <ul class="tight bc-rules">
-        <li><strong>BC(i):</strong> if Σ p_n &lt; ∞, then P(A_n i.o.) = 0, whether or not the events are independent.</li>
-        <li><strong>BC(ii):</strong> if Σ p_n = ∞ <em>and the events are independent</em>, then P(A_n i.o.) = 1.</li>
+        <li><strong>BC(i):</strong> if Σ P(A_n) &lt; ∞, then P(A_n i.o.) = 0. No independence is needed.</li>
+        <li><strong>BC(ii):</strong> if Σ P(A_n) = ∞ <em>and the events are mutually independent</em>, then P(A_n i.o.) = 1.</li>
       </ul>
+      <p>Here {A_n i.o.} = lim sup A_n = ∩_n ∪_{k≥n} A_k, the set of ω in infinitely many A_n. <strong>Proof of (i):</strong> the events ∪_{k≥n} A_k decrease to lim sup A_n, so by sequential continuity and the union bound P(lim sup A_n) = lim_n P(∪_{k≥n} A_k) ≤ lim_n Σ_{k≥n} P(A_k) = 0, the tail of a convergent series. <strong>Proof of (ii):</strong> by mutual independence and 1 − x ≤ e^{−x}, P(∩_{k=n}^{N} A_kᶜ) = Π_{k=n}^{N}(1 − P(A_k)) ≤ exp(−Σ_{k=n}^{N} P(A_k)) → 0 as N → ∞. Sequential continuity gives P(∩_{k≥n} A_kᶜ) = 0 for every n, so the complement of lim sup A_n, which is ∪_n ∩_{k≥n} A_kᶜ, has probability 0.</p>
       <p>Σ c·n^(−α) is finite exactly when α &gt; 1. With independent events and α ≤ 1, X_n = 1 infinitely often and X_n = 0 infinitely often, with probability 1: no almost-sure limit, although X_n → 0 in probability and in mean. Switch to <strong>nested</strong> events A_n = {U &lt; p_n}, all built from one uniform U, to see Σ p_n = ∞ without independence: then each ω with U &gt; 0 sees only finitely many events.</p>
       <div class="preset-row" role="group" aria-label="Borel–Cantelli presets">
         <span class="preset-label">Presets:</span>
@@ -147,7 +160,7 @@
 
     <section class="panel" aria-labelledby="jump-title" id="continuity">
       <span class="section-label">05 / ONLY CONTINUITY POINTS</span><h2 id="jump-title">Why D ignores the jump of the limit</h2>
-      <p>Let X_n be the constant c + 1/n (from above) or c − 1/n (from below). Either way X_n → c in every sense: surely, in every mean, in probability. Yet the CDFs need not converge at x = c, where the limit F(x) = P(c &lt; x) jumps from 0 to 1. Whether F_{X_n}(c) converges there depends on the direction and on the CDF convention, which is why the definition of convergence in distribution only asks for continuity points.</p>
+      <p>Let X_n be the constant c + 1/n (from above) or c − 1/n (from below). Either way X_n → c in every sense: surely, in every mean, in probability. Yet the CDFs need not converge at x = c, where the limit F(x) = P(c &lt; x) jumps from 0 to 1. Whether F_{X_n}(c) converges there depends on the direction and on the CDF convention, which is why the definition of convergence in distribution only asks for continuity points. Most references use P(X ≤ x); with the continuity-point rule, the two conventions define the same mode.</p>
       <div class="controls">
         <label for="dir" class="select-label">Approach<select id="dir"><option value="1">From above: X_n = c + 1/n</option><option value="-1">From below: X_n = c − 1/n</option></select></label>
         <label for="cpt">Limit c <output id="cpt-value" for="cpt">0.40</output><input id="cpt" type="range" min="-1" max="1" step="0.1" value="0.4"></label>
@@ -155,7 +168,7 @@
       </div>
       <div class="ortho-wrap"><table class="ortho"><caption>One-sided values at the jump point x = c</caption>
         <thead><tr><th scope="col">Quantity</th><th scope="col">X_n, every n</th><th scope="col">Limit X = c</th><th scope="col">Converges at c?</th></tr></thead>
-        <tbody><tr><th scope="row">P(· &lt; c), the course's F(c)</th><td id="jl">—</td><td id="jlim-l">—</td><td id="jok-l">—</td></tr>
+        <tbody><tr><th scope="row">P(· &lt; c), this page's F(c)</th><td id="jl">—</td><td id="jlim-l">—</td><td id="jok-l">—</td></tr>
           <tr><th scope="row">P(· ≤ c), the right-continuous CDF at c</th><td id="jle">—</td><td id="jlim-le">—</td><td id="jok-le">—</td></tr></tbody></table></div>
       <p class="status-message" id="jump-status" role="status"></p>
       <div class="plots one">
@@ -169,7 +182,7 @@
       <dl class="misconceptions">
         <dt>“If P(X_n ≠ 0) → 0, then E[X_n] → 0.”</dt><dd>Only if the values stay controlled. The spike with a = 1.5, b = 0.5 has P(X_n ≠ 0) = n^(−0.5) → 0 and E[X_n] = n → ∞.</dd>
         <dt>“Σ p_n = ∞ means the events happen infinitely often.”</dt><dd>Only for independent events (BC(ii)). The nested events {U &lt; c·n^(−α)} have Σ p_n = ∞ for α ≤ 1, yet each ω with U &gt; 0 sees finitely many of them.</dd>
-        <dt>“Convergence in probability means the sample paths settle down.”</dt><dd>It says each single P(|X_n − X| &gt; ε) is small. Independent indicators with p_n = 0.6·n^(−0.8) converge to 0 in probability, yet almost every path keeps returning to 1.</dd>
+        <dt>“Convergence in probability means the sample paths settle down.”</dt><dd>It says each single P(|X_n − X| ≥ ε) is small. Independent indicators with p_n = 0.6·n^(−0.8) converge to 0 in probability, yet almost every path keeps returning to 1.</dd>
         <dt>“If X_n → X in distribution, then X_n − X → 0.”</dt><dd>Convergence in distribution compares laws, not values. With X symmetric and X_n = −X, the laws agree for every n, but |X_n − X| = 2|X|.</dd>
         <dt>“F_{X_n}(x) must converge at every x.”</dt><dd>Not at a jump of the limit. X_n = c − 1/n → c, but P(X_n &lt; c) = 1 for every n, while P(c &lt; c) = 0.</dd>
       </dl>
@@ -192,9 +205,9 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Free references:</strong> B. Hajek, <em>Random Processes for Engineers</em>, the chapter on convergence of a sequence of random variables (free from the author); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), lectures on convergence of random variables and the Borel–Cantelli lemmas.</p>
-      <p>The spike, the Borel–Cantelli playground and its nested variant, the reflection, the continuity-point demonstration, the presets, the misconceptions, the practice generator and all graphics are original. Not covered here: Cauchy criteria in distribution, and uniform integrability, which is beyond this course.</p>
-      <p><strong>Conventions:</strong> F(x) = P(X &lt; x), left-continuous, as in the course; section 05 also shows P(X ≤ x). ν &gt; 0; q.m. is ν = 2. U is uniform on [0, 1). Simulations are seeded and reproducible.</p>
+      <p><strong>Free references:</strong> B. Hajek, <em>Random Processes for Engineers</em>, the chapter on convergence of a sequence of random variables (free from the author); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA), material on convergence of random variables and the Borel–Cantelli lemmas.</p>
+      <p>The spike, the Borel–Cantelli playground and its nested variant, the reflection, the continuity-point demonstration, the presets, the misconceptions, the practice generator and all graphics are original. Not covered here: Cauchy criteria in distribution, and uniform integrability, which is beyond the scope of this page.</p>
+      <p><strong>Conventions:</strong> F(x) = P(X &lt; x), left-continuous; section 05 also shows P(X ≤ x). ν &gt; 0; q.m. is ν = 2. U is uniform on [0, 1). Simulations are seeded and reproducible.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./real-sequences-cauchy.html" rel="prev">Real sequences, lim sup, lim inf and Cauchy criteria</a></span><span>Next: <a href="./jensen-inequality.html" rel="next">Jensen's inequality: the chord, the tangent and the gap</a></span></nav><!-- /lesson-sequence -->
   </main>

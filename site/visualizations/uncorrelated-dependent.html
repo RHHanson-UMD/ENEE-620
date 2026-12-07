@@ -31,6 +31,8 @@
           <li>Independence as factorization of P(X ∈ A, Y ∈ B), of the joint CDF, or of the joint characteristic function.</li>
           <li>Related lesson: <a class="inline-link" href="./gaussian-conditioning.html">Gaussian conditional estimation</a>, where uncorrelated <em>does</em> mean independent.</li></ul></div>
       </div>
+      <p class="fineprint"><strong>Notation and definitions.</strong> X ⫫ Y means independent; X ⊥ Y means uncorrelated or orthogonal, whichever the context states; a slash negates (X ⫫̸ Y: dependent). With μ_X = E[X], Cov(X, Y) = E[(X − μ_X)(Y − μ_Y)]; for column vectors Cov(<span class="ul">X</span>, <span class="ul">Y</span>) = E[(<span class="ul">X</span> − μ_X)(<span class="ul">Y</span> − μ_Y)ᵀ] and R_X = Cov(<span class="ul">X</span>, <span class="ul">X</span>). For X and Y with finite, positive variances the following are equivalent, and each defines <strong>uncorrelated</strong>: Cov(X, Y) = 0; ρ = 0; E[XY] = E[X]E[Y]; Var(X + Y) = Var X + Var Y. <strong>Orthogonal</strong> means E[XY] = 0; the two notions coincide when E[X] = 0 or E[Y] = 0.</p>
+      <p>Independence constrains the whole joint law: every pair of events {X ∈ A}, {Y ∈ B} must factor. Uncorrelatedness is a single second-moment condition. So independence implies uncorrelatedness (when the variances are finite), and the converse fails. The one standard exception is a <em>jointly</em> Gaussian pair, for which uncorrelated does imply independent; Gaussian marginals alone are not enough. The quickest way to see dependence is geometric: find a rectangle A × B with zero joint probability while P(X ∈ A) &gt; 0 and P(Y ∈ B) &gt; 0.</p>
     </section>
 
     <section class="panel" aria-labelledby="model-title" id="experiment">
@@ -91,6 +93,7 @@
 
     <section class="panel" aria-labelledby="worked-title">
       <span class="section-label">03 / WORKED EXAMPLES</span><h2 id="worked-title">Two counterexamples by hand</h2>
+      <p class="convention-note"><strong>CDF convention.</strong> This page uses F(x) = P(X &lt; x), which is left-continuous. Some references write F(x) = P(X ≤ x); the two differ only at atoms, so for the continuous laws below they coincide.</p>
       <div class="step-grid">
         <article><span class="step-label">EXAMPLE 1 / A SYMMETRIC SQUARE</span><h3>X ~ Uniform[−1, 1], Y = X²</h3>
           <p><strong>Uncorrelated:</strong> Cov[X, Y] = E[X³] − E[X]E[X²] = 0 − 0 = 0, because x³ is odd and the density is even.</p>
@@ -98,7 +101,7 @@
           <p class="formula">0 ≠ 0.5 × 0.293  ⇒  X and Y are dependent</p>
           <button type="button" class="lesson-button secondary" data-load="ex1">Load into the experiment</button></article>
         <article><span class="step-label">EXAMPLE 2 / TWO GAUSSIAN MARGINALS</span><h3>X ~ N(0,1), Y = S·X with an independent fair sign S</h3>
-          <p><strong>Gaussian marginals:</strong> P(Y ≤ y) = ½Φ(y) + ½(1 − Φ(−y)) = Φ(y), so Y ~ N(0,1) too.</p>
+          <p><strong>Gaussian marginals:</strong> F_Y(y) = P(Y &lt; y) = ½Φ(y) + ½(1 − Φ(−y)) = Φ(y), so Y ~ N(0,1) too.</p>
           <p><strong>Uncorrelated:</strong> E[XY] = E[S]·E[X²] = 0.</p>
           <p><strong>Dependent:</strong> with A = B = [−1, 1], P(A) = P(B) ≈ 0.683 but |Y| = |X| gives P(A ∩ B) = P(A) ≈ 0.683 ≠ 0.683² ≈ 0.466.</p>
           <p class="formula">(X, Y) is not jointly Gaussian: X + Y = 0 with probability ½</p>
@@ -146,7 +149,7 @@
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
       <p><strong>Topics:</strong> the product rule for independent variables, independence through characteristic functions, the theorem that independence implies uncorrelatedness, and the fact that the converse fails. The models, the adjustable parameters, the rectangle search, the worked examples and all graphics are original.</p>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
-      <p><strong>Conventions:</strong> X ⫫ Y means independent and X ⊥ Y means uncorrelated. Intervals are closed; with continuous laws, endpoints carry no probability. Probabilities are computed exactly by splitting the latent variable at interval endpoints (the normal CDF uses an approximation accurate to 1.5×10⁻⁷). Cov(X², Y²) and the conditional-mean error use Simpson quadrature.</p>
+      <p><strong>Conventions:</strong> X ⫫ Y means independent and X ⊥ Y means uncorrelated (or orthogonal, where the context says so). Intervals are closed; with continuous laws, endpoints carry no probability. Probabilities are computed exactly by splitting the latent variable at interval endpoints (the normal CDF uses an approximation accurate to 1.5×10⁻⁷). Cov(X², Y²) and the conditional-mean error use Simpson quadrature.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./independent-random-vectors.html" rel="prev">Independent random vectors: factor the law</a></span><span>Next: <a href="./conditioning-limits.html" rel="next">Conditioning on a probability-zero event</a></span></nav><!-- /lesson-sequence -->
   </main>

@@ -24,18 +24,20 @@
           <li>compute h(y) = E[X | Y = y] from a joint table or a joint density, and form the random variable h(Y);</li>
           <li>check E[h(Y)] = E[X];</li>
           <li>read P(A | Y) as E[1_A | Y], a random variable;</li>
-          <li>explain why two versions of h that differ on a set of probability 0 give the same E[X | Y] with probability 1;</li>
+          <li>state the defining property E[g(Y)E[X | Y]] = E[g(Y)X] and conditions under which it holds;</li>
+          <li>explain why two versions of h that differ on a set of probability 0 give the same E[X | Y] with probability 1, and prove that any two versions agree with probability 1;</li>
           <li>compute E[X | Y] for a vector X from the conditional law of each coordinate.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Conditional pmfs and conditional densities (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/conditional-probability/">conditional probability</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./conditioning-limits.html">conditioning on a probability-zero event</a>, <a class="inline-link" href="./mmse-orthogonality.html">the orthogonality principle</a>, <a class="inline-link" href="./tower-smoothing.html">the tower property</a>, <a class="inline-link" href="./conditional-expectation-identities.html">working rules for conditional expectation</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> h(y) = E[X | Y = y] and E[X | Y] = h(Y). For a discrete Y, h is defined where P(Y = y) &gt; 0. For a density, h(y) = ∫x f(x, y)dx / f_Y(y) where f_Y(y) &gt; 0. The event in section 02 is A = {X &gt; t}. Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous, so P(X &gt; t) = 1 − F(t) − P(X = t). Samples use a fixed seed.</p>
+      <p class="fineprint"><strong>Conventions.</strong> h(y) = E[X | Y = y] is a deterministic map; E[X | Y] = h(Y) is a random variable. A real-valued X is enough for the definition; Y may be a vector in ℝᵐ (it is scalar in the plots), and a vector X is handled coordinate by coordinate (section 04). Every function on this page is Borel. For a discrete Y, h is defined where P(Y = y) &gt; 0. For a density, h(y) = ∫x f(x, y)dx / f_Y(y) where f_Y(y) &gt; 0. The event in section 02 is A = {X &gt; t}. Samples use a fixed seed.</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict form: a CDF is F(x) = P(X &lt; x), which is left-continuous, and a conditional CDF is P(X &lt; x | Y = y). So P(X &gt; t) = 1 − F(t) − P(X = t).</p>
     </section>
 
     <section class="panel" aria-labelledby="recipe-title" id="recipe">
       <span class="section-label">01 / THE RECIPE</span><h2 id="recipe-title">First h(y), then h(Y)</h2>
-      <p>Step one is deterministic: for each y, average X over the conditional law given Y = y. Step two substitutes the random Y. The left plot shows the function and the joint samples; the right plot follows individual outcomes ω, each with its own X(ω) and the value h(Y(ω)) of the random variable E[X | Y]. On average they agree: E[h(Y)] = E[X].</p>
+      <p>Step one is deterministic: for each y, average X over the conditional law given Y = y, h(y) = Σ_x x·p_X|Y(x | y) for a conditional pmf or h(y) = ∫ x f_X|Y(x | y) dx for a conditional density. The result is an ordinary function, the map y ↦ h(y). Step two substitutes the random Y, giving the random variable E[X | Y] = h(Y). The left plot shows the function and the joint samples; the right plot follows individual outcomes ω, each with its own X(ω) and the value h(Y(ω)) of the random variable E[X | Y]. On average they agree: E[h(Y)] = E[X].</p>
       <div class="controls">
         <label for="cmodel" class="select-label">Joint law<select id="cmodel"><option value="table" selected>Discrete: a joint table on x ∈ {0, 1, 2, 3}, y ∈ {0, 1, 2} (counts out of 24)</option><option value="plane">Density: f(x, y) = x + y on the unit square</option><option value="wave">Density: Y uniform on [−1, 1], X given Y = y normal with mean 1.2 sin(πy) and sd 0.3</option></select></label>
         <label for="cy">Read h at y <output id="cy-value" for="cy">1.00</output><input id="cy" type="range" min="0" max="2" step="0.05" value="1"></label>
@@ -71,7 +73,9 @@
     </section>
 
     <section class="panel" aria-labelledby="ver-title" id="versions">
-      <span class="section-label">03 / ESSENTIAL UNIQUENESS</span><h2 id="ver-title">Versions that differ on a null set</h2>
+      <span class="section-label">03 / DEFINING PROPERTY AND ESSENTIAL UNIQUENESS</span><h2 id="ver-title">Versions that differ on a null set</h2>
+      <p><strong>The defining property.</strong> The random variable h(Y) built by the recipe satisfies the orthogonality principle E[g(Y)·E[X | Y]] = E[g(Y)·X] for every Borel g: ℝᵐ → ℝ for which both sides exist. Two sufficient conditions: g bounded and E|X| &lt; ∞; or E[X²] &lt; ∞ and E[g(Y)²] &lt; ∞. This property, rather than any formula for h, is what defines E[X | Y]; the recipe is one way to produce a random variable that has it. A definition through σ-fields, conditioning on a sub-σ-field of 𝒜, is deferred to later lessons; here the conditioning is always on a random vector Y, with the applications in front.</p>
+      <p><strong>Proof sketch: any two versions agree with probability 1.</strong> Let E|X| &lt; ∞, and let h₁(Y) and h₂(Y) be integrable and both satisfy the property for every bounded Borel g. Put D = h₁(Y) − h₂(Y) and s(y) = +1 where h₁(y) ≥ h₂(y), s(y) = −1 elsewhere; s is bounded and Borel. Subtracting the two properties with g = s gives E[s(Y)·D] = E|D| = 0. Markov's inequality then gives P(|D| ≥ 1/k) ≤ k·E|D| = 0 for every k ≥ 1, and the union over k gives P(D ≠ 0) = 0.</p>
       <p>E[X | Y] is defined only up to sets of probability 0. Change h at the single points y = 0.25 and y = 0.5 of a density: no sample ever lands there, h̃(Y) = h(Y) with probability 1, and every expectation is unchanged. For the table, values of h off the support {0, 1, 2} are equally irrelevant. Change h on a set that Y can hit, though, and h̃(Y) is a different random variable.</p>
       <div class="controls">
         <label for="vver" class="select-label">Version<select id="vver"><option value="same">h itself</option><option value="null" selected>h changed by +2 on a set with P(Y ∈ set) = 0</option><option value="positive">h changed by +2 on a set with P(Y ∈ set) &gt; 0</option></select></label>
@@ -88,7 +92,7 @@
 
     <section class="panel" aria-labelledby="vec-title" id="vector">
       <span class="section-label">04 / VECTOR X</span><h2 id="vec-title">E[X | Y] for X = (X₁, X₂) needs only each coordinate</h2>
-      <p>E[X | Y] = (E[X₁ | Y], E[X₂ | Y]), so it depends only on the conditional law of each coordinate, not on how they depend on each other. Here Y is uniform on [−1, 1] and, given Y = y, X₁ ~ N(y, 1). In one model X₂ is an independent N(y, 1); in the other X₂ = 2y − X₁, which is also N(y, 1) given Y = y. The joint conditional laws differ completely, yet E[X | Y] = (Y, Y) for both.</p>
+      <p>For X ∈ ℝⁿ, E[X | Y] is the column vector of the E[Xᵢ | Y], each built from the conditional marginal of Xᵢ alone. Here n = 2: E[X | Y] = (E[X₁ | Y], E[X₂ | Y]), so it depends only on the conditional law of each coordinate, not on how they depend on each other. Here Y is uniform on [−1, 1] and, given Y = y, X₁ ~ N(y, 1). In one model X₂ is an independent N(y, 1); in the other X₂ = 2y − X₁, which is also N(y, 1) given Y = y. The joint conditional laws differ completely, yet E[X | Y] = (Y, Y) for both.</p>
       <div class="controls">
         <label for="vy">Condition on Y = y <output id="vy-value" for="vy">0.40</output><input id="vy" type="range" min="-1" max="1" step="0.05" value="0.4"></label>
       </div>

@@ -14,7 +14,7 @@
   <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#cdf">CDF</a><a href="#rect">Rectangles</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / JOINT LAWS</p>
     <h1>Joint CDFs, rectangles and marginals<span class="period">.</span></h1>
-    <p class="lead">The joint law of a random vector is pinned down by its joint CDF, F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂). Send one argument to +∞ and a marginal CDF appears. Four values of F give the probability of any rectangle. Unions of thin rectangles give other regions. The marginals alone do not fix the joint law, and a joint law can have no pdf even when each coordinate has one.</p>
+    <p class="lead">The joint law of a random column vector <span class="ul">X</span> = (X₁, X₂)ᵀ is pinned down by its joint CDF, F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂). Send one argument to +∞ and a marginal CDF appears. Four values of F give the probability of any rectangle. Unions of thin rectangles give other regions. The marginals alone do not fix the joint law, and a joint law can have no pdf even when each coordinate has one.</p>
     <p class="context">An <strong>original illustration</strong>. The laws, the region, the curve, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
@@ -27,15 +27,17 @@
           <li>build two joint laws with the same marginals;</li>
           <li>explain why a law carried by a curve has no joint pdf.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
-          <li>One-dimensional CDFs and pdfs; continuity of probability for increasing events; double integrals (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/integration-techniques/">integration techniques</a>).</li>
+          <li>One-dimensional CDFs and pdfs; the sequential continuity theorem (continuity of P along increasing events); double integrals (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/integration-techniques/">integration techniques</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./change-of-variables.html">change of variables</a>, <a class="inline-link" href="./uncorrelated-dependent.html">uncorrelated versus independent</a> and <a class="inline-link" href="./independent-random-vectors.html">independent random vectors</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Following the course convention, F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂), with strict inequalities, so F is left-continuous in each argument. Rectangles are half-open, [a₁, b₁) × [a₂, b₂), and then the four-corner formula is exact even when the law has atoms. Below, X and Y stand for X₁ and X₂.</p>
+      <p class="fineprint"><strong>Notation.</strong> An underlined letter such as <span class="ul">X</span> = (X₁, …, Xₙ)ᵀ is a column vector of random variables on a probability space (Ω, 𝒜, P); ℛⁿ is the Borel σ-field of ℝⁿ. A comma inside P(…) means intersection: P(X₁ &lt; a₁, X₂ &lt; a₂) = P({X₁ &lt; a₁} ∩ {X₂ &lt; a₂}). Below, X and Y stand for X₁ and X₂.</p>
+      <p class="convention-note"><strong>CDF convention.</strong> This page uses the joint CDF F(a₁, …, aₙ) = P(X₁ &lt; a₁, …, Xₙ &lt; aₙ), with a strict inequality in every coordinate; in the plane F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂), with strict inequalities, so F is left-continuous in each argument. Some references write F with ≤ in every coordinate, which makes it right-continuous; the two versions differ only where a coordinate has an atom. With strict inequalities the matching boxes are half-open, [a₁, b₁) × [a₂, b₂), and the four-corner formula is then exact even when the law has atoms.</p>
     </section>
 
     <section class="panel" aria-labelledby="cdf-title" id="cdf">
       <span class="section-label">01 / THE JOINT CDF</span><h2 id="cdf-title">The joint CDF and its marginals</h2>
-      <p>The heat map shades F(a₁, a₂) over the plane: it rises to the upper right and never decreases in either argument. Fix a₁ and let a₂ grow: F(a₁, a₂) increases to P(X &lt; a₁) = F_X(a₁), the marginal CDF. The events {X &lt; a₁, Y &lt; a₂} increase to {X &lt; a₁}, so this follows from continuity of probability.</p>
+      <p>The heat map shades F(a₁, a₂) over the plane: it rises to the upper right and never decreases in either argument. Fix a₁ and let a₂ grow: F(a₁, a₂) increases to P(X &lt; a₁) = F_X(a₁), the marginal CDF. The events {X &lt; a₁, Y &lt; a₂} increase to {X &lt; a₁}, so this follows from the sequential continuity theorem (take a₂ = 1, 2, 3, … and use continuity of P along increasing events). In n dimensions, sending one argument to +∞ removes that coordinate and leaves the joint CDF of the others.</p>
+      <p>Why F is enough: the open lower-left orthants {<span class="ul">x</span> : x₁ &lt; a₁, …, xₙ &lt; aₙ} generate ℛⁿ, and so do the half-open boxes Π[aᵢ, bᵢ); both classes are closed under intersection. A named uniqueness result then says the values of F fix P(<span class="ul">X</span> ∈ B) for every B ∈ ℛⁿ, so the distribution function is the complete description of the law. Every probability below is reached this way: write the event as a set of <span class="ul">x</span>, pull it back to Ω, and build it from orthants.</p>
       <div class="controls">
         <label for="jlaw" class="select-label">Joint law<select id="jlaw"><option value="logistic" selected>Bivariate logistic, F = 1/(1 + e^{−a₁} + e^{−a₂})</option><option value="quad">f = (3/2)(x² + y²) on the unit square</option><option value="tilt">Uniform marginals with a tilt, f = 1 + 0.8(1 − 2x)(1 − 2y)</option><option value="atoms">Nine atoms on {0, 0.5, 1}²</option><option value="curve">Mass on the curve y = 0.5 + 0.35 sin 2πx</option></select></label>
         <label for="ja">Fixed first argument a₁ <output id="ja-value" for="ja">0.60</output><input id="ja" type="range" min="0" max="1" step="0.01" value="0.6"></label>
@@ -57,7 +59,7 @@
 
     <section class="panel" aria-labelledby="rect-title" id="rect">
       <span class="section-label">02 / RECTANGLES</span><h2 id="rect-title">Four signed corners</h2>
-      <p>For a₁ &lt; b₁ and a₂ &lt; b₂, P(a₁ ≤ X &lt; b₁, a₂ ≤ Y &lt; b₂) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂). The quadrant below the lower-left corner is subtracted twice, so it is added back once. Drag a corner of the rectangle on the map, or use the sliders. The law is the one chosen in section 01.</p>
+      <p>For a₁ &lt; b₁ and a₂ &lt; b₂, P(a₁ ≤ X &lt; b₁, a₂ ≤ Y &lt; b₂) = F(b₁, b₂) − F(a₁, b₂) − F(b₁, a₂) + F(a₁, a₂). The signs at the corners (b₁, b₂), (a₁, b₂), (b₁, a₂), (a₁, a₂) are + − − +: the quadrant below the lower-left corner is subtracted twice, so it is added back once. Drag a corner of the rectangle on the map, or use the sliders. The law is the one chosen in section 01.</p>
       <div class="controls">
         <label for="ra1">a₁ <output id="ra1-value" for="ra1">0.30</output><input id="ra1" type="range" min="0" max="1" step="0.01" value="0.3"></label>
         <label for="rb1">b₁ <output id="rb1-value" for="rb1">0.70</output><input id="rb1" type="range" min="0" max="1" step="0.01" value="0.7"></label>
@@ -72,12 +74,13 @@
         <div><span>P(rectangle)</span><strong id="r-prob">—</strong></div>
       </div>
       <p id="r-status" class="status-message" role="status" aria-live="polite"></p>
+      <p class="fineprint"><strong>Open and closed ends.</strong> Write F(x+) for the right limit lim_{h↓0} F(x + h). With F(x) = P(X &lt; x), F(x+) = P(X ≤ x) and the jump F(x+) − F(x) = P(X = x). In one dimension P(a ≤ X &lt; b) = F(b) − F(a); a closed right end needs the right limit at b, P(a ≤ X ≤ b) = F(b+) − F(a); an open left end needs the right limit at a, P(a &lt; X &lt; b) = F(b) − F(a+); and P(a &lt; X ≤ b) = F(b+) − F(a+). In the plane the rule applies coordinate by coordinate, for example P(a₁ ≤ X ≤ b₁, a₂ ≤ Y ≤ b₂) = F(b₁+, b₂+) − F(a₁, b₂+) − F(b₁+, a₂) + F(a₁, a₂).</p>
       <div class="plots one"><figure><figcaption><strong>The rectangle and its corners</strong><span>The shading is the law itself: the pdf, the atoms or the curve. Mint corners are added, warm corners subtracted.</span></figcaption><svg id="rmap" viewBox="0 0 640 460" role="img" aria-labelledby="rmap-t" class="draggable"><title id="rmap-t">The rectangle on the law, with signed corners</title></svg></figure></div>
     </section>
 
     <section class="panel" aria-labelledby="reg-title" id="region">
       <span class="section-label">03 / OTHER REGIONS</span><h2 id="reg-title">A region from rectangles</h2>
-      <p>The region R = {0 ≤ x &lt; 1, y &lt; 0.25 + 0.5x³} lies under a cubic. Cut [0, 1) into n strips [x_{k−1}, x_k). Each strip under a fixed height c has probability F(x_k, c) − F(x_{k−1}, c), so the staircase probability uses F alone. The curve rises, so heights taken at the left ends give a union inside R and heights at the right ends a union containing R. The two bracket P(R) and close in as n grows.</p>
+      <p>The region R = {0 ≤ x &lt; 1, y &lt; 0.25 + 0.5x³} lies under a cubic. Cut [0, 1) into n strips [x_{k−1}, x_k). Each strip under a fixed height c has probability F(x_k, c) − F(x_{k−1}, c), so the staircase probability uses F alone. The curve rises, so heights taken at the left ends give a union inside R and heights at the right ends a union containing R. The two bracket P(R) and close in as n grows. With n = 1, 2, 4, …, 64 (dyadic strips) each staircase refines the previous one, so the inner unions are nested and increase to R, and their probabilities rise to P(R) by sequential continuity; the outer unions decrease to R plus the curve itself, which carries no probability under these laws. That is how F reaches a region that is not a rectangle: approximate it by finite unions of half-open boxes, then take a limit.</p>
       <div class="controls">
         <label for="glaw" class="select-label">Law<select id="glaw"><option value="quad" selected>f = (3/2)(x² + y²)</option><option value="tilt">Tilted uniform marginals</option><option value="uniform">Independent uniforms</option></select></label>
         <label for="gn">Strips n <output id="gn-value" for="gn">6</output><input id="gn" type="range" min="1" max="64" step="1" value="6"></label>
@@ -94,7 +97,7 @@
 
     <section class="panel" aria-labelledby="same-title" id="same">
       <span class="section-label">04 / MARGINALS ARE NOT ENOUGH</span><h2 id="same-title">Same marginals, different joint laws</h2>
-      <p>Each pair below has identical marginal CDFs. Their joint laws still differ, and a square [0, c) × [0, c) shows it.</p>
+      <p>Each pair below has identical marginal CDFs. Their joint laws still differ, and a square [0, c) × [0, c) shows it: the marginal CDFs do not determine joint probabilities. The joint CDF carries information that the two one-dimensional CDFs do not.</p>
       <div class="controls">
         <label for="spair" class="select-label">Pair<select id="spair"><option value="quad" selected>(3/2)(x² + y²) and the product of its marginals</option><option value="tilt">The tilted law and independent uniforms</option></select></label>
         <label for="sc">Square side c <output id="sc-value" for="sc">0.50</output><input id="sc" type="range" min="0.05" max="1" step="0.05" value="0.5"></label>
@@ -113,7 +116,8 @@
 
     <section class="panel" aria-labelledby="curve-title" id="curve">
       <span class="section-label">05 / MASS ON A CURVE</span><h2 id="curve-title">Each coordinate has a pdf, the pair does not</h2>
-      <p>Let X be uniform on [0, 1) and Y = 0.5 + 0.35 sin 2πX. X has a pdf, and so does Y: its pdf has an arcsine shape on (0.15, 0.85). But (X, Y) always lies on the graph of a function, a set of zero area. A joint pdf would give that set probability zero; it has probability one. The band within δ of the curve makes the same point numerically: its probability is 1, while its area is at most 2δ.</p>
+      <p>Let X be uniform on [0, 1) and Y = 0.5 + 0.35 sin 2πX. X has a pdf, and so does Y: its pdf has an arcsine shape on (0.15, 0.85). But (X, Y) always lies on the graph of a function, a set of zero area. A joint pdf would give that set probability zero; it has probability one. The band within δ of the curve makes the same point numerically: its probability is 1, while its area is at most 2δ. Marginal densities can exist without a joint density whenever the mass sits on a lower-dimensional set.</p>
+      <p class="fineprint"><strong>Lebesgue decomposition.</strong> Every law on ℝⁿ splits uniquely as P = αP_ac + βP_d + γP_sc with α, β, γ ≥ 0 and α + β + γ = 1: an absolutely continuous part (it has a pdf), a discrete part (atoms) and a singular continuous part (no atoms, yet concentrated on a set of zero volume). The law on the curve is purely singular continuous in the plane, while each of its coordinates is absolutely continuous on the line.</p>
       <div class="controls">
         <label for="cdelta">Band half-width δ <output id="cdelta-value" for="cdelta">0.050</output><input id="cdelta" type="range" min="0.005" max="0.1" step="0.005" value="0.05"></label>
       </div>
@@ -134,7 +138,7 @@
         <dt>“The marginals determine the joint law.”</dt><dd>Section 04: two different joint laws share both marginals.</dd>
         <dt>“If X and Y each have a pdf, (X, Y) has one.”</dt><dd>Section 05: the pair can live on a curve.</dd>
         <dt>“P(rectangle) = F(b₁, b₂) − F(a₁, a₂).”</dt><dd>That subtracts only the lower-left quadrant; the two side strips need their own corners.</dd>
-        <dt>“With F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂), a closed rectangle comes from the same formula.”</dt><dd>The four-corner formula gives the half-open rectangle [a₁, b₁) × [a₂, b₂). Atoms on the top or right edge are left out (try the atoms law).</dd>
+        <dt>“With F(a₁, a₂) = P(X₁ &lt; a₁, X₂ &lt; a₂), a closed rectangle comes from the same formula.”</dt><dd>The four-corner formula gives the half-open rectangle [a₁, b₁) × [a₂, b₂). Atoms on the top or right edge are left out (try the atoms law); a closed end needs the right limits shown in section 02.</dd>
       </dl>
     </section>
 

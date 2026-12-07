@@ -41,6 +41,8 @@ test('controls are labelled, the page links home, cites sources neutrally and ne
   assert.doesNotMatch(html + js, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_|My Drive/i);
   assert.match(html, /original illustration/i);
   assert.match(html, /sufficient, not necessary/);
+  assert.match(html, /E\[\(X − E\[X \| Y\]\)·g\(Y\)\] = 0/);
+  assert.doesNotMatch(html, /course convention|course coverage|convention-note/);
 });
 
 test('numbers printed in the worked examples match the engine', () => {

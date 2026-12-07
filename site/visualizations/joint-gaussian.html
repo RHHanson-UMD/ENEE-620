@@ -14,31 +14,54 @@
   <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#projections">αᵀX</a><a href="#pz">X = PZ</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / GAUSSIAN VECTORS</p>
     <h1>Gaussian vectors: every projection is Gaussian<span class="period">.</span></h1>
-    <p class="lead">A random vector X is Gaussian when every linear combination αᵀX is a scalar Gaussian, where a constant counts as a Gaussian with variance 0. That one definition covers singular covariances, which have no density, and it makes the main properties short: X is determined by its mean μ and covariance R, any PSD R can be realized as μ + PZ from independent standard Gaussians Z, uncorrelated coordinates are independent, and affine maps keep X Gaussian. Two coordinates that are each Gaussian are not enough, as a sign-flipped pair shows.</p>
+    <p class="lead">A random vector X is Gaussian (its components are jointly Gaussian) when every linear combination αᵀX is a scalar Gaussian, where a constant counts as a Gaussian with variance 0. That one definition covers singular covariances, which have no density, and it makes the main properties short: X is determined by its mean μ and covariance R, any PSD R can be realized as μ + PZ from independent standard Gaussians Z, uncorrelated coordinates are independent, and affine maps keep X Gaussian. Two coordinates that are each Gaussian are not enough, as a sign-flipped pair shows.</p>
     <p class="context">An <strong>original illustration</strong>. The covariances, the sign-flipped pair, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>state the projection definition of a Gaussian vector and the CF exp(iuᵀμ − uᵀRu/2);</li>
-          <li>treat N(μ, 0) as a Gaussian and say why it has no density;</li>
+          <li>define a scalar Gaussian by its CF exp(iuμ − σ²u²/2), σ ≥ 0, and a Gaussian vector by its projections, with CF φ_X(u) = exp(iuᵀμ − ½uᵀRu);</li>
+          <li>treat N(μ, 0) as a degenerate Gaussian, show with Chebyshev that it is a constant, and say why it has no density;</li>
           <li>factor a PSD R as P diag(I_r, 0)Pᵀ and generate X = μ + P diag(I_r, 0)Z;</li>
           <li>write the density with √det R when R is positive definite, and say where X lives when it is singular;</li>
-          <li>use “uncorrelated ⇒ independent” for Gaussian vectors only, and compute the law of AX + b.</li></ul></div>
+          <li>state and use the numbered properties: affine maps keep X Gaussian (1); independent components ⇔ diagonal R (2, 2a); pairwise ⇔ mutual independence, also in blocks (3, 3a);</li>
+          <li>separate the implication that holds for every random vector from the one that needs joint Gaussianity.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Covariance matrices and eigenvalues (refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance</a>, <a class="inline-link" href="https://rhhanson-umd.github.io/math/determinants-inverses/">determinants and inverses</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/multivariate-gaussian/">the multivariate Gaussian</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./characteristic-functions.html">characteristic functions</a>, <a class="inline-link" href="./covariance-eigenbasis.html">covariance and singularity</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Vectors are two-dimensional, μ is the mean and R = [[r11, r12], [r12, r22]] the covariance. α = (cos φ, sin φ) is a unit direction. Following the course convention, a CDF is F(x) = P(X &lt; x), which is left-continuous: an atom at x is not included in F(x). Samples use a fixed seed, so every figure is reproducible.</p>
+      <p class="fineprint"><strong>Notation.</strong> Vectors are column vectors, two-dimensional in the figures. μ_X = E X is the mean and R_X = Cov(X) = E[(X − μ_X)(X − μ_X)ᵀ] the covariance, written μ and R = [[r11, r12], [r12, r22]] when only one vector is in play; N(μ, R) is the Gaussian law with these parameters. The characteristic function (CF) is φ_X(u) = E[exp(iuᵀX)]. α = (cos θ, sin θ) is a unit direction. ⫫ means independent, and a.s. means with probability 1 (w.p.1). Samples use a fixed seed, so every figure is reproducible.</p>
+      <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict inequality: a CDF is F(x) = P(X &lt; x), which is left-continuous, so an atom at x is not included in F(x).</p>
+    </section>
+
+    <section class="panel" aria-labelledby="scalar-title" id="scalar">
+      <span class="section-label">01 / THE SCALAR CASE</span><h2 id="scalar-title">N(μ, σ²), including σ² = 0</h2>
+      <p><strong>Definition.</strong> A real random variable X is Gaussian with mean μ and variance σ² ≥ 0, written X ~ N(μ, σ²), when its CF is φ_X(u) = E[e^{iuX}] = exp(iuμ − σ²u²/2). The CF fixes the law. For σ² &gt; 0 the law has the familiar density exp(−(x − μ)²/(2σ²))/√(2πσ²); a density exists only in that case.</p>
+      <p><strong>The degenerate case σ² = 0.</strong> The CF is e^{iuμ}. It is twice differentiable at u = 0, so X has a finite second moment, and the derivatives give E X = μ and var X = 0. Chebyshev’s inequality then gives P(|X − μ| ≥ ε) ≤ var X / ε² = 0 for every ε &gt; 0, so X = μ a.s.: a constant is a degenerate Gaussian. Here |φ_X(u)| = 1 for every u, the CF is not integrable, and F has a single jump instead of a density. Allowing σ² = 0 is what lets the vector definition in section 02 cover every αᵀX, including directions along which R gives variance 0.</p>
+      <p>Some references define a Gaussian random variable by its density and so exclude σ² = 0; this page uses the CF definition, under which a constant is a Gaussian with variance 0.</p>
+      <div class="controls">
+        <label for="smu">Mean μ <output id="smu-value" for="smu">0.8</output><input id="smu" type="range" min="-2" max="2" step="0.1" value="0.8"></label>
+        <label for="ssd">Standard deviation σ <output id="ssd-value" for="ssd">0.60</output><input id="ssd" type="range" min="0" max="2" step="0.05" value="0.6"></label>
+      </div>
+      <div class="stats">
+        <div><span>∫|φ_X(u)| du</span><strong id="s-l1">—</strong></div>
+        <div><span>Density at μ</span><strong id="s-dens">—</strong></div>
+        <div><span>F(μ) = P(X &lt; μ)</span><strong id="s-Fmu">—</strong></div>
+      </div>
+      <div class="plots">
+        <figure><figcaption><strong>The characteristic function, −8 ≤ u ≤ 8</strong><span>Solid: Re φ_X(u). Dashed: Im φ_X(u). Light: ±|φ_X(u)| = ±e^{−σ²u²/2}.</span></figcaption><svg id="scf" viewBox="0 0 440 340" role="img" aria-labelledby="scf-t"><title id="scf-t">Characteristic function of a scalar Gaussian</title></svg></figure>
+        <figure><figcaption><strong>F(x) = P(X &lt; x)</strong><span>For σ = 0 a single jump at μ; the open circle marks F(μ) = 0 under the left-continuous convention.</span></figcaption><svg id="scdf" viewBox="0 0 440 340" role="img" aria-labelledby="scdf-t"><title id="scdf-t">CDF of a scalar Gaussian</title></svg></figure>
+      </div>
     </section>
 
     <section class="panel" aria-labelledby="proj-title" id="projections">
-      <span class="section-label">01 / PROJECTIONS</span><h2 id="proj-title">Every projection, or just the coordinates?</h2>
-      <p>For a Gaussian vector each αᵀX is N(αᵀμ, αᵀRα). Compare a second pair: X₁ = Z with Z ~ N(0, 1), and X₂ = Z when |Z| ≤ c but −Z when |Z| &gt; c. By symmetry X₂ is also N(0, 1), so both coordinates (φ = 0° and 90°) are Gaussian. But X₁ + X₂ = 0 whenever |Z| &gt; c, so the projection at φ = 45° has an atom at 0 of mass P(|Z| &gt; c), and the pair is not jointly Gaussian. Turn φ and watch the exact law of αᵀX against the normal law with the same mean and variance.</p>
+      <span class="section-label">02 / PROJECTIONS</span><h2 id="proj-title">Every projection, or just the coordinates?</h2>
+      <p><strong>Definition.</strong> X ∈ ℝⁿ is a Gaussian vector, and its components are jointly Gaussian, when αᵀX is a scalar Gaussian for every α ∈ ℝⁿ. Then αᵀX ~ N(αᵀμ_X, αᵀR_Xα), and taking α = u gives the CF φ_X(u) = E[exp(iuᵀX)] = exp(iuᵀμ_X − ½uᵀR_Xu). So the law of X is determined by μ_X and R_X, and R_X is positive semidefinite because αᵀR_Xα = var(αᵀX) ≥ 0. We write X ~ N(μ, R).</p>
+      <p>Compare a second pair: X₁ = Z with Z ~ N(0, 1), and X₂ = Z when |Z| ≤ c but −Z when |Z| &gt; c. By symmetry X₂ is also N(0, 1), so both coordinates (θ = 0° and 90°) are Gaussian. But X₁ + X₂ = 0 whenever |Z| &gt; c, so the projection at θ = 45° has an atom at 0 of mass P(|Z| &gt; c), and the pair is not jointly Gaussian. Turn θ and watch the exact law of αᵀX against the normal law with the same mean and variance.</p>
       <div class="controls">
         <label for="pmodel" class="select-label">Pair<select id="pmodel"><option value="gauss" selected>Gaussian: μ = (0.5, 1), r11 = 2.5, r12 = −0.9, r22 = 1.2</option><option value="flip">Sign-flipped: X₁ = Z, X₂ = ±Z (flip when |Z| &gt; c)</option></select></label>
-        <label for="pphi">Direction φ (degrees) <output id="pphi-value" for="pphi">30</output><input id="pphi" type="range" min="0" max="180" step="1" value="30"></label>
+        <label for="pphi">Direction θ (degrees) <output id="pphi-value" for="pphi">30</output><input id="pphi" type="range" min="0" max="180" step="1" value="30"></label>
         <label for="pc">Flip threshold c <output id="pc-value" for="pc">1.200</output><input id="pc" type="range" min="0.2" max="3" step="0.001" value="1.2"></label>
         <label for="pn" class="select-label">Samples<select id="pn"><option value="500">500</option><option value="2000" selected>2000</option><option value="8000">8000</option></select></label>
         <label for="pseed" class="select-label">Seed<input id="pseed" type="number" min="0" max="4294967295" step="1" value="620" inputmode="numeric"></label>
@@ -60,27 +83,9 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="scalar-title" id="scalar">
-      <span class="section-label">02 / THE SCALAR CASE</span><h2 id="scalar-title">N(μ, σ²), including σ² = 0</h2>
-      <p>A scalar X is Gaussian with mean μ and variance σ² ≥ 0 when its characteristic function is Φ_X(u) = E e^{iuX} = exp(iuμ − σ²u²/2). For σ² &gt; 0 that is the familiar density. For σ² = 0 the CF is e^{iuμ}: X = μ with probability 1. Then |Φ_X(u)| = 1 for every u, the CF is not integrable, and there is no density, only a jump in F. Allowing σ² = 0 is what lets the projection definition cover every αᵀX, including those along a direction where R gives variance 0.</p>
-      <div class="controls">
-        <label for="smu">Mean μ <output id="smu-value" for="smu">0.8</output><input id="smu" type="range" min="-2" max="2" step="0.1" value="0.8"></label>
-        <label for="ssd">Standard deviation σ <output id="ssd-value" for="ssd">0.60</output><input id="ssd" type="range" min="0" max="2" step="0.05" value="0.6"></label>
-      </div>
-      <div class="stats">
-        <div><span>∫|Φ_X(u)| du</span><strong id="s-l1">—</strong></div>
-        <div><span>Density at μ</span><strong id="s-dens">—</strong></div>
-        <div><span>F(μ) = P(X &lt; μ)</span><strong id="s-Fmu">—</strong></div>
-      </div>
-      <div class="plots">
-        <figure><figcaption><strong>The characteristic function, −8 ≤ u ≤ 8</strong><span>Solid: Re Φ_X(u). Dashed: Im Φ_X(u). Light: ±|Φ_X(u)| = ±e^{−σ²u²/2}.</span></figcaption><svg id="scf" viewBox="0 0 440 340" role="img" aria-labelledby="scf-t"><title id="scf-t">Characteristic function of a scalar Gaussian</title></svg></figure>
-        <figure><figcaption><strong>F(x) = P(X &lt; x)</strong><span>For σ = 0 a single jump at μ; the open circle marks F(μ) = 0 under the left-continuous convention.</span></figcaption><svg id="scdf" viewBox="0 0 440 340" role="img" aria-labelledby="scdf-t"><title id="scdf-t">CDF of a scalar Gaussian</title></svg></figure>
-      </div>
-    </section>
-
     <section class="panel" aria-labelledby="pz-title" id="pz">
       <span class="section-label">03 / X = PZ</span><h2 id="pz-title">Any PSD R, built from independent Gaussians</h2>
-      <p>Every covariance matrix is positive semidefinite, and every PSD R of rank r factors as R = P diag(I_r, 0)Pᵀ with P invertible (here P’s columns are √λᵢuᵢ from the eigendecomposition, and any unit uᵢ for λᵢ = 0). With Z = (Z₁, Z₂) independent N(0, 1), X = μ + P diag(I_r, 0)Z has mean μ and covariance R, and it is Gaussian. When R is singular, X stays on the set μ + range(R), a line or a point here, and has no density. When R is positive definite, X has the density f(x) = exp(−½(x − μ)ᵀR⁻¹(x − μ)) / (2π √det R).</p>
+      <p>Every covariance matrix is positive semidefinite, and every PSD R of rank r factors as R = P diag(I_r, 0)Pᵀ with P invertible (here P’s columns are √λᵢuᵢ from the eigendecomposition, and any unit uᵢ for λᵢ = 0). With Z = (Z₁, Z₂) independent N(0, 1), X = μ + P diag(I_r, 0)Z has mean μ and covariance R, and it is Gaussian by Property 1 below. This representation and the density are developed in full, as Properties 5 and 6, in the <a class="inline-link" href="./covariance-eigenbasis.html">covariance eigenbasis lesson</a>. When R is singular, X stays on the set μ + range(R), a line or a point here, and has no density. When R is positive definite, X has the density f(x) = exp(−½(x − μ)ᵀR⁻¹(x − μ)) / (2π √det R).</p>
       <div class="controls">
         <label for="bpreset" class="select-label">Preset<select id="bpreset"><option value="tilted" selected>Tilted: r11 = 2.5, r12 = −0.9, r22 = 1.2 (rank 2)</option><option value="line">On a line: r11 = 1, r12 = −1.5, r22 = 2.25 (rank 1)</option><option value="flat">Constant second coordinate: r11 = 2.25, r22 = 0 (rank 1)</option><option value="diagonal">Diagonal: r11 = 1.69, r22 = 0.64 (independent coordinates)</option><option value="point">R = 0: a point mass at μ (rank 0)</option></select></label>
         <label for="r11">r11 <output id="r11-value" for="r11">2.50</output><input id="r11" type="range" min="0" max="4" step="0.01" value="2.5"></label>
@@ -104,22 +109,9 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="ind-title" id="independence">
-      <span class="section-label">04 / INDEPENDENCE</span><h2 id="ind-title">Uncorrelated means independent, for Gaussian vectors only</h2>
-      <p>For a Gaussian vector with diagonal R the density, or the CF when R is singular, factors into the marginals, so the coordinates are independent. The readouts below use the R built in section 03. Outside the Gaussian family the step fails: the sign-flipped pair with c set so that corr(X₁, X₂) = 0 still has |X₂| = |X₁|, so the events {|X₁| ≤ 1} and {|X₂| ≤ 1} coincide.</p>
-      <div class="stats">
-        <div><span>Section 03: R diagonal?</span><strong id="i-diag">—</strong></div>
-        <div><span>max |f(x, y) − f₁(x)f₂(y)|</span><strong id="i-gap">—</strong></div>
-        <div><span>Sign-flipped pair: c with corr = 0</span><strong id="i-cstar">—</strong></div>
-        <div><span>P(|X₁| ≤ 1, |X₂| ≤ 1)</span><strong id="i-joint">—</strong></div>
-        <div><span>P(|X₁| ≤ 1) · P(|X₂| ≤ 1)</span><strong id="i-prod">—</strong></div>
-      </div>
-      <div class="plots one"><figure><figcaption><strong>The uncorrelated sign-flipped pair</strong><span>2000 samples (seed 620). Every point lies on one of the diagonals x₂ = ±x₁: on x₂ = x₁ inside the square |x₁| ≤ c, on x₂ = −x₁ outside it. The shaded square is |x₁|, |x₂| ≤ 1.</span></figcaption><svg id="iscatter" viewBox="0 0 880 340" role="img" aria-labelledby="iscatter-t"><title id="iscatter-t">Samples of the uncorrelated sign-flipped pair</title></svg></figure></div>
-    </section>
-
     <section class="panel" aria-labelledby="aff-title" id="affine">
-      <span class="section-label">05 / AFFINE MAPS</span><h2 id="aff-title">Y = AX + b is Gaussian with mean Aμ + b and covariance ARAᵀ</h2>
-      <p>Any projection of Y is αᵀAX + αᵀb = (Aᵀα)ᵀX + αᵀb, a projection of X plus a constant, so Y is Gaussian too. Its mean and covariance follow from linearity. A singular A gives a singular ARAᵀ, and choosing A = Uᵀ, the transposed eigenvector matrix of R, makes the covariance diagonal, so the new coordinates are independent. The map acts on the vector X of section 03.</p>
+      <span class="section-label">04 / AFFINE MAPS</span><h2 id="aff-title">Y = AX + b is Gaussian with mean Aμ + b and covariance ARAᵀ</h2>
+      <p><strong>Property 1.</strong> If X ~ N(μ, R) in ℝⁿ, A is m×n and b ∈ ℝᵐ, then AX + b ~ N(Aμ + b, ARAᵀ). Proof: any projection of Y is αᵀAX + αᵀb = (Aᵀα)ᵀX + αᵀb, a projection of X plus a constant, so Y is Gaussian too. Its mean and covariance follow from linearity. A singular A gives a singular ARAᵀ, and choosing A = Uᵀ, the transposed eigenvector matrix of R, makes the covariance diagonal, so by Property 2 the new coordinates are independent. The map acts on the vector X of section 03.</p>
       <div class="controls">
         <label for="a11">a11 <output id="a11-value" for="a11">1.0</output><input id="a11" type="range" min="-2" max="2" step="0.1" value="1"></label>
         <label for="a12">a12 <output id="a12-value" for="a12">0.5</output><input id="a12" type="range" min="-2" max="2" step="0.1" value="0.5"></label>
@@ -138,13 +130,29 @@
       <div class="plots one"><figure><figcaption><strong>Samples of Y = AX + b</strong><span>Dots: the samples of section 03 after the map. Ellipse or line: from Aμ + b and ARAᵀ, as in section 03.</span></figcaption><svg id="ascatter" viewBox="0 0 880 360" role="img" aria-labelledby="ascatter-t"><title id="ascatter-t">Samples after the affine map</title></svg></figure></div>
     </section>
 
+    <section class="panel" aria-labelledby="ind-title" id="independence">
+      <span class="section-label">05 / INDEPENDENCE</span><h2 id="ind-title">Uncorrelated means independent, for Gaussian vectors only</h2>
+      <p><strong>Property 2.</strong> The components of a Gaussian vector X are mutually independent if and only if R_X is diagonal. One direction holds for every random vector with finite second moments: independent components are uncorrelated, so R_X is diagonal. The other direction needs joint Gaussianity: if R_X is diagonal, then φ_X(u) = exp(iuᵀμ − ½Σₖ rₖₖuₖ²) = Πₖ φ_{Xₖ}(uₖ), and a CF that factors into the marginal CFs means mutually independent components. This works whether or not R is singular.</p>
+      <p><strong>2a.</strong> In particular, if (X₁, X₂) is jointly Gaussian, then X₁ ⫫ X₂ ⇔ Cov(X₁, X₂) = 0.</p>
+      <p><strong>Property 3.</strong> For the components of a Gaussian vector, pairwise independence implies mutual independence. Mutual ⇒ pairwise always holds. Conversely, pairwise independence makes every off-diagonal entry of R_X zero, and Property 2 turns a diagonal R_X into mutual independence. <strong>3a.</strong> The same holds for blocks: if X = (X⁽¹⁾, …, X⁽ᵏ⁾) is a Gaussian vector split into sub-vectors, then the blocks are mutually independent ⇔ they are pairwise independent ⇔ they are pairwise uncorrelated, Cov(X⁽ⁱ⁾, X⁽ʲ⁾) = 0 for i ≠ j ⇔ R_X is block-diagonal. Only the step from uncorrelated to independent uses joint Gaussianity; the proof is the same CF factorization, block by block.</p>
+      <p>The readouts below use the R built in section 03. Outside the Gaussian family the step from uncorrelated to independent fails: the sign-flipped pair with c set so that corr(X₁, X₂) = 0 still has |X₂| = |X₁|, so the events {|X₁| ≤ 1} and {|X₂| ≤ 1} coincide.</p>
+      <div class="stats">
+        <div><span>Section 03: R diagonal?</span><strong id="i-diag">—</strong></div>
+        <div><span>max |f(x, y) − f₁(x)f₂(y)|</span><strong id="i-gap">—</strong></div>
+        <div><span>Sign-flipped pair: c with corr = 0</span><strong id="i-cstar">—</strong></div>
+        <div><span>P(|X₁| ≤ 1, |X₂| ≤ 1)</span><strong id="i-joint">—</strong></div>
+        <div><span>P(|X₁| ≤ 1) · P(|X₂| ≤ 1)</span><strong id="i-prod">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>The uncorrelated sign-flipped pair</strong><span>2000 samples (seed 620). Every point lies on one of the diagonals x₂ = ±x₁: on x₂ = x₁ inside the square |x₁| ≤ c, on x₂ = −x₁ outside it. The shaded square is |x₁|, |x₂| ≤ 1.</span></figcaption><svg id="iscatter" viewBox="0 0 880 340" role="img" aria-labelledby="iscatter-t"><title id="iscatter-t">Samples of the uncorrelated sign-flipped pair</title></svg></figure></div>
+    </section>
+
     <section class="panel" aria-labelledby="mis-title">
       <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
       <dl class="misconceptions">
         <dt>“If X₁ and X₂ are each Gaussian, (X₁, X₂) is Gaussian.”</dt><dd>The sign-flipped pair has two N(0, 1) coordinates, yet X₁ + X₂ has an atom at 0. Joint Gaussianity is a statement about every projection.</dd>
         <dt>“Uncorrelated random variables are independent.”</dt><dd>Only inside a Gaussian vector. The sign-flipped pair at its uncorrelated c has |X₂| = |X₁|.</dd>
-        <dt>“A Gaussian vector has a density.”</dt><dd>Only when R is positive definite. With a singular R the vector lives on a lower-dimensional set; its CF is still exp(iuᵀμ − uᵀRu/2).</dd>
-        <dt>“A constant is not Gaussian.”</dt><dd>It is N(μ, 0). Without that case, projections along a null direction of R would break the definition.</dd>
+        <dt>“A Gaussian vector has a density.”</dt><dd>Only when R is positive definite. With a singular R the vector lives on a lower-dimensional set; its CF is still exp(iuᵀμ − ½uᵀRu).</dd>
+        <dt>“A constant is not Gaussian.”</dt><dd>It is the degenerate Gaussian N(μ, 0). Without that case, projections along a null direction of R would break the definition.</dd>
       </dl>
     </section>
 

@@ -36,7 +36,8 @@ test('page states: every rule card passes, the contrasts fail, and the MMSE read
 });
 
 test('conventions, sources, the beyond-the-lecture label and scope are stated neutrally', () => {
-  assert.match(html, /a CDF is F\(x\) = P\(X &lt; x\) \(left-continuous\)/);
+  assert.doesNotMatch(html, /convention-note|course convention/);
+  assert.match(html, /<ol class="tight" start="0">/);
   assert.match(html, /<h3 id="tv-h">Beyond the core material: the law of total variance<\/h3>/);
   assert.match(html, /<h3 id="tpl-h">The proof template, in words<\/h3>/);
   assert.match(html, /<a class="inline-link" href="https:\/\/ocw\.mit\.edu\/courses\/6-436j-[^"]+" rel="noopener noreferrer">/);

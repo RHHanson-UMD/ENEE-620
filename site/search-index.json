@@ -18,7 +18,7 @@
       "title": "Conditioning, independence and Bayes' rule",
       "url": "visualizations/conditional-probability-bayes.html",
       "area": "Probability foundations",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Keep A, rescale, check the axioms Pairwise is not mutual Complements From causes to an effect, and back A second, different observation Misconceptions Three suppliers Source and scope ENEE 620 / CONDITIONING"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Keep A, rescale, check the axioms Pairwise is not mutual Complements From causes to an effect, and back Misconceptions Three suppliers Source and scope ENEE 620 / CONDITIONING"
     },
     {
       "title": "Random variables and the left-continuous CDF",
@@ -48,19 +48,19 @@
       "title": "Where does the probability go?",
       "url": "visualizations/change-of-variables.html",
       "area": "Random variables, expectation and joint laws",
-      "text": "Objectives and prerequisites After this lesson you should be able to You should already know Follow a slice of probability through f Cells, images and the Jacobian determinant From preimages to the Jacobian formula — Three checks by hand X ~ N(0, 1), Y = X², at y = 1 Y = A X, A = [[2, 1], [0.5, 1]], X standard normal X ~ N(0.5, 0.7²), Y = max(0, X) (R, Θ) from a standard normal X Reasonable-soundi"
+      "text": "Objectives and prerequisites After this lesson you should be able to You should already know The development, in order Follow a slice of probability through f Cells, images and the Jacobian determinant From preimages to the Jacobian formula — Three checks by hand X ~ N(0, 1), Y = X², at y = 1 Y = A X, A = [[2, 1], [0.5, 1]], X standard normal X ~ N(0.5, 0.7²), Y = max(0, X) (R, Θ) from a standard "
     },
     {
       "title": "How tight are the tail bounds? Markov, Chebyshev, Chernoff",
       "url": "visualizations/tail-bounds.html",
       "area": "Random variables, expectation and joint laws",
-      "text": "Objectives and prerequisites After this lesson you should be able to You should already know Every bound against the exact tail The indicator picture Chebyshev decays like 1/n, Chernoff exponentially Misconceptions Three bounds at one threshold Source and scope ENEE 620 / TAIL BOUNDS"
+      "text": "Objectives and prerequisites After this lesson you should be able to You should already know Every bound against the exact tail The indicator picture Cauchy–Schwarz from a minimization Chebyshev decays like 1/n, Chernoff exponentially Misconceptions Three bounds at one threshold Source and scope ENEE 620 / TAIL BOUNDS"
     },
     {
       "title": "Characteristic functions: affine maps, sums and moments",
       "url": "visualizations/characteristic-functions.html",
       "area": "Random variables, expectation and joint laws",
-      "text": "Objectives and prerequisites After this lesson you should be able to You should already know φ_X(u) traced in the complex plane Moments are derivatives at 0 φ_{aX+b}(v) = e^{ibv}φ_X(av) A linear combination is a slice of φ_X Independent sums multiply characteristic functions ψ_X(s) = E[e^{sX}] may be infinite Misconceptions An affine map of a known law Source and scope ENEE 620 / TRANSFORMS"
+      "text": "Objectives and prerequisites After this lesson you should be able to You should already know Properties, stated as a set φ_X(u) traced in the complex plane Moments are derivatives at 0 φ_{aX+b}(v) = e^{ibv}φ_X(av) A linear combination is a slice of φ_X Independent sums multiply characteristic functions ψ_X(s) = E[e^{sX}] may be infinite Misconceptions An affine map of a known law Source and scope "
     },
     {
       "title": "Independent random vectors: factor the law",
@@ -78,7 +78,7 @@
       "title": "Conditioning on a probability-zero event",
       "url": "visualizations/conditioning-limits.html",
       "area": "Conditioning and estimation",
-      "text": "Objectives and prerequisites After this lesson you should be able to You should already know From P(X ≤ x | Y ∈ C) to P(X ≤ x | Y = y) Rebuild f_X from slices, then invert The density of Z = X + Y Independence and conditional independence do not imply each other X₁ ⫫ X₂ ? X₁ ⫫ X₂ | Y ? Reasonable-sounding mistakes Factor it or find a witness Source and scope ENEE 620 / CONDITIONAL LAWS"
+      "text": "Objectives and prerequisites After this lesson you should be able to You should already know From P(X < x | Y ∈ C) to P(X < x | Y = y) Rebuild f_X from slices, then invert The density of Z = X + Y Reasonable-sounding mistakes A posterior and a convolution Source and scope ENEE 620 / CONDITIONAL LAWS"
     },
     {
       "title": "Conditional independence: neither implies the other",
@@ -96,7 +96,7 @@
       "title": "Working rules for conditional expectation",
       "url": "visualizations/conditional-expectation-identities.html",
       "area": "Conditioning and estimation",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start One card per rule Linearity Unbiasedness Independence Constants and known functions Taking out what is known The proof template, in words No function of Y does better Beyond the core material: the law of total variance Misconceptions Apply the rules Source and scope ENEE 620 / CONDITIONAL EXPECTATION"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start One card per rule 1 · Linearity 3 · Unbiasedness 5 · Independence 5 and 6 · Constants and known functions 6 · Taking out what is known The proof template, in words No function of Y does better Beyond the core material: the law of total variance Misconceptions Apply the rules Source and scope ENEE 620 / CONDITIONA"
     },
     {
       "title": "The tower property: projecting in two steps",
@@ -108,19 +108,19 @@
       "title": "MMSE estimation and the orthogonality principle",
       "url": "visualizations/mmse-orthogonality.html",
       "area": "Conditioning and estimation",
-      "text": "Objectives and prerequisites After this lesson you should be able to You should already know Estimate X from Y X − E[X | Y] X − Ê[X | Y] X − g(Y), your g From the estimation problem to independence — Two cases where a line is not enough X = ±1 equally likely, Y = X + N, N ~ N(0, 1) Y ~ N(0, 1), X = Y² + W, W ~ N(0, ¼) independent Reasonable-sounding mistakes Linear MMSE from second moments Where t"
+      "text": "Objectives and prerequisites After this lesson you should be able to You should already know Estimators, classes and the orthogonality principle Estimate X from Y X − E[X | Y] X − Ê[X | Y] X − g(Y), your g From the estimation problem to independence — Two cases where a line is not enough X = ±1 equally likely, Y = X + N, N ~ N(0, 1) Y ~ N(0, 1), X = Y² + W, W ~ N(0, ¼) independent Reasonable-sound"
     },
     {
       "title": "Gaussian vectors: every projection is Gaussian",
       "url": "visualizations/joint-gaussian.html",
       "area": "Gaussian random vectors",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Every projection, or just the coordinates? N(μ, σ²), including σ² = 0 Any PSD R, built from independent Gaussians Uncorrelated means independent, for Gaussian vectors only Y = AX + b is Gaussian with mean Aμ + b and covariance ARAᵀ Misconceptions Laws of linear combinations Source and scope ENEE 620 / GAUSSIAN VE"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start N(μ, σ²), including σ² = 0 Every projection, or just the coordinates? Any PSD R, built from independent Gaussians Y = AX + b is Gaussian with mean Aμ + b and covariance ARAᵀ Uncorrelated means independent, for Gaussian vectors only Misconceptions Laws of linear combinations Source and scope ENEE 620 / GAUSSIAN VE"
     },
     {
       "title": "Gaussian conditional estimation",
       "url": "visualizations/gaussian-conditioning.html",
       "area": "Gaussian random vectors",
-      "text": "Change the Gaussian model Why the formulas work Conditional expectation is MMSE Uncorrelated becomes independent Conditioning shrinks uncertainty When covariance is singular Predict before you slide Source and scope ENEE 620 / GAUSSIAN VECTORS"
+      "text": "Change the Gaussian model Property 4 and its corollaries For jointly Gaussian vectors, MMSE is affine Split off the linear error The conditional error covariance does not depend on y X given Y is Gaussian When covariance is singular Predict before you slide Source and scope ENEE 620 / GAUSSIAN VECTORS"
     },
     {
       "title": "Covariance eigenbasis and singular Gaussians",
@@ -132,13 +132,13 @@
       "title": "Random sequences: sample paths and finite-dimensional laws",
       "url": "visualizations/process-models.html",
       "area": "Random processes and limits",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Fix ω for a path, fix t for a random variable F⁽ᵏ⁾ and its consistency X = AZ, and its covariance AAᵀ P(X_t ≥ 0 for every t) as a limit Misconceptions Covariances and products Source and scope ENEE 620 / RANDOM PROCESSES"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start What a stochastic process is Fix ω for a path, fix t for a random variable F⁽ᵏ⁾ and its consistency X = AZ, and its covariance AAᵀ P(X_t ≥ 0 for every t) as a limit Misconceptions Covariances and products Source and scope ENEE 620 / RANDOM PROCESSES"
     },
     {
       "title": "Real sequences, lim sup, lim inf and Cauchy criteria",
       "url": "visualizations/real-sequences-cauchy.html",
       "area": "Random processes and limits",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convergence, and monotone sequences lim sup and lim inf Limits of sets, through indicators Convergence without knowing the limit The q.m. Cauchy criterion for a random sum Cauchy criteria for each mode Misconceptions N(ε), envelopes and a mean-square gap Source and scope ENEE 620 / CONVERGENCE"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convergence, and a unique limit Convergence without knowing the limit Monotone sequences, lim sup and lim inf Limits of sets, through indicators The q.m. Cauchy criterion for a random sum Cauchy criteria for each mode Misconceptions N(ε), envelopes and a mean-square gap Source and scope ENEE 620 / CONVERGENCE"
     },
     {
       "title": "Modes of convergence: the map and its counterexamples",

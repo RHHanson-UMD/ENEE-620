@@ -32,7 +32,6 @@ test('old ids alias to existing subtopics, and resolveTopic handles subtopics, a
   for (const [old, ids] of Object.entries(ALIASES)) { assert.ok(ids.length > 0, old); for (const id of ids) assert.ok(SUBTOPICS.some(s => s.id === id), `${old} → ${id}`); }
   assert.deepEqual(resolveTopic('joint-laws'), ['joint-laws']);
   assert.deepEqual(resolveTopic('limits-convergence'), ['real-sequences', 'convergence-modes', 'limit-theorems']);
-  assert.deepEqual(resolveTopic('lectures-15-16'), ['conditioning', 'conditional-expectation']);
   assert.deepEqual(resolveTopic('random-vectors-estimation').length, 8, 'a retired area id still selects its lessons');
   assert.deepEqual(resolveTopic('nope'), []);
   for (const old of Object.keys(ALIASES)) assert.ok(index.includes(`<span class="anchor-alias" id="${old}" aria-hidden="true"></span>`), `#${old} still resolves on the index`);

@@ -120,6 +120,9 @@
 .lesson-sequence{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin:34px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .lesson-sequence a{color:var(--mint);font-weight:700}
 .lesson-sequence span:last-child:not(:first-child){margin-left:auto;text-align:right}
+.convention-note{margin:14px 0;padding:10px 14px;border-left:3px solid var(--violet);background:var(--surface2);border-radius:0 8px 8px 0;font-size:.9rem;color:var(--ink)}
+.ul{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.ol{text-decoration:overline;text-decoration-thickness:1px}
 
 /* Generated navigation and study tools. */
 .site-header .nav-row{height:auto;min-height:82px;flex-wrap:wrap;gap:1rem;padding-block:.8rem}

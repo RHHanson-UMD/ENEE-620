@@ -364,7 +364,7 @@ export function derivationSteps(m, y, dy = 0.05) {
     {title: 'Conservation on a small interval', formula: `B = [${f4(y)}, ${f4(y + dy)}]:  P(Y ∈ B) = ${f4(c.pY)},  Σ P(X ∈ preimage) = ${f4(c.pX)}  (${c.preimages.length} preimage interval${c.preimages.length === 1 ? '' : 's'})`,
       detail: 'Each monotone piece of f maps one x-interval onto B; the probabilities of those intervals add up to P(Y ∈ B).'},
     {title: 'One monotone branch: the Jacobian factor', formula: 'f_Y(y) = f_X(g(y)) · |g′(y)|,   g = f⁻¹ on the branch',
-      detail: 'Differentiate F_Y(y) = P(X ≤ g(y)) (increasing f) or 1 − P(X ≤ g(y)) (decreasing f) with Leibniz’s rule; the absolute value covers both cases. In n dimensions |g′| becomes |det J_g|.'},
+      detail: 'Differentiate F_Y(y) = P(X < g(y)) (increasing f) or 1 − P(X ≤ g(y)) (decreasing f) with Leibniz’s rule; the absolute value covers both cases. In n dimensions |g′| becomes |det J_g|.'},
     {title: 'Several branches add', formula: br.length ? `f_Y(${f4(y)}) = ${br.slice(0, br.length > 4 ? 3 : 4).map(b => `f_X(${f4(b.x)})·${f4(b.dinv)}`).join(' + ')}${br.length > 4 ? ` + … (${br.length} branches in all)` : ''} = ${f4(densityY(m, y))}` : `No inverse branch reaches y = ${f4(y)}: f_Y(${f4(y)}) = 0`,
       detail: 'When f is not one-to-one, the preimage of a small interval is several small intervals. Their contributions add. (The CDF route for Y = X² gives the same result; this sum writes it per branch.)'},
     {title: 'Flat pieces make point masses', formula: at.length ? at.map(a => `P(Y = ${+a.y.toFixed(4)}) = ${f4(a.p)}`).slice(0, 4).join(',  ') + (at.length > 4 ? ', …' : '') : 'No flat pieces: Y has no point masses',
@@ -374,17 +374,19 @@ export function derivationSteps(m, y, dy = 0.05) {
   ];
 }
 
-/** Practice: X ~ Uniform[−a, b], Y = X². Densities by hand from the branch formula. */
+/** Practice: X has the linear density f_X(x) = 2x/L² on [0, L], and Y = X(L − X), a map that rises and
+ *  then falls. For 0 < y < L²/4 there are two preimages x± = (L ± √(L² − 4y))/2. Parameters are drawn
+ *  so that y₀ = L²(1 − r²)/4 is a short decimal and √(L² − 4y₀) = rL. */
 export function practiceProblem(seed) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new RangeError('Seed must be a uint32.');
   const u = createUniform(seed), pick = arr => arr[Math.floor(u() * arr.length)];
-  const a = pick([1, 2]), b = a + pick([1, 2]), L = a + b; // b > a, so both the two-branch and one-branch regions exist
-  const yIn = pick([0.25, 0.5]) * a * a, yOut = pick([0.5, 0.75]) * (b * b - a * a) + a * a, yC = pick([1, 2, 3]) * a * a / 4;
-  // f_Y(y) = (1/L)/√y for 0 < y < a² (two branches), (1/L)/(2√y) for a² < y < b² (one branch).
-  const m = model1({kind: 'uniform', a: -a, b}, {kind: 'square'});
-  return {a, b, yIn, yOut, yC, answers: {
-    branchesIn: 2, densityIn: 1 / (L * Math.sqrt(yIn)), densityOut: 1 / (2 * L * Math.sqrt(yOut)),
-    cdf: 2 * Math.sqrt(yC) / L, engine: {densityIn: densityY(m, yIn), densityOut: densityY(m, yOut), cdf: cdfY(m, yC)}}};
+  const L = pick([2, 3, 4]), r = pick([0.2, 0.4, 0.6, 0.8]);
+  const y0 = +(L * L * (1 - r * r) / 4).toFixed(6);
+  const D = Math.sqrt(L * L - 4 * y0), xMinus = (L - D) / 2, xPlus = (L + D) / 2;
+  const FX = x => (x * x) / (L * L), fX = x => (2 * x) / (L * L);
+  // {Y ≤ y₀} = {X ≤ x₋} ∪ {X ≥ x₊}; each branch has |dy/dx| = |L − 2x| = D.
+  const cdf = FX(xMinus) + 1 - FX(xPlus), density = (fX(xMinus) + fX(xPlus)) / D;
+  return {L, y0, D, xMinus, xPlus, answers: {cdf, density}};
 }
 
 export function checkNumeric(expected, given, tol = 0.005) {
@@ -399,41 +401,37 @@ export function checkNumeric(expected, given, tol = 0.005) {
 // ---- practice text, solution and grading (moved from the page controller) ----
 
 const fmtPractice = (v, d = 4) => (!Number.isFinite(v) ? (v > 0 ? '∞' : '—') : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d));
+const num = v => String(+v.toFixed(4));
 
 /** Answer controls of the practice form, in grading order. */
 export const PRACTICE_FIELDS = [
-  { id: 'ans-nb', label: 'Branches at the first y' },
-  { id: 'ans-in', label: 'f_Y at the first y' },
-  { id: 'ans-out', label: 'f_Y at the second y' },
-  { id: 'ans-cdf', label: 'P(Y ≤ third y)' },
+  { id: 'ans-cdf', label: 'P(Y ≤ y₀)' },
+  { id: 'ans-dens', label: 'f_Y(y₀)' },
 ];
 
 /** Plain-text prompt for practiceProblem(seed). */
 export function problemText(P) {
-  const {a, b, yIn, yOut, yC} = P;
-  return `X is uniform on [−${a}, ${b}] and Y = X². Find the number of inverse branches and f_Y at y = ${+yIn.toFixed(4)}, then f_Y at y = ${+yOut.toFixed(4)}, then P(Y ≤ ${+yC.toFixed(4)}).`;
+  const {L, y0} = P;
+  return `X has density f_X(x) = 2x/${L * L} on [0, ${L}], and Y = X(${L} − X). Let y₀ = ${num(y0)}. Find (a) P(Y ≤ y₀) and (b) the density f_Y(y₀).`;
 }
 
 /** Worked solution, one plain-text step per entry. */
 export function solutionText(P) {
-  const {a, b, yIn, yOut, yC, answers: A} = P, L = a + b;
+  const {L, y0, D, xMinus, xPlus, answers: A} = P, L2 = L * L;
   return [
-    `f_X = 1/${L} on [−${a}, ${b}]. Y ranges over [0, ${b * b}].`,
-    `y = ${+yIn.toFixed(4)} < a² = ${a * a}: both branches ±√y lie in [−${a}, ${b}], so 2 branches and f_Y = 2 · (1/${L}) · 1/(2√y) = 1/(${L}√y) = ${fmtPractice(A.densityIn)}.`,
-    `y = ${+yOut.toFixed(4)} is between a² = ${a * a} and b² = ${b * b}: only x = √y is in the support, so f_Y = (1/${L}) · 1/(2√y) = ${fmtPractice(A.densityOut)}.`,
-    `P(Y ≤ ${+yC.toFixed(4)}) = P(−√y ≤ X ≤ √y) = 2√y/${L} = ${fmtPractice(A.cdf)}.`,
-    `Cross-check with the engine: ${fmtPractice(A.engine.densityIn)}, ${fmtPractice(A.engine.densityOut)}, ${fmtPractice(A.engine.cdf)}.`,
+    `Y = X(${L} − X) rises on [0, ${L / 2}] and falls on [${L / 2}, ${L}], with maximum ${num(L2 / 4)}. Since 0 < y₀ = ${num(y0)} < ${num(L2 / 4)}, the equation x(${L} − x) = y₀ has two roots x± = (${L} ± √(${L2} − 4y₀))/2 = (${L} ± ${num(D)})/2, so x₋ = ${num(xMinus)} and x₊ = ${num(xPlus)}.`,
+    `(a) Y ≤ y₀ exactly when X ≤ x₋ or X ≥ x₊. With F_X(x) = x²/${L2} on [0, ${L}], P(Y ≤ y₀) = F_X(x₋) + 1 − F_X(x₊) = ${num(xMinus * xMinus / L2)} + 1 − ${num(xPlus * xPlus / L2)} = ${fmtPractice(A.cdf)}. In closed form this is 1 − √(${L2} − 4y₀)/${L}. Y has a density, so P(Y < y₀) is the same number.`,
+    `(b) Sum over both branches: with h(x) = x(${L} − x), f_Y(y₀) = Σ f_X(xᵢ)/|h′(xᵢ)| and h′(x) = ${L} − 2x, so |h′(x±)| = √(${L2} − 4y₀) = ${num(D)}. Then f_Y(y₀) = (2x₋/${L2} + 2x₊/${L2})/${num(D)} = 2·${L}/(${L2}·${num(D)}) = 2/(${L}√(${L2} − 4y₀)) = ${fmtPractice(A.density)}.`,
   ];
 }
 
-/** One boolean per PRACTICE_FIELDS entry: the branch count to 1e-9, the rest to 0.5% relative. */
+/** One boolean per PRACTICE_FIELDS entry, each to 0.5% relative. */
 export function grade(answers, raw) {
-  return [checkNumeric(answers.branchesIn, raw[0], 1e-9), checkNumeric(answers.densityIn, raw[1]),
-    checkNumeric(answers.densityOut, raw[2]), checkNumeric(answers.cdf, raw[3])];
+  return [checkNumeric(answers.cdf, raw[0]), checkNumeric(answers.density, raw[1])];
 }
 
 /** Fully correct raw entries, in PRACTICE_FIELDS order. */
 export function answerKey(P) {
   const A = P.answers;
-  return [A.branchesIn, A.densityIn, A.densityOut, A.cdf].map(String);
+  return [A.cdf, A.density].map(String);
 }

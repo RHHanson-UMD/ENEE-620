@@ -29,7 +29,7 @@
           <li>E[X | Y] as a random variable: <a class="inline-link" href="./conditional-expectation-operator.html">the conditional expectation operator</a>; nested conditioning: <a class="inline-link" href="./tower-smoothing.html">the tower property</a>.</li>
           <li>The orthogonality principle: <a class="inline-link" href="./mmse-orthogonality.html">MMSE estimation</a> and <a class="inline-link" href="./gaussian-conditioning.html">conditional Gaussian estimation</a>. Refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> Y is observed; X₁ and X₂ depend on Y; U is independent of (Y, X₁, X₂). A candidate φ(Y) for E[T | Y] is tested against g ∈ {1, Y, Y², 1{Y &gt; 0.5}, cos(πY)}; a passing test is a check on these g, not a proof for all g. On the discrete law every expectation is an exact sum; on the density law it is composite Simpson quadrature split where test functions jump, and the Gaussian part of X₂ is averaged in closed form. Following the course convention, a CDF is F(x) = P(X &lt; x) (left-continuous); this page needs none.</p>
+      <p class="fineprint"><strong>Conventions.</strong> Y is observed; X₁ and X₂ depend on Y; U is independent of (Y, X₁, X₂). A candidate φ(Y) for E[T | Y] is tested against g ∈ {1, Y, Y², 1{Y &gt; 0.5}, cos(πY)}; a passing test is a check on these g, not a proof for all g. On the discrete law every expectation is an exact sum; on the density law it is composite Simpson quadrature split where test functions jump, and the Gaussian part of X₂ is averaged in closed form.</p>
       <div class="controls">
         <label for="claw" class="select-label">Joint law<select id="claw"><option value="table" selected>Discrete: Y ∈ {−1, 0, 1, 2}, X₁, X₂ from a conditional table, U independent (exact sums)</option><option value="density">Density: f_Y(y) = 3y²/2 on [−1, 1], X₁ uniform on [y, y + 1 + y²] given Y = y (quadrature)</option></select></label>
       </div>
@@ -38,49 +38,60 @@
 
     <section class="panel" aria-labelledby="rules-title" id="rules">
       <span class="section-label">01 / THE RULES</span><h2 id="rules-title">One card per rule</h2>
-      <p>Each card names the target T and the candidate φ(Y), then lists E[(T − φ(Y))·g(Y)] for the five test functions. Zeros (to the tolerance shown) mean the candidate passes.</p>
+      <p>The rules are numbered so that later lessons can refer to them. Each holds with probability 1, as an equality of random variables, not for every value y.</p>
+      <ol class="tight" start="0">
+        <li><strong>Uniqueness.</strong> Any two versions of E[X | Y] agree with probability 1 (proved in <a class="inline-link" href="./conditional-expectation-operator.html">the operator lesson</a>; the template below repeats the argument).</li>
+        <li><strong>Linearity.</strong> E[aX₁ + bX₂ | Y] = a·E[X₁ | Y] + b·E[X₂ | Y].</li>
+        <li><strong>Conditional probability.</strong> E[1_A | Y] = P(A | Y).</li>
+        <li><strong>Unbiasedness.</strong> E[E[X | Y]] = E[X].</li>
+        <li><strong>MMSE.</strong> E[X | Y] minimises E[(X − φ(Y))²] over square-integrable φ(Y) (section 02).</li>
+        <li><strong>Independence.</strong> If X ⫫ Y, then E[X | Y] = E[X]; in particular E[c | Y] = c for a constant c.</li>
+        <li><strong>Taking out what is known.</strong> E[l(Y)X | Y] = l(Y)·E[X | Y].</li>
+      </ol>
+      <p>Rules 7 (smoothing) and 8 (equivalent observations) continue on <a class="inline-link" href="./tower-smoothing.html">the tower-property page</a>. Every proof runs on the orthogonality principle alone, E[g(Y)·E[T | Y]] = E[g(Y)·T] for all bounded Borel g, together with linearity of expectation; no densities and no integrals are needed. Each card below names the target T and the candidate φ(Y), then lists E[(T − φ(Y))·g(Y)] for the five test functions. Zeros (to the tolerance shown) mean the candidate passes.</p>
       <p id="c-tol" class="status-message" role="status"></p>
       <div class="ci-grid">
-        <article class="ci-card" aria-labelledby="lin-h"><h3 id="lin-h">Linearity</h3>
-          <p>E[aX₁ + bX₂ | Y] = a·E[X₁ | Y] + b·E[X₂ | Y].</p>
+        <article class="ci-card" aria-labelledby="lin-h"><h3 id="lin-h">1 · Linearity</h3>
+          <p>E[aX₁ + bX₂ | Y] = a·E[X₁ | Y] + b·E[X₂ | Y]. Proof: E[g(Y)(aE[X₁ | Y] + bE[X₂ | Y])] = aE[g(Y)X₁] + bE[g(Y)X₂] = E[g(Y)(aX₁ + bX₂)] by linearity and the orthogonality principle for each term.</p>
           <div class="controls">
             <label for="ca">a <output id="ca-value" for="ca">2.0</output><input id="ca" type="range" min="-3" max="3" step="0.5" value="2"></label>
             <label for="cb">b <output id="cb-value" for="cb">−1.0</output><input id="cb" type="range" min="-3" max="3" step="0.5" value="-1"></label>
           </div>
           <p class="ci-line"><span>Direct: max over y of |E[aX₁ + bX₂ | Y = y] − candidate|</span> <strong id="lin-direct">—</strong></p>
           <p class="ci-op" id="lin-op">—</p></article>
-        <article class="ci-card" aria-labelledby="unb-h"><h3 id="unb-h">Unbiasedness</h3>
-          <p>E[E[X₁ | Y]] = E[X₁]: the test with g = 1.</p>
+        <article class="ci-card" aria-labelledby="unb-h"><h3 id="unb-h">3 · Unbiasedness</h3>
+          <p>E[E[X₁ | Y]] = E[X₁]: the orthogonality principle with g = 1.</p>
           <p class="ci-line"><span>E[X₁]</span> <strong id="unb-EX">—</strong></p>
           <p class="ci-line"><span>E[E[X₁ | Y]]</span> <strong id="unb-Eh">—</strong></p>
           <p class="ci-op" id="unb-op">—</p></article>
-        <article class="ci-card" aria-labelledby="ind-h"><h3 id="ind-h">Independence</h3>
-          <p>If U is independent of Y, then E[U | Y] = E[U], a constant.</p>
+        <article class="ci-card" aria-labelledby="ind-h"><h3 id="ind-h">5 · Independence</h3>
+          <p>If U is independent of Y, then E[U | Y] = E[U], a constant. Proof: independence gives E[g(Y)U] = E[g(Y)]·E[U] = E[g(Y)·E[U]], so the constant E[U] passes the test for every g.</p>
           <p class="ci-line"><span>E[U], computed / stated</span> <strong id="ind-EU">—</strong></p>
           <p class="ci-op" id="ind-op">—</p>
           <p class="fineprint">The same constant candidate E[X₁] fails for X₁, which depends on Y: <span id="ind-contrast">—</span>.</p></article>
-        <article class="ci-card" aria-labelledby="con-h"><h3 id="con-h">Constants and known functions</h3>
-          <p>E[c | Y] = c, and more generally E[l(Y) | Y] = l(Y): what Y already determines is its own conditional expectation.</p>
+        <article class="ci-card" aria-labelledby="con-h"><h3 id="con-h">5 and 6 · Constants and known functions</h3>
+          <p>E[c | Y] = c (rule 5: a constant is independent of Y), and more generally E[l(Y) | Y] = l(Y) (rule 6 with X ≡ 1): what Y already determines is its own conditional expectation.</p>
           <div class="controls"><label for="cc">c <output id="cc-value" for="cc">3.0</output><input id="cc" type="range" min="-5" max="5" step="0.5" value="3"></label></div>
           <p class="ci-op" id="con-op">—</p>
           <p class="ci-op" id="con-known-op">—</p></article>
-        <article class="ci-card ci-wide" aria-labelledby="tko-h"><h3 id="tko-h">Taking out what is known</h3>
-          <p>E[l(Y)X₁ | Y] = l(Y)·E[X₁ | Y]. Given Y, the factor l(Y) is a known number and comes outside.</p>
+        <article class="ci-card ci-wide" aria-labelledby="tko-h"><h3 id="tko-h">6 · Taking out what is known</h3>
+          <p>E[l(Y)X₁ | Y] = l(Y)·E[X₁ | Y]. Given Y, the factor l(Y) is a known number and comes outside. Proof, for bounded l: g·l is again a bounded Borel function, so E[g(Y)·l(Y)E[X₁ | Y]] = E[(g·l)(Y)·X₁] = E[g(Y)·l(Y)X₁] by the orthogonality principle with test function g·l.</p>
           <div class="controls"><label for="ctake" class="select-label">Function l<select id="ctake"><option value="y" selected>l(y) = y</option><option value="sq">l(y) = y² + 1</option><option value="sgn">l(y) = sign(y)</option><option value="cos">l(y) = cos(πy/2)</option></select></label></div>
           <p class="ci-op" id="tko-op">—</p>
           <p class="fineprint">The shortcut E[l(Y)]·E[X₁ | Y] (with E[l(Y)] = <span id="tko-El">—</span>) fails the same test: <span id="tko-wrong">—</span>.</p></article>
       </div>
       <aside class="ci-aside" aria-labelledby="tpl-h"><h3 id="tpl-h">The proof template, in words</h3>
         <ol class="tight">
-          <li><strong>Test against g(Y).</strong> To show that a candidate φ(Y) is E[T | Y], show E[T·g(Y)] = E[φ(Y)·g(Y)] for every bounded g, using the rule's hypothesis (independence, measurability of l(Y), and so on).</li>
-          <li><strong>Move to one side.</strong> If ψ(Y) is any other version, subtracting the two test equations gives E[(φ(Y) − ψ(Y))·g(Y)] = 0 for every g.</li>
-          <li><strong>Choose g = sign(φ − ψ).</strong> Then the integrand is |φ(Y) − ψ(Y)| ≥ 0 with zero mean, so φ(Y) = ψ(Y) with probability 1.</li>
+          <li><strong>Test against an arbitrary g(Y).</strong> To show that a candidate φ(Y) equals E[T | Y], take any bounded Borel g and compute E[g(Y)·φ(Y)], using the rule's hypothesis (independence, l(Y) being a function of Y, and so on).</li>
+          <li><strong>Use the orthogonality principle.</strong> Show that the result equals E[g(Y)·T] = E[g(Y)·E[T | Y]]. Moving everything to one side, the difference D = φ(Y) − E[T | Y] satisfies E[g(Y)·D] = 0 for every bounded g.</li>
+          <li><strong>Take g to be the sign of the difference.</strong> With s = +1 where φ ≥ E[T | Y = ·] and s = −1 elsewhere, E[s(Y)·D] = E|D|, so E|D| = 0: the difference has zero mean absolute value.</li>
+          <li><strong>Conclude.</strong> A nonnegative random variable with zero mean is 0 with probability 1 (Markov's inequality), so φ(Y) = E[T | Y] with probability 1.</li>
         </ol>
         <p class="fineprint">The cards run step 1 numerically on five test functions; the general argument covers every g.</p></aside>
     </section>
 
     <section class="panel" aria-labelledby="mmse-title" id="mmse">
-      <span class="section-label">02 / THE MMSE PROPERTY</span><h2 id="mmse-title">No function of Y does better</h2>
+      <span class="section-label">02 / THE MMSE PROPERTY (RULE 4)</span><h2 id="mmse-title">No function of Y does better</h2>
       <p>For any estimator φ(Y), write X₁ − φ(Y) = (X₁ − h(Y)) + (h(Y) − φ(Y)) with h = E[X₁ | Y]. The first part is orthogonal to every function of Y, so the cross term vanishes and E[(X₁ − φ(Y))²] = E[(X₁ − h(Y))²] + E[(h(Y) − φ(Y))²]. In particular, moving off h by ε·g(Y) costs exactly ε²·E[g(Y)²]. Among constants, which ignore Y, the same argument makes E[X₁] best, with MSE var X₁.</p>
       <div class="controls">
         <label for="ceps">Perturbation size ε <output id="ceps-value" for="ceps">0.50</output><input id="ceps" type="range" min="-1.5" max="1.5" step="0.05" value="0.5"></label>

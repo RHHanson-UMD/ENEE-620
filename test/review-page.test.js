@@ -60,7 +60,7 @@ test('the same seed gives the same problem and the same session', () => {
   const code = encodeCode(LESSONS[3], 123), S = startState(`?seed=${code}`);
   assert.equal(S.decoded.lesson, LESSONS[3]); assert.equal(S.decoded.seed, 123); assert.equal(S.sessionSeed, code);
   assert.ok(startState('?seed=abc').badSeed); assert.deepEqual(startState('?chapter=distributions').chapters, ['distributions']);
-  assert.deepEqual(startState('?chapter=lectures-5-8').chapters, ['distributions', 'expectation', 'joint-laws'], 'old ids alias to their subtopics');
+  assert.deepEqual(startState('?chapter=expectation-inequalities').chapters, ['expectation', 'moment-bounds', 'convexity-jensen'], 'old ids alias to their subtopics');
   assert.deepEqual(startState('?chapter=conditioning-estimation').chapters, ['conditioning', 'conditional-expectation', 'estimation'], 'an area selects its subtopics'); assert.equal(startState('?chapter=nope').chapters.length, CHAPTERS.length);
 });
 

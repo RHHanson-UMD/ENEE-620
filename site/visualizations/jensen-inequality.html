@@ -14,14 +14,14 @@
   <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#chord">Chord</a><a href="#tangent">Tangent</a><a href="#consequences">Consequences</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / CONVEXITY</p>
     <h1>Jensen's inequality: the chord, the tangent and the gap<span class="period">.</span></h1>
-    <p class="lead">A convex function lies below each of its chords and above each of its supporting lines. The second fact, applied at the point EX, is Jensen's inequality: g(EX) ≤ E g(X). This page draws both pictures, measures the gap E g(X) − g(EX), shows when it is zero, flips it for concave functions, and shows what goes wrong without E|X| &lt; ∞.</p>
+    <p class="lead">A convex function lies below each of its chords and above each of its supporting lines. The second fact, applied at the point EX, is Jensen's inequality: E g(X) ≥ g(EX). This page draws both pictures, measures the gap E g(X) − g(EX), shows when it is zero, flips it for concave functions, and shows what goes wrong without E|X| &lt; ∞.</p>
     <p class="context">An <strong>original illustration</strong>. The functions, laws, figures, examples and practice are independently authored; this is not an official course page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>state the chord definition of convexity, including functions that take the value +∞;</li>
+          <li>state the chord definition of convexity, including functions that take the value +∞ but are finite somewhere;</li>
           <li>prove Jensen's inequality with a supporting line at EX;</li>
           <li>say when the gap E g(X) − g(EX) is zero;</li>
           <li>reverse the inequality for concave functions such as log;</li>
@@ -31,7 +31,7 @@
           <li>Convex sets and functions (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/convexity/">convexity</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./tail-bounds.html">tail bounds</a>, where Markov's inequality is another one-line expectation bound, and <a class="inline-link" href="./convergence-modes.html">modes of convergence</a>, where (E|X|)ᵖ ≤ E|X|ᵖ orders the Lᵖ modes.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> g: ℝ → (−∞, +∞] is convex if g(αx + (1−α)x′) ≤ αg(x) + (1−α)g(x′) for all x, x′ and α ∈ [0, 1], with the usual arithmetic of +∞. g is concave if −g is convex. Jensen's inequality assumes E|X| &lt; ∞. A supporting line at x₀ is ℓ(x) = g(x₀) + s(x − x₀) with ℓ ≤ g everywhere; at a kink, any slope s between the one-sided derivatives works.</p>
+      <p class="fineprint"><strong>Conventions.</strong> g: ℝ → (−∞, +∞] is convex if g(αx + (1−α)x′) ≤ αg(x) + (1−α)g(x′) for all x, x′ and α ∈ [0, 1], with the usual arithmetic of +∞, and g is finite at some point. g is concave if −g is convex. Some references require a convex function to be finite everywhere; this page allows the value +∞, as long as g is finite somewhere. Jensen's inequality assumes E|X| &lt; ∞. A supporting line at x₀ is ℓ(x) = g(x₀) + s(x − x₀) with ℓ ≤ g everywhere; at a kink, any slope s between the one-sided derivatives works.</p>
     </section>
 
     <section class="panel" aria-labelledby="chord-title" id="chord">
@@ -56,7 +56,8 @@
 
     <section class="panel" aria-labelledby="tan-title" id="tangent">
       <span class="section-label">02 / THE TANGENT PROOF</span><h2 id="tan-title">A supporting line at EX</h2>
-      <p>Let ℓ be a supporting line of g at EX. Then g(X) ≥ ℓ(X) for every outcome, so E g(X) ≥ E ℓ(X). Because ℓ is affine, E ℓ(X) = ℓ(EX), and ℓ touches g there, so ℓ(EX) = g(EX). Together: E g(X) ≥ g(EX). The gap E g(X) − g(EX) is the average height of g above ℓ, drawn as the shaded segment at EX.</p>
+      <p><strong>Jensen’s inequality.</strong> If E|X| &lt; ∞ and g is convex, then E g(X) ≥ g(EX); if g is concave, E g(X) ≤ g(EX). Equality holds for every law when g is affine.</p>
+      <p><strong>Proof.</strong> Let ℓ be a supporting line of g at EX. Then g(X) ≥ ℓ(X) for every outcome, so E g(X) ≥ E ℓ(X). Because ℓ is affine, E ℓ(X) = ℓ(EX), and ℓ touches g there, so ℓ(EX) = g(EX). Together: E g(X) ≥ g(EX). The gap E g(X) − g(EX) is the average height of g above ℓ, drawn as the shaded segment at EX.</p>
       <div class="controls">
         <label for="jg" class="select-label">Function<select id="jg"><option value="exp" selected>g(x) = eˣ</option><option value="abs">g(x) = |x|</option><option value="quartic">g(x) = x⁴</option><option value="pwl">g(x) = max(−x, 0.5x + 0.6, 2x − 1.8)</option><option value="neglog">g(x) = −log x on (0, ∞)</option><option value="barrier">g(x) = (x − 0.5)² on [−1, 2], +∞ outside</option></select></label>
         <label for="jlaw" class="select-label">Law of X<select id="jlaw"><option value="twopoint">Two points: −0.6 (probability 0.65) or 1.4</option><option value="uniform">Uniform on [0.2, 1.8]</option><option value="gamma">Gamma, shape 2.5, scale 0.5</option><option value="discrete" selected>Four points: 0.3, 0.9, 1.5, 2.6</option><option value="point">Point mass at 0.8</option><option value="heavy">Pareto tail, index 0.8 (E|X| = ∞)</option></select></label>
@@ -84,7 +85,7 @@
       <p>Each card applies Jensen with a particular convex or concave function and checks the result on the law chosen in section 02.</p>
       <div class="controls"><label for="cp">p for the second card <output id="cp-value" for="cp">2</output><input id="cp" type="range" min="1" max="4" step="0.25" value="2"></label></div>
       <div class="cards-3">
-        <article class="jn-card"><h3 class="mini-head">E X² ≥ (EX)²</h3><p>g(x) = x² is convex. Equivalently, the variance E X² − (EX)² is non-negative.</p><p class="jn-check" id="k-var">—</p></article>
+        <article class="jn-card"><h3 class="mini-head">E X² ≥ (EX)²</h3><p>g(x) = x² is convex, so Jensen gives back E X² ≥ (EX)², the fact that the variance E X² − (EX)² is non-negative.</p><p class="jn-check" id="k-var">—</p></article>
         <article class="jn-card"><h3 class="mini-head">(E|X|)ᵖ ≤ E|X|ᵖ for p ≥ 1</h3><p>Apply Jensen to |X| with g(y) = yᵖ, which is convex on [0, ∞) for p ≥ 1.</p><p class="jn-check" id="k-pow">—</p></article>
         <article class="jn-card"><h3 class="mini-head">AM–GM</h3><p>For X &gt; 0, log is concave, so E log X ≤ log EX. Exponentiate: exp(E log X) ≤ EX. For a law on x₁, …, xₙ with weights wᵢ this reads Π xᵢ^{wᵢ} ≤ Σ wᵢxᵢ.</p><p class="jn-check" id="k-amgm">—</p></article>
       </div>
