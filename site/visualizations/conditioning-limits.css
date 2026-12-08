@@ -5,7 +5,7 @@
 .controls label[hidden]{display:none}
 /* Lesson-specific */
 .stats strong.small{font-size:1rem;overflow-wrap:anywhere}
-.plots.three{grid-template-columns:repeat(3,minmax(0,1fr))}.plots.one{grid-template-columns:1fr}.plots.one svg{aspect-ratio:22/10}
+.plots.three{grid-template-columns:repeat(2,minmax(0,1fr))}.plots.one{grid-template-columns:1fr}.plots.one svg{aspect-ratio:22/10}
 .select-label input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}
 .verdict{font-weight:700}
 @media(max-width:1100px){.plots.three{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -119,8 +119,8 @@ function frame(svg, box, xr, yr, labels, c, n = false) {
   }
   svg.append(el('rect', {x: L, y: T, width: R - L, height: B - T, fill: 'none', stroke: c.muted, 'stroke-width': 1}));
   if (labels[0]) svg.append(el('text', {x: (L + R) / 2, y: B + 35, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, labels[0]));
-  // A one- or two-character y title is set upright on narrow screens: turned on its side, its box is too short to read.
-  if (labels[1] && n && labels[1].length <= 2) svg.append(el('text', {x: 4, y: (T + B) / 2 + 4, 'text-anchor': 'start', fill: c.ink, 'font-size': 12}, labels[1]));
+  // A one-character y title (one or two on narrow screens) is set upright: turned on its side, its box is too short to read.
+  if (labels[1] && labels[1].length <= (n ? 2 : 1)) svg.append(el('text', {x: 4, y: (T + B) / 2 + 4, 'text-anchor': 'start', fill: c.ink, 'font-size': 12}, labels[1]));
   else if (labels[1]) svg.append(el('text', {x: 12, y: (T + B) / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, transform: `rotate(-90 12 ${(T + B) / 2})`}, labels[1]));
   return {sx, sy};
 }

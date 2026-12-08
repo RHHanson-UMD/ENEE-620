@@ -2,7 +2,6 @@
 :root{--fp0:#eef3fb;--fp1:#8be6d9;--fp2:#f2c18c;--fp3:#b6a5fa}
 [data-theme="light"]{--fp0:#1b2430;--fp1:#13695d;--fp2:#a05b16;--fp3:#6453a4}
 .controls input:disabled,.controls select:disabled{opacity:.4}
-.plots.one{grid-template-columns:minmax(0,1fr)}
 .fig-scroll{overflow-x:auto;margin-top:8px}
 .fig-scroll:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 .fig-scroll svg{min-width:640px;margin-top:0}

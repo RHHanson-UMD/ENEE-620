@@ -38,7 +38,9 @@ function drawPlot(svg,points,kind,model){
   }
   svg.append(element('text',{x:l+plotW/2,y:H-6,'text-anchor':'middle',fill:ink,'font-size':narrow?12:13},'Observation Y'));
   if(narrow)svg.append(element('text',{x:l,y:14,'text-anchor':'start',fill:ink,'font-size':12},kind==='joint'?'X':'Error e'));
-  else svg.append(element('text',{x:16,y:H/2,'text-anchor':'middle',fill:ink,'font-size':13,transform:`rotate(-90 16 ${H/2})`},kind==='joint'?'X':'Error e'));
+  // A one-letter y title is set upright: turned on its side, its box is too short to read.
+  else if(kind==='joint')svg.append(element('text',{x:4,y:H/2+4,'text-anchor':'start',fill:ink,'font-size':13},'X'));
+  else svg.append(element('text',{x:16,y:H/2,'text-anchor':'middle',fill:ink,'font-size':13,transform:`rotate(-90 16 ${H/2})`},'Error e'));
   const group=element('g',{'aria-hidden':'true'});
   for(const p of points){const val=kind==='joint'?p.x:p.error;group.append(element('circle',{cx:px(p.y),cy:py(val),r:2.6,fill:kind==='joint'?mint:warm,opacity:.67}));}
   svg.append(group);
