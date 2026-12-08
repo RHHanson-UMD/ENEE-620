@@ -76,20 +76,3 @@ for(const file of PAGES){
   expect(problems,`${file}: ${problems.length} overlapping label pair(s) at 1280 px; first: ${problems[0]??''}`).toEqual([]);
  });
 }
-
-// TEMPORARY report (removed before review): the distinct overlapping pairs per page, printed as workflow annotations.
-test('REPORT desktop overlaps',async({page})=>{
- test.setTimeout(1_200_000);
- await page.setViewportSize({width:1280,height:900});
- const lines=[];
- for(const file of PAGES){
-  const seen=new Map();
-  for(const p of await sweep(page,file)){const m=p.replace(file+' ','').match(/^\[(.*?)\] (.*)$/);if(!seen.has(m[2]))seen.set(m[2],[]);seen.get(m[2]).push(m[1]);}
-  if(!seen.size)continue;
-  lines.push(`${file.replace('visualizations/','')} | ${seen.size} distinct`);
-  for(const [k,st] of seen)lines.push(`  ${k} {${st.length} st: ${st[0].slice(0,40)}}`);
- }
- const esc=s=>s.replace(/%/g,'%25').replace(/\r/g,'').replace(/\n/g,'%0A');
- const chunks=[];let cur='';for(const l of lines){if((cur+l).length>3400){chunks.push(cur);cur='';}cur+=l.slice(0,300)+'\n';}if(cur)chunks.push(cur);
- chunks.slice(0,20).forEach((c,i)=>console.log(`::${i<10?'warning':'notice'} title=REPORT ${i+1}/${chunks.length}::${esc(c)}`));
-});
