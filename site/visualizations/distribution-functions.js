@@ -37,12 +37,12 @@ function axes(g, P, c, { xl, yl, xt = 5, yt = 4 }) {
   g.append(el('rect', { x: P.l, y: P.t, width: P.w, height: P.h, fill: 'none', stroke: c.line }));
   // Narrow (fitted) figures: tick labels a little further from the corner, the y title nearer the edge, and x ticks
   // thinned (keeping 0) so neighbouring labels stay apart.
-  const xo = fitted ? 18 : 16 * fs(), yo = fitted ? 8 : 6, yx = fitted ? 12 : 14, xlab = x => fmt(x, 2).replace(/0$/, '');
+  const wide = !fitted && !narrow(), xo = fitted ? 18 : wide ? 20 : 16 * fs(), yo = fitted ? 8 : 6, yx = fitted ? 12 : 14, xlab = x => fmt(x, 2).replace(/0$/, '');
   let xs = Array.from({ length: xt + 1 }, (_, i) => P.x0 + ((P.x1 - P.x0) * i) / xt);
   if (fitted) xs = thinTicks(xs, P.X, Math.max(...xs.map(x => xlab(x).length)) * 6.5 + 8);
   for (const x of xs) g.append(el('text', { x: P.X(x), y: P.t + P.h + xo, 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, xlab(x)));
   for (let i = 0; i <= yt; i++) { const y = P.y0 + ((P.y1 - P.y0) * i) / yt; g.append(el('text', { x: P.l - yo, y: P.Y(y) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, fmt(y, 2))); }
-  if (xl) g.append(el('text', { x: P.l + P.w / 2, y: P.t + P.h + 34 * fs(), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, xl));
+  if (xl) g.append(el('text', { x: P.l + P.w / 2, y: P.t + P.h + (wide ? 38 : 34 * fs()), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, xl));
   if (yl) g.append(el('text', { x: yx, y: P.t + P.h / 2, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink, transform: `rotate(-90 ${yx} ${P.t + P.h / 2})` }, yl));
 }
 /** Draw a CDF given atoms (location, mass) and a value function on open segments; conv 'lt' or 'le' sets which dot is filled. */

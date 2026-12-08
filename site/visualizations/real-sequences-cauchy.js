@@ -23,13 +23,13 @@ function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, xfmt,
   clear(svg);
   // Narrow screens: on-screen width, x-axis title on its own row below the tick labels, ticks thinned to fit.
   const nar = isNarrow(), [W, H] = nar ? fitSize(svg, W0, H0, { stretch }) : [W0, H0]; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = nar ? 18 : 12, t = 12, b = nar ? 46 : 34, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = nar ? 18 : 12, t = 12, b = nar ? 46 : 44, c = C(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : Math.abs(v) < 1 ? 2 : 1);
   const xf = xfmt ?? lab, yf = yfmt ?? lab;
   let xt = xticks ?? [x0, x1], yt = yticks ?? [y0, y1];
   if (nar) { xt = thinTicks(xt, px, Math.max(...xt.map(v => textW(xf(v)))) + 8); yt = thinTicks(yt, py, 16); }
-  for (const v of xt) g.append(el('text', { x: px(v), y: H - b + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)));
+  for (const v of xt) g.append(el('text', { x: px(v), y: H - b + (nar ? 16 : 20) * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, (xfmt ?? lab)(v)));
   for (const v of yt) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, (yfmt ?? lab)(v)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: c.ink }, xlabel));
   svg.append(g); return { g, px, py, c, W, H, l, r, t, b, nar };

@@ -105,8 +105,8 @@ function axes(g, F, xl, yl, { xTicks, yTicks, xlRight = false } = {}) {
     g.append(el('line', { x1: F.ml, y1: F.py(v), x2: F.W - F.mr, y2: F.py(v), stroke: grid, 'stroke-width': 0.8 }));
     g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 * F.k }, lab));
   }
-  // Narrow, when asked: the x title sits at the right end, clear of a label drawn under the middle of the axis.
-  if (F.fit && xlRight) g.append(el('text', { x: F.W - F.mr, y: F.H - 8, 'text-anchor': 'end', fill: ink, 'font-size': 13 }, xl));
+  // When asked: the x title sits at the right end, clear of a label drawn under the middle of the axis.
+  if (xlRight) g.append(el('text', { x: F.W - F.mr, y: F.H - 8, 'text-anchor': 'end', fill: ink, 'font-size': 13 * (F.fit ? 1 : F.k) }, xl));
   else g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * F.k }, xl));
   if (yl) g.append(el('text', { x: 14, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13 * F.k, transform: `rotate(-90 14 ${(F.mt + F.H - F.mb) / 2})` }, yl));
 }

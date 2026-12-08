@@ -39,8 +39,8 @@ const colors = () => ({ ink: css('--muted') || '#aab', grid: css('--line') || '#
 /** Plot frame. On narrow screens (narrow-fit.js) it is drawn at the SVG's on-screen width, one unit per pixel, with a
  *  wider left margin that keeps the rotated y title clear of the tick labels, and a top band with one legend row per
  *  legend item; otherwise at the design size W × H. */
-function frame(svg, x0, x1, y0, y1, W0 = 440, H0 = 400, legendRows = 0) {
-  const [fw] = fitSize(svg, W0, H0), narrow = fw < W0, W = fw, ml = narrow ? 60 : 52, mr = 14, mt = narrow ? 14 + 15 * legendRows : 34, mb = 44;
+function frame(svg, x0, x1, y0, y1, W0 = 440, H0 = 400, legendRows = 0, mlWide = 52) {
+  const [fw] = fitSize(svg, W0, H0), narrow = fw < W0, W = fw, ml = narrow ? 60 : mlWide, mr = 14, mt = narrow ? 14 + 15 * legendRows : 34, mb = 44;
   const H = narrow ? Math.round(Math.max(W, mt + mb + 200)) : H0;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const px = x => ml + (x - x0) / (x1 - x0) * (W - ml - mr), py = y => mt + (y1 - y) / (y1 - y0) * (H - mt - mb);
@@ -145,7 +145,7 @@ function drawRate(svg, { rt, eps, sup }) {
   }
   const ly = pos.map(r => Math.log10(r.sup));
   let lo = Math.floor(Math.min(...ly) - 0.3), hi = Math.ceil(Math.max(...ly) + 0.3);
-  const F = frame(svg, lx0, lx1, lo, hi, 440, 400, 3);
+  const F = frame(svg, lx0, lx1, lo, hi, 440, 400, 3, 64);
   const pw = (a, b) => { const out = []; for (let k = Math.ceil(a); k <= Math.floor(b); k++) out.push([k, `10^${k}`]); return out; };
   axes(g, F, 'cell half-width ε (log scale)', 'sup-distance (log scale)', { xTicks: pw(lx0, lx1), yTicks: pw(lo, hi) });
   g.append(F.defs);

@@ -31,10 +31,10 @@ function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, 
   // On narrow screens the figure is drawn at its on-screen width (fitSize), so 11-unit labels are 11 px, and the
   // x-axis title sits below the tick row.
   clear(svg); const [W, H] = fitSize(svg, W0, H0), n = W !== W0, fs = () => (n ? 1 : fsPage()); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = n ? 22 : 12, t = 12, b = n ? 48 : 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = n ? 22 : 12, t = 12, b = n ? 48 : 42, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   const yz = py(Math.min(y1, Math.max(y0, 0))); g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 }));
   if (x0 <= 0 && x1 >= 0) g.append(el('line', { x1: px(0), x2: px(0), y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
-  for (const v of xticks ?? [x0, (x0 + x1) / 2, x1]) g.append(el('text', { x: px(v), y: H - b + (n ? 20 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, fmt(v, Number.isInteger(v) ? 0 : 1)));
+  for (const v of xticks ?? [x0, (x0 + x1) / 2, x1]) g.append(el('text', { x: px(v), y: H - b + 20 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, fmt(v, Number.isInteger(v) ? 0 : 1)));
   for (const v of yticks ?? [y0, (y0 + y1) / 2, y1]) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: ink() }, fmt(v, Number.isInteger(v) ? 0 : 1)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, xlabel));
   if (ylabel) g.append(el('text', { x: l + 6, y: t + 12 * fs(), 'font-size': 12 * fs(), fill: ink() }, ylabel));
@@ -174,7 +174,7 @@ function updateMgf(L) {
   const svg = $('strip'), [W, H] = fitSize(svg, 880, 330, { minH: 330 }), n = W !== 880, fs = () => (n ? 1 : fsPage());
   const rows = mgfRows(L), l = n ? 20 : narrow() ? 250 : 190, r = 16, t = n ? 26 : 14, S = 3, px = s => l + (s + S) / (2 * S) * (W - l - r), rowH = (H - t - 34) / rows.length;
   clear(svg); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const g = el('g', { 'aria-hidden': 'true' });
-  for (const s of [-3, -2, -1, 0, 1, 2, 3]) { g.append(el('line', { x1: px(s), x2: px(s), y1: t, y2: H - 34, stroke: line(), 'stroke-width': s === 0 ? 1.4 : 0.6 })); g.append(el('text', { x: px(s), y: H - (n ? 20 : 14), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, minus(s))); }
+  for (const s of [-3, -2, -1, 0, 1, 2, 3]) { g.append(el('line', { x1: px(s), x2: px(s), y1: t, y2: H - 34, stroke: line(), 'stroke-width': s === 0 ? 1.4 : 0.6 })); g.append(el('text', { x: px(s), y: H - (n ? 20 : 19), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: ink() }, minus(s))); }
   g.append(el('text', { x: W - r, y: H - 2, 'text-anchor': 'end', 'font-size': 12 * fs(), fill: ink() }, 's'));
   rows.forEach((row, i) => {
     const y = t + (i + 0.5) * rowH, { lo, hi, loClosed, hiClosed } = row.dom, a = Math.max(-S, lo), b = Math.min(S, hi);
