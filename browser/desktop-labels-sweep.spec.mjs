@@ -97,7 +97,7 @@ test('REPORT desktop label sizes',async({page})=>{
   const geom=await page.evaluate(()=>[...document.querySelectorAll('main svg')].filter(s=>s.getClientRects().length).map(s=>`${s.id?'#'+s.id:'svg'} ${Math.round(s.viewBox?.baseVal?.width||0)}@${Math.round(s.getBoundingClientRect().width)}`));
   const figs=new Map(),ov=new Set();
   for(const p of await sweep(page,file,{all:true})){
-   const m=p.match(/\] (#[\w-]+|svg\[\d+\]): (?:label "(.*)" ([\d.]+) px|labels overlap (.*))$/);if(!m)continue;
+   const m=p.match(/\] (#[\w-]+|svg\[\d+\]): (?:label "(.*)" ([\d.]+) px \(below|labels overlap (.*)$)/);if(!m)continue;
    if(m[4])ov.add(`${m[1]} ${m[4]}`);else{const v=+m[3];if(!figs.has(m[1])||figs.get(m[1])[0]>v)figs.set(m[1],[v,m[2]]);}
   }
   const mins=[...figs.values()].map(v=>v[0]);
