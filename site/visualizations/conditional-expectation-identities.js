@@ -30,9 +30,9 @@ function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 5
   // On narrow screens the figure is drawn at its on-screen width (fitSize), so 11-unit labels are 11 px; the x-axis
   // title then sits below the tick row and the y ticks are thinned to 14 px apart.
   clear(svg); const [W, H] = fitSize(svg, W0, H0), n = W !== W0; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const f = n ? 1 : fs(), r = n ? 22 : 12, t = 12, b = n ? 48 : 34, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const f = n ? 1 : fs(), r = n ? 22 : 12, t = 12, b = n ? 48 : 42, c = K(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: c.line, 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: c.line, 'stroke-width': 1.2 }));
-  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + (n ? 20 : 16 * fs()), 'text-anchor': 'middle', 'font-size': 11 * f, fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 2)));
+  for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + (n ? 20 : 20 * fs()), 'text-anchor': 'middle', 'font-size': 11 * f, fill: c.ink }, fmt(v, Number.isInteger(v) ? 0 : 2)));
   const ys = yticks ?? [y0, y1];
   for (const v of n ? spread(ys, py, 14) : ys) g.append(el('text', { x: l - 6, y: py(v) + 4, 'text-anchor': 'end', 'font-size': 11 * f, fill: c.ink }, fmt(v, 2)));
   if (xlabel) g.append(el('text', { x: W - r, y: H - 4, 'text-anchor': 'end', 'font-size': 12 * f, fill: c.ink }, xlabel));

@@ -111,14 +111,14 @@ function frame(svg, box, xr, yr, labels, c, n = false) {
   const xl = n ? new Set(thinTicks(xt, sx, Math.max(...xt.map(v => fmtAxis(v).length)) * 6.6 + 10)) : null, yl = n ? new Set(thinTicks(yt, sy, 15)) : null;
   for (const v of xt) {
     svg.append(el('line', {x1: sx(v), y1: T, x2: sx(v), y2: B, stroke: c.line, 'stroke-width': 1}));
-    if (!n || xl.has(v)) svg.append(el('text', {x: sx(v), y: B + (n ? 18 : 15), 'text-anchor': 'middle', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
+    if (!n || xl.has(v)) svg.append(el('text', {x: sx(v), y: B + (n ? 18 : 19), 'text-anchor': 'middle', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
   }
   for (const v of yt) {
     svg.append(el('line', {x1: L, y1: sy(v), x2: R, y2: sy(v), stroke: c.line, 'stroke-width': 1}));
     if (!n || yl.has(v)) svg.append(el('text', {x: L - 5, y: sy(v) + 4, 'text-anchor': 'end', fill: c.muted, 'font-size': 11}, fmtAxis(v)));
   }
   svg.append(el('rect', {x: L, y: T, width: R - L, height: B - T, fill: 'none', stroke: c.muted, 'stroke-width': 1}));
-  if (labels[0]) svg.append(el('text', {x: (L + R) / 2, y: B + (n ? 35 : 31), 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, labels[0]));
+  if (labels[0]) svg.append(el('text', {x: (L + R) / 2, y: B + 35, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12}, labels[0]));
   // A one- or two-character y title is set upright on narrow screens: turned on its side, its box is too short to read.
   if (labels[1] && n && labels[1].length <= 2) svg.append(el('text', {x: 4, y: (T + B) / 2 + 4, 'text-anchor': 'start', fill: c.ink, 'font-size': 12}, labels[1]));
   else if (labels[1]) svg.append(el('text', {x: 12, y: (T + B) / 2, 'text-anchor': 'middle', fill: c.ink, 'font-size': 12, transform: `rotate(-90 12 ${(T + B) / 2})`}, labels[1]));

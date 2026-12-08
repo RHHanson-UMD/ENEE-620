@@ -24,7 +24,7 @@ const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${
 function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', xticks, yticks, l = 50 }) {
   // Narrow screens: draw at the on-screen width with 11–12 px labels, the x title below the tick row and thinned x ticks.
   clear(svg); const [W, H] = fitSize(svg, W0, H0, { minH: 230, stretch: 1.2 }); fitted = W < W0; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = fitted ? 40 : 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = 12, t = 12, b = fitted || !narrow() ? 40 : 34, px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   const yz = py(Math.min(y1, Math.max(y0, 0)));
   g.append(el('line', { x1: l, x2: W - r, y1: yz, y2: yz, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => (Number.isInteger(v) ? minus(v) : fmt(v, Math.abs(v) < 10 ? 2 : 0));

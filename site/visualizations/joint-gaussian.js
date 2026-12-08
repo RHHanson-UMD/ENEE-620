@@ -23,10 +23,10 @@ function clear(svg) { [...svg.childNodes].forEach(n => { if (n.nodeName !== 'tit
 const pathOf = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
 /** Axes. On narrow screens the figure is drawn at its on-screen width (11-unit labels are 11 px), with the tick row
  *  dropped clear of the lowest y label and the axis title below the tick row. size: an on-screen size already fitted. */
-function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 46, size }) {
+function frame(svg, W0, H0, { x0, x1, y0, y1, xlabel = '', ylabel = '', xticks, yticks, l = 46, size, titleRow = true }) {
   clear(svg);
   const [W, H] = size ?? fitSize(svg, W0, H0), fit = W < W0, f = fit ? 1 : fs(); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const r = 12, t = 12, b = fit ? 42 : 34, tickY = fit ? 20 : 16 * fs(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
+  const r = 12, t = 12, b = fit ? 42 : titleRow ? 44 : 34, tickY = fit ? 20 : (titleRow ? 20 : 16) * fs(), px = x => l + (x - x0) / (x1 - x0) * (W - l - r), py = y => t + (y1 - y) / (y1 - y0) * (H - t - b), g = el('g', { 'aria-hidden': 'true' });
   g.append(el('line', { x1: l, x2: W - r, y1: H - b, y2: H - b, stroke: line(), 'stroke-width': 1.2 })); g.append(el('line', { x1: l, x2: l, y1: t, y2: H - b, stroke: line(), 'stroke-width': 1.2 }));
   const lab = v => fmt(v, Number.isInteger(v) ? 0 : 1);
   for (const v of xticks ?? [x0, x1]) g.append(el('text', { x: px(v), y: H - b + tickY, 'text-anchor': 'middle', 'font-size': 11 * f, fill: ink() }, lab(v)));
@@ -40,7 +40,7 @@ function plane(svg, W0, H0, c, h) {
   // Narrow screens: a near-square frame at the on-screen width; the aspect below follows the size actually drawn.
   const [W, H] = fitSize(svg, W0, H0, { minH: 280, stretch: 1 }), asp = (W - 58) / (H - 46), hx = h * Math.max(1, asp), hy = h * Math.max(1, 1 / asp);
   const t = v => Math.round(v), xt = [t(c[0] - hx * 0.8), t(c[0]), t(c[0] + hx * 0.8)], yt = [t(c[1] - hy * 0.8), t(c[1]), t(c[1] + hy * 0.8)];
-  return frame(svg, W0, H0, { size: [W, H], x0: c[0] - hx, x1: c[0] + hx, y0: c[1] - hy, y1: c[1] + hy, xticks: [...new Set(xt)], yticks: [...new Set(yt)], xlabel: 'x₁', ylabel: 'x₂' });
+  return frame(svg, W0, H0, { size: [W, H], x0: c[0] - hx, x1: c[0] + hx, y0: c[1] - hy, y1: c[1] + hy, xticks: [...new Set(xt)], yticks: [...new Set(yt)], xlabel: 'x₁', ylabel: 'x₂', titleRow: false });
 }
 const dots = (F, xs, color, { r = 1.7, op = 0.45, max = 2500 } = {}) => { const step = Math.max(1, Math.ceil(xs.length / max)); const d = []; for (let i = 0; i < xs.length; i += step) d.push(`M${F.px(xs[i][0]).toFixed(1)},${F.py(xs[i][1]).toFixed(1)}h0`); F.g.append(el('path', { d: d.join(''), stroke: color, 'stroke-width': 2 * r, 'stroke-linecap': 'round', opacity: op })); };
 /** The level set (x − μ)ᵀR⁻¹(x − μ) = k² for invertible R, the segment μ ± k√λ₁u₁ for rank 1, nothing for rank 0. */

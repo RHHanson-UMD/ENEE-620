@@ -35,10 +35,10 @@ function axes(g, P, c, { xl, yl, ticks = 4 }) {
   if (P.narrow) { axesNarrow(g, P, c, { xl, yl, ticks }); return; }
   for (let i = 0; i <= ticks; i++) {
     const x = P.x0 + ((P.x1 - P.x0) * i) / ticks, y = P.y0 + ((P.y1 - P.y0) * i) / ticks;
-    g.append(el('text', { x: P.X(x), y: P.t + P.h + 16 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, fmt(x, Math.abs(P.x1 - P.x0) > 3 ? 0 : 1)));
+    g.append(el('text', { x: P.X(x), y: P.t + P.h + 20 * fs(), 'text-anchor': 'middle', 'font-size': 11 * fs(), fill: c.ink }, fmt(x, Math.abs(P.x1 - P.x0) > 3 ? 0 : 1)));
     g.append(el('text', { x: P.l - 6, y: P.Y(y) + 4, 'text-anchor': 'end', 'font-size': 11 * fs(), fill: c.ink }, fmt(y, Math.abs(P.y1 - P.y0) > 3 ? 0 : 1)));
   }
-  if (xl) g.append(el('text', { x: P.l + P.w / 2, y: P.t + P.h + 36 * fs(), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, xl));
+  if (xl) g.append(el('text', { x: P.l + P.w / 2, y: P.t + P.h + 40 * fs(), 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink }, xl));
   if (yl) g.append(el('text', { x: 14, y: P.t + P.h / 2, 'text-anchor': 'middle', 'font-size': 12 * fs(), fill: c.ink, transform: `rotate(-90 14 ${P.t + P.h / 2})` }, yl));
 }
 /** Narrow axes: 11 px ticks (x ticks low enough to clear the bottom y tick), titles horizontal and off the tick rows. */

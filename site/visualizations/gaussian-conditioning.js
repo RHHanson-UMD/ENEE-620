@@ -32,7 +32,7 @@ function drawPlot(svg,points,kind,model){
   svg.append(element('line',{x1:l,y1:t,x2:l,y2:H-b,stroke:ink,'stroke-width':1.2}));
   for(let i=-2;i<=2;i++){
     const v=(i/2)*ySpan, x=px(v);
-    svg.append(element('text',{x,y:H-b+19,'text-anchor':'middle',fill:ink,'font-size':tf},v.toFixed(1)));
+    svg.append(element('text',{x,y:H-b+(narrow?19:22),'text-anchor':'middle',fill:ink,'font-size':tf},v.toFixed(1)));
     const value=(i/2)*xSpan;
     svg.append(element('text',{x:l-9,y:py(value)+4,'text-anchor':'end',fill:ink,'font-size':tf},value.toFixed(1)));
   }
