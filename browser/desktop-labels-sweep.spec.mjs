@@ -3,7 +3,7 @@
 // in <main> (the other controls at their defaults), after each preset button and in each stepper's final state, no two
 // visible SVG text labels in the same figure overlap by any positive amount (edges that only touch pass; the label boxes
 // are measured as in narrow-figures.spec.mjs), and every visible label renders at 10 px or more (font size times the
-// SVG's on-screen scale, and its box height), unless its figure is in SMALL_OK below.
+// SVG's on-screen scale, and its box height), unless its figure is in SHRINK_TO_FIT below.
 import {test,expect} from '@playwright/test';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join,relative,dirname,resolve,sep} from 'node:path';
@@ -11,9 +11,9 @@ import {fileURLToPath} from 'node:url';
 
 const SITE=fileURLToPath(new URL('../site/',import.meta.url));
 const TOL=0,MIN=10;
-/** Figures whose labels may stay below 10 px at 1280 because the figure has to shrink to fit its container: key
- *  'page#svg-id', each with the reason and the rendered size. */
-const SMALL_OK={
+/** Figures whose labels may stay below 10 px at 1280 because the figure has to shrink to fit its container, keyed
+ *  'page#svg-id'; each entry gives its rendered size and the reason. None is needed at present. */
+const SHRINK_TO_FIT={
 };
 
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(d,e.name)):e.name.endsWith('.html')?[join(d,e.name)]:[]);
@@ -31,7 +31,7 @@ const NEXT='main button[id$="next"]',PLAY='main button[id$="play"]';
 const settle=async(page,ms=200)=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(ms);};
 
 /** Overlapping label pairs and labels below MIN px in every visible figure in <main>, as {fig, msg}. */
-const problemsNow=page=>page.evaluate(({TOL,MIN})=>{
+const problemsNow=(page,min=MIN)=>page.evaluate(({TOL,MIN})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
  const out=[];
@@ -43,7 +43,7 @@ const problemsNow=page=>page.evaluate(({TOL,MIN})=>{
    if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)out.push({fig:name(svg),small:false,msg:`${name(svg)}: labels overlap "${labels[i].text}" × "${labels[j].text}"`});}
  }
  return out;
-},{TOL,MIN});
+},{TOL,MIN:min});
 
 /** Visit the default state, every select option (others at default), every preset and each stepper's final state. */
 async function eachState(page,visit){
@@ -65,16 +65,16 @@ async function eachState(page,visit){
  for(const id of plays){await page.evaluate(id=>document.getElementById(id).click(),id);await settle(page,4000);await visit(`#${id} at the end`);}
 }
 
-async function sweep(page,file,{all=false}={}){
+async function sweep(page,file,{all=false,min=MIN}={}){
  await page.goto(file);await settle(page);
  const problems=[];
- await eachState(page,async state=>{for(const o of await problemsNow(page))if(all||!(o.small&&SMALL_OK[file+o.fig]))problems.push(`${file} [${state}] ${o.msg}`);});
+ await eachState(page,async state=>{for(const o of await problemsNow(page,min))if(all||!(o.small&&SHRINK_TO_FIT[file+o.fig]))problems.push(`${file} [${state}] ${o.msg}`);});
  return problems;
 }
 
 test('the sweep finds the pages with figures, and every allow-listed figure is on one of them',()=>{
  expect(PAGES.length).toBeGreaterThan(0);
- for(const key of Object.keys(SMALL_OK))expect(PAGES,`${key} names a page with figures`).toContain(key.split('#')[0]);
+ for(const key of Object.keys(SHRINK_TO_FIT))expect(PAGES,`${key} names a page with figures`).toContain(key.split('#')[0]);
 });
 
 for(const file of PAGES){
@@ -96,7 +96,7 @@ test('REPORT desktop label sizes',async({page})=>{
   await page.goto(file);await settle(page);
   const geom=await page.evaluate(()=>[...document.querySelectorAll('main svg')].filter(s=>s.getClientRects().length).map(s=>`${s.id?'#'+s.id:'svg'} ${Math.round(s.viewBox?.baseVal?.width||0)}@${Math.round(s.getBoundingClientRect().width)}`));
   const figs=new Map(),ov=new Set();
-  for(const p of await sweep(page,file,{all:true})){
+  for(const p of await sweep(page,file,{all:true,min:1000})){
    const m=p.match(/\] (#[\w-]+|svg\[\d+\]): (?:label "(.*)" ([\d.]+) px \(below|labels overlap (.*)$)/);if(!m)continue;
    if(m[4])ov.add(`${m[1]} ${m[4]}`);else{const v=+m[3];if(!figs.has(m[1])||figs.get(m[1])[0]>v)figs.set(m[1],[v,m[2]]);}
   }
