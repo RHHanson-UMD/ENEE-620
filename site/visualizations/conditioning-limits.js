@@ -48,21 +48,26 @@ function frame(svg, x0, x1, y0, y1, W0 = 440, H0 = 400, legendRows = 0, mlWide =
   cp.append(el('rect', { x: ml, y: mt, width: W - ml - mr, height: H - mt - mb })); defs.append(cp);
   return { W, H, ml, mr, mt, mb, px, py, x0, x1, y0, y1, narrow, defs, body: el('g', { 'clip-path': `url(#${clip})` }) };
 }
+/** Baseline offsets of the axis labels, in SVG units: x ticks below the x axis, y ticks below their tick, and the x
+ *  title above the bottom edge. On wide screens the x ticks sit 21 below the axis, so the first x tick label clears the
+ *  lowest y tick label at the corner, and the title sits 5 above the edge, clear of the tick row. */
+export const axisOffsets = narrow => ({ xTick: narrow ? 16 : 21, yTick: 4, xTitle: narrow ? 8 : 5 });
+/** Default ticks on [lo, hi] as [value, label] pairs. */
+export const tickList = (lo, hi) => { const t = niceStep(hi - lo), out = []; for (let v = Math.ceil(lo / t) * t; v <= hi + 1e-9; v += t) out.push([v, +v.toFixed(3)]); return out; };
 function axes(g, F, xl, yl, { xTicks, yTicks } = {}) {
-  const { ink, grid } = colors();
-  const ticks = (lo, hi) => { const t = niceStep(hi - lo), out = []; for (let v = Math.ceil(lo / t) * t; v <= hi + 1e-9; v += t) out.push([v, +v.toFixed(3)]); return out; };
+  const { ink, grid } = colors(), off = axisOffsets(F.narrow), ticks = tickList;
   let xt = xTicks ?? ticks(F.x0, F.x1);
   // Narrow: drop x tick labels (keeping 0) until neighbours are a label width apart.
   if (F.narrow) xt = thinTicks(xt, F.px, Math.max(...xt.map(([, lab]) => String(lab).length), 1) * 7 + 8);
   for (const [v, lab] of xt) {
     g.append(el('line', { x1: F.px(v), y1: F.mt, x2: F.px(v), y2: F.H - F.mb, stroke: grid, 'stroke-width': Math.abs(v) < 1e-9 ? 1.6 : 0.8 }));
-    g.append(el('text', { x: F.px(v), y: F.H - F.mb + 16, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, lab));
+    g.append(el('text', { x: F.px(v), y: F.H - F.mb + off.xTick, 'text-anchor': 'middle', fill: ink, 'font-size': 11 }, lab));
   }
   for (const [v, lab] of yTicks ?? ticks(F.y0, F.y1)) {
     g.append(el('line', { x1: F.ml, y1: F.py(v), x2: F.W - F.mr, y2: F.py(v), stroke: grid, 'stroke-width': Math.abs(v) < 1e-9 ? 1.6 : 0.8 }));
-    g.append(el('text', { x: F.ml - 6, y: F.py(v) + 4, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, lab));
+    g.append(el('text', { x: F.ml - 6, y: F.py(v) + off.yTick, 'text-anchor': 'end', fill: ink, 'font-size': 11 }, lab));
   }
-  g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - 8, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, xl));
+  g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - off.xTitle, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, xl));
   const tx = F.narrow ? 10 : 14;
   // On narrow screens a one- or two-character y title is set upright: turned on its side, its box is too short to read.
   if (F.narrow && String(yl).length <= 2) g.append(el('text', { x: 4, y: (F.mt + F.H - F.mb) / 2 + 4, 'text-anchor': 'start', fill: ink, 'font-size': 13 }, yl));
