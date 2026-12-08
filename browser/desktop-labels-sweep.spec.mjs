@@ -1,14 +1,15 @@
 // Desktop screens, for every page with SVG figures (the page list comes from the file system at test time, so a new
 // page is covered without editing this file). At 1280 × 900, in the default state, for every option of every <select>
 // in <main> (the other controls at their defaults), after each preset button and in each stepper's final state, no two
-// visible SVG text labels in the same figure overlap (0.5 px tolerance, the measurement of narrow-figures.spec.mjs).
+// visible SVG text labels in the same figure overlap by any positive amount (edges that only touch pass; the label boxes
+// are measured as in narrow-figures.spec.mjs).
 import {test,expect} from '@playwright/test';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join,relative,dirname,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const SITE=fileURLToPath(new URL('../site/',import.meta.url));
-const TOL=0.5;
+const TOL=0;
 
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(d,e.name)):e.name.endsWith('.html')?[join(d,e.name)]:[]);
 /** The page's own scripts: those it loads directly, outside the shared site/assets folder. */
