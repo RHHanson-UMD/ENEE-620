@@ -31,7 +31,7 @@ const NEXT='main button[id$="next"]',PLAY='main button[id$="play"]';
 const settle=async(page,ms=200)=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(ms);};
 
 /** Overlapping label pairs and labels below MIN px in every visible figure in <main>, as {fig, msg}. */
-const problemsNow=(page,min=MIN)=>page.evaluate(({TOL,MIN})=>{
+const problemsNow=page=>page.evaluate(({TOL,MIN})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
  const out=[];
@@ -43,7 +43,7 @@ const problemsNow=(page,min=MIN)=>page.evaluate(({TOL,MIN})=>{
    if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)out.push({fig:name(svg),small:false,msg:`${name(svg)}: labels overlap "${labels[i].text}" × "${labels[j].text}"`});}
  }
  return out;
-},{TOL,MIN:min});
+},{TOL,MIN});
 
 /** Visit the default state, every select option (others at default), every preset and each stepper's final state. */
 async function eachState(page,visit){
@@ -65,10 +65,10 @@ async function eachState(page,visit){
  for(const id of plays){await page.evaluate(id=>document.getElementById(id).click(),id);await settle(page,4000);await visit(`#${id} at the end`);}
 }
 
-async function sweep(page,file,{all=false,min=MIN}={}){
+async function sweep(page,file){
  await page.goto(file);await settle(page);
  const problems=[];
- await eachState(page,async state=>{for(const o of await problemsNow(page,min))if(all||!(o.small&&SHRINK_TO_FIT[file+o.fig]))problems.push(`${file} [${state}] ${o.msg}`);});
+ await eachState(page,async state=>{for(const o of await problemsNow(page))if(!(o.small&&SHRINK_TO_FIT[file+o.fig]))problems.push(`${file} [${state}] ${o.msg}`);});
  return problems;
 }
 
@@ -85,25 +85,3 @@ for(const file of PAGES){
   expect(problems,`${file}: ${problems.length} label problem(s) at 1280 px; first: ${problems[0]??''}`).toEqual([]);
  });
 }
-
-// TEMPORARY report (removed before review): per page and figure, the smallest label at 1280 px across all states and
-// the figure's design and on-screen widths, printed as workflow annotations.
-test('REPORT desktop label sizes',async({page})=>{
- test.setTimeout(1_200_000);
- await page.setViewportSize({width:1280,height:900});
- const lines=[];
- for(const file of PAGES){
-  await page.goto(file);await settle(page);
-  const geom=await page.evaluate(()=>[...document.querySelectorAll('main svg')].filter(s=>s.getClientRects().length).map(s=>`${s.id?'#'+s.id:'svg'} ${Math.round(s.viewBox?.baseVal?.width||0)}@${Math.round(s.getBoundingClientRect().width)}`));
-  const figs=new Map(),ov=new Set();
-  for(const p of await sweep(page,file,{all:true,min:1000})){
-   const m=p.match(/\] (#[\w-]+|svg\[\d+\]): (?:label "(.*)" ([\d.]+) px \(below|labels overlap (.*)$)/);if(!m)continue;
-   if(m[4])ov.add(`${m[1]} ${m[4]}`);else{const v=+m[3];if(!figs.has(m[1])||figs.get(m[1])[0]>v)figs.set(m[1],[v,m[2]]);}
-  }
-  const mins=[...figs.values()].map(v=>v[0]);
-  lines.push(`${file.replace('visualizations/','')} | min ${mins.length?Math.min(...mins).toFixed(1):'ok'} | ov ${ov.size} | ${[...figs].map(([f,[v,t]])=>`${f} ${v.toFixed(1)} "${t.slice(0,10)}"`).join('; ')} | ${geom.join(' ')}`);
- }
- const esc=s=>s.replace(/%/g,'%25').replace(/\r/g,'').replace(/\n/g,'%0A');
- const chunks=[];let cur='';for(const l of lines){if((cur+l).length>3400){chunks.push(cur);cur='';}cur+=l.slice(0,900)+'\n';}if(cur)chunks.push(cur);
- chunks.slice(0,20).forEach((c,i)=>console.log(`::${i<10?'warning':'notice'} title=REPORT ${i+1}/${chunks.length}::${esc(c)}`));
-});
