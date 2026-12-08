@@ -69,8 +69,8 @@ function axes(g, F, xl, yl, { xTicks, yTicks } = {}) {
   }
   g.append(el('text', { x: (F.ml + F.W - F.mr) / 2, y: F.H - off.xTitle, 'text-anchor': 'middle', fill: ink, 'font-size': 13 }, xl));
   const tx = F.narrow ? 10 : 14;
-  // On narrow screens a one- or two-character y title is set upright: turned on its side, its box is too short to read.
-  if (F.narrow && String(yl).length <= 2) g.append(el('text', { x: 4, y: (F.mt + F.H - F.mb) / 2 + 4, 'text-anchor': 'start', fill: ink, 'font-size': 13 }, yl));
+  // A one-character y title (one or two on narrow screens) is set upright: turned on its side, its box is too short to read.
+  if (String(yl).length <= (F.narrow ? 2 : 1)) g.append(el('text', { x: 4, y: (F.mt + F.H - F.mb) / 2 + 4, 'text-anchor': 'start', fill: ink, 'font-size': 13 }, yl));
   else g.append(el('text', { x: tx, y: (F.mt + F.H - F.mb) / 2, 'text-anchor': 'middle', fill: ink, 'font-size': 13, transform: `rotate(-90 ${tx} ${(F.mt + F.H - F.mb) / 2})` }, yl));
 }
 const poly = (pts, F) => pts.filter(([, y]) => y != null && Number.isFinite(y)).map(([x, y]) => `${F.px(x).toFixed(2)},${F.py(y).toFixed(2)}`).join(' ');

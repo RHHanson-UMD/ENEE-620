@@ -2,14 +2,19 @@
 // page is covered without editing this file). At 1280 × 900, in the default state, for every option of every <select>
 // in <main> (the other controls at their defaults), after each preset button and in each stepper's final state, no two
 // visible SVG text labels in the same figure overlap by any positive amount (edges that only touch pass; the label boxes
-// are measured as in narrow-figures.spec.mjs).
+// are measured as in narrow-figures.spec.mjs), and every visible label renders at 10 px or more (font size times the
+// SVG's on-screen scale, and its box height), unless its figure is in SHRINK_TO_FIT below.
 import {test,expect} from '@playwright/test';
 import {readFileSync,readdirSync} from 'node:fs';
 import {join,relative,dirname,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const SITE=fileURLToPath(new URL('../site/',import.meta.url));
-const TOL=0;
+const TOL=0,MIN=10;
+/** Figures whose labels may stay below 10 px at 1280 because the figure has to shrink to fit its container, keyed
+ *  'page#svg-id'; each entry gives its rendered size and the reason. None is needed at present. */
+const SHRINK_TO_FIT={
+};
 
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(d,e.name)):e.name.endsWith('.html')?[join(d,e.name)]:[]);
 /** The page's own scripts: those it loads directly, outside the shared site/assets folder. */
@@ -25,18 +30,20 @@ const NEXT='main button[id$="next"]',PLAY='main button[id$="play"]';
 
 const settle=async(page,ms=200)=>{await page.waitForLoadState('networkidle');await page.waitForTimeout(ms);};
 
-/** Overlapping label pairs in every visible figure in <main>. */
-const overlaps=page=>page.evaluate(TOL=>{
+/** Overlapping label pairs and labels below MIN px in every visible figure in <main>, as {fig, msg}. */
+const problemsNow=page=>page.evaluate(({TOL,MIN})=>{
  const shown=e=>{for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||parseFloat(s.opacity)===0)return false;}return e.getClientRects().length>0;};
  const name=svg=>svg.id?`#${svg.id}`:`svg[${[...document.querySelectorAll('svg')].indexOf(svg)}]`;
  const out=[];
  for(const svg of [...document.querySelectorAll('main svg')].filter(shown)){
-  const labels=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&shown(t)).map(t=>{const r=t.getBoundingClientRect();return {text:t.textContent.trim().slice(0,24),r:{l:r.left,t:r.top,rt:r.right,b:r.bottom}};});
+  const labels=[...svg.querySelectorAll('text')].filter(t=>t.textContent.trim()&&shown(t)).map(t=>{const r=t.getBoundingClientRect(),m=t.getScreenCTM(),scale=m?Math.hypot(m.a,m.b):1;
+   return {text:t.textContent.trim().slice(0,24),size:Math.min(parseFloat(getComputedStyle(t).fontSize)*scale,r.height),r:{l:r.left,t:r.top,rt:r.right,b:r.bottom}};});
+  for(const l of labels)if(l.size<MIN-0.05)out.push({fig:name(svg),small:true,msg:`${name(svg)}: label "${l.text}" ${l.size.toFixed(1)} px (below ${MIN} px)`});
   for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){const a=labels[i].r,b=labels[j].r;
-   if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)out.push(`${name(svg)}: "${labels[i].text}" × "${labels[j].text}"`);}
+   if(a.l<b.rt-TOL&&b.l<a.rt-TOL&&a.t<b.b-TOL&&b.t<a.b-TOL)out.push({fig:name(svg),small:false,msg:`${name(svg)}: labels overlap "${labels[i].text}" × "${labels[j].text}"`});}
  }
  return out;
-},TOL);
+},{TOL,MIN});
 
 /** Visit the default state, every select option (others at default), every preset and each stepper's final state. */
 async function eachState(page,visit){
@@ -61,19 +68,20 @@ async function eachState(page,visit){
 async function sweep(page,file){
  await page.goto(file);await settle(page);
  const problems=[];
- await eachState(page,async state=>{for(const o of await overlaps(page))problems.push(`${file} [${state}] ${o}`);});
+ await eachState(page,async state=>{for(const o of await problemsNow(page))if(!(o.small&&SHRINK_TO_FIT[file+o.fig]))problems.push(`${file} [${state}] ${o.msg}`);});
  return problems;
 }
 
-test('the sweep finds the pages with figures',()=>{
+test('the sweep finds the pages with figures, and every allow-listed figure is on one of them',()=>{
  expect(PAGES.length).toBeGreaterThan(0);
+ for(const key of Object.keys(SHRINK_TO_FIT))expect(PAGES,`${key} names a page with figures`).toContain(key.split('#')[0]);
 });
 
 for(const file of PAGES){
- test(`${file} at 1280 px in every select option, preset and stepper end: no two SVG labels overlap`,async({page})=>{
+ test(`${file} at 1280 px in every select option, preset and stepper end: SVG labels are at least ${MIN} px and no two overlap`,async({page})=>{
   test.setTimeout(240_000);
   await page.setViewportSize({width:1280,height:900});
   const problems=await sweep(page,file);
-  expect(problems,`${file}: ${problems.length} overlapping label pair(s) at 1280 px; first: ${problems[0]??''}`).toEqual([]);
+  expect(problems,`${file}: ${problems.length} label problem(s) at 1280 px; first: ${problems[0]??''}`).toEqual([]);
  });
 }

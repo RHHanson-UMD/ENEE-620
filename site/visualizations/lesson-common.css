@@ -16,3 +16,5 @@
 .misconceptions dt{font-weight:700;margin-top:16px}.misconceptions dd{margin:6px 0 0;color:var(--muted);padding-left:16px;border-left:3px solid var(--warm)}
 .practice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}.practice-grid label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.88rem}.practice-grid input{min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .practice-actions{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}.solution{padding:16px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}.solution p{margin:0 0 8px}
+/* A one-column figure row: wide figures (viewBox 640-880 units) take the full panel width, so their 11-12 unit labels render at 10 px or more on desktop. */
+.plots.one{grid-template-columns:minmax(0,1fr)}
