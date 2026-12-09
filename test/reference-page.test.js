@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSE } from '../scripts/lib/course-map.mjs';
 import { subtopicOf } from '../site/visualizations/course-plan.js';
+import { referenceWording, EXAM_PREDICTION, visibleText } from './lib/reference-wording.js';
 
 const { AREAS, SUBTOPICS } = COURSE;
 
@@ -60,13 +61,8 @@ test('conventions, print styles and links', () => {
   assert.match(print, /\.site-header[^{]*\.ref-controls[^{]*\{display:none!important\}/); assert.match(print, /\.ref-entry\{break-inside:avoid/);
   assert.match(print, /a\[data-short\]::after\{content:" \[" attr\(data-short\) "\]"\}/); assert.match(print, /@page\{size:letter/);
   assert.match(index, /<a class="text-link" href="\.\/reference\.html">Reference sheet &rarr;<\/a>/);
-  // Outline topics' ids, titles and summaries are the plan's text, shown verbatim (one is about causal prediction); only
-  // those exact strings are set aside, and the rest of the sheet, every hand-written entry included, is checked as before.
-  const planText = SUBTOPICS.filter(s => s.status === 'outline').flatMap(s => [s.id, s.title, s.line]);
-  for (const t of planText) assert.ok(html.includes(t), t);
-  const scrubbed = planText.reduce((h, t) => h.split(t).join(' '), html);
-  assert.doesNotMatch(scrubbed, /\bexams?\b|likely|predict|homework|recitation|transcript|\bnotes say\b|\bbut the notes\b/i);
-  for (const E of entries) assert.doesNotMatch(E.body, /\bexams?\b|likely|predict|homework|recitation|transcript|\bnotes say\b|\bbut the notes\b/i, E.id);
+  assert.deepEqual(referenceWording(html), [], 'reference.html');
+  for (const E of entries) assert.deepEqual(referenceWording(E.body), [], E.id);
 });
 
 test('mastery checklist: one “I can” line per entry, stored on this device under one key', async () => {
@@ -86,4 +82,11 @@ test('mastery checklist: one “I can” line per entry, stored on this device u
   const print = css.match(/@media print\{[\s\S]*\}\s*$/)[0];
   assert.match(print, /\.ref-mastery\{display:none!important\}|,\.ref-mastery\{display:none!important\}/);
   assert.match(print, /\.ref-can input\{appearance:none;-webkit-appearance:none;[^}]*border:1px solid #000/); assert.match(print, /\.ref-can\{display:inline/);
+});
+
+test('wording ban: ordinary uses of prediction pass; exam-prediction phrasing and the other banned words fail', () => {
+  for (const ok of ['causal prediction', 'linear predictor', '<p>Innovations and <em>causal prediction</em></p>']) assert.deepEqual(referenceWording(ok), [], ok);
+  for (const bad of ['likely to be predicted on the exam', 'test prediction', '<p>predicted</p><p>for the <strong>quiz</strong></p>', 'homework', 'the transcript']) assert.ok(referenceWording(bad).length, bad);
+  for (const bad of ['likely to be predicted on the exam', 'test prediction', 'predictions for the quizzes']) assert.match(visibleText(bad), EXAM_PREDICTION, bad);
+  for (const ok of ['causal prediction', 'linear predictor']) assert.doesNotMatch(ok, EXAM_PREDICTION, ok);
 });
