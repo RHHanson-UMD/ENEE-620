@@ -21,6 +21,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Keep A, rescale, check the axioms Pairwise is not mutual Complements From causes to an effect, and back Misconceptions Three suppliers Source and scope ENEE 620 / CONDITIONING"
     },
     {
+      "title": "Product spaces and repeated experiments",
+      "url": "topics/product-spaces.html",
+      "area": "Probability foundations",
+      "text": "Summary Sources How independent experiments combine into one probability space: product σ-fields, product measures, and why an infinite sequence of coin flips is a legitimate model."
+    },
+    {
       "title": "Random variables and the left-continuous CDF",
       "url": "visualizations/distribution-functions.html",
       "area": "Random variables, expectation and joint laws",
@@ -129,6 +135,12 @@
       "text": "Objectives and prerequisites After this lesson you should be able to You should already know Shape the covariance The representation, one step at a time — Why the independent representation works R = P·diag(I r , 0)·Pᵀ Z = P⁻¹(X − μ) is Gaussian Independence from a diagonal covariance Positive definite ⇔ a density exists Two covariances by hand σ₁ = σ₂ = 1, ρ = 0.6 σ₁ = 2, σ₂ = 1, ρ = 1 Reasonable"
     },
     {
+      "title": "Causal whitening",
+      "url": "topics/causal-whitening.html",
+      "area": "Gaussian random vectors",
+      "text": "Summary Sources Whitening a random vector one coordinate at a time with a lower-triangular (Cholesky) factor, so each new coordinate adds only its innovation; compare with eigenbasis whitening."
+    },
+    {
       "title": "Random sequences: sample paths and finite-dimensional laws",
       "url": "visualizations/process-models.html",
       "area": "Random processes and limits",
@@ -159,6 +171,18 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start Sample means, an ε-band and Chebyshev's bound One path at a time What a finite simulation can show Same hypothesis, different conclusions The standardized sum against Φ The Cauchy law and infinite variance Standard Cauchy Pareto, index 1.5 Misconceptions Bound, approximate, size Source and scope ENEE 620 / LIMIT "
     },
     {
+      "title": "Large deviations",
+      "url": "topics/large-deviations.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources How fast the probability of a sample mean far from its expectation decays: exponential tail rates, the rate function from the log-moment generating function, and the link to Chernoff bounds."
+    },
+    {
+      "title": "Introduction to martingales",
+      "url": "topics/martingales.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources Fair-game sequences: the martingale property with respect to a filtration, examples built from sums and products, stopping times, and when expected values survive stopping."
+    },
+    {
       "title": "Power spectral density of wide-sense stationary processes",
       "url": "visualizations/power-spectral-density.html",
       "area": "Random processes and limits",
@@ -171,16 +195,52 @@
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start A stable LTI filter keeps a WSS process WSS Mean and cross-correlation Output autocorrelation Why S_X ≥ 0: the band-pass argument, completed S_Y = |H|² S_X, one frequency at a time White noise through a filter, and the noise-equivalent bandwidth The output of white noise Noise-equivalent bandwidth An AR(1) is whi"
     },
     {
+      "title": "Sampling a band-limited random process",
+      "url": "topics/sampling-random-processes.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources When a wide-sense stationary process with a band-limited spectrum can be rebuilt from its samples in the mean-square sense, and what aliasing does to the spectrum when it can’t."
+    },
+    {
+      "title": "Spectral factorization and rational spectra",
+      "url": "topics/spectral-factorization.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources Writing a power spectral density as a causal, causally invertible filter times its mirror image; why rational spectra factor by splitting poles and zeros across the unit circle."
+    },
+    {
+      "title": "Innovations and causal prediction",
+      "url": "topics/innovations-prediction.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources Turning a stationary sequence into its white innovations with the whitening filter from spectral factorization, and using it to build the best causal linear predictor."
+    },
+    {
+      "title": "Causal estimation of a stationary sequence in noise",
+      "url": "topics/causal-wiener.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources The best causal linear estimate of a stationary signal from noisy observations: whiten, keep the causal part, re-colour; and how its error compares with the non-causal estimate."
+    },
+    {
       "title": "Markov chains: transitions, n-step laws and long-run behaviour",
       "url": "visualizations/markov-chains.html",
       "area": "Random processes and limits",
       "text": "Objectives and prerequisites After this lesson you should be able to Before you start The Markov property and the transition matrix Edit a chain and watch π_n evolve Who can reach whom Stationary laws and convergence Without aperiodicity Without irreducibility Time averages along a sample path Misconceptions n-step and stationary probabilities Source and scope ENEE 620 / RANDOM PROCESSES"
     },
     {
+      "title": "Continuous-time Markov chains",
+      "url": "topics/continuous-time-markov-chains.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources Jump chains with exponential holding times: generator matrices, the forward equations, and stationary laws in continuous time."
+    },
+    {
+      "title": "Markov random fields",
+      "url": "topics/markov-random-fields.html",
+      "area": "Random processes and limits",
+      "text": "Summary Sources Markov structure on a graph instead of a time line: local conditional independence, neighbourhoods, and the Gibbs form of the joint law."
+    },
+    {
       "title": "Study guide",
       "url": "study-guide.html",
       "area": "Study tools",
-      "text": "Probability foundations Probability spaces Conditioning and independence of events Random variables, expectation and joint laws Distributions Expectation Joint laws Transformations Moment bounds Transforms Independence and correlation Conditioning and estimation Conditioning Conditional expectation Estimation Gaussian random vectors Jointly Gaussian vectors Covariance structure Random processes an"
+      "text": "Probability foundations Probability spaces Conditioning and independence of events Product spaces and repeated experiments Random variables, expectation and joint laws Distributions Expectation Joint laws Transformations Moment bounds Transforms Independence and correlation Conditioning and estimation Conditioning Conditional expectation Estimation Gaussian random vectors Jointly Gaussian vectors "
     },
     {
       "title": "Mixed review: practice across every topic",
@@ -192,7 +252,7 @@
       "title": "Reference sheet: definitions, conventions and key results",
       "url": "reference.html",
       "area": "Study tools",
-      "text": "Conventions used throughout Mastery checks have moved to their own page 01 Probability foundations Probability spaces Conditioning and independence of events 02 Random variables, expectation and joint laws Distributions Expectation Joint laws Transformations Moment bounds Transforms Independence and correlation 03 Conditioning and estimation Conditioning Conditional expectation Estimation 04 Gauss"
+      "text": "Conventions used throughout Mastery checks have moved to their own page 01 Probability foundations Probability spaces Conditioning and independence of events Product spaces and repeated experiments 02 Random variables, expectation and joint laws Distributions Expectation Joint laws Transformations Moment bounds Transforms Independence and correlation 03 Conditioning and estimation Conditioning Con"
     },
     {
       "title": "Mastery checks",
@@ -204,7 +264,7 @@
       "title": "Resources",
       "url": "resources.html",
       "area": "Study tools",
-      "text": "Textbooks Open sources used Probability spaces: outcomes, events and the axioms . σ-fields, limits of events and sequential continuity . Conditioning, independence and Bayes' rule . Random variables and the left-continuous CDF . pmfs, pdfs and mixtures . Building E[X] from staircases . Joint CDFs, rectangles and marginals . Where does the probability go? . How tight are the tail bounds? Markov, Ch"
+      "text": "Textbooks Open sources used Probability spaces: outcomes, events and the axioms . σ-fields, limits of events and sequential continuity . Conditioning, independence and Bayes' rule . Product spaces and repeated experiments Random variables and the left-continuous CDF . pmfs, pdfs and mixtures . Building E[X] from staircases . Joint CDFs, rectangles and marginals . Where does the probability go? . H"
     }
   ]
 }

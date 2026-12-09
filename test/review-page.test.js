@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CHAPTERS, LESSONS, CODE_BASE, MAX_SEED, encodeCode, decodeCode, buildProblem, drawProblem, mulberry, lessonHref } from '../site/visualizations/review-registry.js';
 import { startState } from '../site/visualizations/review.js';
-import { SUBTOPICS, subtopicOf } from '../site/visualizations/course-map.js';
+import { SUBTOPICS, subtopicOf } from '../site/visualizations/course-plan.js';
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
 const index = read('index.html'), html = read('review.html'), js = read('visualizations/review.js');

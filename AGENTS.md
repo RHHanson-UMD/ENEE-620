@@ -16,11 +16,11 @@ Maintain ENEE 620 independently from ENEE 630, ENEE 641, the central portal, `le
 ## Ordering and citations (owner rule)
 
 - Nothing public carries dates or lecture, lesson or class numbers: pages, READMEs, docs, tests, commits and PRs.
-- Order lessons by how the material builds. `site/visualizations/course-map.js` is the single source of the topic areas, subtopics and lesson order; run `node scripts/build-course-map.mjs` after changing it.
+- Order lessons by how the material builds. `content/course-plan.json` is the single source of the topic areas, subtopics (lesson or outline topics) and lesson order; run `npm run build:sequence` after changing it.
 - Cite the textbook section where a page already names one, plus an open source (each subtopic has one).
 - Explanations, examples and figures are original. Where a textbook figure is cited, build an original animation of the same idea with different data, unless it is a standard demonstration from a listed open source.
 - Never state a suspected error in a source as a confirmed correction; give the convention the page uses.
-- `test/no-dates.test.js` and `test/course-map.test.js` enforce this for `site/`.
+- `test/no-dates.test.js`, `test/course-map.test.js` and `test/plan.test.js` enforce this for `site/` and the plan.
 
 ## Absolute public publication boundaries
 

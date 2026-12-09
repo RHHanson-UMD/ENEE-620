@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { AREAS, SUBTOPICS } from '../site/visualizations/course-map.js';
+import { COURSE } from '../scripts/lib/course-map.mjs';
+
+const { AREAS, SUBTOPICS } = COURSE;
 
 const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../site/assets/styles.css', import.meta.url), 'utf8');
@@ -24,14 +26,19 @@ test('topic areas expand into subtopics with their lesson cards', () => {
   assert.doesNotMatch(section.replace(/<[^>]+>/g, ' '), /LECTURES?|lecture ranges|COMING NEXT/i, 'visible text');
 });
 
-test('only implemented lessons have launch links; planned subtopics say Coming and link nothing', () => {
+test('only implemented lessons have launch links; outline subtopics say Outline and link only their outline page and sources', () => {
   const links = [...section.matchAll(/<a class="demo-btn" href="([^"]+)"/g)];
   assert.deepEqual(links.map(l => l[1]), SUBTOPICS.flatMap(s => s.lessons).map(slug => `./visualizations/${slug}.html`));
   for (const [, href] of links) assert.ok(existsSync(new URL(`../site/${href.slice(2)}`, import.meta.url)), href);
-  for (const s of SUBTOPICS.filter(s => s.coming)) {
-    const block = section.match(new RegExp(`<section class="subtopic subtopic-coming" id="${s.id}"[\\s\\S]*?</section>`))?.[0];
-    assert.ok(block, s.id); assert.match(block, /<span class="lesson-unavailable">Coming<\/span>/); assert.doesNotMatch(block, /href=/);
+  const outlines = SUBTOPICS.filter(s => s.status === 'outline');
+  assert.deepEqual([...section.matchAll(/<a class="demo-btn outline-btn" href="([^"]+)"/g)].map(m => m[1]), outlines.map(s => `./topics/${s.id}.html`));
+  for (const s of outlines) {
+    const block = section.match(new RegExp(`<section class="subtopic subtopic-outline" id="${s.id}"[\\s\\S]*?</section>`))?.[0];
+    assert.ok(block, s.id); assert.match(block, /<span class="lesson-kicker">Outline<\/span>/); assert.doesNotMatch(block, /Coming|lesson-unavailable|review\.html/);
+    assert.ok(existsSync(new URL(`../site/topics/${s.id}.html`, import.meta.url)), s.id);
+    assert.deepEqual([...block.matchAll(/href="([^"]+)"/g)].map(m => m[1]), [...s.sources.map(x => x.url), `./topics/${s.id}.html`], s.id);
   }
+  assert.doesNotMatch(section, /\bComing\b|lesson-unavailable/);
 });
 
 test('chapter navigation is keyboard accessible, responsive, and theme-neutral', () => {
@@ -44,10 +51,11 @@ test('chapter navigation is keyboard accessible, responsive, and theme-neutral',
 });
 
 const OPEN_SOURCES = ['https://ocw.mit.edu/courses/', 'https://www.probabilitycourse.com/'];
+const OUTLINE_PAGES = new Set(SUBTOPICS.filter(s => s.status === 'outline').map(s => `./topics/${s.id}.html`));
 test('chapter section never links to restricted course storage; external links are vetted open sources', () => {
   assert.doesNotMatch(section, /drive\.google\.com|docs\.google\.com|elms\.umd\.edu|github_pat_/i);
   for (const [, dest] of section.matchAll(/href="([^"]+)"/g)) {
-    assert.ok(dest.startsWith('./visualizations/') || /^\.\/review\.html\?chapter=[a-z-]+$/.test(dest) || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
+    assert.ok(dest.startsWith('./visualizations/') || OUTLINE_PAGES.has(dest) || /^\.\/review\.html\?chapter=[a-z-]+$/.test(dest) || dest.startsWith('https://github.com/RHHanson-UMD/ENEE-620/') || OPEN_SOURCES.some(o => dest.startsWith(o)), dest);
   }
 });
 

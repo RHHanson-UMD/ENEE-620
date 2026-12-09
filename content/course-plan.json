@@ -1,0 +1,403 @@
+{
+  "textbooks": [],
+  "parts": [
+    {
+      "id": "probability-foundations",
+      "title": "Probability foundations",
+      "topics": [
+        {
+          "id": "probability-spaces",
+          "title": "Probability spaces",
+          "summary": "Outcomes, events and the axioms; σ-fields and limits of events.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/probability-spaces.html",
+            "visualizations/sigma-fields-event-limits.html"
+          ]
+        },
+        {
+          "id": "conditioning-events",
+          "title": "Conditioning and independence of events",
+          "summary": "Conditional probability, independence of events and Bayes’ rule.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/conditional-probability-bayes.html"
+          ]
+        },
+        {
+          "id": "product-spaces",
+          "title": "Product spaces and repeated experiments",
+          "summary": "How independent experiments combine into one probability space: product σ-fields, product measures, and why an infinite sequence of coin flips is a legitimate model.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "outline"
+        }
+      ]
+    },
+    {
+      "id": "random-variables-expectation",
+      "title": "Random variables, expectation and joint laws",
+      "topics": [
+        {
+          "id": "distributions",
+          "title": "Distributions",
+          "summary": "Random variables, distribution functions, and discrete and continuous laws.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/distribution-functions.html",
+            "visualizations/discrete-continuous-laws.html"
+          ]
+        },
+        {
+          "id": "expectation",
+          "title": "Expectation",
+          "summary": "Expectation built from simple random variables.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/expectation-simple-functions.html"
+          ]
+        },
+        {
+          "id": "joint-laws",
+          "title": "Joint laws",
+          "summary": "Joint distribution functions, rectangles and marginals.",
+          "sources": [
+            "https://www.probabilitycourse.com/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/joint-distributions.html"
+          ]
+        },
+        {
+          "id": "transformations",
+          "title": "Transformations",
+          "summary": "Functions of random variables and vectors: preimages and Jacobians.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/change-of-variables.html"
+          ]
+        },
+        {
+          "id": "moment-bounds",
+          "title": "Moment bounds",
+          "summary": "Markov, Chebyshev and Chernoff bounds on tail probabilities.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/tail-bounds.html"
+          ]
+        },
+        {
+          "id": "transforms",
+          "title": "Transforms",
+          "summary": "Characteristic functions: affine maps, sums and moments.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/characteristic-functions.html"
+          ]
+        },
+        {
+          "id": "independence",
+          "title": "Independence and correlation",
+          "summary": "Independent random vectors, and uncorrelated variables that are not independent.",
+          "sources": [
+            "https://www.probabilitycourse.com/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/independent-random-vectors.html",
+            "visualizations/uncorrelated-dependent.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditioning-estimation",
+      "title": "Conditioning and estimation",
+      "topics": [
+        {
+          "id": "conditioning",
+          "title": "Conditioning",
+          "summary": "Conditioning on probability-zero events, and conditional independence.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/conditioning-limits.html",
+            "visualizations/conditional-independence.html"
+          ]
+        },
+        {
+          "id": "conditional-expectation",
+          "title": "Conditional expectation",
+          "summary": "The conditional expectation operator, its working rules and the tower property.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/conditional-expectation-operator.html",
+            "visualizations/conditional-expectation-identities.html",
+            "visualizations/tower-smoothing.html"
+          ]
+        },
+        {
+          "id": "estimation",
+          "title": "Estimation",
+          "summary": "MMSE estimation and the orthogonality principle.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/mmse-orthogonality.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gaussian-random-vectors",
+      "title": "Gaussian random vectors",
+      "topics": [
+        {
+          "id": "gaussian-vectors",
+          "title": "Jointly Gaussian vectors",
+          "summary": "The projection definition and conditional Gaussian estimation.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/joint-gaussian.html",
+            "visualizations/gaussian-conditioning.html"
+          ]
+        },
+        {
+          "id": "covariance-structure",
+          "title": "Covariance structure",
+          "summary": "Eigendecomposition of a covariance matrix and singular Gaussians.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/covariance-eigenbasis.html"
+          ]
+        },
+        {
+          "id": "causal-whitening",
+          "title": "Causal whitening",
+          "summary": "Whitening a random vector one coordinate at a time with a lower-triangular (Cholesky) factor, so each new coordinate adds only its innovation; compare with eigenbasis whitening.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/",
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "outline"
+        }
+      ]
+    },
+    {
+      "id": "random-processes",
+      "title": "Random processes and limits",
+      "topics": [
+        {
+          "id": "process-models",
+          "title": "Process models and stationarity",
+          "summary": "Sample paths, finite-dimensional laws and stationarity.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/process-models.html"
+          ]
+        },
+        {
+          "id": "real-sequences",
+          "title": "Real sequences",
+          "summary": "lim sup, lim inf and Cauchy criteria.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/real-sequences-cauchy.html"
+          ]
+        },
+        {
+          "id": "convergence-modes",
+          "title": "Modes of convergence",
+          "summary": "Almost sure, in probability, in mean and in distribution, and how they relate.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/convergence-modes.html"
+          ]
+        },
+        {
+          "id": "convexity-jensen",
+          "title": "Convexity and Jensen’s inequality",
+          "summary": "Convex functions, the chord and tangent views, and the Jensen gap.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/jensen-inequality.html"
+          ]
+        },
+        {
+          "id": "limit-theorems",
+          "title": "Laws of large numbers and the central limit theorem",
+          "summary": "Averages of independent variables and their limits.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/limit-theorems.html"
+          ]
+        },
+        {
+          "id": "large-deviations",
+          "title": "Large deviations",
+          "summary": "How fast the probability of a sample mean far from its expectation decays: exponential tail rates, the rate function from the log-moment generating function, and the link to Chernoff bounds.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/",
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "martingales",
+          "title": "Introduction to martingales",
+          "summary": "Fair-game sequences: the martingale property with respect to a filtration, examples built from sums and products, stopping times, and when expected values survive stopping.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/",
+            "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "power-spectral-density",
+          "title": "Power spectral density",
+          "summary": "Spectral representations, units and normalization.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/power-spectral-density.html"
+          ]
+        },
+        {
+          "id": "filtering-spectral-estimation",
+          "title": "Filtering and spectral estimation",
+          "summary": "Time- and frequency-domain analysis.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/filtering-processes.html"
+          ]
+        },
+        {
+          "id": "sampling-random-processes",
+          "title": "Sampling a band-limited random process",
+          "summary": "When a wide-sense stationary process with a band-limited spectrum can be rebuilt from its samples in the mean-square sense, and what aliasing does to the spectrum when it can’t.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/",
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "spectral-factorization",
+          "title": "Spectral factorization and rational spectra",
+          "summary": "Writing a power spectral density as a causal, causally invertible filter times its mirror image; why rational spectra factor by splitting poles and zeros across the unit circle.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/",
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "innovations-prediction",
+          "title": "Innovations and causal prediction",
+          "summary": "Turning a stationary sequence into its white innovations with the whitening filter from spectral factorization, and using it to build the best causal linear predictor.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/",
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "causal-wiener",
+          "title": "Causal estimation of a stationary sequence in noise",
+          "summary": "The best causal linear estimate of a stationary signal from noisy observations: whiten, keep the causal part, re-colour; and how its error compares with the non-causal estimate.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/",
+            "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "markov-chains",
+          "title": "Markov chains",
+          "summary": "Transition probabilities and long-run behaviour.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/"
+          ],
+          "status": "lesson",
+          "pages": [
+            "visualizations/markov-chains.html"
+          ]
+        },
+        {
+          "id": "continuous-time-markov-chains",
+          "title": "Continuous-time Markov chains",
+          "summary": "Jump chains with exponential holding times: generator matrices, the forward equations, and stationary laws in continuous time.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/"
+          ],
+          "status": "outline"
+        },
+        {
+          "id": "markov-random-fields",
+          "title": "Markov random fields",
+          "summary": "Markov structure on a graph instead of a time line: local conditional independence, neighbourhoods, and the Gibbs form of the joint law.",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/"
+          ],
+          "status": "outline"
+        }
+      ]
+    }
+  ]
+}

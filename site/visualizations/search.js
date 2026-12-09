@@ -1,6 +1,6 @@
 // Same-origin course search. Static indexes only; failed peer courses are skipped.
 import {mergeAndRank,loadCourseIndexes,escapeHtml,countText} from './search-engine.js';
-import {AREAS,resolveTopic} from './course-map.js';
+import {AREAS,resolveTopic} from './course-plan.js';
 export const LIMIT=50;
 export function topicChoice(id,valid){if(!id)return '';if(valid.has(id))return id;const subs=resolveTopic(id);if(subs.length===1&&valid.has(subs[0]))return subs[0];const areas=new Set(subs.map(s=>AREAS.find(a=>a.subtopics.some(t=>t.id===s))?.id));return areas.size===1&&valid.has([...areas][0])?[...areas][0]:'';}
 export async function start(fetcher=fetch){

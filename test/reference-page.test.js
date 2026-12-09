@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { AREAS, SUBTOPICS, ALIASES, subtopicOf } from '../site/visualizations/course-map.js';
+import { COURSE } from '../scripts/lib/course-map.mjs';
+import { subtopicOf } from '../site/visualizations/course-plan.js';
+import { referenceWording, EXAM_PREDICTION, visibleText } from './lib/reference-wording.js';
+
+const { AREAS, SUBTOPICS } = COURSE;
 
 const read = p => readFileSync(new URL(`../site/${p}`, import.meta.url), 'utf8');
 const html = read('reference.html'), css = read('visualizations/reference.css'), index = read('index.html');
@@ -10,9 +14,21 @@ const text = s => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const entries = [...html.matchAll(/<article class="ref-entry" id="([^"]+)" data-lesson="([a-z-]+)">([\s\S]*?)<\/article>/g)].map(([, id, slug, body]) => ({ id, slug, body }));
 const OPEN_SOURCES = ['https://ocw.mit.edu/courses/', 'https://www.probabilitycourse.com/'];
 
-test('sections follow the course map, and every entry sits under its lesson’s subtopic', () => {
+test('sections follow the course plan, and every entry sits under its lesson’s subtopic', () => {
   const sections = [...html.matchAll(/<section class="ref-chapter" id="ref-([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)];
   assert.deepEqual(sections.map(m => m[1]), SUBTOPICS.filter(s => s.lessons.some(l => entries.some(E => E.slug === l))).map(s => s.id));
+  // Every subtopic of the plan has a section, in plan order: lesson topics with their entries, outline topics with one generated entry.
+  const all = [...html.matchAll(/<section class="ref-chapter( ref-outline)?" id="ref-([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)];
+  assert.deepEqual(all.map(m => m[2]), SUBTOPICS.filter(s => s.status === 'outline' || s.lessons.some(l => entries.some(E => E.slug === l))).map(s => s.id));
+  for (const [, outline, id, body] of all) {
+    const s = SUBTOPICS.find(x => x.id === id);
+    assert.equal(Boolean(outline), s.status === 'outline', id);
+    if (!outline) continue;
+    assert.doesNotMatch(body, /data-lesson=/, id);
+    assert.equal((body.match(/<article class="ref-entry ref-outline" id="ref-[a-z-]+-outline" data-outline>/g) ?? []).length, 1, id);
+    assert.ok(body.includes(`<span class="topic-status">Outline</span> ${s.line}`) && body.includes(`<a class="ref-lesson" href="./topics/${id}.html" data-short="${id}">`), id);
+    assert.deepEqual([...body.matchAll(/<a class="ref-source" href="([^"]+)"/g)].map(m => m[1]), s.sources.map(x => x.url), id);
+  }
   for (const [, id, body] of sections) for (const [, slug] of body.matchAll(/data-lesson="([a-z-]+)"/g)) assert.equal(subtopicOf(slug), id, `${slug} in ${id}`);
   const areas = [...html.matchAll(/<h2 class="ref-area" id="ref-area-([a-z-]+)">/g)].map(m => m[1]);
   assert.deepEqual(areas, AREAS.filter(a => sections.some(m => a.subtopics.some(s => s.id === m[1]))).map(a => a.id));
@@ -45,7 +61,8 @@ test('conventions, print styles and links', () => {
   assert.match(print, /\.site-header[^{]*\.ref-controls[^{]*\{display:none!important\}/); assert.match(print, /\.ref-entry\{break-inside:avoid/);
   assert.match(print, /a\[data-short\]::after\{content:" \[" attr\(data-short\) "\]"\}/); assert.match(print, /@page\{size:letter/);
   assert.match(index, /<a class="text-link" href="\.\/reference\.html">Reference sheet &rarr;<\/a>/);
-  assert.doesNotMatch(html, /\bexams?\b|likely|predict|homework|recitation|transcript|\bnotes say\b|\bbut the notes\b/i);
+  assert.deepEqual(referenceWording(html), [], 'reference.html');
+  for (const E of entries) assert.deepEqual(referenceWording(E.body), [], E.id);
 });
 
 test('mastery checklist: one “I can” line per entry, stored on this device under one key', async () => {
@@ -65,4 +82,11 @@ test('mastery checklist: one “I can” line per entry, stored on this device u
   const print = css.match(/@media print\{[\s\S]*\}\s*$/)[0];
   assert.match(print, /\.ref-mastery\{display:none!important\}|,\.ref-mastery\{display:none!important\}/);
   assert.match(print, /\.ref-can input\{appearance:none;-webkit-appearance:none;[^}]*border:1px solid #000/); assert.match(print, /\.ref-can\{display:inline/);
+});
+
+test('wording ban: ordinary uses of prediction pass; exam-prediction phrasing and the other banned words fail', () => {
+  for (const ok of ['causal prediction', 'linear predictor', '<p>Innovations and <em>causal prediction</em></p>']) assert.deepEqual(referenceWording(ok), [], ok);
+  for (const bad of ['likely to be predicted on the exam', 'test prediction', '<p>predicted</p><p>for the <strong>quiz</strong></p>', 'homework', 'the transcript']) assert.ok(referenceWording(bad).length, bad);
+  for (const bad of ['likely to be predicted on the exam', 'test prediction', 'predictions for the quizzes']) assert.match(visibleText(bad), EXAM_PREDICTION, bad);
+  for (const ok of ['causal prediction', 'linear predictor']) assert.doesNotMatch(ok, EXAM_PREDICTION, ok);
 });
