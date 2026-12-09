@@ -1,7 +1,7 @@
 // Controller for the mixed review page. Problems come from the lesson engines through review-registry.js.
 // The tally lives in memory only: nothing is stored on the device or sent anywhere.
 import { CHAPTERS, LESSONS, lessonHref, decodeCode, buildProblem, drawProblem, mulberry } from './review-registry.js';
-import { resolveTopic } from './course-map.js';
+import { resolveTopic } from './course-plan.js';
 
 const $ = id => document.getElementById(id);
 let rng, problem = null, attempted = false, solved = false;

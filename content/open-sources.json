@@ -49,6 +49,16 @@
       "url": "https://stats.libretexts.org/Bookshelves/Probability_Theory/Introductory_Probability_(Grinstead_and_Snell)",
       "title": "C. M. Grinstead and J. L. Snell, Introduction to Probability (LibreTexts)",
       "license": "See source"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-011-introduction-to-communication-control-and-signal-processing-spring-2010/",
+      "title": "MIT 6.011 Communication, Control, and Signal Processing (Spring 2010)",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "url": "https://ocw.mit.edu/courses/6-438-algorithms-for-inference-fall-2014/",
+      "title": "MIT OCW 6.438, Algorithms for Inference",
+      "license": "CC BY-NC-SA 4.0"
     }
   ]
 }

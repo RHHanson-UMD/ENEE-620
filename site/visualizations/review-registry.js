@@ -31,7 +31,7 @@ import * as processes from './process-engine.js';
 import * as markov from './markov-engine.js';
 import * as psd from './psd-engine.js';
 import * as filtering from './filter-engine.js';
-import { SUBTOPICS } from './course-map.js';
+import { SUBTOPICS } from './course-plan.js';
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
 export const CODE_BASE = 64;
@@ -68,8 +68,9 @@ export const LESSONS = [
   { index: 27, slug: 'filtering-processes', chapter: 'filtering-spectral-estimation', title: 'Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation', engine: filtering, note: "Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine." },
 ];
 
-/** Review topics: the subtopics of the course map that have at least one review lesson, in course-map order.
- *  `chapter` on each lesson is its subtopic id (see course-map.js); the ids are used by review.html?chapter=. */
+/** Review topics: the subtopics of the course plan that have at least one review lesson, in plan order (the order of
+ *  LESSONS is not used for ordering). `chapter` on each lesson is its subtopic id (see content/course-plan.json); the
+ *  ids are used by review.html?chapter=. */
 export const CHAPTERS = SUBTOPICS.filter(s => LESSONS.some(L => L.chapter === s.id)).map(s => ({ id: s.id, label: `${s.areaTitle}: ${s.title}` }));
 
 export const lessonHref = L => `./visualizations/${L.slug}.html`;

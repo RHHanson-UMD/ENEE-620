@@ -1,0 +1,46 @@
+{
+  "sources": {
+    "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/": {
+      "label": "MIT OCW 6.436J, <em>Fundamentals of Probability</em>",
+      "licence": "CC BY-NC-SA"
+    },
+    "https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/": {
+      "label": "MIT OCW 6.041SC, <em>Probabilistic Systems Analysis and Applied Probability</em>",
+      "licence": "CC BY-NC-SA"
+    },
+    "https://www.probabilitycourse.com/": {
+      "label": "H. Pishro-Nik, <em>Introduction to Probability, Statistics and Random Processes</em>",
+      "licence": "free to read"
+    },
+    "https://ocw.mit.edu/courses/6-432-stochastic-processes-detection-and-estimation-spring-2004/": {
+      "label": "MIT OCW 6.432, <em>Stochastic Processes, Detection, and Estimation</em>",
+      "licence": "CC BY-NC-SA"
+    },
+    "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/": {
+      "label": "MIT OCW 6.262, <em>Discrete Stochastic Processes</em>",
+      "licence": "CC BY-NC-SA"
+    }
+  },
+  "aliases": {
+    "random-vectors-estimation": [
+      "joint-laws",
+      "transformations",
+      "independence",
+      "conditioning",
+      "conditional-expectation",
+      "estimation",
+      "gaussian-vectors",
+      "covariance-structure"
+    ],
+    "limits-convergence": [
+      "real-sequences",
+      "convergence-modes",
+      "limit-theorems"
+    ],
+    "expectation-inequalities": [
+      "expectation",
+      "moment-bounds",
+      "convexity-jensen"
+    ]
+  }
+}

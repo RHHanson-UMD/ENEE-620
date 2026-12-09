@@ -6,14 +6,15 @@ import {fileURLToPath} from 'node:url';
 import {buildIndex} from '../scripts/build-search-index.js';
 import {normalize,queryTokens,prepare,search,countText,readState,writeState,mergeAndRank,loadCourseIndexes,validIndex,COURSE_BASES} from '../site/visualizations/search-engine.js';
 import {checkLinks,checkLabels,checkScriptIds} from './lib/static-checks.js';
-import {SUBTOPICS} from '../site/visualizations/course-map.js';
+import {COURSE} from '../scripts/lib/course-map.mjs';
 const site=fileURLToPath(new URL('../site/',import.meta.url));
 const read=f=>readFileSync(new URL(`../site/${f}`,import.meta.url),'utf8');
 const raw=read('search-index.json'),data=JSON.parse(raw);
 
 test('shared index is deterministic, compact and covers each lesson plus every study tool',async()=>{
  assert.equal(raw,await buildIndex(site));assert.ok(validIndex(data));assert.deepEqual(Object.keys(data).sort(),['base','course','entries']);assert.equal(data.course,'ENEE 620');assert.equal(data.base,'/ENEE-620/');
- assert.deepEqual(data.entries.map(e=>e.url),[...SUBTOPICS.flatMap(s=>s.lessons.map(l=>`visualizations/${l}.html`)),'study-guide.html','review.html','reference.html','mastery.html','resources.html']);
+ assert.deepEqual(data.entries.map(e=>e.url),[...COURSE.PATH.map(x=>x.href),'study-guide.html','review.html','reference.html','mastery.html','resources.html']);
+ for(const x of COURSE.PATH)assert.equal(data.entries.find(e=>e.url===x.href).area,COURSE.AREAS.find(a=>a.id===x.area).title,x.href);
  for(const entry of data.entries){assert.deepEqual(Object.keys(entry).sort(),['area','text','title','url']);assert.ok(entry.title&&entry.area);assert.ok(entry.text.length<=400);assert.ok(existsSync(new URL('../site/'+entry.url,import.meta.url)));assert.doesNotMatch(entry.text,/<[^>]+>|lectures-\d/);}
  assert.ok(raw.endsWith('\n')&&!raw.includes('\r'));
 });

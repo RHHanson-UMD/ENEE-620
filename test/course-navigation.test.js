@@ -4,9 +4,10 @@ import {readFileSync,readdirSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
-import {AREAS,SUBTOPICS} from '../site/visualizations/course-map.js';
+import {COURSE} from '../scripts/lib/course-map.mjs';
 import {buildNavigation,sourceLinks} from '../scripts/build-course-navigation.mjs';
 import {checkLinks,idsOf} from './lib/static-checks.js';
+const {AREAS,SUBTOPICS}=COURSE;
 const root=fileURLToPath(new URL('../site/',import.meta.url));
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
 const pages=new Map(walk(root).filter(f=>f.endsWith('.html')).map(f=>[path.relative(root,f).split(path.sep).join('/'),readFileSync(f,'utf8')]));
@@ -30,10 +31,15 @@ test('every page has one uniform generated primary header and study-tools bar',(
 test('study guide and mastery follow exactly the index topic order; all internal links resolve',()=>{
  const index=pages.get('index.html'),guide=pages.get('study-guide.html'),mastery=pages.get('mastery.html');
  const topics=[...index.matchAll(/<section class="subtopic[^"]*" id="([^"]+)"/g)].map(m=>m[1]);
+ const lessonTopics=[...index.matchAll(/<section class="subtopic" id="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(topics,SUBTOPICS.map(s=>s.id));assert.deepEqual(lessonTopics,SUBTOPICS.filter(s=>s.status==='lesson').map(s=>s.id));
  assert.deepEqual([...guide.matchAll(/data-topic="([^"]+)"/g)].map(m=>m[1]),topics);
- assert.deepEqual([...mastery.matchAll(/class="mastery-topic" id="([^"]+)"/g)].map(m=>m[1]),topics);
+ // Outline topics carry no mastery checks; every lesson topic keeps its mastery section and anchor.
+ assert.deepEqual([...mastery.matchAll(/class="mastery-topic" id="([^"]+)"/g)].map(m=>m[1]),lessonTopics);
  assert.deepEqual([...guide.matchAll(/class="study-area" id="guide-([^"]+)"/g)].map(m=>m[1]),AREAS.map(a=>a.id));
- for(const s of SUBTOPICS){const row=guide.match(new RegExp(`<article class="study-topic" data-topic="${s.id}">([\\s\\S]*?)</article>`))[1];assert.deepEqual(labels(row),['Lesson','Practice','Reference','Mastery']);assert.ok(row.includes(`review.html?chapter=${s.id}`));assert.ok(idsOf(mastery).includes(s.id));}
+ for(const s of SUBTOPICS){const row=guide.match(new RegExp(`<article class="study-topic" data-topic="${s.id}">([\\s\\S]*?)</article>`))[1];
+  if(s.status==='outline'){assert.deepEqual(labels(row),['Outline','Reference'],s.id);assert.ok(row.includes(`href="./topics/${s.id}.html"`)&&row.includes(`href="./reference.html#ref-${s.id}"`),s.id);assert.ok(!idsOf(mastery).includes(s.id),s.id);continue;}
+  assert.deepEqual(labels(row),['Lesson','Practice','Reference','Mastery']);assert.ok(row.includes(`review.html?chapter=${s.id}`));assert.ok(idsOf(mastery).includes(s.id));}
  assert.deepEqual(checkLinks(root),[]);
 });
 test('mastery relocation preserves all eighty-three distinct items and their persistent storage keys',()=>{
@@ -49,7 +55,7 @@ test('Resources includes every cited third-party source with its registry licenc
  const broken=new Map(pages);broken.set('visualizations/probability-spaces.html',pages.get('visualizations/probability-spaces.html').replace('</main>','<a href="https://unknown.example/book">New book</a></main>'));assert.throws(()=>buildNavigation(broken),/missing open-sources.json/);
 });
 test('course generator and the standalone search generator report current output',()=>{
- execFileSync(process.execPath,['scripts/build-course-map.mjs','--check'],{cwd:path.resolve(root,'..')});execFileSync(process.execPath,['scripts/build-search-index.js','--check'],{cwd:path.resolve(root,'..')});
+ execFileSync(process.execPath,['scripts/build-sequence.mjs','--check'],{cwd:path.resolve(root,'..')});execFileSync(process.execPath,['scripts/build-search-index.js','--check'],{cwd:path.resolve(root,'..')});
  const generated=buildNavigation(pages);for(const [file,text]of generated)assert.equal(text,pages.get(file),file);
  const again=buildNavigation(generated);for(const [file,text]of again)assert.equal(text,generated.get(file),file);
 });

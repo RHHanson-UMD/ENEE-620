@@ -156,7 +156,7 @@ This repository follows the Learning Lab figure provenance standard
 - Even once officially released, confirm permission to republish solutions.
 - Keep algorithm math tested independently of the presentation layer.
 
-The course roadmap is illustrative, not an instructor syllabus. The homepage follows the ENEE 641-style expandable chapter/lesson catalog grouped into topic areas and subtopics in the order the material builds (`site/visualizations/course-map.js`). Each subtopic lists its original lesson cards and an open source; planned subtopics are marked “Coming” and have no link. Planned material and unfinished source audits are labeled rather than presented as completed teaching.
+The course roadmap is illustrative, not an instructor syllabus. The homepage follows the ENEE 641-style expandable chapter/lesson catalog grouped into topic areas and subtopics in the order the material builds. `content/course-plan.json` is the single source of that order: each topic area is a part and each subtopic a topic, either a lesson topic with its lesson pages or an outline topic with a short generated page under `site/topics/` (summary and open sources), labelled “Outline”. `content/course-cards.json` holds only the open-source display labels and the earlier ids kept as anchor aliases. After changing either file run `npm run build:sequence` (`node scripts/build-sequence.mjs`; `--check` verifies without writing): it rewrites the index subject map, review checkboxes, reference grouping, Builds on / Next bars, outline pages, study guide, mastery, Resources, search and `site/visualizations/course-plan.js`. Each subtopic lists its original lesson cards and an open source.
 
 ## Review
 
@@ -168,12 +168,12 @@ The course roadmap is illustrative, not an instructor syllabus. The homepage fol
 
 ## Search
 
-- [Search](site/search.html) finds published lessons and their sections, reference-sheet statements and checklist lines, and the Math Concepts refreshers the lessons link to. Topics whose lessons are not yet published are listed but not linked.
-- It searches `site/search-index.json`, which `node scripts/build-search-index.js` builds from `site/index.html`, the lesson pages, `site/reference.html` and `site/visualizations/review-registry.js`. **Rebuild it after changing any of those files**: `test/search.test.js` fails when the committed index differs from a fresh build.
+- [Search](site/search.html) finds published lessons and their sections, reference-sheet statements and checklist lines, and the Math Concepts refreshers the lessons link to. Outline topics are found through their outline pages under `site/topics/`.
+- It searches `site/search-index.json`, which `npm run build:sequence` (or `node scripts/build-search-index.js` alone) builds, in `content/course-plan.json` order, from the lesson and outline pages, `site/reference.html` and `site/visualizations/review-registry.js`. **Rebuild it after changing any of those files**: `test/search.test.js` fails when the committed index differs from a fresh build.
 
-## Interactive lessons (in course-map order)
+## Interactive lessons (in course-plan order)
 
-The order follows how the material builds, as set in `site/visualizations/course-map.js`.
+The order follows how the material builds, as set in `content/course-plan.json`.
 
 - [Probability spaces: outcomes, events and the axioms](site/visualizations/probability-spaces.html) — original interactive illustration: a five-sector spinner, a count of tests until the first pass and a point uniform in the unit square as finite, countable and uncountable sample spaces; why at most n outcomes can carry mass 1/n; a Venn calculator checking complements, monotonicity, inclusion–exclusion and the union bound; countable additivity as a limit of partial sums; and a seeded practice generator. Engine: `space-engine.js`.
 - [σ-fields, limits of events and sequential continuity](site/visualizations/sigma-fields-event-limits.html) — original interactive illustration: a closure checker and σ-field generator for classes on a five-point space, a field that is not a σ-field, indicator strip charts for lim inf and lim sup of five original interval sequences, continuity of probability with envelopes for a convergent non-monotone sequence, points and closed intervals as limits of half-open intervals, and a seeded practice generator. Engine: `sigma-engine.js`.
