@@ -27,7 +27,7 @@
           <li>compute lim sup and lim inf as limits of sup_{k≥n} x_k and inf_{k≥n} x_k, including ±∞;</li>
           <li>connect lim sup and lim inf of sets to those of their indicators;</li>
           <li>apply the Cauchy criterion in quadratic mean to a random sequence;</li>
-          <li>state a Cauchy-type criterion for each mode of convergence.</li></ul></div>
+          <li>distinguish Cauchy criteria for random variables from pointwise checks on distribution functions.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Supremum and infimum of a set of reals.</li>
           <li>Expectation and variance of sums of independent variables (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/expectation/">expectation</a>).</li>
@@ -122,14 +122,14 @@
 
     <section class="panel" aria-labelledby="crit-title" id="criteria">
       <span class="section-label">05 / EVERY MODE</span><h2 id="crit-title">Cauchy criteria for each mode</h2>
-      <p>Each mode of convergence for random variables has a Cauchy-type criterion built on the template of section 02: it involves only the terms, and it is uniform in k ≥ 1.</p>
+      <p>For the three modes below, a Cauchy criterion uses only the terms of the sequence and applies uniformly in k ≥ 1. Convergence in distribution compares marginal laws and needs a different treatment.</p>
       <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict inequality: a CDF is F(x) = P(X &lt; x), which is left-continuous. At continuity points of the limit the two choices give the same notion of convergence in distribution.</p>
       <div class="table-wrap"><table class="rs-table rs-text"><caption>Xₙ converges in the given mode if and only if the condition holds</caption><thead><tr><th scope="col">Mode</th><th scope="col">Cauchy-type condition</th></tr></thead><tbody>
         <tr><th scope="row">Almost surely</th><td>For almost every ω, the real sequence Xₙ(ω) is Cauchy. Equivalently, for every ε &gt; 0, P(sup_{k≥1} |X_{n+k} − Xₙ| ≥ ε) → 0 as n → ∞.</td></tr>
         <tr><th scope="row">In probability</th><td>For every ε &gt; 0, sup_{k≥1} P(|X_{n+k} − Xₙ| ≥ ε) → 0 as n → ∞.</td></tr>
         <tr><th scope="row">In the ν-th mean (ν &gt; 0)</th><td>sup_{k≥1} E|X_{n+k} − Xₙ|^ν → 0 as n → ∞. Section 04 is the case ν = 2.</td></tr>
-        <tr><th scope="row">In distribution</th><td>Fₙ(x) = P(Xₙ &lt; x) is a Cauchy sequence at every point x where the limiting CDF is continuous. This may not be useful in practice: if the limit X is unknown, so are the continuity points of its CDF.<br><span class="rs-beyond">Beyond the core material:</span> a pointwise limit of the Fₙ need not even be a CDF. If Xₙ is uniform on [−n, n], then Fₙ(x) → 1/2 for every x, because the mass escapes to ±∞; a limit law needs, in addition, that no mass escapes (the family is tight).</td></tr>
       </tbody></table></div>
+      <p><strong>In distribution.</strong> If Xₙ converges in distribution to X, then Fₙ(x) = P(Xₙ &lt; x) is Cauchy at every continuity point of F_X. Even pointwise convergence of Fₙ everywhere can fail to produce a limit law. For Xₙ uniform on [−n, n], the pointwise limit is 1/2 at every finite x. A distribution function must approach 0 at −∞ and 1 at +∞. Here the probability inside any fixed bounded interval tends to zero.</p>
     </section>
 
     <section class="panel" aria-labelledby="mis-title">
