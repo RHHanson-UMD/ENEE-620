@@ -11,7 +11,7 @@ const section = html.split('<section class="course-section" id="topics">')[1]?.s
 
 test('topic areas expand into subtopics with their lesson cards', () => {
   assert.ok(section, 'topic section exists');
-  assert.match(section, /<div class="section-label">02 \/ SUBJECT MAP<\/div><h2>What we'll explore/);
+  assert.match(section, /<div class="section-label">SUBJECT MAP<\/div><h2>What we'll explore/);
   const groups = section.match(/<details class="chapter-group topic-area" id="[\s\S]*?<\/details>/g) ?? [];
   assert.equal(groups.length, AREAS.length);
   groups.forEach((group, i) => {
