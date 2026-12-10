@@ -35,6 +35,7 @@ test('readouts and the statements printed on the page match the engine', () => {
   const f = setFraction(0.79); assert.ok(f > 0.075 && f < 0.085, f); assert.ok(inLimsup(0.79) && !inLiminf(0.79)); assert.ok(Math.abs((0.79 - 0.5) / 0.3 - 0.9667) < 1e-3);
   assert.match(html, /lim sup Aₙ = \[0, 0\.8\) and lim inf Aₙ = \[0, 0\.2\]/);
   assert.doesNotMatch(html, /<th scope="row">In distribution<\/th>/);
+  assert.match(html, /limited practical use when X is unknown, because the continuity points of F_X are then unknown/);
   assert.match(html, /Even pointwise convergence of Fₙ everywhere can fail to produce a limit law/);
 });
 
