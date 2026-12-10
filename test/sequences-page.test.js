@@ -34,7 +34,8 @@ test('readouts and the statements printed on the page match the engine', () => {
   // "ω = 0.79 is in A_n for about 8% of n … in lim sup, not in lim inf"
   const f = setFraction(0.79); assert.ok(f > 0.075 && f < 0.085, f); assert.ok(inLimsup(0.79) && !inLiminf(0.79)); assert.ok(Math.abs((0.79 - 0.5) / 0.3 - 0.9667) < 1e-3);
   assert.match(html, /lim sup Aₙ = \[0, 0\.8\) and lim inf Aₙ = \[0, 0\.2\]/);
-  assert.match(html, /This may not be useful in practice/); assert.match(html, /<span class="rs-beyond">Beyond the core material:<\/span>/);
+  assert.doesNotMatch(html, /<th scope="row">In distribution<\/th>/);
+  assert.match(html, /Even pointwise convergence of Fₙ everywhere can fail to produce a limit law/);
 });
 
 test('conventions, sources and scope are stated neutrally', () => {

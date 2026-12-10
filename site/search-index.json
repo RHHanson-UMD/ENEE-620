@@ -150,7 +150,7 @@
       "title": "Real sequences, lim sup, lim inf and Cauchy criteria",
       "url": "visualizations/real-sequences-cauchy.html",
       "area": "Random processes and limits",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convergence, and a unique limit Convergence without knowing the limit Monotone sequences, lim sup and lim inf Limits of sets, through indicators The q.m. Cauchy criterion for a random sum Cauchy criteria for each mode Misconceptions N(ε), envelopes and a mean-square gap Source and scope ENEE 620 / CONVERGENCE"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Convergence, and a unique limit Convergence without knowing the limit Monotone sequences, lim sup and lim inf Limits of sets, through indicators The q.m. Cauchy criterion for a random sum Cauchy criteria and distribution functions Misconceptions N(ε), envelopes and a mean-square gap Source and scope ENEE 620 / CO"
     },
     {
       "title": "Modes of convergence: the map and its counterexamples",
