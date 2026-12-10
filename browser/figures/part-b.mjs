@@ -115,6 +115,8 @@ const BW_LEVEL = 0.25, BW_B = 4, BW_BAND = 2 * BW_LEVEL * (3 - 1), BW_TOTAL = 2 
 // iid uniform on [−1, 2]: P(X ≥ 0) = 2/3, so P(X₁..X_N ≥ 0) = (2/3)^N; F(a) = (a + 1)/3 on [−1, 2].
 const PM_N = 3, PM_ALL = (2 / 3) ** PM_N;
 const Fu = a => Math.min(1, Math.max(0, (a + 1) / 3)), PM_FK = Fu(1) * Fu(0.2), PM_FK1 = PM_FK * Fu(6);
+// X(t) = 1{t ≥ U}, U uniform on [0, 1]: X(t + h) ≠ X(t) iff U lies between t and t + h, so E|X(t + h) − X(t)|² = P(0.15 < U ≤ 0.4).
+const PM_T = 0.4, PM_H = -0.25, PM_MS = Math.min(1, Math.max(PM_T, PM_T + PM_H)) - Math.max(0, Math.min(PM_T, PM_T + PM_H));
 
 // ---------------------------------------------------------------- real-sequences-cauchy
 
@@ -367,6 +369,13 @@ export const FIGURES_B = {
       input: [{ select: '#proc', value: 'iid' }, { range: '#fa1', value: 1 }],
       expect: { '#fa1-value': '1', '#f-k': fx(PM_FK), '#f-k1': fx(PM_FK1) },
       reset: [{ click: 'section:has(#proc) [data-reset]' }, { click: 'section:has(#fa1) [data-reset]' }],
+    },
+    {
+      name: 'jump at a uniform time: E|X(t + h) − X(t)|² at t = 0.4, h = −0.25 is the probability of (0.15, 0.4]',
+      readouts: ['#ct-value', '#ch-value', '#c-exact'],
+      input: [{ range: '#ct', value: PM_T }, { range: '#ch', value: PM_H }],
+      expect: { '#ct-value': fx(PM_T, 2), '#ch-value': fx(PM_H, 2), '#c-exact': fx(PM_MS) },
+      reset: [{ click: 'section:has(#ct) [data-reset]' }],
     },
   ],
   'visualizations/real-sequences-cauchy.html': [

@@ -51,7 +51,7 @@ test('conventions: left-continuous CDF, continuity points, arrow labels and the 
   const note = text(html.match(/<p class="convention-note">[\s\S]*?<\/p>/)[0]);
   assert.match(note, /F\(x\) = P\(X < x\), which is left-continuous/); assert.match(note, /only at the continuity points x of F_X/);
   const conv = text(html.match(/<p class="fineprint"><strong>Conventions[\s\S]*?<\/p>/)[0]);
-  assert.match(conv, /Arrows are labelled a\.s\., P and D/); assert.match(conv, /P\(\|X_n − X\| ≥ ε\) → 0 for every ε > 0/);
+  assert.match(conv, /Arrows are labelled a\.s\., P, q\.m\. and D/); assert.match(conv, /X_n → X \(q\.m\.\), in quadratic mean, means E\|X_n − X\|² → 0/); assert.match(conv, /P\(\|X_n − X\| ≥ ε\) → 0 for every ε > 0/);
   const t = text(html);
   assert.match(t, /\(S_n − nμ\)\/\(σ√n\) → N\(0, 1\) \(D\)|Z_n → N\(0, 1\) \(D\)/); assert.match(t, /variance 0 < σ² < ∞/);
   assert.match(t, /E\|X₁\| < ∞, then X̄_n → μ \(a\.s\.\)/); assert.match(t, /Lévy's continuity theorem, named here and not proved/);

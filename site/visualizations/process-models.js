@@ -1,10 +1,10 @@
 // Controller for the random-sequences lesson. All mathematics lives in process-engine.js.
-import { T_MAX, Phi, process, family, fdd, fddCurve, STEPS, walkCovExact, walkSamples, sampleCov, ALWAYS, always, practiceProblem, problemText, solutionText, grade } from './process-engine.js';
+import { T_MAX, Phi, process, family, fdd, fddCurve, STEPS, walkCovExact, walkSamples, sampleCov, ALWAYS, always, JUMP, jumpValue, jumpTimes, jumpMeanSquare, jumpMeanSquareMC, practiceProblem, problemText, solutionText, grade } from './process-engine.js';
 import { fitSize, onWidthChange } from './narrow-fit.js';
 
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
-export const DEFAULTS = { proc: 'ar1', pw: 3, pt: 20, pseed: 1, fk: 2, fa1: 0.5, fa2: 0.2, fa3: 1, wstep: 'coin', wn: 5, aset: 'drift', aN: 10 };
+export const DEFAULTS = { proc: 'ar1', pw: 3, pt: 20, pseed: 1, fk: 2, fa1: 0.5, fa2: 0.2, fa3: 1, wstep: 'coin', wn: 5, aset: 'drift', aN: 10, ct: 0.5, ch: 0.1 };
 export const SHOWN = 30, HIST = 600, MC = 20000, WALKS = 20000;
 
 const minus = s => String(s).replace(/-/g, '−');
@@ -128,6 +128,32 @@ function updateAlways() {
   curve.forEach((v, i) => F.g.append(el('circle', { cx: F.px(i + 1), cy: F.py(v), r: i + 1 === N ? 7 : 3.5, fill: i + 1 === N ? 'none' : col(1), stroke: col(1), 'stroke-width': 2 })));
 }
 
+// ---------------------------------------------------------------- 06 continuity in time
+
+const JUMPS = jumpTimes();
+/** Readouts for the jump process X(t) = 1{t ≥ U} at time t and offset h: the exact |h|, the fraction of the seeded draws
+ *  of U whose paths differ at t and t + h, and which of the drawn paths jump between the two times. */
+export function continuityState(t, h, us = JUMPS) {
+  const a = Math.min(t, t + h), b = Math.max(t, t + h), shown = us.slice(0, JUMP.paths);
+  return { exact: jumpMeanSquare(t, h), mc: jumpMeanSquareMC(t, h, us), hits: shown.map(u => jumpValue(u, t + h) !== jumpValue(u, t)), shown, a, b };
+}
+function updateContinuity() {
+  const t = +$('ct').value, h = +$('ch').value; $('ct-value').textContent = fmt(t, 2); $('ch-value').textContent = fmt(h, 2);
+  const S = continuityState(t, h), n = S.hits.filter(Boolean).length;
+  $('c-exact').textContent = fmt(S.exact); $('c-mc').textContent = fmt(S.mc); $('c-shown').textContent = `${n} of ${JUMP.paths}`;
+  const rows = JUMP.paths, F = frame($('contplot'), 880, 300, { x0: 0, x1: 1, y0: 0, y1: rows, xlabel: 't', xticks: [0, 0.25, 0.5, 0.75, 1], yticks: [] });
+  F.g.append(el('rect', { x: F.px(S.a), y: F.py(rows), width: Math.max(1, F.px(S.b) - F.px(S.a)), height: F.py(0) - F.py(rows), fill: col(2), opacity: 0.18 }));
+  F.g.append(el('line', { x1: F.px(t), x2: F.px(t), y1: F.py(0), y2: F.py(rows), stroke: col(2), 'stroke-width': 1.6 }));
+  F.g.append(el('line', { x1: F.px(t + h), x2: F.px(t + h), y1: F.py(0), y2: F.py(rows), stroke: col(2), 'stroke-width': 1.2, 'stroke-dasharray': '5 4' }));
+  S.shown.forEach((u, j) => {
+    const lo = j + 0.2, hi = j + 0.75, c = S.hits[j] ? col(1) : col(0), w = S.hits[j] ? 2.6 : 1.4, op = S.hits[j] ? 1 : 0.6;
+    F.g.append(el('path', { d: pathOf([[F.px(0), F.py(lo)], [F.px(u), F.py(lo)]]), fill: 'none', stroke: c, 'stroke-width': w, opacity: op }));
+    F.g.append(el('path', { d: pathOf([[F.px(u), F.py(hi)], [F.px(1), F.py(hi)]]), fill: 'none', stroke: c, 'stroke-width': w, opacity: op }));
+    F.g.append(el('circle', { cx: F.px(u), cy: F.py(lo), r: 3.5, fill: 'none', stroke: c, 'stroke-width': 1.6, opacity: op }));
+    F.g.append(el('circle', { cx: F.px(u), cy: F.py(hi), r: 3.5, fill: c, opacity: op }));
+  });
+}
+
 // ---------------------------------------------------------------- practice
 
 let practice = null, practiceN = 1;
@@ -141,7 +167,7 @@ function showPractice() {
 
 // ---------------------------------------------------------------- wiring
 
-function redrawAll() { updatePaths(); updateFdd(); updateWalk(); updateAlways(); }
+function redrawAll() { updatePaths(); updateFdd(); updateWalk(); updateAlways(); updateContinuity(); }
 function init() {
   $('proc').addEventListener('change', () => { updatePaths(); updateFdd(); });
   for (const id of ['pw', 'pt']) $(id).addEventListener('input', updatePaths);
@@ -149,6 +175,7 @@ function init() {
   for (const id of ['fk', 'fa1', 'fa2', 'fa3']) $(id).addEventListener('input', updateFdd);
   $('wstep').addEventListener('change', updateWalk); $('wn').addEventListener('input', updateWalk);
   $('aset').addEventListener('change', updateAlways); $('aN').addEventListener('input', updateAlways);
+  for (const id of ['ct', 'ch']) $(id).addEventListener('input', updateContinuity);
   showPractice();
   $('practice-new').addEventListener('click', () => { practiceN++; showPractice(); });
   $('practice-form').addEventListener('submit', e => {
@@ -160,7 +187,7 @@ function init() {
   $('practice-show').addEventListener('click', () => { const sol = $('practice-solution'); sol.replaceChildren(...solutionText(practice).map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); sol.hidden = false; });
   $('theme-toggle').addEventListener('click', () => requestAnimationFrame(redrawAll));
   if (typeof matchMedia === 'function') matchMedia(NARROW).addEventListener('change', redrawAll);
-  onWidthChange(['pathplot', 'histplot', 'f1plot', 'fkplot', 'walkplot', 'alwaysplot'].map($), redrawAll);
+  onWidthChange(['pathplot', 'histplot', 'f1plot', 'fkplot', 'walkplot', 'alwaysplot', 'contplot'].map($), redrawAll);
   redrawAll();
 }
 if (typeof document !== 'undefined') init();

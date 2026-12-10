@@ -1113,6 +1113,16 @@
       }
     },
     {
+      "figure_id": "visualizations-process-models-html-svg-id-contplot",
+      "page": "visualizations/process-models.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/process-models.js; site/visualizations/process-engine.js",
+      "reviewed": {
+        "date": "2026-12-10",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-real-sequences-cauchy-html-svg-id-epsplot",
       "page": "visualizations/real-sequences-cauchy.html",
       "basis": "original-computed",
