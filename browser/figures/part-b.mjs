@@ -110,6 +110,12 @@ const AR_A = 0.6, AR_S2 = 0.6, AR_R0 = AR_S2 / (1 - AR_A * AR_A), AR_S0 = AR_S2 
 // Bandlimited white, N₀/2 = 0.25 per Hz on |f| ≤ 4: the band 1 ≤ |f| ≤ 3 has power 2 · 0.25 · 2 = 1 of the total 2.
 const BW_LEVEL = 0.25, BW_B = 4, BW_BAND = 2 * BW_LEVEL * (3 - 1), BW_TOTAL = 2 * BW_LEVEL * BW_B;
 
+// ---------------------------------------------------------------- martingales
+
+// Step law from the option label: P(ξ = −1) = 0.6, P(ξ = 0) = 0.2, P(ξ = 2) = 0.2. E ξ = −0.6 + 0.4 = −0.2 < 0, so the walk
+// is a supermartingale, and E S_k = k·E ξ.
+const MG_P = [0.6, 0.2, 0.2], MG_MU = sum([-1, 0, 2].map((v, i) => v * MG_P[i])), MG_K = 12;
+
 // ---------------------------------------------------------------- process-models
 
 // iid uniform on [−1, 2]: P(X ≥ 0) = 2/3, so P(X₁..X_N ≥ 0) = (2/3)^N; F(a) = (a + 1)/3 on [−1, 2].
@@ -351,6 +357,15 @@ export const FIGURES_B = {
       input: [{ select: '#bfam', value: 'band' }],
       expect: { '#b-exact': fx(BW_BAND), '#b-num': fx(BW_BAND), '#b-total': fx(BW_TOTAL), '#b-share': `${fx(100 * BW_BAND / BW_TOTAL, 1)}%` },
       reset: [{ click: 'section:has(#bfam) [data-reset]' }],
+    },
+  ],
+  'visualizations/martingales.html': [
+    {
+      name: 'walk with mean step −0.2: E ξ, E S₁₂ = 12·E ξ and the supermartingale verdict',
+      readouts: ['#mk-value', '#m-mean', '#m-es', '#m-type'],
+      input: [{ select: '#mlaw', value: 'down' }, { range: '#mk', value: MG_K }],
+      expect: { '#mk-value': String(MG_K), '#m-mean': fx(MG_MU), '#m-es': fx(MG_K * MG_MU), '#m-type': 'supermartingale (E ξ < 0)' },
+      reset: [{ click: 'section:has(#mlaw) [data-reset]' }],
     },
   ],
   'visualizations/process-models.html': [

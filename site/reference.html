@@ -476,11 +476,22 @@
           <p class="ref-meta"><a class="ref-lesson" href="./topics/large-deviations.html" data-short="large-deviations">Large deviations</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OCW 6.262, Discrete Stochastic Processes</a></p>
         </article>
     </section>
-    <section class="ref-chapter ref-outline" id="ref-martingales" aria-labelledby="ref-martingales-title">
+    <section class="ref-chapter" id="ref-martingales" aria-labelledby="ref-martingales-title">
       <h3 id="ref-martingales-title">Introduction to martingales</h3>
-        <article class="ref-entry ref-outline" id="ref-martingales-outline" data-outline>
-          <p class="ref-statement"><span class="topic-status">Outline</span> Fair-game sequences: the martingale property with respect to a filtration, examples built from sums and products, stopping times, and when expected values survive stopping.</p>
-          <p class="ref-meta"><a class="ref-lesson" href="./topics/martingales.html" data-short="martingales">Introduction to martingales</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OCW 6.262, Discrete Stochastic Processes</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OCW 6.436J, Fundamentals of Probability</a></p>
+        <article class="ref-entry" id="ref-martingales-1" data-lesson="martingales">
+          <p class="ref-statement"><strong>Martingale.</strong> Given a filtration ℱ₀ ⊆ ℱ₁ ⊆ ⋯ and an adapted, integrable process (X_k): martingale if E[X_{k+1} | ℱ_k] = X_k a.s.; submartingale if E[X_{k+1} | ℱ_k] ≥ X_k a.s.; supermartingale if E[X_{k+1} | ℱ_k] ≤ X_k a.s.</p>
+          <span class="anchor-alias" id="can-martingales-1" aria-hidden="true"></span>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/martingales.html" data-short="martingales">Martingales: fair games and the conditional mean of the next value</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OCW 6.262, Discrete Stochastic Processes</a></p>
+        </article>
+        <article class="ref-entry" id="ref-martingales-2" data-lesson="martingales">
+          <p class="ref-statement"><strong>Consequences.</strong> By the tower property, a martingale has E X_k = E X₀ for every k and E[X_m | ℱ_k] = X_k for m &gt; k. A submartingale has non-decreasing means, a supermartingale non-increasing ones.</p>
+          <span class="anchor-alias" id="can-martingales-2" aria-hidden="true"></span>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/martingales.html" data-short="martingales">Martingales: fair games and the conditional mean of the next value</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OCW 6.262, Discrete Stochastic Processes</a></p>
+        </article>
+        <article class="ref-entry" id="ref-martingales-3" data-lesson="martingales">
+          <p class="ref-statement"><strong>Random walk.</strong> If ξ₁, ξ₂, … are independent and integrable with mean μ and S_k = ξ₁ + ⋯ + ξ_k, then E[S_{k+1} | ℱ_k] = S_k + μ: a martingale if μ = 0, a submartingale if μ &gt; 0, a supermartingale if μ &lt; 0. With μ = 0 and variance σ², S_k² − kσ² is a martingale.</p>
+          <span class="anchor-alias" id="can-martingales-3" aria-hidden="true"></span>
+          <p class="ref-meta"><a class="ref-lesson" href="./visualizations/martingales.html" data-short="martingales">Martingales: fair games and the conditional mean of the next value</a> · <a class="ref-source" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OCW 6.262, Discrete Stochastic Processes</a></p>
         </article>
     </section>
     <section class="ref-chapter" id="ref-power-spectral-density" aria-labelledby="ref-power-spectral-density-title">

@@ -177,10 +177,10 @@
       "text": "Summary Sources How fast the probability of a sample mean far from its expectation decays: exponential tail rates, the rate function from the log-moment generating function, and the link to Chernoff bounds."
     },
     {
-      "title": "Introduction to martingales",
-      "url": "topics/martingales.html",
+      "title": "Martingales: fair games and the conditional mean of the next value",
+      "url": "visualizations/martingales.html",
       "area": "Random processes and limits",
-      "text": "Summary Sources Fair-game sequences: the martingale property with respect to a filtration, examples built from sums and products, stopping times, and when expected values survive stopping."
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start Information that grows with the index Martingale, submartingale, supermartingale A constant mean, and many steps at once Uneven steps with mean zero Independent factors with mean 1 Misconceptions Conditional means of a walk Source and scope ENEE 620 / RANDOM PROCESSES"
     },
     {
       "title": "Power spectral density of wide-sense stationary processes",

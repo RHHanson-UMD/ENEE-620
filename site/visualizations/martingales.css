@@ -1,0 +1,6 @@
+/* Martingales lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--mg0:#eef3fb;--mg1:#8be6d9;--mg2:#f2c18c;--mg3:#b6a5fa}
+[data-theme="light"]{--mg0:#1b2430;--mg1:#13695d;--mg2:#a05b16;--mg3:#6453a4}
+.plots.one{grid-template-columns:1fr}
+.stats strong.small{font-size:1rem;overflow-wrap:anywhere}
+@media(max-width:620px){.practice-grid{grid-template-columns:1fr}}

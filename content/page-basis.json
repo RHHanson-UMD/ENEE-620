@@ -16,6 +16,10 @@
     {
       "page": "visualizations/filtering-processes.html",
       "basis": "syllabus-open-sources"
+    },
+    {
+      "page": "visualizations/martingales.html",
+      "basis": "syllabus-open-sources"
     }
   ]
 }

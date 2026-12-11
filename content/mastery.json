@@ -386,6 +386,21 @@
       "text": "I can solve πP = π and say when the stationary law is unique and when π_n converges to it."
     },
     {
+      "lesson": "martingales",
+      "id": "martingales-1",
+      "text": "I can define a filtration and an adapted, integrable process, and state the martingale, submartingale and supermartingale conditions."
+    },
+    {
+      "lesson": "martingales",
+      "id": "martingales-2",
+      "text": "I can use the tower property to show that a martingale has constant mean and that E[X_m | ℱ_k] = X_k for m > k."
+    },
+    {
+      "lesson": "martingales",
+      "id": "martingales-3",
+      "text": "I can check the martingale condition for a random walk with independent steps and classify a walk with drift as a submartingale or a supermartingale."
+    },
+    {
       "lesson": "power-spectral-density",
       "id": "power-spectral-density-1",
       "text": "I can state the properties of a WSS autocorrelation: Hermitian symmetry, the maximum at lag 0 and nonnegative definiteness."

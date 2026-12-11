@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive original lesson: filtrations, adapted and integrable processes, the martingale, submartingale and supermartingale conditions, why the mean is constant, a random walk with steps −1, 0 and 2, drift, the compensated square and a product of mean-1 factors.">
+  <title>Martingales: fair games and the conditional mean of the next value | ENEE 620 Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./martingales.css">
+  <script src="../assets/course.js" defer></script><script src="../assets/reset.js" defer></script><script type="module" src="./martingales.js"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to lesson</a>
+  <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
+  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#setup">Setup</a><a href="#definition">Definition</a><a href="#consequences">Consequences</a><a href="#walk">Walk</a><a href="#products">Products</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+    <p class="kicker">ENEE 620 / RANDOM PROCESSES</p>
+    <h1>Martingales: fair games and the conditional mean of the next value<span class="period">.</span></h1>
+    <p class="lead">A martingale is a sequence whose best prediction of the next value, given everything seen so far, is the value it has now. This page sets up the information available at each index, states the martingale condition and its two one-sided versions in one notation, shows why the mean stays constant, and works through a random walk with uneven steps: centred, it is a martingale; with a drift, it is a submartingale or a supermartingale.</p>
+    <p class="context">An <strong>original illustration</strong>. The step laws, parameters, figures, examples and practice are independently authored; this is not an official course page.</p>
+
+    <section class="panel" aria-labelledby="goals-title">
+      <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
+      <div class="two-col">
+        <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
+          <li>define a filtration, an adapted process and an integrable process;</li>
+          <li>state the martingale, submartingale and supermartingale conditions with E[X_{k+1} | ℱ_k];</li>
+          <li>show that a martingale has constant mean and that E[X_m | ℱ_k] = X_k for m &gt; k;</li>
+          <li>check the martingale condition for a random walk with centred independent steps, and classify a walk with drift;</li>
+          <li>build martingales from a compensated square and from a product of independent mean-1 factors.</li></ul></div>
+        <div><h3 class="mini-head">Before you start</h3><ul class="tight">
+          <li><a class="inline-link" href="./conditional-expectation-identities.html">Working rules for conditional expectation</a>: linearity, taking out what is known, and independence.</li>
+          <li><a class="inline-link" href="./tower-smoothing.html">The tower property</a>: E[E[X | 𝒢] | ℋ] = E[X | ℋ] when ℋ ⊆ 𝒢.</li>
+          <li><a class="inline-link" href="./process-models.html">Random sequences</a>: a process as a family of random variables on one probability space.</li></ul></div>
+      </div>
+      <p class="fineprint" id="conventions"><strong>Conventions.</strong> Everything lives on one probability space (Ω, 𝒜, P), and the index is discrete, k = 0, 1, 2, …. ℱ_k is a σ-field, and E[X | ℱ_k] is a random variable, defined up to a null set; equalities and inequalities between conditional expectations hold almost surely (a.s.). The same letter X_k is used for a martingale, a submartingale and a supermartingale; only the relation between E[X_{k+1} | ℱ_k] and X_k changes. Simulations are seeded and reproducible.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="setup-title" id="setup">
+      <span class="section-label">01 / THE SETUP</span><h2 id="setup-title">Information that grows with the index</h2>
+      <ul class="tight">
+        <li><strong>Filtration.</strong> A sequence of σ-fields ℱ₀ ⊆ ℱ₁ ⊆ ℱ₂ ⊆ ⋯ ⊆ 𝒜. ℱ_k is the information available up to index k: the events whose occurrence is decided by then. The inclusions say that information is never lost.</li>
+        <li><strong>Adapted.</strong> A process X₀, X₁, … is adapted to (ℱ_k) if each X_k is ℱ_k-measurable: its value is known at index k.</li>
+        <li><strong>Integrable.</strong> E|X_k| &lt; ∞ for every k, so that E[X_{k+1} | ℱ_k] exists.</li>
+        <li><strong>Natural filtration.</strong> The smallest choice that makes X adapted is ℱ_k = σ(X₀, …, X_k), the information in the path up to k. For a walk built from steps ξ₁, ξ₂, …, ℱ_k = σ(ξ₁, …, ξ_k), with ℱ₀ = {∅, Ω}.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="definition-title" id="definition">
+      <span class="section-label">02 / THE DEFINITION</span><h2 id="definition-title">Martingale, submartingale, supermartingale</h2>
+      <p>Let (X_k) be adapted to (ℱ_k) and integrable. For every k ≥ 0,</p>
+      <ul class="tight" id="mart-defs">
+        <li><strong>martingale:</strong> E[X_{k+1} | ℱ_k] = X_k a.s.;</li>
+        <li><strong>submartingale:</strong> E[X_{k+1} | ℱ_k] ≥ X_k a.s.;</li>
+        <li><strong>supermartingale:</strong> E[X_{k+1} | ℱ_k] ≤ X_k a.s.</li>
+      </ul>
+      <p>Read as a game, X_k is a fortune after k rounds: a martingale is a fair game, where the expected fortune after the next round, given the history, is the fortune now. A submartingale tends to rise and a supermartingale tends to fall. A process is a martingale exactly when it is both a submartingale and a supermartingale, and (X_k) is a supermartingale exactly when (−X_k) is a submartingale. The filtration is part of the statement: “martingale” with no filtration named means with respect to the natural one.</p>
+      <p>Equivalently, with the increments D_{k+1} = X_{k+1} − X_k, the martingale condition is E[D_{k+1} | ℱ_k] = 0: the next increment has conditional mean 0 whatever has happened so far.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="consequences-title" id="consequences">
+      <span class="section-label">03 / CONSEQUENCES</span><h2 id="consequences-title">A constant mean, and many steps at once</h2>
+      <p><strong>The mean is constant.</strong> Take expectations of E[X_{k+1} | ℱ_k] = X_k. By the <a class="inline-link" href="./tower-smoothing.html">tower property</a>, E[E[X_{k+1} | ℱ_k]] = E X_{k+1}, so E X_{k+1} = E X_k, and by induction</p>
+      <p class="formula">E X_k = E X₀ for every k.</p>
+      <p>For a submartingale the same argument gives E X₀ ≤ E X₁ ≤ E X₂ ≤ ⋯, and for a supermartingale the reverse.</p>
+      <p><strong>Many steps at once.</strong> For m &gt; k, ℱ_k ⊆ ℱ_{m−1}, so the tower property applied to E[X_m | ℱ_{m−1}] = X_{m−1} gives E[X_m | ℱ_k] = E[E[X_m | ℱ_{m−1}] | ℱ_k] = E[X_{m−1} | ℱ_k]. Repeating down to index k,</p>
+      <p class="formula">E[X_m | ℱ_k] = X_k a.s. for every m &gt; k.</p>
+      <p>A constant mean alone does not make a martingale: the condition is about the conditional mean given every history, not about one number.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="walk-title" id="walk">
+      <span class="section-label">04 / A RANDOM WALK</span><h2 id="walk-title">Uneven steps with mean zero</h2>
+      <p><strong>The walk.</strong> Let ξ₁, ξ₂, … be independent and identically distributed, each taking the value −1 with probability 1/2, 0 with probability 1/4 and 2 with probability 1/4. Then</p>
+      <p class="formula">E ξ = (−1)(1/2) + 0(1/4) + 2(1/4) = 0,  Var ξ = E ξ² = 1/2 + 4/4 = 3/2.</p>
+      <p>Set S₀ = 0, S_k = ξ₁ + ⋯ + ξ_k and ℱ_k = σ(ξ₁, …, ξ_k). S_k is a function of ξ₁, …, ξ_k, so it is adapted, and |S_k| ≤ 2k, so it is integrable. The steps are uneven: a single step is more likely to go down than up, but an up step is twice as large.</p>
+      <p><strong>The martingale condition.</strong> S_{k+1} = S_k + ξ_{k+1}. S_k is ℱ_k-measurable, so it comes out of the conditional expectation, and ξ_{k+1} is independent of ℱ_k, so its conditional mean is its mean:</p>
+      <p class="formula" id="walk-identity">E[S_{k+1} | ℱ_k] = S_k + E[ξ_{k+1} | ℱ_k] = S_k + E ξ_{k+1} = S_k.</p>
+      <p>So (S_k) is a martingale, E S_k = E S₀ = 0 for every k, and E[S_m | ℱ_k] = S_k for m &gt; k.</p>
+      <p><strong>Drift.</strong> If the steps have mean μ = E ξ ≠ 0, the same computation gives E[S_{k+1} | ℱ_k] = S_k + μ. For μ &gt; 0 the walk is a submartingale and for μ &lt; 0 a supermartingale; in both cases S_k − kμ is a martingale, and E[S_m | ℱ_k] = S_k + (m − k)μ.</p>
+      <p><strong>The compensated square.</strong> With μ = 0 and σ² = Var ξ, expand (S_k + ξ_{k+1})²: E[S_{k+1}² | ℱ_k] = S_k² + 2S_k E ξ_{k+1} + E ξ_{k+1}² = S_k² + σ². So S_k² is a submartingale, and S_k² − kσ² is a martingale. For the walk above, S_k² − 3k/2 is a martingale.</p>
+      <p>The figure draws eight seeded walks. Up to the chosen k the bold path is what has been observed, so it is fixed; after k it is one possible future. From the point (k, S_k) the dashed line is E[S_m | ℱ_k] = S_k + (m − k)μ for m ≥ k: flat for the centred walk. At k + 1 the rings are the three possible next values, sized by probability, and the diamond is their mean, E[S_{k+1} | ℱ_k].</p>
+      <div class="controls">
+        <label for="mlaw" class="select-label">Step law<select id="mlaw"><option value="fair" selected>P(ξ = −1) = 1/2, P(ξ = 0) = 1/4, P(ξ = 2) = 1/4: mean 0</option><option value="up">P(ξ = −1) = 0.4, P(ξ = 0) = 0.3, P(ξ = 2) = 0.3: mean 0.2</option><option value="down">P(ξ = −1) = 0.6, P(ξ = 0) = 0.2, P(ξ = 2) = 0.2: mean −0.2</option></select></label>
+        <label for="mk">Index k <output id="mk-value" for="mk">10</output><input id="mk" type="range" min="0" max="30" step="1" value="10"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>S_k on the bold path</span><strong id="m-s">—</strong></div>
+        <div><span>E[S_{k+1} | ℱ_k] = S_k + E ξ</span><strong id="m-next">—</strong></div>
+        <div><span>E ξ</span><strong id="m-mean">—</strong></div>
+        <div><span>(S_k) is a</span><strong id="m-type" class="small">—</strong></div>
+        <div><span>E S_k = k·E ξ</span><strong id="m-es">—</strong></div>
+        <div><span>Average of S_k over 4000 seeded walks</span><strong id="m-avg">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>Eight walks S_k, k = 0, …, 30</strong><span>Faint: seven walks. Bold: the observed path up to k, then one possible future. Dashed: E[S_m | ℱ_k] for m ≥ k. Rings at k + 1: the possible next values S_k − 1, S_k and S_k + 2, sized by probability. Diamond: their mean.</span></figcaption><svg id="walkplot" viewBox="0 0 880 340" role="img" aria-labelledby="walkplot-t"><title id="walkplot-t">Random-walk paths with the conditional mean of later values from index k</title></svg></figure></div>
+    </section>
+
+    <section class="panel" aria-labelledby="products-title" id="products">
+      <span class="section-label">05 / PRODUCTS</span><h2 id="products-title">Independent factors with mean 1</h2>
+      <p>Let Y₁, Y₂, … be independent and integrable with E Y_j = 1, and set M₀ = 1, M_k = Y₁Y₂⋯Y_k, with ℱ_k = σ(Y₁, …, Y_k). M_k is known at index k and Y_{k+1} is independent of ℱ_k, so</p>
+      <p class="formula">E[M_{k+1} | ℱ_k] = M_k E Y_{k+1} = M_k,</p>
+      <p>and (M_k) is a martingale with E M_k = 1. Take Y = 1/2 or 3/2 with probability 1/2 each. The mean stays at 1 for every k, yet E log Y = (1/2) log(3/4) &lt; 0, so by the strong law (1/k) log M_k → (1/2) log(3/4) a.s. and M_k → 0 a.s. A constant mean says nothing about where individual paths go.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="mis-title">
+      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <dl class="misconceptions">
+        <dt>“A martingale has independent increments.”</dt><dd>The condition asks only that each increment have conditional mean 0. The product martingale has increments M_k(Y_{k+1} − 1), whose size depends on the past.</dd>
+        <dt>“Constant mean means martingale.”</dt><dd>E X_k constant is a consequence, not the definition. The condition must hold given every history in ℱ_k.</dd>
+        <dt>“A walk that steps down more often than up cannot be a martingale.”</dt><dd>What matters is the mean step. The walk in section 04 steps down with probability 1/2 and up with probability 1/4, but the up step is 2, so E ξ = 0.</dd>
+        <dt>“Sub means the values go up.”</dt><dd>A submartingale rises on average, given the past; any single path can still fall.</dd>
+      </dl>
+    </section>
+
+    <section class="panel" id="practice" aria-labelledby="practice-title">
+      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Conditional means of a walk</h2></div>
+        <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
+      <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
+      <form id="practice-form" class="practice-grid" novalidate>
+        <label for="ans-mean" class="select-label">E ξ<input id="ans-mean" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-cond" class="select-label">E[S_m | ℱ₃]<input id="ans-cond" inputmode="decimal" autocomplete="off"></label>
+        <label for="ans-type" class="select-label">Type of (S_k)<select id="ans-type"><option value="">Choose…</option><option value="martingale">Martingale</option><option value="submartingale">Submartingale</option><option value="supermartingale">Supermartingale</option></select></label>
+        <div class="practice-actions"><button type="submit" class="lesson-button">Check answers</button><button type="button" id="practice-show" class="lesson-button secondary">Show solution</button></div>
+      </form>
+      <p id="practice-feedback" class="status-message" role="status"></p>
+      <div id="practice-solution" class="solution" hidden></div>
+    </section>
+
+    <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://en.wikipedia.org/wiki/Martingale_(probability_theory)" rel="noopener noreferrer">Wikipedia, <em>Martingale (probability theory)</em></a> (CC BY-SA 4.0); <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p>Scope: discrete index, martingales with respect to a filtration, sums and products of independent terms. Not covered here: stopping times, optional stopping and the martingale convergence theorems. The step laws, figures, misconceptions, the practice generator and all graphics are original.</p>
+    </section>
+    <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="../topics/large-deviations.html" rel="prev">Large deviations</a></span><span>Next: <a href="./power-spectral-density.html" rel="next">Power spectral density of wide-sense stationary processes</a></span></nav><!-- /lesson-sequence -->
+  </main>
+  <footer><div class="container footer-row"><div>Independent student-created learning resource; not an official UMD course website.</div><div class="footer-links"><a href="https://rhhanson-umd.github.io/">All courses ↗</a><a href="https://github.com/RHHanson-UMD/RHHanson-UMD.github.io/blob/main/docs/RIGHTS.md" rel="noopener noreferrer">Rights &amp; takedown</a></div></div></footer>
+</body>
+</html>

@@ -296,12 +296,15 @@
         {
           "id": "martingales",
           "title": "Introduction to martingales",
-          "summary": "Fair-game sequences: the martingale property with respect to a filtration, examples built from sums and products, stopping times, and when expected values survive stopping.",
+          "summary": "Fair-game sequences: filtrations, the martingale, submartingale and supermartingale conditions, a constant mean, and examples built from sums and products of independent terms.",
           "sources": [
             "https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/",
             "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
           ],
-          "status": "outline"
+          "status": "lesson",
+          "pages": [
+            "visualizations/martingales.html"
+          ]
         },
         {
           "id": "power-spectral-density",

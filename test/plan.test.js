@@ -85,7 +85,7 @@ test('outline pages carry the label, summary, sources with licences, shared chro
   if(i)assert.ok(bar.includes(`Builds on: <a href="${rel(name,P[i-1].href)}" rel="prev">${title(P[i-1])}</a>`),name);else assert.doesNotMatch(bar,/Builds on/);
   if(i+1<P.length)assert.ok(bar.includes(`Next: <a href="${rel(name,P[i+1].href)}" rel="next">${title(P[i+1])}</a>`),name);else assert.doesNotMatch(bar,/Next:/);
  }
- assert.equal(count,10,'exactly ten outline topics');
+ assert.equal(count,9,'exactly nine outline topics');
 });
 
 /** A scratch copy of the site and content, with the plan replaced by change(plan) and the cards by changeCards(cards). */
