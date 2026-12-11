@@ -74,6 +74,7 @@
       <p>On any Ω, the set of outcomes with P({ω}) ≥ 1/n has at most n members. So at most countably many outcomes carry positive mass, and on an uncountable Ω all but countably many outcomes have mass 0. The example puts mass c/k² on the point 1/(k + 1) of [0, 1) for k = 1, 2, …, with c = 6/π² so the masses add up to 1. Move n and compare the count with its bound.</p>
       <div class="controls"><label for="pn">n <output id="pn-value" for="pn">20</output><input id="pn" type="range" min="1" max="200" step="1" value="20"></label></div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats"><div><span>Points with mass ≥ 1/n</span><strong id="p-count">—</strong></div><div><span>Bound</span><strong id="p-bound">—</strong></div><div><span>Their total mass</span><strong id="p-mass">—</strong></div></div>
+      <p><strong>Countably many atoms do not make every law a sum of atoms.</strong> In the example above the masses c/k² add up to 1, so P(E) = Σ<sub>ω ∈ E</sub> P({ω}) for every event E: the law is made entirely of its point masses. Compare a mixture on the real line: with probability ¼ the outcome is 0, and otherwise it is drawn uniformly from (0, 1), so P = ¼·δ₀ + ¾·Uniform(0, 1), where δ₀ puts all its mass on 0. Its only positive point mass is P({0}) = ¼; every ω in (0, 1) has P({ω}) = 0, yet P((0, 1)) = ¾. The point masses add up to ¼ &lt; 1, so they describe only part of this law, and the rest has to be given on events. (<a class="inline-link" href="https://en.wikipedia.org/wiki/Mixture_distribution" rel="noopener noreferrer">Mixture distribution</a>, Wikipedia, CC BY-SA 4.0.)</p>
       <div class="plots one"><figure><figcaption><strong>Point masses c/k² and the level 1/n</strong><span>Bars at or above the dashed line are counted.</span></figcaption><svg id="pplot" viewBox="0 0 760 300" role="img" aria-labelledby="pplot-t"><title id="pplot-t">Point masses against the level one over n</title></svg></figure></div>
     </section>
 
@@ -109,7 +110,7 @@
       <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
       <dl class="misconceptions">
         <dt>“Probability 0 means impossible.”</dt><dd>In the uniform square every point has probability 0, and one of them occurs.</dd>
-        <dt>“P is always a sum of point masses.”</dt><dd>Only on a finite or countable Ω, or for a law with countably many atoms; section 02 shows why.</dd>
+        <dt>“P is always a sum of point masses.”</dt><dd>At most countably many outcomes carry positive mass, but those masses need not account for all of P. A law on the real line is the sum of its point masses, P(E) = Σ<sub>ω ∈ E</sub> P({ω}), exactly when the positive masses add up to 1; section 02 contrasts the two cases.</dd>
         <dt>“Finite additivity is enough.”</dt><dd>Section 04: no finite batch of {N = k} reaches probability 1.</dd>
         <dt>“The union bound is an equality.”</dt><dd>Only when the overlaps carry no probability; section 03 shows the gap, and the sum on the right can even exceed 1.</dd>
         <dt>“ω and {ω} are the same thing.”</dt><dd>ω is an outcome, {ω} is an event. P takes events, so P(ω) is shorthand for P({ω}).</dd>
@@ -132,6 +133,7 @@
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
       <p><strong>Free reference:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p><strong>Mixtures:</strong> <a class="inline-link" href="https://en.wikipedia.org/wiki/Mixture_distribution" rel="noopener noreferrer">Wikipedia, “Mixture distribution”</a> (CC BY-SA 4.0).</p>
       <p>The experiments, events, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Next: <a href="./sigma-fields-event-limits.html" rel="next">σ-fields, limits of events and sequential continuity</a></span></nav><!-- /lesson-sequence -->
