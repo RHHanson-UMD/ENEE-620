@@ -31,6 +31,7 @@ import * as processes from './process-engine.js';
 import * as markov from './markov-engine.js';
 import * as psd from './psd-engine.js';
 import * as filtering from './filter-engine.js';
+import * as martingales from './martingale-engine.js';
 import { SUBTOPICS } from './course-plan.js';
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
@@ -66,6 +67,7 @@ export const LESSONS = [
   { index: 25, slug: 'markov-chains', chapter: 'markov-chains', title: 'Markov chains: transitions, n-step laws and long-run behaviour', engine: markov, note: "Answers within 0.001 count." },
   { index: 26, slug: 'power-spectral-density', chapter: 'power-spectral-density', title: 'Power spectral density of wide-sense stationary processes', engine: psd, note: "Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine." },
   { index: 27, slug: 'filtering-processes', chapter: 'filtering-spectral-estimation', title: 'Filtering random processes: LTI systems driven by WSS inputs, and spectral estimation', engine: filtering, note: "Answers within 0.001 (or 0.1%) count; fractions such as 3/4 are fine." },
+  { index: 28, slug: 'martingales', chapter: 'martingales', title: 'Martingales: fair games and the conditional mean of the next value', engine: martingales, note: "Answers within 0.001 count." },
 ];
 
 /** Review topics: the subtopics of the course plan that have at least one review lesson, in plan order (the order of
