@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Interactive original lesson: a random sequence as a function of outcome and time, its finite-dimensional distributions and their consistency, the random walk X = AZ and its covariance, and probabilities of events about infinitely many coordinates.">
+  <meta name="description" content="Interactive original lesson: a random sequence as a function of outcome and time, its finite-dimensional distributions and their consistency, the random walk X = AZ and its covariance, probabilities of events about infinitely many coordinates, and continuity at a fixed time against continuity of whole sample paths.">
   <title>Random sequences: sample paths and finite-dimensional laws | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./process-models.css">
@@ -11,7 +11,7 @@
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
   <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
-  <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#model">Model</a><a href="#paths">Paths</a><a href="#fdd">Laws</a><a href="#walk">Walk</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+  <main class="container lesson" id="main"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#model">Model</a><a href="#paths">Paths</a><a href="#fdd">Laws</a><a href="#walk">Walk</a><a href="#continuity">Continuity</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / RANDOM PROCESSES</p>
     <h1>Random sequences: sample paths and finite-dimensional laws<span class="period">.</span></h1>
     <p class="lead">A random sequence is one function of two arguments, X(ω, t). Fix the outcome ω and you get a sample path, an ordinary sequence of numbers. Fix the time t and you get a random variable. Its law is described by the joint CDFs of every finite set of times, and those have to agree with one another. This page draws both slices, checks that agreement, works through a random walk, and computes the probability of an event that involves infinitely many coordinates.</p>
@@ -25,13 +25,14 @@
           <li>read a random sequence as a sample path (ω fixed) or a random variable (t fixed);</li>
           <li>define the finite-dimensional distributions and state their consistency;</li>
           <li>write the random walk as X = AZ and compute its covariance AAᵀ;</li>
-          <li>find the probability of an event about infinitely many coordinates as a limit.</li></ul></div>
+          <li>find the probability of an event about infinitely many coordinates as a limit;</li>
+          <li>distinguish continuity at a fixed time (almost surely, in probability, in mean square) from continuity of whole sample paths, and say which implications hold.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li>Joint CDFs and independence of random vectors.</li>
           <li>Covariance matrices (refresher: <a class="inline-link" href="https://rhhanson-umd.github.io/math/covariance/">covariance</a>).</li>
           <li>Related lessons: <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> and <a class="inline-link" href="./covariance-eigenbasis.html">the covariance eigenbasis</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> The probability space is (Ω, 𝒜, P). Time runs t = 1, 2, …, and the figures use F⁽ᵏ⁾ at the times 1, …, k. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
+      <p class="fineprint"><strong>Conventions.</strong> The probability space is (Ω, 𝒜, P). Time runs t = 1, 2, …, and the figures use F⁽ᵏ⁾ at the times 1, …, k; section 06 alone uses the continuous time set T = [0, 1]. A family of paths is seeded, so each path is a fixed function of (seed, path number).</p>
       <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses the strict inequality: a CDF is F(x) = P(X &lt; x), which is left-continuous, and likewise every finite-dimensional distribution F⁽ᵏ⁾(a₁, …, a_k) = P(X_{t₁} &lt; a₁, …, X_{t_k} &lt; a_k) uses strict inequalities.</p>
     </section>
 
@@ -118,18 +119,50 @@
       <div class="plots one"><figure><figcaption><strong>P(B_N) against N</strong><span>Dots: P(B_N), non-increasing. Dashed: the limit. Ring: the chosen N.</span></figcaption><svg id="alwaysplot" viewBox="0 0 880 300" role="img" aria-labelledby="alwaysplot-t"><title id="alwaysplot-t">Probability that the first N coordinates are non-negative</title></svg></figure></div>
     </section>
 
+    <section class="panel" aria-labelledby="continuity-title" id="continuity">
+      <span class="section-label">06 / CONTINUITY IN TIME</span><h2 id="continuity-title">Continuity at a fixed time and continuity of paths</h2>
+      <p>Let the time set be an interval, here T = [0, 1], so the process has a value at every real time. “X is continuous” can then mean four different things. Fix t ∈ T and let s → t within T:</p>
+      <ol class="tight" type="a" id="continuity-notions">
+        <li><strong>Continuous almost surely at t:</strong> P(X(s) → X(t) as s → t) = 1.</li>
+        <li><strong>Continuous in probability at t:</strong> P(|X(s) − X(t)| ≥ ε) → 0 as s → t, for every ε &gt; 0.</li>
+        <li><strong>Continuous in mean square at t:</strong> E|X(s) − X(t)|² → 0 as s → t.</li>
+        <li><strong>Sample-path continuous:</strong> almost every path is continuous on all of T; that is, there is one event of probability 1 on which s ↦ X(ω, s) is continuous at every point of T.</li>
+      </ol>
+      <p>The first three are statements about one time t at a time; the fourth is about whole paths.</p>
+      <p><strong>What implies what.</strong> (d) ⇒ (a) at every t, because the single probability-1 event in (d) serves every t at once. (a) ⇒ (b), as almost sure convergence implies convergence in probability along every sequence s_n → t. (c) ⇒ (b) by Markov's inequality: P(|X(s) − X(t)| ≥ ε) ≤ E|X(s) − X(t)|²/ε². The converses fail in general: (b) gives neither (a) nor (c), and (a) at every t does not give (d). The <a class="inline-link" href="./convergence-modes.html">modes of convergence</a> lesson has the counterexamples for sequences; the example below shows the last failure.</p>
+      <p><strong>Why fixed-time statements do not add up to paths.</strong> Continuity almost surely at t leaves an exceptional null set N_t, the outcomes whose path is not continuous at t. A path is continuous on all of T only if ω lies outside every N_t, that is, outside the union of N_t over t ∈ T. A countable union of null sets is null, by countable subadditivity. An interval has uncountably many times, and an uncountable union of null sets need not be an event, and need not be null when it is one. So probability 1 at each fixed t cannot be intersected over an interval of times.</p>
+      <p><strong>Example: one jump at a random time.</strong> Let U be uniform on [0, 1] and X(t) = 1{t ≥ U} for t ∈ [0, 1]. Each path is 0 before U and 1 from U on.</p>
+      <ul class="tight">
+        <li><strong>Mean square, hence in probability.</strong> X(t + h) − X(t) is ±1 when U lies between the two times and 0 otherwise, so E|X(t + h) − X(t)|² = P(U between t and t + h) = |h| for t and t + h in [0, 1]. This tends to 0 as h → 0, so (c), and therefore (b), hold at every t.</li>
+        <li><strong>Almost surely at each fixed t.</strong> For 0 &lt; t ≤ 1 the path is discontinuous at t exactly when U = t, so N_t = {U = t} and P(N_t) = 0; at t = 0 every path is continuous from the right, so N_0 is empty. Thus (a) holds at every t.</li>
+        <li><strong>Not path-continuous.</strong> Every path with 0 &lt; U ≤ 1, an event of probability 1, jumps from 0 to 1 at t = U. The union of the N_t over t ∈ T is {0 &lt; U ≤ 1}: each N_t is null, but their uncountable union has probability 1, and (d) fails.</li>
+      </ul>
+      <p>The figure draws a few seeded paths, each on its own row, and shades the times between t and t + h. A path changes value across the band exactly when its jump falls inside it, and the fraction of such paths among many draws of U estimates |h|.</p>
+      <div class="controls">
+        <label for="ct">Time t <output id="ct-value" for="ct">0.50</output><input id="ct" type="range" min="0.3" max="0.7" step="0.01" value="0.5"></label>
+        <label for="ch">Offset h <output id="ch-value" for="ch">0.10</output><input id="ch" type="range" min="-0.3" max="0.3" step="0.01" value="0.1"></label>
+      </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
+      <div class="stats">
+        <div><span>E|X(t + h) − X(t)|² = |h|, exact</span><strong id="c-exact">—</strong></div>
+        <div><span>Fraction of 4000 seeded draws of U between t and t + h</span><strong id="c-mc">—</strong></div>
+        <div><span>Paths drawn that jump between t and t + h</span><strong id="c-shown">—</strong></div>
+      </div>
+      <div class="plots one"><figure><figcaption><strong>Six paths of X(t) = 1{t ≥ U}</strong><span>Each row is one ω: the path is low before its jump time U and high from U on. Filled dot: the value 1 at t = U; open dot: the left limit 0. Shaded band: the times between t and t + h. Highlighted: paths whose jump lies in the band.</span></figcaption><svg id="contplot" viewBox="0 0 880 300" role="img" aria-labelledby="contplot-t"><title id="contplot-t">Sample paths of a process with one jump at a uniform random time</title></svg></figure></div>
+    </section>
+
     <section class="panel" aria-labelledby="mis-title">
-      <span class="section-label">06 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
+      <span class="section-label">07 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
       <dl class="misconceptions">
         <dt>“The marginals F⁽¹⁾ at each t describe the process.”</dt><dd>They say nothing about how times relate. The Markov recursion here has a standard Gaussian marginal at every t, exactly like a sequence of independent standard Gaussians, yet its paths wander slowly while the independent ones jump around.</dd>
         <dt>“A sample path is random.”</dt><dd>Once ω is fixed, the path is an ordinary deterministic sequence. Randomness is the choice of ω.</dd>
         <dt>“Events about all t are not events.”</dt><dd>They are countable intersections of events, so they are events, and sequential continuity gives their probabilities.</dd>
+        <dt>“Continuous with probability 1 at every t means continuous paths with probability 1.”</dt><dd>The jump process in section 06 is continuous almost surely at each fixed t, yet almost every path has a jump. Each fixed t has its own null exceptional set, and over an interval of times there are uncountably many of them.</dd>
         <dt>“If each P(X_t ≥ 0) is large, P(all t) is large.”</dt><dd>For independent coordinates with a fixed P(X_t ≥ 0) &lt; 1 the product goes to 0. It stays positive only if P(X_t &lt; 0) shrinks fast enough, as in the drifting preset.</dd>
       </dl>
     </section>
 
     <section class="panel" id="practice" aria-labelledby="practice-title">
-      <div class="panel-heading"><div><span class="section-label">07 / PRACTICE</span><h2 id="practice-title">Covariances and products</h2></div>
+      <div class="panel-heading"><div><span class="section-label">08 / PRACTICE</span><h2 id="practice-title">Covariances and products</h2></div>
         <div class="actions"><button id="practice-new" type="button" class="lesson-button">New problem</button></div></div>
       <p>Problem <span id="practice-id">#1</span>: <span id="practice-text">—</span> Answers within 0.001 count.</p>
       <form id="practice-form" class="practice-grid" novalidate>

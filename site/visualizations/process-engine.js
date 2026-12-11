@@ -93,6 +93,20 @@ export function always(key, N) {
   return { curve: c, limit };
 }
 
+// ---------------------------------------------------------------- continuity in time (T = [0, 1])
+
+/** The jump process X(t) = 1{t ≥ U}, U uniform on [0, 1], t ∈ [0, 1]: each path is 0 before U and 1 from U on. */
+export const JUMP = { paths: 6, draws: 4000, seed: 5 };
+export const jumpValue = (u, t) => (t >= u ? 1 : 0);
+/** Rejects a time outside [0, 1]; 1e-12 of slack absorbs the rounding in t + h from slider steps of 0.01. */
+const inUnit = (x, what) => { if (!(Number.isFinite(x) && x >= -1e-12 && x <= 1 + 1e-12)) throw new RangeError(`${what} must lie in [0, 1].`); };
+/** Seeded draws of U, one per path ω. */
+export function jumpTimes(count = JUMP.draws, seed = JUMP.seed) { const r = createUniform(seed); return Array.from({ length: count }, () => r()); }
+/** E|X(t + h) − X(t)|² = P(U between t and t + h) = |h|, exactly, for t and t + h in [0, 1]. */
+export function jumpMeanSquare(t, h) { inUnit(t, 't'); inUnit(t + h, 't + h'); return Math.abs(h); }
+/** The same expectation estimated from draws of U: the fraction of paths whose values at t and t + h differ. */
+export function jumpMeanSquareMC(t, h, us) { inUnit(t, 't'); inUnit(t + h, 't + h'); let c = 0; for (const u of us) c += (jumpValue(u, t + h) - jumpValue(u, t)) ** 2; return c / us.length; }
+
 // ---------------------------------------------------------------- practice
 
 const pick = (r, xs) => xs[Math.floor(r() * xs.length)];
