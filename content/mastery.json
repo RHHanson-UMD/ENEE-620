@@ -301,6 +301,11 @@
       "text": "I can decide from rank R whether a Gaussian vector has a joint density."
     },
     {
+      "lesson": "process-models",
+      "id": "process-models-1",
+      "text": "I can tell continuity at a fixed time (almost surely, in probability, in mean square) from sample-path continuity, and say why fixed-time statements do not combine over an interval."
+    },
+    {
       "lesson": "real-sequences-cauchy",
       "id": "real-sequences-cauchy-1",
       "text": "I can find N(ε) for a convergent real sequence."
@@ -354,6 +359,11 @@
       "lesson": "limit-theorems",
       "id": "limit-theorems-1",
       "text": "I can derive the weak law for finite-variance averages from Chebyshev's inequality."
+    },
+    {
+      "lesson": "limit-theorems",
+      "id": "limit-theorems-5",
+      "text": "I can compute Var X̄_n for pairwise uncorrelated terms with unequal variances and show X̄_n − E X̄_n → 0 in mean square when Σσ_k² = o(n²)."
     },
     {
       "lesson": "limit-theorems",

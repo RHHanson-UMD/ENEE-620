@@ -6,3 +6,8 @@
 @media(max-width:620px){.practice-grid{grid-template-columns:1fr}}
 .fig-scroll{overflow-x:auto;margin-top:8px}.fig-scroll:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .fig-scroll svg{min-width:700px;margin-top:0}
+.table-wrap{overflow-x:auto;margin:16px 0}.table-wrap:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.lt-table{border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+.lt-table caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:6px}
+.lt-table th,.lt-table td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.lt-table th[scope="row"]{text-align:left}

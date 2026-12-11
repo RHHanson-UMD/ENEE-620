@@ -21,7 +21,8 @@
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>derive the weak law for finite variance from Chebyshev's inequality, and state the general weak law under E|X| &lt; ∞;</li>
+          <li>compute Var X̄_n for pairwise uncorrelated terms with unequal variances, and show X̄_n − E X̄_n → 0 in mean square and in probability when Σ_{k=1}^{n} σ_k² = o(n²);</li>
+          <li>recover the equal-variance weak law from Chebyshev's inequality as a special case, and state the general weak law under E|X| &lt; ∞;</li>
           <li>state the strong law and say how it differs from the weak law, path by path;</li>
           <li>standardize a sum and state the central limit theorem with all its hypotheses;</li>
           <li>compare Chebyshev's bound with the normal approximation for a sample mean;</li>
@@ -29,18 +30,36 @@
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
           <li><a class="inline-link" href="./convergence-modes.html">Modes of convergence</a>: almost sure, in probability and in distribution, and a.s. ⇒ P ⇒ D.</li>
           <li><a class="inline-link" href="./tail-bounds.html">Tail bounds</a>: Chebyshev's inequality P(|Y − EY| ≥ ε) ≤ Var Y/ε².</li>
+          <li><a class="inline-link" href="./uncorrelated-dependent.html">Uncorrelated versus independent</a>: zero covariance does not imply independence.</li>
           <li><a class="inline-link" href="./characteristic-functions.html">Characteristic functions</a>: sums of independent variables multiply their characteristic functions.</li>
           <li>Refreshers: <a class="inline-link" href="https://rhhanson-umd.github.io/math/laws-of-large-numbers-clt/">laws of large numbers and the CLT</a> and <a class="inline-link" href="https://rhhanson-umd.github.io/math/convergence-of-random-variables/">convergence of random variables</a>.</li></ul></div>
       </div>
-      <p class="fineprint"><strong>Conventions.</strong> X₁, X₂, … are independent copies of X on one probability space (Ω, 𝒜, P). μ = EX and σ² = Var X when they exist. S_n = X₁ + ⋯ + X_n, X̄_n = S_n/n and Z_n = (S_n − nμ)/(σ√n). Arrows are labelled a.s., P and D. X_n → X (P) means P(|X_n − X| ≥ ε) → 0 for every ε &gt; 0. Φ is the standard normal CDF. Simulations are seeded and reproducible.</p>
+      <p class="fineprint"><strong>Conventions.</strong> X₁, X₂, … are defined on one probability space (Ω, 𝒜, P). The start of section 01 assumes only that they are pairwise uncorrelated, with means μ_k and variances σ_k² that may differ; everywhere else they are independent copies of X. μ = EX and σ² = Var X when they exist. S_n = X₁ + ⋯ + X_n, X̄_n = S_n/n and Z_n = (S_n − nμ)/(σ√n). Arrows are labelled a.s., P, q.m. and D. X_n → X (P) means P(|X_n − X| ≥ ε) → 0 for every ε &gt; 0, and X_n → X (q.m.), in quadratic mean, means E|X_n − X|² → 0. Φ is the standard normal CDF. Simulations are seeded and reproducible.</p>
       <p class="convention-note"><strong>CDF convention.</strong> Some references write F(x) = P(X ≤ x), which is right-continuous; this page uses F(x) = P(X &lt; x), which is left-continuous, and writes the empirical CDF of R draws the same way, as the fraction of draws strictly below x. X_n → X (D) asks for F_{X_n}(x) → F_X(x) only at the continuity points x of F_X, where the two forms agree. Φ is continuous, so in the central limit theorem every x qualifies.</p>
     </section>
 
     <section class="panel" aria-labelledby="weak-title" id="weak">
       <span class="section-label">01 / THE WEAK LAW</span><h2 id="weak-title">Sample means, an ε-band and Chebyshev's bound</h2>
-      <p>If the Xᵢ have mean μ and variance σ² &lt; ∞, then E X̄_n = μ and, because variances of independent terms add, Var X̄_n = nσ²/n² = σ²/n. Chebyshev's inequality applied to X̄_n gives</p>
+      <p><strong>Setting.</strong> Let X₁, X₂, … be pairwise uncorrelated, Cov(X_j, X_k) = 0 for j ≠ k, with means μ_k = E X_k and finite variances σ_k² = Var X_k that may differ from term to term. The sample mean is X̄_n = (X₁ + ⋯ + X_n)/n, with E X̄_n = (μ₁ + ⋯ + μ_n)/n.</p>
+      <p><strong>The variance of the sample mean.</strong> Expanding the square of the centred sum gives a double sum of covariances, and every cross term j ≠ k is zero:</p>
+      <p class="formula" id="wvar-formula">Var X̄_n = (1/n²) Σ_{j=1}^{n} Σ_{k=1}^{n} Cov(X_j, X_k) = (1/n²) Σ_{k=1}^{n} σ_k².</p>
+      <p><strong>Weak law under a variance condition.</strong> If Σ_{k=1}^{n} σ_k² = o(n²), that is, (1/n²) Σ_{k=1}^{n} σ_k² → 0, then</p>
+      <p class="formula">E|X̄_n − E X̄_n|² = (1/n²) Σ_{k=1}^{n} σ_k² → 0, so X̄_n − E X̄_n → 0 (q.m.).</p>
+      <p>Chebyshev's inequality turns this into convergence in probability: P(|X̄_n − E X̄_n| ≥ ε) ≤ (1/(n²ε²)) Σ_{k=1}^{n} σ_k² → 0 for every ε &gt; 0, so X̄_n − E X̄_n → 0 (P).</p>
+      <p><strong>Corollary: a common mean.</strong> If also μ_k = μ for every k, then E X̄_n = μ, and X̄_n → μ (P).</p>
+      <p><strong>Uncorrelated is weaker than independent.</strong> The argument uses only Cov(X_j, X_k) = 0 for j ≠ k, so it covers dependent terms. For example, with Z uniform on {−1, 0, 1}, the variables X₁ = 1 + Z and X₂ = 3Z² have Cov(X₁, X₂) = 3E Z³ = 0, yet X₂ is a function of X₁. Their means are 1 and 2, their variances 2/3 and 2, and Var X̄₂ = (2/3 + 2)/4 = 2/3, the value the formula gives.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Variance of the sample mean table, scrolls sideways"><table class="lt-table" id="wvar-table"><caption>(1/n²) Σ_{k=1}^{n} σ_k², which is Var X̄_n, for three variance sequences (exact sums, rounded to five decimals)</caption>
+        <thead><tr><th scope="col">σ_k²</th><th scope="col">n = 10</th><th scope="col">n = 100</th><th scope="col">n = 10⁴</th><th scope="col">As n → ∞</th></tr></thead>
+        <tbody>
+          <tr data-profile="equal"><th scope="row">1</th><td>0.10000</td><td>0.01000</td><td>0.00010</td><td>1/n → 0</td></tr>
+          <tr data-profile="sqrt"><th scope="row">√k</th><td>0.22468</td><td>0.06715</td><td>0.00667</td><td>≈ (2/3)/√n → 0</td></tr>
+          <tr data-profile="linear"><th scope="row">k</th><td>0.55000</td><td>0.50500</td><td>0.50005</td><td>(n + 1)/(2n) → 1/2</td></tr>
+        </tbody></table></div>
+      <p><strong>A sequence that meets the condition.</strong> With σ_k² = √k the variances grow without bound, but Σ_{k=1}^{n} √k ≈ (2/3)n^{3/2}, so the ratio falls like (2/3)/√n and the weak law holds.</p>
+      <p><strong>A non-example, where the condition fails.</strong> With σ_k² = k, Σ_{k=1}^{n} k = n(n + 1)/2, so (1/n²) Σ_{k=1}^{n} σ_k² = (n + 1)/(2n), which tends to 1/2, not 0. The condition is not o(n²), and Chebyshev's bound never falls below 1/(2ε²). The conclusion can fail as well: if the X_k are independent N(0, k), then X̄_n is N(0, (n + 1)/(2n)), and P(|X̄_n| ≥ ε) → 2(1 − Φ(ε√2)) &gt; 0 for every ε &gt; 0.</p>
+      <p><strong>Special case: equal variances.</strong> If σ_k² = σ² for every k, then Σ_{k=1}^{n} σ_k² = nσ², which is o(n²), and Var X̄_n = nσ²/n² = σ²/n. With a common mean μ, Chebyshev's inequality applied to X̄_n gives</p>
       <p class="formula">P(|X̄_n − μ| ≥ ε) ≤ σ²/(nε²) → 0 as n → ∞, for every ε &gt; 0.</p>
-      <p><strong>Weak law, finite variance.</strong> If X₁, X₂, … are pairwise uncorrelated with common mean μ and common variance σ² &lt; ∞, then X̄_n → μ (P). The proof is the line above; it uses only Var S_n = nσ².</p>
+      <p><strong>Weak law, finite variance.</strong> If X₁, X₂, … are pairwise uncorrelated with common mean μ and common variance σ² &lt; ∞, then X̄_n → μ (P). The proof is the line above; it uses only Var S_n = nσ². The simulation below is this case, with independent terms.</p>
       <p><strong>Weak law, first moment only.</strong> If X₁, X₂, … are i.i.d. with E|X₁| &lt; ∞, then X̄_n → μ (P) with μ = EX₁; no variance is needed. This is Khinchin's weak law; its proof truncates the Xᵢ, or uses characteristic functions, and is not given here.</p>
       <p>The simulation draws 200 independent paths of X̄_1, …, X̄_2000 and counts the paths outside the band |X̄_n − μ| &lt; ε. The Chebyshev bound must lie above the fraction outside at n, up to sampling noise.</p>
       <div class="controls">

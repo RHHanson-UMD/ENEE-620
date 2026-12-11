@@ -124,6 +124,28 @@ export function fitSlope(points, nMin = 10) {
 export const Z75 = 0.6744897501960817;
 export function referenceIqr(key, n) { const L = law(key); return Number.isFinite(L.variance) ? 2 * Z75 * Math.sqrt(L.variance / n) : key === 'cauchy' ? 2 : NaN; }
 
+// ---------------------------------------------------------------- unequal variances
+
+/** Var X̄_n = (1/n²) Σ σ_k² for pairwise uncorrelated terms with the given variances σ₁², …, σ_n²
+ *  (the cross covariances vanish). Each variance must be finite and non-negative. */
+export function meanVariance(variances) {
+  if (!Array.isArray(variances) || !variances.length) throw new RangeError('Give at least one variance.');
+  let s = 0; for (const v of variances) { if (!(Number.isFinite(v) && v >= 0)) throw new RangeError('Variances must be finite and non-negative.'); s += v; }
+  return s / (variances.length * variances.length);
+}
+/** The variance sequences in the section 01 table: σ_k² as a function of k = 1, 2, … */
+export const VARIANCE_SEQUENCES = {
+  equal: { label: '1', variance: () => 1 },
+  sqrt: { label: '√k', variance: k => Math.sqrt(k) },
+  linear: { label: 'k', variance: k => k },
+};
+/** (1/n²) Σ_{k=1}^{n} σ_k² for a named sequence: Var X̄_n, and the quantity that must tend to 0 (o(n²) condition). */
+export function varianceRatio(key, n) {
+  const S = VARIANCE_SEQUENCES[key]; if (!S) throw new RangeError(`Unknown variance sequence ${key}.`);
+  if (!(Number.isInteger(n) && n >= 1)) throw new RangeError('n must be a positive integer.');
+  return meanVariance(Array.from({ length: n }, (_, i) => S.variance(i + 1)));
+}
+
 // ---------------------------------------------------------------- practice
 
 const pick = (r, xs) => xs[Math.floor(r() * xs.length)];
