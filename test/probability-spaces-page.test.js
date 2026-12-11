@@ -51,3 +51,25 @@ test('practice text, solutions and grading agree with the answers', () => {
     assert.deepEqual(grade(P.answers, ['', 'x', String(P.answers.inter + 0.01)]), [false, false, false]);
   }
 });
+
+test('a mixture law: countably many atoms that do not exhaust P', () => {
+  // ¼·δ₀ + ¾·Uniform(0, 1), written out directly
+  const atoms = new Map([[0, 0.25]]), continuousWeight = 0.75;
+  const P = (a, b, openLeft) => {            // P of the interval from a to b (b exclusive), left end open if openLeft
+    let s = 0;
+    for (const [x, m] of atoms) if ((openLeft ? x > a : x >= a) && x < b) s += m;
+    const lo = Math.max(a, 0), hi = Math.min(b, 1);
+    return s + continuousWeight * Math.max(0, hi - lo);
+  };
+  const atomSum = [...atoms.values()].reduce((u, v) => u + v, 0);
+  assert.equal(atomSum, 0.25); assert.ok(atomSum < 1);
+  assert.equal(P(0, 1, true), 0.75);          // P((0, 1)) = ¾
+  assert.equal(P(0, 1, false), 1);            // P([0, 1)) = 1
+  // the fully discrete example: masses c/k² with c = 6/π² sum to 1
+  let s = 0; for (let k = 1; k <= 2e6; k++) s += 6 / (Math.PI ** 2 * k * k);
+  assert.ok(Math.abs(s - 1) < 1e-6);
+  const text = html.replace(/<[^>]+>/g, '');
+  assert.match(text, /P = ¼·δ₀ \+ ¾·Uniform\(0, 1\)/);
+  assert.match(text, /P\(\{0\}\) = ¼/); assert.match(text, /P\(\(0, 1\)\) = ¾/);
+  assert.match(text, /exactly when the positive masses add up to 1/);
+});
