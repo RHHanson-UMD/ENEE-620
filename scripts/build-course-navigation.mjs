@@ -38,7 +38,7 @@ export function buildNavigation(input,map=COURSE,root=ROOT){
  for(const file of [...new Set(order)]){
   const html=files.get(file);if(!html)continue;const sources=[...new Map(sourceLinks(html).map(s=>[s.url,s])).values()];if(!sources.length)continue;
   for(const s of sources)if(!byURL.has(s.url))throw new Error(`${file}: missing open-sources.json entry for ${s.url}`);
-  groups.push(`<section><h3><a href="./${file}">${e(plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]||file))}</a></h3><ul>${sources.map(s=>{const r=byURL.get(s.url);return `<li><a href="${e(r.url)}">${e(r.title)}</a><p class="source-url">${e(r.url)}</p><p>Licence: ${e(r.license)}</p></li>`;}).join('')}</ul></section>`);
+  groups.push(`<section><h3><a href="./${file}">${e(plain((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]||file).replace(/<span class="period">[\s\S]*?<\/span>/g,'')))}</a></h3><ul>${sources.map(s=>{const r=byURL.get(s.url);return `<li><a href="${e(r.url)}">${e(r.title)}</a><p class="source-url">${e(r.url)}</p><p>Licence: ${e(r.license)}</p></li>`;}).join('')}</ul></section>`);
  }
  files.set('resources.html',newPage('Resources',`<section id="textbooks"><h2>Textbooks</h2><ul>${books.map(b=>`<li>${b}</li>`).join('')}</ul></section><section id="open-sources"><h2>Open sources used</h2><!-- open-sources -->${groups.join('\n')}<!-- /open-sources --></section><section id="original-work"><h2>How this site was made</h2><p>${original}</p></section><section id="cover-art"><h2>Cover art</h2><p>Cover artwork created by the site owner.</p></section>`));
  for(const [file,source]of files){

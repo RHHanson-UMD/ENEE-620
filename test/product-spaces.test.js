@@ -175,3 +175,9 @@ test('the lesson is registered: plan, index card, review registry and the outlin
   const L = LESSONS.find(x => x.slug === 'product-spaces'); assert.equal(L.chapter, 'product-spaces'); assert.equal(L.index, 29);
   const stub = read('topics/product-spaces.html'); assert.match(stub, /<meta http-equiv="refresh" content="0; url=\.\.\/visualizations\/product-spaces\.html">/);
 });
+
+test("Resources headings carry each page title without the h1 period or a stray space", () => {
+  const heads = [...read("resources.html").matchAll(/<h3><a href="[^"]+">([^<]+)<\/a><\/h3>/g)].map(m => m[1]);
+  assert.ok(heads.includes("Product spaces: repeated experiments, coordinate events and cylinder events"));
+  for (const h of heads) assert.doesNotMatch(h, /\s[.,;:]?$/, h);
+});
