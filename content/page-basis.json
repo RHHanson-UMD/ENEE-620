@@ -20,6 +20,10 @@
     {
       "page": "visualizations/martingales.html",
       "basis": "syllabus-open-sources"
+    },
+    {
+      "page": "visualizations/product-spaces.html",
+      "basis": "syllabus-open-sources"
     }
   ]
 }

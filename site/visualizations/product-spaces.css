@@ -1,0 +1,7 @@
+/* Product-spaces lesson. Shared lesson styles come from gaussian-conditioning.css and lesson-common.css. */
+:root{--ps0:#8be6d9;--ps1:#f2c18c;--ps2:#b6a5fa;--ps3:#eef3fb}
+[data-theme="light"]{--ps0:#13695d;--ps1:#a05b16;--ps2:#6453a4;--ps3:#1b2430}
+.plots.one{grid-template-columns:1fr}
+.stats strong.small{font-size:1rem;overflow-wrap:anywhere}
+.practice-grid input[aria-invalid="true"]{border-color:var(--warm);border-width:2px}.practice-grid input[aria-invalid="false"]{border-color:var(--mint);border-width:2px}
+@media(max-width:620px){.practice-grid{grid-template-columns:1fr}}
