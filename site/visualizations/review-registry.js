@@ -32,6 +32,7 @@ import * as markov from './markov-engine.js';
 import * as psd from './psd-engine.js';
 import * as filtering from './filter-engine.js';
 import * as martingales from './martingale-engine.js';
+import * as products from './product-space-engine.js';
 import { SUBTOPICS } from './course-plan.js';
 
 /** Problem codes are (seed − 1)·CODE_BASE + index, so CODE_BASE bounds the number of entries ever registered. */
@@ -42,6 +43,7 @@ export const LESSONS = [
   { index: 0, slug: 'probability-spaces', chapter: 'probability-spaces', title: 'Probability spaces: outcomes, events and the axioms', engine: space, note: "Answers within 0.001 count." },
   { index: 1, slug: 'sigma-fields-event-limits', chapter: 'probability-spaces', title: 'σ-fields, limits of events and sequential continuity', engine: sigma, note: "Answers within 0.001 count." },
   { index: 2, slug: 'conditional-probability-bayes', chapter: 'conditioning-events', title: "Conditioning, independence and Bayes' rule", engine: bayes, note: "Answers within 0.001 count." },
+  { index: 29, slug: 'product-spaces', chapter: 'product-spaces', title: 'Product spaces: repeated experiments, coordinate events and cylinder events', engine: products, note: "Answers within 0.001 count; fractions such as 2/9 are fine." },
   { index: 3, slug: 'distribution-functions', chapter: 'distributions', title: 'Random variables and the left-continuous CDF', engine: cdf, note: "Answers within 0.001 count." },
   { index: 4, slug: 'discrete-continuous-laws', chapter: 'distributions', title: 'pmfs, pdfs and mixtures', engine: laws, note: "Answers within 0.001 count." },
   { index: 5, slug: 'expectation-simple-functions', chapter: 'expectation', title: 'Building E[X] from staircases', engine: staircase, note: "Give E[X_1], E[X_2] and E[X]. Answers within 0.001 count." },

@@ -76,6 +76,13 @@ const bN = 5, bMutual = 2 ** bN - bN - 1, bPair = bN * (bN - 1) / 2;
 const bDelta = 0.05;
 const bGap = { ef: bDelta, ecf: -bDelta, efc: -bDelta, ecfc: bDelta };
 
+// ---------------------------------------------------------------- product-spaces
+
+// E₂ ∩ E₅ᶜ, Eᵢ = {ωᵢ = a}, with every coordinate uniform on {a, b, c}. Independent trials: (1/3)(2/3) = 2/9. Dependent trials that
+// repeat the previous value with probability 1/2: ω₅ = ω₂ when trials 3, 4, 5 all repeat (probability 1/8), otherwise
+// ω₅ is a fresh uniform draw, so P(ω₅ ≠ a | ω₂ = a) = (7/8)(2/3) = 7/12 and P(E₂ ∩ E₅ᶜ) = (1/3)(7/12) = 7/36.
+const psProd = 2 / 9, psSticky = 7 / 36;
+
 // ---------------------------------------------------------------- conditioning-limits
 
 // Uniform on the triangle 0 ≤ x ≤ y ≤ 1 (density 2): f_Y(y) = 2y, P(a ≤ Y ≤ b) = b² − a². Cell [y − ε, y + ε] with ε = 0.1.
@@ -226,6 +233,15 @@ export const FIGURES_A = {
         '#c-ef': fixedU(bGap.ef, 4), '#c-ecf': fixedU(bGap.ecf, 4), '#c-efc': fixedU(bGap.efc, 4), '#c-ecfc': fixedU(bGap.ecfc, 4),
       },
       reset: [{ click: 'section:has(#in) [data-reset]' }],
+    },
+  ],
+  'visualizations/product-spaces.html': [
+    {
+      name: 'E₂ ∩ E₅ᶜ under dependent trials: P(C) = 7/36 against the product 2/9',
+      readouts: ['#p-event', '#p-prod', '#p-exact', '#p-verdict'],
+      input: [{ select: '#pmod', value: 'sticky' }],
+      expect: { '#p-event': '{ω : ω₂ = a, ω₅ ≠ a}', '#p-prod': fixed(psProd, 4), '#p-exact': fixed(psSticky, 4), '#p-verdict': 'different' },
+      reset: [{ click: 'section:has(#pmod) [data-reset]' }],
     },
   ],
   'visualizations/conditioning-limits.html': [

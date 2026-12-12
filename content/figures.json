@@ -1,6 +1,16 @@
 {
   "records": [
     {
+      "figure_id": "visualizations-product-spaces-html-svg-id-seqgrid",
+      "page": "visualizations/product-spaces.html",
+      "basis": "original-computed",
+      "generator": "site/visualizations/product-spaces.js; site/visualizations/product-space-engine.js",
+      "reviewed": {
+        "date": "2026-12-11",
+        "by": "Claude Code inventory; owner confirmation pending"
+      }
+    },
+    {
       "figure_id": "visualizations-martingales-html-svg-id-walkplot",
       "page": "visualizations/martingales.html",
       "basis": "original-computed",
