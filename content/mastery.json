@@ -53,12 +53,12 @@
     {
       "lesson": "product-spaces",
       "id": "product-spaces-1",
-      "text": "I can write an outcome of repeated trials as a sequence ω = (ω₁, ω₂, …) and a coordinate event as {ω : ωᵢ ∈ Bᵢ}."
+      "text": "I can write an outcome of repeated trials as a sequence ω = (ω₁, ω₂, …) with ωᵢ ∈ {0, 1}, the coordinate events Aᵢ = {ω : ωᵢ = 1}, and their analogues {ω : ωᵢ ∈ B} for a finite outcome set."
     },
     {
       "lesson": "product-spaces",
       "id": "product-spaces-2",
-      "text": "I can form cylinder events as finite intersections of coordinate events, and say why fixing finitely many coordinates does not fix an outcome."
+      "text": "I can form cylinder events as finite intersections of the Aᵢ and their complements, and say why fixing finitely many coordinates does not fix an outcome."
     },
     {
       "lesson": "product-spaces",

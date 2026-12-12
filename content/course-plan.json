@@ -33,7 +33,7 @@
         {
           "id": "product-spaces",
           "title": "Product spaces and repeated experiments",
-          "summary": "Repeated experiments on one probability space: outcomes as sequences, coordinate and cylinder events, the product σ-field they generate, and independence as the extra assumption that makes probabilities multiply.",
+          "summary": "Repeated trials on one probability space: sequences of 0s and 1s, coordinate and cylinder events, the product σ-field they generate, the same construction for any finite outcome set, and independence as the extra assumption that makes probabilities multiply.",
           "sources": [
             "https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/"
           ],

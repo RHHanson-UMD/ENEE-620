@@ -21,12 +21,12 @@ export const MODELS = {
   sticky: { label: 'Dependent trials: repeat the previous value with probability 1/2, else draw afresh (each value 1/3)', q: [1 / 3, 1 / 3, 1 / 3], stay: 0.5 },
 };
 
-/** Cylinder events for the figure. */
+/** Cylinder events for the figure, with Eᵢ = {ω : ωᵢ = a}. */
 export const EVENTS = {
-  example: { label: 'A₂ ∩ A₅ᶜ', cyl: { 2: 'a', 5: 'bc' } },
-  single: { label: 'A₄', cyl: { 4: 'a' } },
-  run: { label: 'A₁ ∩ A₂ ∩ A₃', cyl: { 1: 'a', 2: 'a', 3: 'a' } },
-  mixed: { label: 'A₁ᶜ ∩ A₃ ∩ A₆ᶜ', cyl: { 1: 'bc', 3: 'a', 6: 'bc' } },
+  example: { label: 'E₂ ∩ E₅ᶜ', cyl: { 2: 'a', 5: 'bc' } },
+  single: { label: 'E₄', cyl: { 4: 'a' } },
+  run: { label: 'E₁ ∩ E₂ ∩ E₃', cyl: { 1: 'a', 2: 'a', 3: 'a' } },
+  mixed: { label: 'E₁ᶜ ∩ E₃ ∩ E₆ᶜ', cyl: { 1: 'bc', 3: 'a', 6: 'bc' } },
   prefix: { label: 'First eight coordinates fixed: ω₁ … ω₈ = a, c, b, b, a, c, a, b', cyl: { 1: 'a', 2: 'c', 3: 'b', 4: 'b', 5: 'a', 6: 'c', 7: 'a', 8: 'b' } },
 };
 

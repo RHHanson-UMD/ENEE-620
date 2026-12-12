@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Interactive original lesson: outcomes of repeated experiments as sequences, coordinate and cylinder events, the product σ-field they generate, and independence as the extra assumption that makes probabilities of cylinder events multiply.">
+  <meta name="description" content="Interactive original lesson: outcomes of repeated trials as sequences of 0s and 1s, coordinate and cylinder events, the general finite outcome set, the product σ-field they generate, and independence as the extra assumption that makes probabilities of cylinder events multiply.">
   <title>Product spaces: repeated experiments, coordinate events and cylinder events | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./product-spaces.css">
@@ -11,18 +11,18 @@
 <body>
   <a href="#main" class="skip-link">Skip to lesson</a>
   <!-- site-nav --><header class="site-header"><div class="container nav-row"><div class="brand"><a class="brand-mark" href="https://rhhanson-umd.github.io/" aria-label="RHH. Learning Lab home: all courses">RHH<span>.</span></a><a class="brand-label" href="../index.html"><strong>ENEE 620</strong><small>Learning Lab · RHHanson / UMD</small></a></div><nav class="site-nav" aria-label="Primary"><a href="../index.html#topics">Topics</a><a href="../study-guide.html">Study guide</a><a href="../resources.html">Resources</a><a href="../search.html">Search</a><a href="https://rhhanson-umd.github.io/">All courses</a></nav><div class="nav-actions"><button class="theme-button" id="theme-toggle" type="button" aria-label="Toggle theme">☾</button><a class="nav-github" href="https://github.com/RHHanson-UMD/ENEE-620" target="_blank" rel="noopener noreferrer">Source ↗</a></div></div></header><nav class="study-tools container" aria-label="Study tools"><a href="../review.html">Mixed review</a><a href="../reference.html">Reference sheet</a><a href="../mastery.html">Mastery checks</a></nav><!-- /site-nav -->
-  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#outcomes">Outcomes</a><a href="#cylinders">Cylinder events</a><a href="#product-sigma">σ-field</a><a href="#independence">Independence</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
+  <main class="container lesson" id="main" data-basis="syllabus-open-sources"><!-- on-this-page --><nav class="on-this-page" aria-label="On this page"><a href="#outcomes">Outcomes</a><a href="#product-sigma">σ-field</a><a href="#independence">Independence</a><a href="#general">Finite S</a><a href="#practice">Practice</a></nav><!-- /on-this-page -->
     <p class="kicker">ENEE 620 / PROBABILITY FOUNDATIONS</p>
     <h1>Product spaces: repeated experiments, coordinate events and cylinder events<span class="period">.</span></h1>
-    <p class="lead">Repeat one experiment again and again, and a single outcome of the whole run is a sequence ω = (ω₁, ω₂, …). Events about one trial become coordinate events, finitely many of them intersect to cylinder events, and together they generate the σ-field of the product space. The product structure of Ω does not make the trials independent: independence is an extra assumption on P, and it is exactly what makes probabilities of cylinder events multiply.</p>
+    <p class="lead">Repeat one trial again and again, with outcomes in {0, 1}, and a single outcome of the whole run is a sequence ω = (ω₁, ω₂, …) of 0s and 1s. The events Aᵢ = {ω : ωᵢ = 1} are coordinate events, finitely many of them and their complements intersect to cylinder events, and together they generate the σ-field of the product space. The same construction works for any finite outcome set. The product structure of Ω does not make the trials independent: independence is an extra assumption on P, and it is exactly what makes probabilities of cylinder events multiply.</p>
     <p class="context">An <strong>original illustration</strong>. The outcome sets, trial models, figures, examples and practice are independently authored; this is not an official ENEE 620 page.</p>
 
     <section class="panel" aria-labelledby="goals-title">
       <span class="section-label">00 / BEFORE YOU START</span><h2 id="goals-title">Objectives and prerequisites</h2>
       <div class="two-col">
         <div><h3 class="mini-head">After this lesson you should be able to</h3><ul class="tight">
-          <li>write an outcome of repeated experiments as a sequence ω = (ω₁, ω₂, …) in Ω = S × S × ⋯;</li>
-          <li>write coordinate events {ω : ωᵢ ∈ Bᵢ} and their complements, and form cylinder events as finite intersections;</li>
+          <li>write an outcome of repeated trials as a sequence ω = (ω₁, ω₂, …) with ωᵢ ∈ {0, 1}, and more generally in Ω = S × S × ⋯;</li>
+          <li>write the coordinate events Aᵢ = {ω : ωᵢ = 1} and their complements, and form cylinder events as finite intersections;</li>
           <li>tell fixing finitely many coordinates from specifying a whole outcome;</li>
           <li>describe the product σ-field as the σ-field generated by the coordinate events;</li>
           <li>compute the probability of a cylinder event under independent trials, and say why the product rule needs independence.</li></ul></div>
@@ -31,50 +31,57 @@
           <li><a class="inline-link" href="./sigma-fields-event-limits.html">σ-fields and limits of events</a>: the σ-field generated by a class of sets, and lim sup of events.</li>
           <li><a class="inline-link" href="./conditional-probability-bayes.html">Independence of events</a>: P(A ∩ B) = P(A)P(B), and mutual independence of several events.</li></ul></div>
       </div>
-      <p class="fineprint" id="conventions"><strong>Conventions.</strong> One trial has outcome set S; on this page S = {a, b, c}, but S = [0, 1] for a measured value works the same way. Coordinates are numbered i = 1, 2, …, and ωᵢ is the outcome of trial i. Bᵢ ⊆ S is a set of trial outcomes (a Borel set when S = [0, 1]). The complement Aᶜ is taken in Ω. Simulations are seeded and reproducible.</p>
+      <p class="fineprint" id="conventions"><strong>Conventions.</strong> Sections 01 to 03 use trials with outcomes in {0, 1}, where 1 marks a success; section 04 takes a general finite outcome set S, and the figure and practice use S = {a, b, c}. Coordinates are numbered i = 1, 2, …, and ωᵢ is the outcome of trial i. Throughout, Aᵢ = {ω : ωᵢ = 1}. The complement Aᶜ is taken in Ω. Simulations are seeded and reproducible.</p>
     </section>
 
     <section class="panel" aria-labelledby="outcomes-title" id="outcomes">
-      <span class="section-label">01 / OUTCOMES ARE SEQUENCES</span><h2 id="outcomes-title">One outcome for the whole run</h2>
-      <p>A single trial has outcome set S. Repeating it forever, the outcome of the whole run lists the result of every trial:</p>
-      <p class="formula" id="omega-def">Ω = S × S × S × ⋯ = {ω = (ω₁, ω₂, ω₃, …) : ωᵢ ∈ S for every i}.</p>
-      <p>The map ω ↦ ωᵢ is the i-th <strong>coordinate</strong>: it reads the outcome of trial i from the outcome of the run. With S = {a, b, c}, the run (b, a, a, c, …) is one point of Ω, and so is every other way of filling in the list.</p>
-      <p>Building one Ω for the whole run, rather than one space per trial, puts every question about the run on a single probability space: “trial 2 gives a and trial 5 does not”, or “a appears infinitely often”, are both events in it.</p>
-    </section>
-
-    <section class="panel" aria-labelledby="cylinder-title" id="cylinders">
-      <span class="section-label">02 / COORDINATE AND CYLINDER EVENTS</span><h2 id="cylinder-title">Constrain finitely many coordinates</h2>
+      <span class="section-label">01 / SEQUENCES OF 0s AND 1s</span><h2 id="outcomes-title">One outcome for the whole run</h2>
+      <p>A single trial has outcomes in {0, 1}. Repeating it forever, the outcome of the whole run lists the result of every trial:</p>
+      <p class="formula" id="omega-def">Ω = {0, 1} × {0, 1} × ⋯ = {ω = (ω₁, ω₂, ω₃, …) : ωᵢ ∈ {0, 1} for every i}.</p>
+      <p>The map ω ↦ ωᵢ is the i-th <strong>coordinate</strong>: it reads the outcome of trial i from the outcome of the run. The run (1, 0, 0, 1, …) is one point of Ω, and so is every other way of filling in the list.</p>
       <ul class="tight">
-        <li><strong>Coordinate event.</strong> For a coordinate i and a set Bᵢ ⊆ S, the event {ω : ωᵢ ∈ Bᵢ} asks only about trial i. On this page Aᵢ = {ω : ωᵢ = a}, and its complement Aᵢᶜ = {ω : ωᵢ ≠ a} = {ω : ωᵢ ∈ {b, c}} is again a coordinate event.</li>
-        <li><strong>Cylinder event.</strong> A finite intersection of coordinate events, such as</li>
+        <li><strong>Coordinate events.</strong> Aᵢ = {ω : ωᵢ = 1} asks only about trial i: success at trial i. Its complement Aᵢᶜ = {ω : ωᵢ = 0} is again a coordinate event.</li>
+        <li><strong>Cylinder events.</strong> Finite intersections of the Aᵢ and their complements, such as</li>
       </ul>
-      <p class="formula" id="cyl-example">A₂ ∩ A₅ᶜ = {ω : ω₂ = a, ω₅ ≠ a}.</p>
-      <p>It constrains coordinates 2 and 5 and leaves every other coordinate free: (b, a, c, c, b, …) and (a, a, a, a, c, …) both belong to it, whatever follows.</p>
-      <p id="finite-vs-whole"><strong>Fixing finitely many coordinates does not fix an outcome.</strong> The event {ω : ω₁ = a, ω₂ = c, …, ω₈ = b}, which fixes the first eight coordinates, still allows every continuation ω₉, ω₁₀, …. A single outcome ω* is {ω*} = ∩ᵢ {ω : ωᵢ = ω*ᵢ}, an intersection of infinitely many coordinate events, and it is not a cylinder event. Under independent trials with P(ωᵢ = x) = 1/3 for each x, it lies inside the cylinder event that fixes its first n coordinates, so P({ω*}) ≤ (1/3)ⁿ for every n, and P({ω*}) = 0.</p>
+      <p class="formula" id="cyl-example">A₂ ∩ A₅ᶜ = {ω : ω₂ = 1, ω₅ = 0}.</p>
+      <p>It constrains coordinates 2 and 5 and leaves every other coordinate free: (0, 1, 1, 1, 0, …) and (1, 1, 0, 0, 0, …) both belong to it, whatever follows.</p>
+      <p id="finite-vs-whole"><strong>Fixing finitely many coordinates does not fix an outcome.</strong> The event {ω : ω₁ = 1, ω₂ = 0, …, ω₈ = 1}, which fixes the first eight coordinates, is the cylinder event A₁ ∩ A₂ᶜ ∩ ⋯ ∩ A₈, and it still allows every continuation ω₉, ω₁₀, …. A single outcome ω* is {ω*} = ∩ᵢ {ω : ωᵢ = ω*ᵢ}, an intersection of infinitely many coordinate events, and it is not a cylinder event.</p>
       <p>Finite unions of cylinder events and their complements form a field: the complement of a cylinder event, and the union of two, are again finite unions of cylinder events, because each one depends on finitely many coordinates only.</p>
     </section>
 
     <section class="panel" aria-labelledby="sigma-title" id="product-sigma">
-      <span class="section-label">03 / THE PRODUCT σ-FIELD</span><h2 id="sigma-title">Generated by the coordinate events</h2>
+      <span class="section-label">02 / THE PRODUCT σ-FIELD</span><h2 id="sigma-title">Generated by the coordinate events</h2>
       <p>The events of the product space form the σ-field generated by the coordinate events,</p>
-      <p class="formula" id="sigma-def">𝒜 = σ({ω : ωᵢ ∈ B} : i = 1, 2, …, B ⊆ S),</p>
-      <p>the smallest σ-field that contains every coordinate event; it is the product σ-field. It is also the smallest σ-field for which every coordinate ω ↦ ωᵢ is a random variable. It contains every cylinder event, and it also contains events that no finite set of coordinates decides, such as</p>
-      <p class="formula" id="limsup-example">{ωᵢ = a for infinitely many i} = lim sup Aᵢ = ∩ₙ ∪_{i ≥ n} Aᵢ,</p>
-      <p>a countable intersection of countable unions of coordinate events (see <a class="inline-link" href="./sigma-fields-event-limits.html">limits of events</a>). Cylinder events are closed under finite intersections, so two probabilities on 𝒜 that agree on every cylinder event agree on all of 𝒜. To give P, it is enough to give P on the cylinder events, consistently.</p>
+      <p class="formula" id="sigma-binary">𝒜 = σ(A₁, A₂, A₃, …),</p>
+      <p>the smallest σ-field that contains every Aᵢ; it is the product σ-field. It is also the smallest σ-field for which every coordinate ω ↦ ωᵢ is a random variable. It contains every cylinder event, and it also contains events that no finite set of coordinates decides, such as</p>
+      <p class="formula" id="limsup-example">{ωᵢ = 1 for infinitely many i} = lim sup Aᵢ = ∩ₙ ∪_{i ≥ n} Aᵢ,</p>
+      <p>a countable intersection of countable unions of coordinate events (see <a class="inline-link" href="./sigma-fields-event-limits.html">limits of events</a>). Each single outcome {ω*} is in 𝒜 too, as a countable intersection. Cylinder events are closed under finite intersections, so two probabilities on 𝒜 that agree on every cylinder event agree on all of 𝒜. To give P, it is enough to give P on the cylinder events, consistently.</p>
     </section>
 
     <section class="panel" aria-labelledby="ind-title" id="independence">
-      <span class="section-label">04 / INDEPENDENCE IS AN ASSUMPTION</span><h2 id="ind-title">When probabilities multiply</h2>
-      <p>Ω = S × S × ⋯ says what the outcomes are; it says nothing about P. The trials are <strong>independent</strong> when, for every finite set of coordinates i₁ &lt; ⋯ &lt; i_k and sets B₁, …, B_k ⊆ S,</p>
-      <p class="formula" id="product-rule">P(ω_{i₁} ∈ B₁, …, ω_{i_k} ∈ B_k) = P(ω_{i₁} ∈ B₁) ⋯ P(ω_{i_k} ∈ B_k).</p>
-      <p>Given one law for a single trial, there is exactly one P on 𝒜 with this property, the product measure; its existence is a standard extension theorem. Without the assumption, the same Ω and the same one-trial probabilities allow many other P.</p>
+      <span class="section-label">03 / INDEPENDENCE IS AN ASSUMPTION</span><h2 id="ind-title">When probabilities multiply</h2>
+      <p>Ω = {0, 1} × {0, 1} × ⋯ says what the outcomes are; it says nothing about P. The trials are <strong>independent</strong> when the events A₁, A₂, … are mutually independent: for every finite set of coordinates i₁ &lt; ⋯ &lt; i_k, with each Cⱼ equal to A_{iⱼ} or its complement,</p>
+      <p class="formula" id="product-binary">P(C₁ ∩ ⋯ ∩ C_k) = P(C₁) ⋯ P(C_k).</p>
       <p id="worked"><strong>Worked example.</strong> Let the trials be independent with P(Aᵢ) = 1/3 for every i. Then A₂ and A₅ᶜ are independent, so</p>
       <p class="formula" id="worked-value">P(A₂ ∩ A₅ᶜ) = P(A₂) P(A₅ᶜ) = (1/3)(2/3) = 2/9 ≈ 0.2222.</p>
-      <p id="sticky"><strong>Same Ω, same marginals, no independence.</strong> Now let each trial repeat the previous outcome with probability 1/2 and otherwise draw afresh, each value with probability 1/3. Every coordinate still has P(ωᵢ = x) = 1/3, so P(Aᵢ) = 1/3 for every i. But ω₅ equals ω₂ whenever none of trials 3, 4, 5 draws afresh, which has probability (1/2)³ = 1/8; otherwise ω₅ is the last fresh draw. So P(A₅ | A₂) = 1/8 + (7/8)(1/3) = 5/12, and</p>
+      <p>Under the same assumption a single outcome has probability 0: {ω*} lies inside the cylinder event that fixes its first n coordinates, each of which has probability 1/3 or 2/3, so P({ω*}) ≤ (2/3)ⁿ for every n.</p>
+      <p id="sticky"><strong>Same Ω, same marginals, no independence.</strong> Now let each trial repeat the previous outcome with probability 1/2 and otherwise be a fresh trial with success probability 1/3 (the first trial is fresh). Every coordinate still has P(Aᵢ) = 1/3. But ω₅ equals ω₂ whenever none of trials 3, 4, 5 is fresh, which has probability (1/2)³ = 1/8; otherwise ω₅ is the last fresh outcome. So P(A₅ | A₂) = 1/8 + (7/8)(1/3) = 5/12, and</p>
       <p class="formula" id="sticky-value">P(A₂ ∩ A₅ᶜ) = (1/3)(1 − 5/12) = 7/36 ≈ 0.1944 ≠ 2/9.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="general-title" id="general">
+      <span class="section-label">04 / ANY FINITE OUTCOME SET</span><h2 id="general-title">The same construction for S</h2>
+      <p>Nothing above used that a trial has two outcomes. For a finite outcome set S,</p>
+      <p class="formula" id="omega-general">Ω = S × S × S × ⋯ = {ω = (ω₁, ω₂, ω₃, …) : ωᵢ ∈ S for every i},</p>
+      <p>a coordinate event is {ω : ωᵢ ∈ B} for a set B ⊆ S, a cylinder event is a finite intersection of them, and the product σ-field is</p>
+      <p class="formula" id="sigma-def">𝒜 = σ({ω : ωᵢ ∈ B} : i = 1, 2, …, B ⊆ S).</p>
+      <p>For S = {0, 1} the sets {ω : ωᵢ ∈ B} are ∅, Aᵢ, Aᵢᶜ and Ω, so this is σ(A₁, A₂, …) again. The trials are independent when, for every finite set of coordinates i₁ &lt; ⋯ &lt; i_k and sets B₁, …, B_k ⊆ S,</p>
+      <p class="formula" id="product-rule">P(ω_{i₁} ∈ B₁, …, ω_{i_k} ∈ B_k) = P(ω_{i₁} ∈ B₁) ⋯ P(ω_{i_k} ∈ B_k).</p>
+      <p>Given one law for a single trial, there is exactly one P on 𝒜 with this property, the product measure; its existence is a standard extension theorem. Without the assumption, the same Ω and the same one-trial probabilities allow many other P.</p>
+      <p id="three-values"><strong>Three values.</strong> The figure takes S = {a, b, c} and Eᵢ = {ω : ωᵢ = a}, so Eᵢᶜ = {ω : ωᵢ ∈ {b, c}}. Its dependent model works as in section 03: repeat the previous value with probability 1/2, otherwise draw afresh with each value 1/3. With P(Eᵢ) = 1/3 the two numbers return: P(E₂ ∩ E₅ᶜ) = 2/9 under independent trials and 7/36 under the dependent model.</p>
       <p>The figure draws the first eight coordinates of ten seeded outcomes, one row each. The shaded columns are the coordinates the cylinder event constrains, with their conditions; a row lies in the event when every shaded cell meets its condition, and those rows are drawn at full strength and marked on the right. The readouts compare P(C) under the chosen model with the product of the one-coordinate probabilities, and with the frequency of C over 4000 seeded outcomes.</p>
       <div class="controls">
-        <label for="pev" class="select-label">Cylinder event C<select id="pev"><option value="example" selected>A₂ ∩ A₅ᶜ</option><option value="single">A₄</option><option value="run">A₁ ∩ A₂ ∩ A₃</option><option value="mixed">A₁ᶜ ∩ A₃ ∩ A₆ᶜ</option><option value="prefix">First eight coordinates fixed: ω₁ … ω₈ = a, c, b, b, a, c, a, b</option></select></label>
+        <label for="pev" class="select-label">Cylinder event C<select id="pev"><option value="example" selected>E₂ ∩ E₅ᶜ</option><option value="single">E₄</option><option value="run">E₁ ∩ E₂ ∩ E₃</option><option value="mixed">E₁ᶜ ∩ E₃ ∩ E₆ᶜ</option><option value="prefix">First eight coordinates fixed: ω₁ … ω₈ = a, c, b, b, a, c, a, b</option></select></label>
         <label for="pmod" class="select-label">Trial model<select id="pmod"><option value="uniform" selected>Independent trials, each value with probability 1/3</option><option value="skewed">Independent trials, P(a) = 0.5, P(b) = 0.3, P(c) = 0.2</option><option value="sticky">Dependent trials: repeat the previous value with probability 1/2, else draw afresh (each value 1/3)</option></select></label>
       </div><div class="actions"><button type="button" class="lesson-button secondary" data-reset>Reset</button></div>
       <div class="stats">
@@ -93,8 +100,8 @@
       <span class="section-label">05 / COMMON MISCONCEPTIONS</span><h2 id="mis-title">Misconceptions</h2>
       <dl class="misconceptions">
         <dt>“Fixing the first few coordinates picks out one outcome.”</dt><dd>It picks out a cylinder event, which leaves every later coordinate free. A single outcome needs all coordinates fixed, an infinite intersection.</dd>
-        <dt>“A product space comes with independent trials.”</dt><dd>Ω = S × S × ⋯ fixes the outcomes only. Independence is a property of P, and the dependent model in section 04 lives on the same Ω.</dd>
-        <dt>“Knowing P(Aᵢ) for every i determines P(A₂ ∩ A₅ᶜ).”</dt><dd>Both models in section 04 have P(Aᵢ) = 1/3, yet one gives 2/9 and the other 7/36. The one-coordinate probabilities fix P(C) only together with an assumption such as independence.</dd>
+        <dt>“A product space comes with independent trials.”</dt><dd>Ω = {0, 1} × {0, 1} × ⋯ fixes the outcomes only. Independence is a property of P, and the dependent model in section 03 lives on the same Ω.</dd>
+        <dt>“Knowing P(Aᵢ) for every i determines P(A₂ ∩ A₅ᶜ).”</dt><dd>Both models in section 03 have P(Aᵢ) = 1/3, yet one gives 2/9 and the other 7/36. The one-coordinate probabilities fix P(C) only together with an assumption such as independence.</dd>
         <dt>“Every event of the product space is a cylinder event.”</dt><dd>The product σ-field also contains countable combinations, such as lim sup Aᵢ, that no finite set of coordinates decides.</dd>
       </dl>
     </section>
@@ -114,7 +121,7 @@
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
       <p><strong>Free references:</strong> <a class="inline-link" href="https://en.wikipedia.org/wiki/Cylinder_set" rel="noopener noreferrer">Wikipedia, <em>Cylinder set</em></a> (CC BY-SA 4.0); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
-      <p>Scope: countably many repetitions of one experiment, coordinate and cylinder events, the product σ-field and independent trials. The construction of the product measure is cited, not proved. The outcome sets, trial models, figures, misconceptions, the practice generator and all graphics are original.</p>
+      <p>Scope: countably many repetitions of one trial, with outcomes in {0, 1} and then in a finite set, coordinate and cylinder events, the product σ-field and independent trials. The construction of the product measure is cited, not proved. The outcome sets, trial models, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="./conditional-probability-bayes.html" rel="prev">Conditioning, independence and Bayes' rule</a></span><span>Next: <a href="./distribution-functions.html" rel="next">Random variables and the left-continuous CDF</a></span></nav><!-- /lesson-sequence -->
   </main>

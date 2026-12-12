@@ -74,7 +74,36 @@ test('fixing the first eight coordinates: probability (1/3)⁸ under uniform ind
   // the cylinder event fixing the first n coordinates of one outcome has probability (1/3)ⁿ, which bounds P({ω*})
   const star = ['a', 'c', 'b', 'b', 'a', 'c', 'a', 'b'];
   for (let n = 1; n <= 8; n++) close(cylinderProb(modelOf('uniform'), Object.fromEntries(star.slice(0, n).map((x, i) => [i + 1, x]))), 3 ** -n, 1e-15, `n = ${n}`);
-  assert.ok(page.includes('P({ω*}) ≤ (1/3)ⁿ for every n'));
+});
+
+/** Trials with outcomes in {0, 1}: path probability of a 0/1 prefix when each trial repeats the previous outcome with
+ *  probability stay and is otherwise fresh with success probability s (the first trial is fresh). */
+function binPath(s, stay, w) {
+  const q = x => (x === 1 ? s : 1 - s);
+  let p = q(w[0]);
+  for (let i = 1; i < w.length; i++) p *= (w[i] === w[i - 1] ? stay : 0) + (1 - stay) * q(w[i]);
+  return p;
+}
+const binPrefixes = n => (n === 0 ? [[]] : binPrefixes(n - 1).flatMap(w => [[...w, 0], [...w, 1]]));
+const binProb = (s, stay, n, holds) => binPrefixes(n).filter(holds).reduce((a, w) => a + binPath(s, stay, w), 0);
+
+test('outcomes in {0, 1}: 2/9 under independent trials, 7/36 and 5/12 under the dependent model, by enumeration', () => {
+  for (const stay of [0, 0.5]) for (let n = 1; n <= 6; n++) {
+    close(binProb(1 / 3, stay, n, () => true), 1, 1e-12);
+    close(binProb(1 / 3, stay, n, w => w[n - 1] === 1), 1 / 3, 1e-12, `P(A${n}), stay ${stay}`);
+  }
+  const C = w => w[1] === 1 && w[4] === 0; // A₂ ∩ A₅ᶜ
+  close(binProb(1 / 3, 0, 5, C), 2 / 9, 1e-12); close(binProb(1 / 3, 0.5, 5, C), 7 / 36, 1e-12);
+  close(binProb(1 / 3, 0.5, 5, w => w[1] === 1 && w[4] === 1) / (1 / 3), 5 / 12, 1e-12);
+  // every cylinder event of the form A_i ∩ A_jᶜ multiplies under independence, and not under the dependent model
+  for (let i = 1; i <= 5; i++) for (let j = 1; j <= 5; j++) if (i !== j) {
+    const D = w => w[i - 1] === 1 && w[j - 1] === 0;
+    close(binProb(1 / 3, 0, 5, D), (1 / 3) * (2 / 3), 1e-12); assert.ok(binProb(1 / 3, 0.5, 5, D) < 2 / 9 - 1e-6);
+  }
+  // a single outcome: its first n coordinates have probability at most (2/3)ⁿ under independent trials
+  for (let n = 1; n <= 10; n++) close(Math.max(...binPrefixes(n).map(w => binPath(1 / 3, 0, w))), (2 / 3) ** n, 1e-15);
+  for (const s of ['P(A₂ ∩ A₅ᶜ) = P(A₂) P(A₅ᶜ) = (1/3)(2/3) = 2/9 ≈ 0.2222', 'P({ω*}) ≤ (2/3)ⁿ for every n', 'P(A₅ | A₂) = 1/8 + (7/8)(1/3) = 5/12'])
+    assert.ok(page.includes(s), s);
 });
 
 test('seeded outcomes: values in S, deterministic, and frequencies near P(C)', () => {
@@ -156,8 +185,13 @@ test('page wiring: ids, labels, defaults, options and the practice fields', () =
 });
 
 test('definitions are stated in one notation', () => {
-  for (const s of ['Ω = S × S × S × ⋯ = {ω = (ω₁, ω₂, ω₃, …) : ωᵢ ∈ S for every i}', 'Aᵢ = {ω : ωᵢ = a}', 'Aᵢᶜ = {ω : ωᵢ ≠ a}',
-    'A₂ ∩ A₅ᶜ = {ω : ω₂ = a, ω₅ ≠ a}', '𝒜 = σ({ω : ωᵢ ∈ B} : i = 1, 2, …, B ⊆ S)', 'lim sup Aᵢ = ∩ₙ ∪_{i ≥ n} Aᵢ',
+  const binary = ['Ω = {0, 1} × {0, 1} × ⋯ = {ω = (ω₁, ω₂, ω₃, …) : ωᵢ ∈ {0, 1} for every i}', 'Aᵢ = {ω : ωᵢ = 1}', 'Aᵢᶜ = {ω : ωᵢ = 0}',
+    'A₂ ∩ A₅ᶜ = {ω : ω₂ = 1, ω₅ = 0}', '𝒜 = σ(A₁, A₂, A₃, …)', '{ωᵢ = 1 for infinitely many i} = lim sup Aᵢ = ∩ₙ ∪_{i ≥ n} Aᵢ', 'P(C₁ ∩ ⋯ ∩ C_k) = P(C₁) ⋯ P(C_k)'];
+  const general = ['Ω = S × S × S × ⋯ = {ω = (ω₁, ω₂, ω₃, …) : ωᵢ ∈ S for every i}', '𝒜 = σ({ω : ωᵢ ∈ B} : i = 1, 2, …, B ⊆ S)', 'P(E₂ ∩ E₅ᶜ) = 2/9'];
+  // the {0, 1} construction comes first, the general finite S after it
+  const lastBinary = Math.max(...binary.map(s => page.indexOf(s))), firstGeneral = Math.min(...general.map(s => page.indexOf(s)));
+  assert.ok(lastBinary < firstGeneral, `${lastBinary} < ${firstGeneral}`);
+  for (const s of [...binary, ...general,
     'P(ω_{i₁} ∈ B₁, …, ω_{i_k} ∈ B_k) = P(ω_{i₁} ∈ B₁) ⋯ P(ω_{i_k} ∈ B_k)', 'Fixing finitely many coordinates does not fix an outcome.'])
     assert.ok(page.includes(s), s);
   assert.match(html, /href="\.\/sigma-fields-event-limits\.html"/); assert.match(html, /href="\.\/conditional-probability-bayes\.html"/);
