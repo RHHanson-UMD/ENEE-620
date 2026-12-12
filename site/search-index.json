@@ -144,7 +144,7 @@
       "title": "Random sequences: sample paths and finite-dimensional laws",
       "url": "visualizations/process-models.html",
       "area": "Random processes and limits",
-      "text": "Objectives and prerequisites After this lesson you should be able to Before you start What a stochastic process is Fix ω for a path, fix t for a random variable F⁽ᵏ⁾ and its consistency X = AZ, and its covariance AAᵀ P(X_t ≥ 0 for every t) as a limit Continuity at a fixed time and continuity of paths Misconceptions Covariances and products Source and scope ENEE 620 / RANDOM PROCESSES"
+      "text": "Objectives and prerequisites After this lesson you should be able to Before you start What a stochastic process is Fix ω for a path, fix t for a random variable F⁽ᵏ⁾ and its consistency X = AZ, and its covariance AAᵀ Independent increments P(X_t ≥ 0 for every t) as a limit Continuity at a fixed time and continuity of paths Misconceptions Covariances and products Source and scope ENEE 620 / RANDOM "
     },
     {
       "title": "Real sequences, lim sup, lim inf and Cauchy criteria",

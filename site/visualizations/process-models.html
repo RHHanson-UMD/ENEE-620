@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Interactive original lesson: a random sequence as a function of outcome and time, its finite-dimensional distributions and their consistency, the random walk X = AZ and its covariance, probabilities of events about infinitely many coordinates, and continuity at a fixed time against continuity of whole sample paths.">
+  <meta name="description" content="Interactive original lesson: a random sequence as a function of outcome and time, its finite-dimensional distributions and their consistency, the random walk X = AZ, its covariance and its independent increments, probabilities of events about infinitely many coordinates, and continuity at a fixed time against continuity of whole sample paths.">
   <title>Random sequences: sample paths and finite-dimensional laws | ENEE 620 Learning Lab</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/styles.css"><link rel="stylesheet" href="./gaussian-conditioning.css"><link rel="stylesheet" href="./lesson-common.css"><link rel="stylesheet" href="./process-models.css">
@@ -25,6 +25,7 @@
           <li>read a random sequence as a sample path (ω fixed) or a random variable (t fixed);</li>
           <li>define the finite-dimensional distributions and state their consistency;</li>
           <li>write the random walk as X = AZ and compute its covariance AAᵀ;</li>
+          <li>define independent increments, state the convention for the starting value, and tell independent increments from independent values;</li>
           <li>find the probability of an event about infinitely many coordinates as a limit;</li>
           <li>distinguish continuity at a fixed time (almost surely, in probability, in mean square) from continuity of whole sample paths, and say which implications hold.</li></ul></div>
         <div><h3 class="mini-head">Before you start</h3><ul class="tight">
@@ -103,6 +104,12 @@
       </div>
       <div class="table-wrap"><table class="pr-table"><caption>Each cell: exact var(Z)·min(i, j), then the sample value</caption><thead id="w-head"></thead><tbody id="w-rows"></tbody></table></div>
       <div class="plots one"><figure><figcaption><strong>Twelve walks</strong><span>Each is one ω; the dashed curves are ±2·√(var(Z)·n).</span></figcaption><svg id="walkplot" viewBox="0 0 880 300" role="img" aria-labelledby="walkplot-t"><title id="walkplot-t">Sample paths of the random walk</title></svg></figure></div>
+      <h3 id="increments">Independent increments</h3>
+      <p><strong>Definition.</strong> Let the time set T be a subset of ℝ. The process {X_t, t ∈ T} has <strong>independent increments</strong> if, for every n ≥ 1 and every choice of times t₀ &lt; t₁ &lt; … &lt; t_n in T, the n increments X_{t₁} − X_{t₀}, X_{t₂} − X_{t₁}, …, X_{t_n} − X_{t_{n−1}} are mutually independent.</p>
+      <p><strong>The starting value.</strong> The definition involves differences only, so it says nothing about the level the process starts from. When T has a first element t₀, the model also fixes X_{t₀}: either X_{t₀} = 0, or X_{t₀} is a random variable independent of all the increments. Then X_{t_n} = X_{t₀} + (X_{t₁} − X_{t₀}) + … + (X_{t_n} − X_{t_{n−1}}) is a sum of independent pieces, and the law of X_{t₀} together with the laws of the increments gives every finite-dimensional law.</p>
+      <p><strong>Example: independent increments, dependent values.</strong> Add the time 0 to the random walk above, with X₀ = 0, so T = {0, 1, 2, …}. Its steps Z₁, Z₂, … are independent with mean 0 and variance var(Z). For times 0 ≤ t₀ &lt; t₁ &lt; … &lt; t_n, the increment X_{t_k} − X_{t_{k−1}} = Z_{t_{k−1}+1} + … + Z_{t_k} sums the steps in its own block of times, and the blocks do not overlap, so the increments are independent. The values are not: for m ≤ n, X_n = X_m + (X_n − X_m) with the second term independent of X_m, so</p>
+      <p class="formula" id="increments-cov">Cov(X_m, X_n) = var(X_m) = min(m, n)·var(Z),</p>
+      <p>which is not 0. The correlation of X_m and X_n is √(m/n) for m ≤ n; with var(Z) = 1, Cov(X₃, X₅) = 3 and the correlation is √(3/5) ≈ 0.775. The off-diagonal cells of the table above show the same dependence. Knowing X_m says nothing about the next increment, but it says a lot about the value X_n, which contains X_m.</p>
     </section>
 
     <section class="panel" aria-labelledby="always-title" id="always">
@@ -176,7 +183,7 @@
     </section>
 
     <section class="source-note" aria-labelledby="source-title"><h2 id="source-title">Source and scope</h2>
-      <p><strong>Free references:</strong> <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
+      <p><strong>Free references:</strong> <a class="inline-link" href="https://en.wikipedia.org/wiki/Independent_increments" rel="noopener noreferrer">Wikipedia, <em>Independent increments</em></a> (CC BY-SA 4.0); <a class="inline-link" href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/" rel="noopener noreferrer">MIT OpenCourseWare 6.262, <em>Discrete Stochastic Processes</em></a> (CC BY-NC-SA); <a class="inline-link" href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/" rel="noopener noreferrer">MIT OpenCourseWare 6.436J, <em>Fundamentals of Probability</em></a> (CC BY-NC-SA).</p>
       <p>The processes, parameters, figures, misconceptions, the practice generator and all graphics are original.</p>
     </section>
     <!-- lesson-sequence --><nav class="lesson-sequence" aria-label="Lesson sequence"><span>Builds on: <a href="../topics/causal-whitening.html" rel="prev">Causal whitening</a></span><span>Next: <a href="./real-sequences-cauchy.html" rel="next">Real sequences, lim sup, lim inf and Cauchy criteria</a></span></nav><!-- /lesson-sequence -->
